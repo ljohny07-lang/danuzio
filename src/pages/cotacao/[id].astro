@@ -13,7 +13,7 @@ const { a } = Astro.props;
     <p class="hora" style="margin:0 0 6px"><a href="/">← Voltar à capa</a></p>
     <h1 class="tit" style="margin:0 0 4px">{a.nome} <span class="vivo"><i></i>Ao vivo</span></h1>
     <p class="hora" style="margin:0 0 14px">{a.desc}</p>
-    <div class="cotp-box" id="tv-info" data-tv={a.tv} style="min-height:96px"></div>
+    <div class="cotp-box" id="tv-info" data-tv={a.tv} style="min-height:200px"></div>
     <div class="cotp-per" role="group" aria-label="Período do gráfico">
       <button data-r="1D" aria-pressed="true">1 dia</button><button data-r="5D">1 semana</button><button data-r="1M">1 mês</button><button data-r="12M">1 ano</button>
     </div>
@@ -35,8 +35,8 @@ const { a } = Astro.props;
       s.textContent = JSON.stringify({ symbol: sym, locale: 'br', colorTheme: escuro ? 'dark' : 'light', isTransparent: true, ...cfg });
       box.appendChild(s);
     };
-    poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%' });
-    const grafico = (r) => poe('tv-graf', 'embed-widget-advanced-chart.js', { autosize: true, range: r, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
+    poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%', height: 200 });
+    const grafico = (r) => poe('tv-graf', 'embed-widget-advanced-chart.js', { width: '100%', height: matchMedia('(max-width:700px)').matches ? 380 : 480, range: r, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
     grafico('1D');
     document.querySelectorAll('.cotp-per button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.cotp-per button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
