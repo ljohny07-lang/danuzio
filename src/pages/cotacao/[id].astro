@@ -25,23 +25,30 @@ const { a } = Astro.props;
   </div>
   <script is:inline>
   {
-    const escuro = document.documentElement.dataset.tema !== 'claro';
+    const escuro = () => document.documentElement.dataset.tema !== 'claro';
+    // cores do site: fundo dos cartões e linhas discretas, no modo escuro e no claro
+    const cores = () => escuro()
+      ? { theme: 'dark', colorTheme: 'dark', backgroundColor: '#284460', gridColor: 'rgba(147,188,232,0.10)' }
+      : { theme: 'light', colorTheme: 'light', backgroundColor: '#f1f3f5', gridColor: 'rgba(34,61,85,0.08)' };
     const poe = (id, arquivo, cfg) => {
       const box = document.getElementById(id); const sym = box.dataset.tv;
       box.innerHTML = ''; box.classList.add('tradingview-widget-container');
       const w = document.createElement('div'); w.className = 'tradingview-widget-container__widget'; w.style.height = '100%'; box.appendChild(w);
       const s = document.createElement('script'); s.async = true;
       s.src = `https://s3.tradingview.com/external-embedding/${arquivo}`;
-      s.textContent = JSON.stringify({ symbol: sym, locale: 'br', colorTheme: escuro ? 'dark' : 'light', isTransparent: true, ...cfg });
+      s.textContent = JSON.stringify({ symbol: sym, locale: 'br', ...cores(), ...cfg });
       box.appendChild(s);
     };
-    poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%', height: 200 });
-    const grafico = (r) => poe('tv-graf', 'embed-widget-advanced-chart.js', { width: '100%', height: matchMedia('(max-width:700px)').matches ? 380 : 480, range: r, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
-    grafico('1D');
+    let periodo = '1D';
+    const info = () => poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%', height: 200, isTransparent: true });
+    const grafico = () => poe('tv-graf', 'embed-widget-advanced-chart.js', { width: '100%', height: matchMedia('(max-width:700px)').matches ? 470 : 580, range: periodo, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, hide_volume: true, calendar: false, support_host: 'https://www.tradingview.com' });
+    info(); grafico();
     document.querySelectorAll('.cotp-per button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.cotp-per button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      grafico(b.dataset.r);
+      periodo = b.dataset.r; grafico();
     }));
+    // ao trocar o modo claro ou escuro do site, o gráfico troca junto
+    new MutationObserver(() => { info(); grafico(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
   }
   </script>
 </Base>

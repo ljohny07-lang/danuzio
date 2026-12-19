@@ -278,8 +278,8 @@ section{padding:28px 0}
 
 /* página de cotação ao vivo */
 .cotp-box{background:var(--card);border:1px solid var(--linha);border-radius:12px;overflow:hidden;margin-bottom:14px}
-.cotp-graf{min-height:480px}
-@media (max-width:700px){.cotp-graf{min-height:380px}}
+.cotp-graf{min-height:580px}
+@media (max-width:700px){.cotp-graf{min-height:470px}}
 .cotp-outros{display:flex;flex-wrap:wrap;gap:8px}
 .cotp-outros a{background:var(--card);border:1px solid var(--linha);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
 .cotp-per{display:flex;gap:6px;margin:0 0 8px}
