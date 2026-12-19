@@ -75,12 +75,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bn .ctrl a{width:auto;padding:0 14px}
 @keyframes esteira{to{transform:translateX(-50%)}}
 @media (max-width:700px){
-  .bn .esteira{padding:7px 0;align-items:center}
-  .bn .item{width:232px;margin-right:22px;white-space:normal;align-items:center}
+  .bn .esteira{padding:5px 0;align-items:center}
+  .bn .item{width:auto;margin-right:14px;white-space:normal;align-items:center}
   .bn .item .t{display:none}
-  .bn .item .t2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-left:7px;font-size:14px;line-height:1.3;font-weight:500}
+  .bn .item .t2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-left:5px;max-width:180px;font-size:13px;line-height:1.25;font-weight:500}
   .bn .item .bd{flex:none}
-  .bn .marca{font-size:16px;margin:0 20px 0 4px}.bn .marca .dn{font-size:19px}
+  .bn .marca{font-size:15px;margin:0 14px 0 2px}.bn .marca .dn{font-size:18px}
   .bn .ctrl .vt{display:none}
 }
 .vivo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--suave)}
