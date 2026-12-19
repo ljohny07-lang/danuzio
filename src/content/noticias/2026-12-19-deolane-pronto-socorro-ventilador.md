@@ -18,9 +18,9 @@ fontes:
 tags: ["Deolane Bezerra", "São Paulo"]
 ---
 
-A advogada e influenciadora Deolane Bezerra foi levada ao pronto-socorro de Tupi Paulista (SP) depois que um ventilador pegou fogo na penitenciária feminina da cidade, na noite de quinta-feira (17). Ela foi medicada e liberada na mesma noite, segundo a Secretaria da Administração Penitenciária (SAP).
+A advogada e influenciadora Deolane Bezerra **foi levada ao pronto-socorro de Tupi Paulista (SP)** depois que um ventilador pegou fogo na penitenciária feminina da cidade, na noite de quinta-feira (17). Ela foi medicada e liberada na mesma noite, segundo a Secretaria da Administração Penitenciária (SAP).
 
-Segundo a SAP, o aparelho estava ligado em uma cela vazia. Policiais penais apagaram o fogo com extintores, e ninguém se feriu. Deolane relatou mal-estar e foi atendida. A Polícia Científica fez perícia no local.
+Segundo a SAP, o aparelho estava ligado em uma cela vazia. Policiais penais apagaram o fogo com extintores, e **ninguém se feriu**. Deolane relatou mal-estar e foi atendida. A Polícia Científica fez perícia no local.
 
 A irmã, Dayanne Bezerra, disse nas redes que Deolane teve tosse e falta de ar, precisou fazer inalação por causa da fumaça e passou por exames. Ela registrou boletim de ocorrência. A defesa afirma que Deolane não dormia na cela naquela noite, por causa de uma pintura, e pediu que o local seja preservado para perícia.
 

@@ -259,6 +259,7 @@ section{padding:28px 0}
   .grade-ed .card h3{font-size:17px;line-height:1.25;margin:4px 0 6px}
 }
 /* citações em destaque: falas, trechos de decisão e declarações (> no Markdown; última linha = quem disse) */
+.corpo p strong,.corpo li strong{font-weight:700;color:var(--texto)}
 .corpo blockquote{margin:26px 0;padding:16px 20px 16px 22px;border-left:4px solid var(--azul);background:var(--card);border-radius:0 12px 12px 0;position:relative}
 .corpo blockquote::before{content:"\201C";position:absolute;right:14px;top:-6px;font:900 64px/1 "DM Serif Display",Georgia,serif;color:var(--azul);opacity:.35}
 .corpo blockquote p{margin:0;font-size:1.1em;line-height:1.5;font-style:italic;font-weight:500;color:var(--texto)}

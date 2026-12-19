@@ -18,9 +18,9 @@ fontes:
 tags: ["dividendos", "imposto de renda", "Receita Federal"]
 ---
 
-A tributação de lucros e dividendos, criada para compensar a isenção do Imposto de Renda para quem ganha até R$ 5 mil por mês, arrecadou R$ 7,397 bilhões de janeiro a novembro de 2026. O valor é cerca de um quarto dos R$ 29 bilhões que o governo previa no início do ano.
+A tributação de lucros e dividendos, criada para compensar a isenção do Imposto de Renda para quem ganha até R$ 5 mil por mês, **arrecadou R$ 7,397 bilhões de janeiro a novembro de 2026**. O valor é **cerca de um quarto dos R$ 29 bilhões** que o governo previa no início do ano.
 
-A estimativa já foi cortada duas vezes: para R$ 17,2 bilhões em julho e, agora, para R$ 10,5 bilhões. Para chegar lá, a Receita ainda precisa arrecadar cerca de R$ 3,1 bilhões só em dezembro.
+**A estimativa já foi cortada duas vezes**: para R$ 17,2 bilhões em julho e, agora, para R$ 10,5 bilhões. Para chegar lá, a Receita ainda precisa arrecadar cerca de R$ 3,1 bilhões só em dezembro.
 
 Desde janeiro, quem recebe mais de R$ 50 mil por mês em lucros e dividendos de uma mesma empresa paga 10% de IR, sem deduções. Ficaram de fora os dividendos aprovados até 31 de dezembro de 2025, mesmo que pagos depois.
 

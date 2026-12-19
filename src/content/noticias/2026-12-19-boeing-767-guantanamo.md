@@ -31,7 +31,7 @@ atualizacoes:
     texto: "Corrigido: o voo é da Omni Air, fretado pelo Comando de Transporte dos EUA, saiu da base de Cherry Point e pousou em Guantánamo na sexta-feira (18)."
 ---
 
-Um Boeing 767 da Omni Air, fretado pelo Comando de Transporte dos Estados Unidos (USTRANSCOM), pousou na sexta-feira (18) na Estação Naval de Guantánamo, em Cuba. O voo saiu direto da Estação Aérea dos Fuzileiros Navais de Cherry Point, na Carolina do Norte.
+Um Boeing 767 da Omni Air, fretado pelo Comando de Transporte dos Estados Unidos (USTRANSCOM), **pousou na sexta-feira (18) na Estação Naval de Guantánamo**, em Cuba. O voo saiu direto da Estação Aérea dos Fuzileiros Navais de Cherry Point, na Carolina do Norte.
 
 O pouso foi identificado em dados de rastreamento e divulgado pelo perfil OSINTdefender. O indicativo de chamada do voo é o usado nos fretamentos do Comando de Transporte, que leva tropas e carga das Forças Armadas americanas.
 
@@ -41,9 +41,9 @@ No Flightradar24, o avião aparece como um Boeing 767-200ER, com matrícula e c�
 
 ## Fuzileiros a caminho
 
-Na noite de sexta, o Wall Street Journal revelou que os EUA vão enviar unidades de Fuzileiros Navais a Guantánamo nas próximas semanas para um exercício militar. Segundo o jornal, a ideia é manter os líderes cubanos sem saber o que Washington pretende e usar a ameaça de intervenção nas negociações.
+Na noite de sexta, o Wall Street Journal revelou que **os EUA vão enviar unidades de Fuzileiros Navais a Guantánamo** nas próximas semanas para um exercício militar. Segundo o jornal, a ideia é manter os líderes cubanos sem saber o que Washington pretende e usar a ameaça de intervenção nas negociações.
 
-O voo de Cherry Point pode ter levado parte desses militares, mas o Pentágono não confirmou quem estava a bordo. Fuzileiros também fazem rodízio regular na base, que tem cerca de 3 mil militares americanos.
+O voo de Cherry Point pode ter levado parte desses militares, mas **o Pentágono não confirmou quem estava a bordo**. Fuzileiros também fazem rodízio regular na base, que tem cerca de 3 mil militares americanos.
 
 ## Mais voos para a base
 

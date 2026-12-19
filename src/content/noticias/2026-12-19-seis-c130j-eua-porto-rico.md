@@ -28,7 +28,7 @@ tags: ["C-130J", "Porto Rico", "Cuba", "Guantánamo", "Tropic Thunder 2026", "OS
 
 Seis cargueiros militares C-130J foram registrados neste sábado (19) transportando cargas entre os Estados Unidos e Porto Rico, segundo post de Danuzio Neto no Telegram. A movimentação ocorre nas proximidades de Cuba, em meio à escalada de tensão entre Washington e Havana.
 
-O número de seis aeronaves e a carga transportada ainda não foram confirmados por fonte oficial americana. Um alerta OSINT publicado neste sábado registrou a saída de vários C-130 de Porto Rico e das Ilhas Virgens Americanas em direção à Flórida, após o encerramento de um exercício militar na região.
+O número de seis aeronaves e a carga transportada **ainda não foram confirmados por fonte oficial americana**. Um alerta OSINT publicado neste sábado registrou a saída de vários C-130 de Porto Rico e das Ilhas Virgens Americanas em direção à Flórida, após o encerramento de um exercício militar na região.
 
 <figure><img src="/imagens/c130j-rastreio-osint.svg" alt="Mapa do Flightradar24 com cargueiros C-130 saindo de Porto Rico e das Ilhas Virgens em direção à Flórida" loading="lazy"><figcaption>Rastreio divulgado pelo OSINTdefender neste sábado (19): cargueiros C-130 de Porto Rico e das Ilhas Virgens Americanas em direção à Flórida, com indicativos como ROPER91, GOFER95 e REACH41. Imagem: Reprodução/OSINTdefender/Flightradar24</figcaption></figure>
 
@@ -36,7 +36,7 @@ O número de seis aeronaves e a carga transportada ainda não foram confirmados 
 
 O exercício Tropic Thunder 2026 foi realizado de 14 a 18 de dezembro em Porto Rico, nas Ilhas Virgens Americanas e na República Dominicana. Segundo o DVIDS, serviço de mídia do Departamento de Defesa dos EUA, o treinamento testou a capacidade de desdobrar e sustentar operações de mobilidade aérea distribuída em ambientes contestados.
 
-Participaram unidades da Guarda Nacional Aérea de Porto Rico, Texas, Rhode Island e Minnesota, com aeronaves C-130J Super Hercules. A saída de cargueiros no dia seguinte ao fim do exercício é compatível com o retorno das unidades às suas bases, mas o destino e a carga de cada voo não foram divulgados oficialmente.
+Participaram unidades da Guarda Nacional Aérea de Porto Rico, Texas, Rhode Island e Minnesota, com aeronaves C-130J Super Hercules. A saída de cargueiros no dia seguinte ao fim do exercício é compatível com o retorno das unidades às suas bases, mas **o destino e a carga de cada voo não foram divulgados oficialmente**.
 
 ## Contexto de Cuba
 

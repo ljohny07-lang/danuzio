@@ -19,15 +19,15 @@ fontes:
   - nome: "Relatório da Polícia Civil do Ceará, obtido pelo g1 Ceará"
 tags: ["Gabi Morais", "Ceará", "Comando Vermelho", "futebol feminino", "Operação Liquidação"]
 ---
-A ex-jogadora da Seleção Brasileira de futebol feminino Francisca Gabriela Morais da Rocha, a Gabi Morais, de 32 anos, participava da negociação de drogas de uma facção em Fortaleza, segundo a investigação que levou à prisão dela.
+A ex-jogadora da Seleção Brasileira de futebol feminino Francisca Gabriela Morais da Rocha, a Gabi Morais, de 32 anos, **participava da negociação de drogas de uma facção em Fortaleza**, segundo a investigação que levou à prisão dela.
 
 Conversas extraídas do celular da atleta, com quebra de sigilo autorizada pela Justiça, tratam de "disponibilidade e fornecimento de entorpecentes". Para a Vara de Delitos de Organizações Criminosas, isso indica "possível participação na atividade de comercialização de drogas e não apenas na gestão financeira de estabelecimento comercial".
 
 ## O que diz a investigação
 
-Segundo a decisão judicial, Gabi administrava atividades comerciais, prestava contas de vendas e cobrava pagamentos de outros investigados. A polícia ligou a atleta a uma adega no Lagamar, a Adega GM, e a transferências de dinheiro com integrantes do grupo.
+Segundo a decisão judicial, Gabi administrava atividades comerciais, **prestava contas de vendas e cobrava pagamentos** de outros investigados. A polícia ligou a atleta a uma adega no Lagamar, a Adega GM, e a transferências de dinheiro com integrantes do grupo.
 
-A investigação também aponta que ela apoiou invasões de áreas controladas por facções rivais e repassava informações sobre a movimentação de viaturas da polícia na comunidade.
+A investigação também aponta que ela apoiou invasões de áreas controladas por facções rivais e **repassava informações sobre a movimentação de viaturas da polícia** na comunidade.
 
 No início das apurações, em 2025, o grupo era ligado à facção Guardiões do Estado (GDE). Depois, passou para o Comando Vermelho.
 

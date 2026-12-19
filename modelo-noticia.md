@@ -18,7 +18,7 @@ fontes:
     url: "https://exemplo.gov.br"
 ---
 
-Primeiro parágrafo respondendo à chamada.
+Primeiro parágrafo respondendo à chamada, com **o trecho mais importante em negrito**.
 
 Segundo parágrafo com contexto.
 

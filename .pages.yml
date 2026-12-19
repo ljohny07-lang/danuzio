@@ -95,4 +95,4 @@ content:
           - { name: nome, label: "Fonte", type: string, required: true }
           - { name: url, label: "Link", type: string }
       - { name: tags, label: "Tags", type: string, list: true }
-      - { name: body, label: "Texto da matéria", type: rich-text }
+      - { name: body, label: "Texto da matéria", type: rich-text, description: "Use o botão B (negrito) nos trechos-chave: número principal, pena, decisão, fala forte. No máximo 1 por parágrafo e uns 3 por matéria. Falas importantes vão com o botão de citação." }

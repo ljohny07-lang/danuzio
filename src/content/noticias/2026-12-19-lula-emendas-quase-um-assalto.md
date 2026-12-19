@@ -19,7 +19,7 @@ fontes:
   - nome: "Congresso Nacional: Orçamento de 2027 aprovado em 17/12"
 tags: ["Lula", "emendas", "Orçamento 2027", "Congresso", "Judiciário"]
 ---
-O presidente Lula (PT) chamou de "quase um assalto" os R$ 68,7 bilhões em emendas parlamentares do Orçamento de 2027, aprovado pelo Congresso na quinta-feira (17). A fala foi na noite de sexta-feira (18), na sede do Sindicato dos Metalúrgicos do ABC, em São Bernardo do Campo (SP), no ato de filiação de Guilherme Boulos e Erika Hilton ao PT.
+O presidente Lula (PT) **chamou de "quase um assalto" os R$ 68,7 bilhões em emendas parlamentares** do Orçamento de 2027, aprovado pelo Congresso na quinta-feira (17). A fala foi na noite de sexta-feira (18), na sede do Sindicato dos Metalúrgicos do ABC, em São Bernardo do Campo (SP), no ato de filiação de Guilherme Boulos e Erika Hilton ao PT.
 
 > “Enquanto a gente está levando o povo ao sacrifício, cortando algumas coisas para sobrar dinheiro para investir, eles aumentam para R$ 68 bilhões de emendas. É quase que um assalto. E a gente não pode aceitar isso. Essa pode ser a primeira briga nossa no novo mandato”
 >
@@ -29,8 +29,8 @@ O presidente Lula (PT) chamou de "quase um assalto" os R$ 68,7 bilhões em emend
 
 ## Recado ao Judiciário
 
-Sem dizer a quem se referia, Lula também criticou o Judiciário. "O Judiciário também precisa dar um jeito na vida, porque não pode continuar a bagunça que está acontecendo. Então estou dizendo isso para vocês se prepararem, porque vai ter muito combate neste país", disse.
+Sem dizer a quem se referia, **Lula também criticou o Judiciário**. "O Judiciário também precisa dar um jeito na vida, porque não pode continuar a bagunça que está acontecendo. Então estou dizendo isso para vocês se prepararem, porque vai ter muito combate neste país", disse.
 
-Dos R$ 68,7 bilhões, R$ 57,4 bilhões são emendas individuais, de bancada e de comissão, 28% a mais que a proposta do governo. Outros R$ 11,3 bilhões poderão ser negociados pelos parlamentares. Em 2025, as emendas somaram R$ 61 bilhões.
+Dos R$ 68,7 bilhões, R$ 57,4 bilhões são emendas individuais, de bancada e de comissão, **28% a mais que a proposta do governo**. Outros R$ 11,3 bilhões poderão ser negociados pelos parlamentares. Em 2025, as emendas somaram R$ 61 bilhões.
 
 Imagem de arquivo: Reprodução/Lula Oficial (CC BY-SA 4.0)

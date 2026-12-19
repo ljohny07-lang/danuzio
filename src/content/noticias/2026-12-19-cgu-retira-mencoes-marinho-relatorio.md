@@ -18,9 +18,9 @@ fontes:
   - nome: "CGU e Ministério do Trabalho (notas)"
 tags: ["CGU", "Luiz Marinho", "Unisol", "Yanomami"]
 ---
-A Controladoria-Geral da União (CGU) atendeu a um pedido do Ministério do Trabalho e retirou de um relatório trechos que citavam o ministro Luiz Marinho, revelou a jornalista Constança Rezende, da Folha de S.Paulo. A auditoria encontrou irregularidades num contrato para retirar lixo da terra indígena Yanomami, em Roraima.
+A Controladoria-Geral da União (CGU) atendeu a um pedido do Ministério do Trabalho e **retirou de um relatório trechos que citavam o ministro Luiz Marinho**, revelou a jornalista Constança Rezende, da Folha de S.Paulo. A auditoria encontrou irregularidades num contrato para retirar lixo da terra indígena Yanomami, em Roraima.
 
-O contrato, de R$ 15,8 milhões, foi firmado com a Unisol, central de cooperativas criada por iniciativa do Sindicato dos Metalúrgicos do ABC. O TCU mandou suspendê-lo por falta de estrutura e falhas na seleção.
+**O contrato, de R$ 15,8 milhões**, foi firmado com a Unisol, central de cooperativas criada por iniciativa do Sindicato dos Metalúrgicos do ABC. O TCU mandou suspendê-lo por falta de estrutura e falhas na seleção.
 
 ## O que foi retirado
 
@@ -28,6 +28,6 @@ Em ofício de 3 de julho, o secretário nacional de Economia Popular e Solidári
 
 O ministério também pediu para tirar um trecho sobre uma empresa de assessoria jurídica ligada a um contador que prestou serviços a Marinho, com dados fiscais do ministro. Zamban pediu ainda que fossem retiradas menções a ele mesmo, mas esse pedido foi negado.
 
-A auditoria apontou risco de conflito de interesses, falta de estudos prévios, repasse de R$ 1 milhão sem previsão no edital e indícios de combinação de preços. A CGU disse que a restrição vale só para a versão pública e que as conclusões não mudaram. O ministério disse que a parceria foi encerrada e que o dinheiro restante voltou ao Tesouro.
+A auditoria apontou **risco de conflito de interesses**, falta de estudos prévios, repasse de R$ 1 milhão sem previsão no edital e indícios de combinação de preços. A CGU disse que a restrição vale só para a versão pública e que as conclusões não mudaram. O ministério disse que a parceria foi encerrada e que o dinheiro restante voltou ao Tesouro.
 
 Imagem de arquivo: Reprodução/Palácio do Planalto (CC BY 2.0)

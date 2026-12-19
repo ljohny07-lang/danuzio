@@ -19,9 +19,9 @@ fontes:
   - nome: "The New York Times"
 tags: ["EUA", "Israel", "armas", "Trump"]
 ---
-O governo Trump notificou formalmente o Congresso dos EUA de que vai avançar com a venda de quase US$ 7 bilhões em armas ofensivas a Israel, segundo o New York Times, citado pela Reuters. O pacote inclui dezenas de milhares de bombas pesadas e equipamentos usados em ataques aéreos.
+O governo Trump notificou formalmente o Congresso dos EUA de que **vai avançar com a venda de quase US$ 7 bilhões em armas ofensivas a Israel**, segundo o New York Times, citado pela Reuters. O pacote inclui dezenas de milhares de bombas pesadas e equipamentos usados em ataques aéreos.
 
-A decisão passa por cima de bloqueios que democratas do Senado tinham colocado nessas vendas.
+A decisão **passa por cima de bloqueios que democratas do Senado tinham colocado** nessas vendas.
 
 "Condeno a decisão do Departamento de Estado de ignorar as preocupações que levantei e de enviar US$ 6 bilhões em armas ofensivas a Israel", disse a senadora Jeanne Shaheen, principal democrata da Comissão de Relações Exteriores. Ela chamou a medida de "prematura" e pediu que o governo volte atrás.
 

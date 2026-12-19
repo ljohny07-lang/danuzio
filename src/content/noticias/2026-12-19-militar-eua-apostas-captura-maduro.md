@@ -18,9 +18,9 @@ fontes:
   - nome: "The New York Times"
 tags: ["Maduro", "Venezuela", "Polymarket", "EUA"]
 ---
-Um militar das Forças Especiais dos EUA foi condenado na sexta-feira (18) por fraude eletrônica depois de lucrar US$ 400 mil, cerca de R$ 2,26 milhões, apostando na captura de Nicolás Maduro.
+Um militar das Forças Especiais dos EUA **foi condenado na sexta-feira (18) por fraude eletrônica** depois de lucrar US$ 400 mil, cerca de R$ 2,26 milhões, apostando na captura de Nicolás Maduro.
 
-Gannon Ken Van Dyke participou do planejamento e da execução da operação que capturou Maduro e a mulher dele em 3 de janeiro de 2026. Segundo o New York Times, ele fez 13 apostas na plataforma Polymarket antes da operação.
+Gannon Ken Van Dyke participou do planejamento e da execução da operação que capturou Maduro e a mulher dele em 3 de janeiro de 2026. Segundo o New York Times, **ele fez 13 apostas na plataforma Polymarket antes da operação**.
 
 Van Dyke respondia a cinco acusações, entre elas uso de informação privilegiada e roubo de informações sigilosas do governo. O júri o absolveu de quatro e o condenou por fraude eletrônica. A pena ainda será definida.
 

@@ -37,3 +37,8 @@ Toda notícia entra no /agora, em Hoje, Últimas e nas editorias. `breaking: tru
 - Revisar `src/pages/metodologia.astro` e os links em `src/lib/site.ts`.
 
 Fluxo Telegram → site → link no post: `docs/fluxo-telegram.md`.
+
+
+## Negrito no texto
+
+No corpo da matéria, ponha em **negrito** (entre dois asteriscos de cada lado) os trechos-chave: número principal, pena, decisão, fala mais forte. No máximo 1 por parágrafo e uns 3 por matéria, no padrão dos grandes portais. Nunca o parágrafo inteiro.

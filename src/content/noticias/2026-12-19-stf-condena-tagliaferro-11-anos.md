@@ -20,17 +20,17 @@ fontes:
   - nome: "Mensagens reveladas pela Folha de S.Paulo em agosto de 2024 (Vaza Toga)"
 tags: ["Eduardo Tagliaferro", "Alexandre de Moraes", "STF", "TSE", "Vaza Toga", "extradição"]
 ---
-A Primeira Turma do Supremo Tribunal Federal condenou Eduardo Tagliaferro, ex-assessor do ministro Alexandre de Moraes no Tribunal Superior Eleitoral, a 11 anos e 4 meses de prisão. O julgamento virtual terminou na sexta-feira (18).
+A Primeira Turma do Supremo Tribunal Federal condenou Eduardo Tagliaferro, ex-assessor do ministro Alexandre de Moraes no Tribunal Superior Eleitoral, **a 11 anos e 4 meses de prisão**. O julgamento virtual terminou na sexta-feira (18).
 
 Tagliaferro foi condenado por violação de sigilo funcional, coação no curso do processo, obstrução de investigação de organização criminosa e tentativa de abolição violenta do Estado Democrático de Direito.
 
 ## Placar de 3 a 1
 
-O relator, Alexandre de Moraes, votou pela condenação nos 4 crimes. Flávio Dino e Cristiano Zanin acompanharam o voto por inteiro.
+O relator, Alexandre de Moraes, **votou pela condenação nos 4 crimes**. Flávio Dino e Cristiano Zanin acompanharam o voto por inteiro.
 
 Cármen Lúcia também votou pela condenação, mas tirou o crime de violação de sigilo, por entender que ele já está dentro do crime de obstrução, que é mais grave. Ela ficou vencida nesse ponto.
 
-Para Moraes, os vazamentos não foram acidentais e serviram de arma contra o STF e o TSE. Segundo o voto, as mensagens deram:
+Para Moraes, **os vazamentos não foram acidentais e serviram de arma contra o STF e o TSE**. Segundo o voto, as mensagens deram:
 
 > “(…) aparência de legitimidade a narrativas fraudulentas (…)”
 >
@@ -42,7 +42,7 @@ O ministro também citou, como coação, o anúncio de Tagliaferro de que deixar
 
 Tagliaferro chefiou a Assessoria Especial de Enfrentamento à Desinformação do TSE de agosto de 2022 a maio de 2023, quando Moraes presidia o tribunal.
 
-Em agosto de 2024, mensagens reveladas pela Folha de S.Paulo mostraram pedidos informais dos gabinetes de Moraes no STF e no TSE para produzir relatórios contra alvos nas redes sociais e na imprensa. Em uma troca de dezembro de 2022, depois de Tagliaferro dizer que não tinha achado irregularidade em uma publicação, o juiz auxiliar Airton Vieira respondeu:
+Em agosto de 2024, mensagens reveladas pela Folha de S.Paulo mostraram **pedidos informais dos gabinetes de Moraes no STF e no TSE** para produzir relatórios contra alvos nas redes sociais e na imprensa. Em uma troca de dezembro de 2022, depois de Tagliaferro dizer que não tinha achado irregularidade em uma publicação, o juiz auxiliar Airton Vieira respondeu:
 
 > “Use a sua criatividade… rsrsrs”
 >
@@ -50,10 +50,10 @@ Em agosto de 2024, mensagens reveladas pela Folha de S.Paulo mostraram pedidos i
 
 ## Na Itália, sem extradição
 
-Tagliaferro mora na Itália desde junho de 2025 e não deve ser entregue ao Brasil. Em outubro, a Corte de Apelação de Catanzaro negou a extradição. A decisão apontou risco à imparcialidade do processo, porque Moraes é atingido pelos vazamentos, conduziu a investigação e assinou a ordem de prisão.
+Tagliaferro mora na Itália desde junho de 2025 e não deve ser entregue ao Brasil. Em outubro, **a Corte de Apelação de Catanzaro negou a extradição**. A decisão apontou risco à imparcialidade do processo, porque Moraes é atingido pelos vazamentos, conduziu a investigação e assinou a ordem de prisão.
 
-No dia 10 de dezembro, a Corte di Cassazione, a corte superior italiana, rejeitou o recurso da promotoria e encerrou o pedido. A Justiça italiana também liberou Tagliaferro para sair do país e mandou devolver os documentos dele.
+No dia 10 de dezembro, a Corte di Cassazione, a corte superior italiana, **rejeitou o recurso da promotoria e encerrou o pedido**. A Justiça italiana também liberou Tagliaferro para sair do país e mandou devolver os documentos dele.
 
-Depois do voto de Moraes, Tagliaferro chamou o julgamento de "perseguição" e acusou o ministro de parcialidade. A defesa dele já tinha levado uma denúncia contra Moraes e o procurador-geral Paulo Gonet à Organização dos Estados Americanos (OEA).
+Depois do voto de Moraes, Tagliaferro **chamou o julgamento de "perseguição"** e acusou o ministro de parcialidade. A defesa dele já tinha levado uma denúncia contra Moraes e o procurador-geral Paulo Gonet à Organização dos Estados Americanos (OEA).
 
 Imagem: Renato Araújo/Câmara dos Deputados

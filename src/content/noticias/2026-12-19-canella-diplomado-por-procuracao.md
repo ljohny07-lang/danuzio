@@ -19,12 +19,12 @@ fontes:
 tags: ["Márcio Canella", "Alerj", "TRE-RJ"]
 ---
 
-Márcio Canella (União Brasil), ex-prefeito de Belford Roxo, foi diplomado deputado estadual por procuração nesta sexta-feira (18), enquanto estava preso em Bangu 8, no Rio. O irmão, Marcelo Canella, recebeu o diploma na cerimônia do TRE-RJ no Theatro Municipal. Horas depois, Canella conseguiu um habeas corpus e deixou a prisão.
+Márcio Canella (União Brasil), ex-prefeito de Belford Roxo, **foi diplomado deputado estadual por procuração** nesta sexta-feira (18), enquanto estava preso em Bangu 8, no Rio. O irmão, Marcelo Canella, recebeu o diploma na cerimônia do TRE-RJ no Theatro Municipal. Horas depois, Canella **conseguiu um habeas corpus e deixou a prisão**.
 
 Ele ficou 64 dias preso, desde 15 de outubro, quando foi detido pela Polícia Federal na 8ª fase da Operação Unha e Carne, por ordem do ministro Alexandre de Moraes. A investigação apura uma rede de postos de combustível suspeita de lavar dinheiro e de ligação com milícias e com o Comando Vermelho.
 
 Segundo a defesa, ele vai usar tornozeleira eletrônica e cumprir medidas cautelares, como restrição de circulação à noite.
 
-Canella foi o 2º deputado estadual mais votado do Rio, com 197.178 votos. O mandato ainda depende do TSE, onde o Ministério Público Eleitoral pede que a candidatura seja barrada. A posse na Alerj está marcada para 1º de fevereiro de 2027.
+Canella foi o 2º deputado estadual mais votado do Rio, com 197.178 votos. **O mandato ainda depende do TSE**, onde o Ministério Público Eleitoral pede que a candidatura seja barrada. A posse na Alerj está marcada para 1º de fevereiro de 2027.
 
 Imagem: Reprodução/TSE
