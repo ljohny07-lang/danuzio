@@ -28,7 +28,7 @@ O secretário de Estado dos EUA, Marco Rubio, anunciou na sexta-feira (18) sanç
 Rubio anunciou a medida no X:
 
 <div class="post-x">
-<div class="px-topo"><img class="px-avatar" src="/imagens/avatar-secrubio.webp" alt="Marco Rubio"><div class="px-autor"><strong>Secretary Marco Rubio <span class="px-selo" title="Conta verificada">✓</span></strong><span>@SecRubio</span></div><span class="px-logo">𝕏</span></div>
+<div class="px-topo"><img class="px-avatar" src="/imagens/avatar-secrubio.webp" alt="Marco Rubio"><div class="px-autor"><strong>Secretary Marco Rubio <span class="px-selo" title="Conta verificada">✓</span></strong><span>@SecRubio</span></div><span class="px-logo" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span></div>
 <p class="px-texto">O regime cubano depende de uma rede de facilitadores financeiros e empresas estatais para financiar sua repressão enquanto o povo cubano sofre.</p>
 <p class="px-texto">Hoje, estou sancionando cinco pessoas e 11 entidades dos setores de serviços financeiros, indústria e energia de Cuba. Entre elas estão um banco controlado pelo Banco Central de Cuba e sua direção, firmas cubanas de consultoria financeira, fabricantes estatais da indústria pesada, uma entidade cubana que facilita investimentos russos no setor de energia de Cuba e uma joint venture de energia com uma empresa sediada na China.</p>
 <p class="px-trad">Traduzido do inglês</p>

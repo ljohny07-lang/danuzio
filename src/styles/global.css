@@ -43,7 +43,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ico{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:#f8f8f8}
 .ico:hover{background:rgba(255,255,255,.1)}
 .ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}
-.btn-tg{background:var(--azul);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
+.btn-tg{background:var(--azul);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.btn-tg svg{width:18px;height:18px;fill:currentColor}
+.ico svg.logo-x{fill:currentColor;stroke:none;width:19px;height:19px}
+.post-x .px-logo svg{width:22px;height:22px;fill:#0f1419;display:block}
 .menu{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
 .menu::-webkit-scrollbar{display:none}
 .menu a{flex:none;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.09);font-weight:700;font-size:15px;white-space:nowrap}
@@ -200,7 +203,8 @@ section{padding:28px 0}
   .rodape .g{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  .logo small,.btn-tg{display:none}
+  .logo small,.btn-tg span{display:none}
+  .btn-tg{padding:9px}
   .manchete h1{font-size:26px;margin:10px 0 12px}
   .manchete .hora{font-size:13px}
   .aba-agora{top:auto;bottom:90px;transform:none}
