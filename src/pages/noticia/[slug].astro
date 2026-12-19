@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Selo from '../../components/Selo.astro';
 import Card from '../../components/Card.astro';
 import Anuncio from '../../components/Anuncio.astro';
-import { todas, link, editarUrl } from '../../lib/noticias';
+import { todas, link } from '../../lib/noticias';
 import { SITE, EDITORIAS, dataHora, hora, edsDe, semQuebra } from '../../lib/site';
 
 export async function getStaticPaths() {
@@ -44,12 +44,6 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     </div>
     <h1 set:html={semQuebra(d.titulo)} />
     {d.linhaFina && <p class="fina">{d.linhaFina}</p>}
-    <div class="barra-editor" data-pagefind-ignore>
-      <a href={editarUrl(n.id)}>✎ Editar matéria</a>
-      <a href={editarUrl(n.id)}>★ Pôr na capa</a>
-      <a href="/admin/?sair">Sair do modo editor</a>
-      <small>Para pôr na capa, ligue "Manchete da capa" e salve. Para apagar, use o menu ⋯ no painel.</small>
-    </div>
     <p class="meta num">Por {d.autor} · {dataHora(d.data)} (Brasília){d.atualizado && ` · Atualizado ${dataHora(d.atualizado)}`}</p>
     {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}
     {d.video && <figure><video src={d.video} controls preload="metadata" style="width:100%;border-radius:12px"></video><figcaption>{d.imagemCredito}</figcaption></figure>}

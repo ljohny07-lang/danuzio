@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel do editor | Danuzio</title></head>
+<title>Danuzio</title></head>
 <body style="font:17px system-ui;background:#152C41;color:#fff;padding:32px;line-height:1.5">
-<p id="msg">Abrindo o painel do editor…</p>
+<p id="msg">Abrindo…</p>
 <p><a style="color:#9cc3ff" href="https://app.pagescms.org/github/ljohny07-lang/danuzio/main/collection/noticias">Abrir o painel</a> · <a style="color:#9cc3ff" href="/">Voltar ao site</a></p>
 <script>
-// Abrir esta página liga o "modo editor" neste navegador: o site passa a mostrar os botões de editar.
-// /admin/?sair desliga.
+// Endereço do editor: liga o modo editor neste navegador e abre o painel. ?sair desliga.
 const painel = 'https://app.pagescms.org/github/ljohny07-lang/danuzio/main/collection/noticias';
 try {
   if (location.search.includes('sair')) {
     localStorage.removeItem('editor');
-    document.getElementById('msg').textContent = 'Modo editor desligado neste navegador. Os botões de editar não aparecem mais.';
+    document.getElementById('msg').textContent = 'Modo editor desligado neste navegador.';
   } else {
     localStorage.setItem('editor', '1');
     document.getElementById('msg').textContent = 'Modo editor ligado neste navegador. Abrindo o painel…';

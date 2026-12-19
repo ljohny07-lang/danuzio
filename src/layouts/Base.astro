@@ -121,9 +121,10 @@ const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
   </script>
   {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   <script is:inline>
-  // modo editor (ligado ao abrir /admin): lápis de edição nas chamadas de matéria
+  // modo editor (ligado só pelo endereço do editor): botões de edição, montados aqui para não ficarem no HTML público
   if (document.documentElement.dataset.editor) {
     const base = 'https://app.pagescms.org/github/ljohny07-lang/danuzio/main/collection/noticias/entry/src/content/noticias/';
+    const sair = () => { try { localStorage.removeItem('editor'); } catch (e) {} location.reload(); };
     document.querySelectorAll('main a[href^="/noticia/"]').forEach((a) => {
       if (a.closest('.materia .corpo') || a.querySelector('.ed-lapis')) return;
       const id = a.getAttribute('href').split('/')[2]; if (!id) return;
@@ -131,6 +132,16 @@ const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
       b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); location.href = base + id + '.md'; });
       a.appendChild(b);
     });
+    const m = location.pathname.match(/^\/noticia\/([^/]+)\/?$/);
+    const meta = document.querySelector('.materia .meta');
+    if (m && meta) {
+      const url = base + m[1] + '.md';
+      const bar = document.createElement('div'); bar.className = 'barra-editor';
+      bar.innerHTML = '<a>✎ Editar matéria</a><a>★ Pôr na capa</a><button type="button">Sair do modo editor</button><small>Para pôr na capa, ligue "Manchete da capa" e salve. Para apagar, use o menu ⋯ no painel.</small>';
+      bar.querySelectorAll('a').forEach((x) => (x.href = url));
+      bar.querySelector('button').addEventListener('click', sair);
+      meta.before(bar);
+    }
   }
   </script>
 </body>
