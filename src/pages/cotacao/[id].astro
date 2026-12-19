@@ -36,12 +36,12 @@ const { a } = Astro.props;
       const w = document.createElement('div'); w.className = 'tradingview-widget-container__widget'; w.style.height = '100%'; box.appendChild(w);
       const s = document.createElement('script'); s.async = true;
       s.src = `https://s3.tradingview.com/external-embedding/${arquivo}`;
-      s.textContent = JSON.stringify({ symbol: sym, locale: 'br', ...cores(), ...cfg });
+      s.textContent = JSON.stringify({ symbol: sym, locale: 'br', ...cfg });
       box.appendChild(s);
     };
     let periodo = '1D';
-    const info = () => poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%', height: 200, isTransparent: true });
-    const grafico = () => poe('tv-graf', 'embed-widget-advanced-chart.js', { width: '100%', height: matchMedia('(max-width:700px)').matches ? 470 : 580, range: periodo, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, hide_volume: true, calendar: false, support_host: 'https://www.tradingview.com' });
+    const info = () => poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%', height: 200, isTransparent: true, colorTheme: escuro() ? 'dark' : 'light' });
+    const grafico = () => poe('tv-graf', 'embed-widget-advanced-chart.js', { ...cores(), width: '100%', height: matchMedia('(max-width:700px)').matches ? 470 : 580, range: periodo, timezone: 'America/Sao_Paulo', style: '3', allow_symbol_change: false, hide_side_toolbar: true, hide_top_toolbar: true, hide_volume: true, calendar: false, support_host: 'https://www.tradingview.com' });
     info(); grafico();
     document.querySelectorAll('.cotp-per button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.cotp-per button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
