@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .manchete h1{font-size:clamp(30px,4vw,54px);line-height:1.05;font-weight:900;margin:14px 0 10px;letter-spacing:-.5px}
 .manchete:hover h1{color:var(--azul-claro)}
 .manchete p{color:var(--suave);margin:0 0 18px;max-width:65ch}
-.ler{display:inline-flex;align-items:center;gap:8px;background:var(--texto);color:var(--fundo);font-weight:800;padding:11px 20px;border-radius:999px;margin-right:12px}
+.ler{display:inline-flex;align-items:center;gap:6px;background:var(--texto);color:var(--fundo);font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px;margin-right:10px}
 .cred{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 7px;border-radius:4px;max-width:90%}
 /* painel lateral Agora (opcional) */
 .aba-agora{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:35;writing-mode:vertical-rl;border:0;background:var(--breaking);color:#fff;font-weight:800;letter-spacing:1px;padding:14px 9px;border-radius:10px 0 0 10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
@@ -201,6 +201,8 @@ section{padding:28px 0}
 }
 @media(max-width:560px){
   .logo small,.btn-tg{display:none}
+  .manchete h1{font-size:26px;margin:10px 0 12px}
+  .manchete .hora{font-size:13px}
   .aba-agora{top:auto;bottom:90px;transform:none}
   .tres,.quatro{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory}
   .tres .card{scroll-snap-align:start}
