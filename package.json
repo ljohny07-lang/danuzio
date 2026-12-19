@@ -1,0 +1,17 @@
+{
+  "name": "portal-danuzio-neto",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "5.18.2",
+    "pagefind": "1.6.0"
+  },
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { todas } from '../lib/noticias';
+import { EDITORIAS, edsDe } from '../lib/site';
+export async function getStaticPaths() {
+  const lista = await todas();
+  return Object.keys(EDITORIAS).map((e) => ({ params: { editoria: e }, props: { itens: lista.filter((n) => edsDe(n.data).includes(e)) } }));
+}
+const { editoria } = Astro.params;
+const { itens } = Astro.props;
+const nome = EDITORIAS[editoria!];
+---
+<Base titulo={nome} descricao={`Notícias de ${nome} no portal Danuzio Neto.`} ativo={editoria}>
+  <div class="wrap">
+    <section>
+      <h1 class="tit bloco">{nome}</h1>
+      {itens.length ? <div class="tres">{itens.map((n: any) => <Card n={n} />)}</div> : <p>Ainda não há notícias nesta editoria. <a class="ver" href="/agora/">Ver o Agora</a></p>}
+    </section>
+  </div>
+</Base>

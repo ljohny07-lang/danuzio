@@ -1,0 +1,30 @@
+# Publica o site no Cloudflare Pages por "Direct Upload" a cada nova notícia.
+# Assim os builds rodam aqui no GitHub e não gastam o limite de 500 builds/mês do Cloudflare.
+name: Publicar site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:            # várias notícias seguidas viram uma publicação só
+  group: publicar
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          PUBLIC_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # cria o projeto "danuzioneto" na 1ª vez (se já existir, segue em frente)
+          preCommands: npx wrangler pages project create danuzioneto --production-branch=main || true
+          command: pages deploy dist --project-name=danuzioneto --branch=main

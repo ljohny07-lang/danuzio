@@ -1,0 +1,23 @@
+---
+titulo: "Headline no padrão Danuzio"
+chamada: "Frase curta para a faixa DN BREAKING NEWS, com sujeito e verbo"
+chapeu: "CHAPÉU:"
+linhaFina: "Informação que completa a headline."
+data: 2026-12-19T10:00:00-03:00
+editoria: brasil
+pais: "Brasil"
+bandeira: "🇧🇷"
+status: normal
+breaking: true
+destaque: false
+imagem: "https://imagens.seudominio.com/2026/12/foto.webp"
+imagemCredito: "Imagem: Reprodução/Fonte"
+telegram: "https://t.me/profdanuzioneto/12345"
+fontes:
+  - nome: "Fonte oficial"
+    url: "https://exemplo.gov.br"
+---
+
+Primeiro parágrafo respondendo à chamada.
+
+Segundo parágrafo com contexto.

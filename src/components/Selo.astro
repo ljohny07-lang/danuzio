@@ -1,0 +1,5 @@
+---
+import { STATUS } from '../lib/site';
+const { status } = Astro.props;
+---
+{status && status !== 'normal' && <span class={`selo ${status}`}>{STATUS[status]}</span>}

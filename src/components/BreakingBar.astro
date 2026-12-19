@@ -1,0 +1,61 @@
+---
+// Faixa DN BREAKING NEWS: fixa à esquerda, chamadas correndo, pausa, anterior/próximo e "Ver todas".
+import { breaking, link } from '../lib/noticias';
+import { hora, SITE } from '../lib/site';
+const itens = (await breaking()).slice(0, 12);
+const junta = SITE.breakingGrafia === 'junta';
+const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.bandeira, t: n.data.chamada || n.data.titulo, u: link(n.id) }));
+---
+{itens.length > 0 && (
+<div class="bn" id="bn" role="region" aria-label="DN Breaking News" data-pagefind-ignore>
+  <a class="marca" href="/agora/" aria-label="DN Breaking News, ver todas">
+    <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
+  </a>
+  <div class="pista">
+    <div class="esteira" style={`--dur:${Math.max(30, itens.length * 12)}s`}>
+      {[...dados, ...dados].map((i, k) => (
+        <a class="item" href={i.u} tabindex={k >= dados.length ? -1 : undefined} aria-hidden={k >= dados.length ? 'true' : undefined}>
+          <span class="h num">{i.h}</span>{i.b} <span class="t">{i.t}</span>
+        </a>
+      ))}
+    </div>
+    <a class="uma" id="bn-uma" href={dados[0].u}><span class="h num">{dados[0].h}</span> {dados[0].b} {dados[0].t}</a>
+  </div>
+  <div class="ctrl">
+    <button class="vt" id="bn-ant" aria-label="Chamada anterior">‹</button>
+    <button id="bn-pausa" aria-label="Pausar faixa">❚❚</button>
+    <button class="vt" id="bn-prox" aria-label="Próxima chamada">›</button>
+    <a href="/agora/">VER TODAS</a>
+  </div>
+  <script is:inline type="application/json" id="bn-dados" set:html={JSON.stringify(dados)}></script>
+</div>
+)}
+<script is:inline>
+{
+  const bn = document.getElementById('bn');
+  if (bn) {
+    const dados = JSON.parse(document.getElementById('bn-dados').textContent);
+    const uma = document.getElementById('bn-uma');
+    const est = bn.querySelector('.esteira');
+    let i = 0, pausado = false;
+    const mostra = () => { const d = dados[i]; uma.href = d.u; uma.textContent = `${d.h}  ${d.b} ${d.t}`; };
+    const passo = (s) => { i = (i + s + dados.length) % dados.length; mostra();
+      // no computador, anterior/próximo pulam a esteira para o item
+      const alvo = est.children[i]; if (alvo && matchMedia('(min-width:701px)').matches) { est.style.animation = 'none'; est.style.transform = `translateX(-${alvo.offsetLeft - 16}px)`; bn.classList.add('pausado'); pausado = true; pb.textContent = '▶'; } };
+    const pb = document.getElementById('bn-pausa');
+    pb.addEventListener('click', () => {
+      pausado = !pausado; bn.classList.toggle('pausado', pausado);
+      if (!pausado) { est.style.animation = ''; est.style.transform = ''; }
+      pb.textContent = pausado ? '▶' : '❚❚'; pb.setAttribute('aria-label', pausado ? 'Continuar faixa' : 'Pausar faixa');
+    });
+    document.getElementById('bn-ant').addEventListener('click', () => passo(-1));
+    document.getElementById('bn-prox').addEventListener('click', () => passo(1));
+    // celular: uma chamada por vez, com gesto de arrastar
+    let x0 = null;
+    uma.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    uma.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { e.preventDefault(); passo(dx < 0 ? 1 : -1); } x0 = null; });
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (dados.length > 1 && !reduz) setInterval(() => { if (!pausado && matchMedia('(max-width:700px)').matches) passo(1); }, 5000);
+  }
+}
+</script>

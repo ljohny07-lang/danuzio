@@ -1,0 +1,46 @@
+---
+// Lista "Agora" na lateral, opcional: abre e fecha pelo botão fixo, sem atrapalhar a leitura.
+import { breaking, link } from '../lib/noticias';
+import { hora, EDITORIAS, STATUS } from '../lib/site';
+const itens = (await breaking()).slice(0, 15);
+---
+{itens.length > 0 && <>
+  <button class="aba-agora" id="aba-agora" aria-expanded="false" aria-controls="painel-agora"><i></i>Agora</button>
+  <aside class="painel" id="painel-agora" aria-label="Agora" hidden data-pagefind-ignore>
+    <div class="painel-t"><b>Agora</b> <span class="vivo" id="vivo"><i></i>Ao vivo</span><button class="ico" id="fecha-agora" aria-label="Fechar lista">×</button></div>
+    <ol id="agora-ol">
+      {itens.map((n) => (
+        <li><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b>{n.data.bandeira} {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
+      ))}
+    </ol>
+    <a class="ver" href="/agora/">Ver todas →</a>
+  </aside>
+</>}
+<script is:inline>
+{
+  const aba = document.getElementById('aba-agora'), p = document.getElementById('painel-agora');
+  if (aba) {
+    const abre = (s) => { p.hidden = !s; aba.setAttribute('aria-expanded', s); document.body.classList.toggle('com-painel', s); try { localStorage.setItem('painel', s ? '1' : '0'); } catch (e) {} };
+    aba.addEventListener('click', () => abre(p.hidden));
+    document.getElementById('fecha-agora').addEventListener('click', () => abre(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) abre(false); });
+    // atualiza a lista sem recarregar (lê /agora.json a cada 30 s)
+    const ol = document.getElementById('agora-ol'), vivo = document.getElementById('vivo');
+    const vistos = new Set([...ol.querySelectorAll('a')].map((a) => a.getAttribute('href')));
+    setInterval(async () => {
+      try {
+        const r = await fetch('/agora.json', { cache: 'no-store' }); if (!r.ok) throw 0;
+        const d = await r.json(); vivo.classList.remove('off'); vivo.lastChild.textContent = 'Ao vivo';
+        let novas = 0;
+        d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
+          const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+          a.href = i.u; h.className = 'hora num'; h.textContent = i.h; b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
+          s.append(b, sm); a.append(h, s); li.append(a); ol.prepend(li); vistos.add(i.u); novas++;
+        });
+        if (novas && p.hidden) aba.classList.add('nova');
+      } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Sem conexão'; }
+    }, 30000);
+    aba.addEventListener('click', () => aba.classList.remove('nova'));
+  }
+}
+</script>

@@ -1,0 +1,39 @@
+# Portal Danuzio Neto (Astro)
+
+Site estático e grátis: notícias em arquivos Markdown (`src/content/noticias`), faixa **DN BREAKING NEWS**, página **/agora**, matérias, busca (Pagefind), PWA, RSS, sitemap, Open Graph e dados NewsArticle.
+
+## Rodar no computador
+```
+npm install
+npm run dev      # abre em http://localhost:4321
+npm run build    # gera a pasta dist com a busca
+```
+
+## Publicar (passo a passo)
+1. Criar conta no GitHub e um repositório privado `portal-danuzio`. Subir esta pasta.
+2. Criar conta no Cloudflare. Em Workers & Pages, criar um projeto Pages chamado `danuzioneto` do tipo "Direct Upload".
+3. No Cloudflare, criar um API Token com permissão "Cloudflare Pages: Edit" e copiar o Account ID.
+4. No GitHub, em Settings › Secrets and variables › Actions:
+   - Secrets: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+   - Variables (opcionais): `SITE_URL`, `CF_ANALYTICS_TOKEN` (Web Analytics), `ONESIGNAL_APP_ID`.
+5. Cada commit em `main` publica o site em 1 a 2 minutos (`.github/workflows/deploy.yml`).
+6. Edição pelo celular: entrar em app.pagescms.org com o GitHub e abrir o repositório (`.pages.yml` já configurado).
+7. Notificações: criar app Web no OneSignal (grátis até 10 mil inscritos) e pôr o App ID na variável `ONESIGNAL_APP_ID`. Baixar o `OneSignalSDKWorker.js` que o OneSignal fornece e pôr em `public/`.
+
+## Cotações
+A faixa "Mercado" lê `/api/cotacoes` (`functions/api/cotacoes.js`, roda grátis no Cloudflare Pages).
+Os dados vêm do Yahoo Finance (grátis, sem chave, não oficial) com cache de 5 minutos; dólar e bitcoin têm reserva na AwesomeAPI.
+Se o Yahoo bloquear, troque por Twelve Data ou brapi.dev (grátis com chave). Ativos e símbolos em `src/lib/cotacoes.ts`.
+Para ver valores de exemplo sem internet: `PUBLIC_COTACOES_EXEMPLO=1 npm run build`.
+
+## Nova notícia
+Copiar `modelo-noticia.md` para `src/content/noticias/<slug>.md`. O link fica `/noticia/<slug>/`.
+`breaking: true` põe a notícia na faixa e no /agora. `destaque: true` vira manchete da capa.
+
+## Antes de lançar
+- Apagar as notícias com `exemplo: true`.
+- Trocar o ícone provisório "D" (`public/icone.svg` e `icone-*.png`) pelo ícone oficial. O logo do topo já é o oficial (`public/logo-danuzio-branco.png`).
+- Fotos de exemplo em `public/imagens/exemplo` são da Wikimedia Commons; apagar junto com as notícias de exemplo.
+- Revisar `src/pages/metodologia.astro` e os links em `src/lib/site.ts`.
+
+Fluxo Telegram → site → link no post: `docs/fluxo-telegram.md`.

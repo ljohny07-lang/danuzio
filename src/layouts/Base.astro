@@ -1,0 +1,114 @@
+---
+import '../styles/global.css';
+import BreakingBar from '../components/BreakingBar.astro';
+import PainelAgora from '../components/PainelAgora.astro';
+import { SITE, EDITORIAS, MENU } from '../lib/site';
+const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '' } = Astro.props;
+const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.slogan}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const og = imagem || new URL('/og-padrao.png', Astro.site).href;
+const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
+const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tituloPagina}</title>
+  <meta name="description" content={descricao} />
+  <link rel="canonical" href={canonica} />
+  <meta property="og:site_name" content={SITE.nome} />
+  <meta property="og:type" content={tipo} />
+  <meta property="og:title" content={titulo || SITE.nome} />
+  <meta property="og:description" content={descricao} />
+  <meta property="og:url" content={canonica} />
+  <meta property="og:image" content={og} />
+  <meta property="og:locale" content="pt_BR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@danuzioneto" />
+  <link rel="alternate" type="application/rss+xml" title={SITE.nome} href="/rss.xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icone-192.png" />
+  <meta name="theme-color" content="#152C41" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <script is:inline>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+  <slot name="head" />
+  {oneSignal && <script is:inline src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>}
+  {oneSignal && <script is:inline define:vars={{ oneSignal }}>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async o=>{await o.init({appId:oneSignal})});</script>}
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <div class="linha1">
+        <a class="logo" href="/" aria-label={`${SITE.nome}, ir para a capa`}>
+          <img src="/logo-danuzio-branco.png" alt="Danuzio" width="150" height="40" /><small>{SITE.slogan}</small>
+        </a>
+        <div class="acoes">
+          <a class="ico" href="/busca/" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+          <button class="ico" id="tema" aria-label="Trocar modo claro ou escuro"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+          <a class="ico" href={SITE.redes.x} aria-label="X do Danuzio Neto"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+          <a class="btn-tg" href={SITE.redes.telegram}>Telegram</a>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Editorias">
+        <a href="/" aria-current={ativo === 'inicio' ? 'page' : undefined}>Início</a>
+        <a href="/agora/" class="agora" aria-current={ativo === 'agora' ? 'page' : undefined}>Agora</a>
+        {MENU.map((e) => <a href={`/${e}/`} aria-current={ativo === e ? 'page' : undefined}>{EDITORIAS[e]}</a>)}
+      </nav>
+    </div>
+  </header>
+  <BreakingBar />
+  <main><slot /></main>
+  <PainelAgora />
+  <footer class="rodape">
+    <div class="wrap">
+      <div class="g">
+        <div>
+          <a class="logo" href="/"><img src="/logo-danuzio-branco.png" alt="Danuzio" width="150" height="40" /></a>
+          <p style="font-size:15px;margin:12px 0 0">{SITE.descricao}</p>
+        </div>
+        <div><h4>Navegação</h4><ul>
+          <li><a href="/agora/">Agora</a></li>
+          {['brasil','mundo','geopolitica','osint','analises'].map((e) => <li><a href={`/${e}/`}>{EDITORIAS[e]}</a></li>)}
+        </ul></div>
+        <div><h4>Redes</h4><ul>
+          <li><a href={SITE.redes.telegram}>Telegram</a></li><li><a href={SITE.redes.instagram}>Instagram</a></li>
+          <li><a href={SITE.redes.x}>X</a></li><li><a href={SITE.redes.threads}>Threads</a></li><li><a href={SITE.redes.facebook}>Facebook</a></li>
+        </ul></div>
+        <div><h4>O portal</h4><ul>
+          <li><a href="/metodologia/">Metodologia e correções</a></li>
+          <li><a href="/rss.xml">RSS</a></li><li><a href="/busca/">Busca</a></li>
+        </ul></div>
+      </div>
+      <p class="copy">© {new Date().getFullYear()} {SITE.nome}. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+  <div class="ios" id="ios" role="dialog" aria-label="Receber notificações no iPhone">
+    Para receber alertas no iPhone, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.
+    <button id="ios-x" aria-label="Fechar aviso">×</button>
+  </div>
+  <script is:inline>
+  {
+    const r = document.documentElement;
+    document.getElementById('tema').addEventListener('click', () => {
+      const novo = r.dataset.tema === 'claro' ? 'escuro' : 'claro';
+      r.dataset.tema = novo; try { localStorage.setItem('tema', novo); } catch (e) {}
+    });
+    // aviso discreto para iPhone fora do app instalado (exigência do iOS para notificações)
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    let fechado = false; try { fechado = localStorage.getItem('ios-aviso') === '1'; } catch (e) {}
+    const box = document.getElementById('ios');
+    if (ios && !instalado && !fechado) box.style.display = 'block';
+    document.getElementById('ios-x').addEventListener('click', () => { box.style.display = 'none'; try { localStorage.setItem('ios-aviso', '1'); } catch (e) {} });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  </script>
+  {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
+</body>
+</html>

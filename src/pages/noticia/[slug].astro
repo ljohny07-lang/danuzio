@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Selo from '../../components/Selo.astro';
+import Card from '../../components/Card.astro';
+import Anuncio from '../../components/Anuncio.astro';
+import { todas, link } from '../../lib/noticias';
+import { SITE, EDITORIAS, dataHora, hora, edsDe } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const lista = await todas();
+  return lista.map((n) => ({ params: { slug: n.id }, props: { n, lista } }));
+}
+const { n, lista } = Astro.props;
+const d = n.data;
+const { Content } = await render(n);
+const url = new URL(link(n.id), Astro.site).href;
+const relacionadas = lista.filter((x: any) => x.id !== n.id && edsDe(x.data).some((e) => edsDe(d).includes(e))).sort((a: any, b: any) => edsDe(b.data).filter((e) => edsDe(d).includes(e)).length - edsDe(a.data).filter((e) => edsDe(d).includes(e)).length).slice(0, 3);
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'NewsArticle',
+  headline: d.titulo, description: d.linhaFina, datePublished: d.data.toISOString(),
+  dateModified: (d.atualizado || d.data).toISOString(), mainEntityOfPage: url,
+  image: d.imagem ? [d.imagem] : undefined, articleSection: edsDe(d).map((e) => EDITORIAS[e]),
+  author: [{ '@type': 'Person', name: d.autor }],
+  publisher: { '@type': 'Organization', name: SITE.nome, logo: { '@type': 'ImageObject', url: new URL('/icone-512.png', Astro.site).href } },
+};
+const txt = encodeURIComponent(`${d.titulo} ${url}`);
+---
+<Base titulo={d.titulo} descricao={d.linhaFina || d.titulo} imagem={d.imagem} tipo="article">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
+  <meta slot="head" property="article:published_time" content={d.data.toISOString()} />
+  <article class="materia wrap" data-pagefind-body>
+    {d.exemplo && <p class="aviso-ex" data-pagefind-ignore>Notícia de exemplo, só para ver o layout.</p>}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      {edsDe(d).map((e, i) => <a class={i ? 'chapeu ed-extra' : 'chapeu'} href={`/${e}/`} data-pagefind-filter="editoria">{EDITORIAS[e]}</a>)}
+      <span class="hora">{d.bandeira} {d.pais}</span><Selo status={d.status} />
+    </div>
+    <h1>{d.titulo}</h1>
+    {d.linhaFina && <p class="fina">{d.linhaFina}</p>}
+    <p class="meta num">Por {d.autor} · {dataHora(d.data)} (Brasília){d.atualizado && ` · Atualizado ${dataHora(d.atualizado)}`}</p>
+    {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}
+    {d.video && <figure><video src={d.video} controls preload="metadata" style="width:100%;border-radius:12px"></video><figcaption>{d.imagemCredito}</figcaption></figure>}
+    <div class="corpo"><Content /></div>
+    {d.atualizacoes.length > 0 && (
+      <div class="caixa"><h2>Atualizações</h2><ol>{d.atualizacoes.map((a: any, i: number) => <li id={`atualizacao-${i + 1}`}><b class="num">{hora(a.hora)}</b> {a.texto}</li>)}</ol></div>
+    )}
+    {d.fontes.length > 0 && (
+      <div class="caixa"><h2>Fontes</h2><ul>{d.fontes.map((f: any) => <li>{f.url ? <a href={f.url} rel="nofollow noopener">{f.nome}</a> : f.nome}</li>)}</ul></div>
+    )}
+    <div class="compartilhar" data-pagefind-ignore>
+      <a href={`https://wa.me/?text=${txt}`}>WhatsApp</a>
+      <a href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(d.titulo)}`}>Telegram</a>
+      <a href={`https://x.com/intent/post?text=${txt}`}>X</a>
+      <button id="copiar" data-url={url}>Copiar link</button>
+    </div>
+    <p data-pagefind-ignore><a class="ver" href="/agora/">← Voltar ao Agora</a> &nbsp; <a class="ver" href={d.telegram || SITE.redes.telegram}>Acompanhar no Telegram</a></p>
+  </article>
+  <div class="wrap">
+    <Anuncio />
+    {relacionadas.length > 0 && <section><h2 class="tit">Leia também</h2><div class="tres">{relacionadas.map((r: any) => <Card n={r} />)}</div></section>}
+  </div>
+  <script is:inline>
+  { const b = document.getElementById('copiar'); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = 'Link copiado'; } catch (e) { b.textContent = b.dataset.url; } }); }
+  if (document.querySelector('.twitter-tweet')) { const t = document.createElement('script'); t.src = 'https://platform.twitter.com/widgets.js'; t.async = true; document.body.appendChild(t); }
+  </script>
+</Base>

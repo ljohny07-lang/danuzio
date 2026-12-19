@@ -1,0 +1,8 @@
+---
+// Foto da notícia. Sem foto, mostra um bloco tipográfico (nunca imagem genérica).
+const { n, grande = false } = Astro.props;
+const d = n.data;
+---
+{d.imagem
+  ? <div class="foto"><img src={d.imagem} alt={d.titulo} loading={grande ? 'eager' : 'lazy'} decoding="async" />{grande && d.imagemCredito && <span class="cred">{d.imagemCredito}</span>}</div>
+  : <div class="foto tipo" aria-hidden="true"><span>{d.chapeu}</span></div>}

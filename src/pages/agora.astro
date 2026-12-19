@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { breaking, link } from '../lib/noticias';
+import { hora, diaLongo, chaveDia, EDITORIAS, STATUS, edsDe } from '../lib/site';
+const lista = await breaking();
+const dias = new Map<string, any[]>();
+for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias.set(k, []); dias.get(k)!.push(n); }
+const paises = [...new Set(lista.map((n) => n.data.pais))].sort();
+const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
+---
+<Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
+  <div class="wrap" style="max-width:860px;padding-top:24px">
+    <h1 class="tit" style="margin-bottom:8px">Agora <span class="vivo" id="vivo"><i></i>Ao vivo</span></h1>
+    <p class="hora" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria.</p>
+    <div class="filtros">
+      <label class="sr" for="f-pais">País</label>
+      <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
+      <label class="sr" for="f-ed">Editoria</label>
+      <select id="f-ed"><option value="">Todas as editorias</option>{eds.map((e) => <option value={e}>{EDITORIAS[e]}</option>)}</select>
+      <label class="sr" for="f-st">Status</label>
+      <select id="f-st"><option value="">Todos os status</option>{['urgente','desenvolvimento','confirmado'].map((s) => <option value={s}>{STATUS[s]}</option>)}</select>
+    </div>
+    <button class="novas" id="novas">Novas notícias, toque para ver</button>
+    <div class="feed" id="feed">
+      {[...dias].map(([k, itens]) => (
+        <div class="dia" data-dia={k}>
+          <h2 class="dia-t">{diaLongo(itens[0].data.data)}</h2>
+          <ol>
+            {itens.map((n) => (
+              <li data-pais={n.data.pais} data-ed={edsDe(n.data).join(' ')} data-st={n.data.status}>
+                <a href={link(n.id)}>
+                  <span class="hora num">{hora(n.data.data)}</span><span aria-label={n.data.pais}>{n.data.bandeira}</span>
+                  <span><b>{n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]} · {n.data.pais}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </div>
+  <script is:inline>
+  {
+    const f = { pais: document.getElementById('f-pais'), ed: document.getElementById('f-ed'), st: document.getElementById('f-st') };
+    const aplica = () => {
+      document.querySelectorAll('#feed li').forEach((li) => {
+        const ok = (!f.pais.value || li.dataset.pais === f.pais.value) && (!f.ed.value || li.dataset.ed.split(' ').includes(f.ed.value)) && (!f.st.value || li.dataset.st === f.st.value);
+        li.hidden = !ok;
+      });
+      document.querySelectorAll('#feed .dia').forEach((d) => { d.hidden = !d.querySelector('li:not([hidden])'); });
+    };
+    Object.values(f).forEach((s) => s.addEventListener('change', aplica));
+    // novas notícias: no topo entram sozinhas; lendo mais abaixo, aparece o botão
+    const vivo = document.getElementById('vivo'), novas = document.getElementById('novas');
+    const vistos = new Set([...document.querySelectorAll('#feed a')].map((a) => a.getAttribute('href')));
+    let pendentes = 0;
+    const checa = async () => {
+      try {
+        const r = await fetch('/agora.json', { cache: 'no-store' }); if (!r.ok) throw 0;
+        const d = await r.json(); vivo.classList.remove('off'); vivo.lastChild.textContent = 'Ao vivo';
+        const n = d.itens.filter((i) => !vistos.has(i.u)).length;
+        if (!n) return;
+        if (scrollY < 200) location.reload(); else { pendentes = n; novas.textContent = `${n} ${n > 1 ? 'novas notícias' : 'nova notícia'}, toque para ver`; novas.style.display = 'block'; }
+      } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Última sincronização: ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    };
+    novas.addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
+    setInterval(checa, 30000);
+  }
+  </script>
+</Base>

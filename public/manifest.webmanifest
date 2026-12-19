@@ -1,0 +1,14 @@
+{
+  "name": "Danuzio Neto",
+  "short_name": "Danuzio",
+  "description": "OSINT, Geopolítica e Atualidades",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1d2f42",
+  "theme_color": "#152C41",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

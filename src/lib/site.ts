@@ -1,0 +1,36 @@
+// Dados gerais do portal. Ajuste aqui nome, links e editorias.
+export const SITE = {
+  nome: 'Danuzio Neto',
+  slogan: 'OSINT, Geopolítica e Atualidades',
+  descricao: 'Portal de notícias do Danuzio Neto: Brasil, mundo, geopolítica e OSINT, com atualização em tempo real.',
+  breakingGrafia: 'separada' as 'separada' | 'junta',  // "DN BREAKING NEWS" ou "DNBREAKINGNEWS"
+  anuncios: true,                                       // mostra os espaços reservados para patrocinadores
+  redes: {
+    telegram: 'https://t.me/profdanuzioneto',
+    x: 'https://x.com/danuzioneto',
+    instagram: 'https://www.instagram.com/danuzioneto/',
+    threads: 'https://www.threads.com/@danuzioneto',
+    facebook: 'https://www.facebook.com/danuzioneto',
+  },
+};
+
+export const EDITORIAS: Record<string, string> = {
+  brasil: 'Brasil', mundo: 'Mundo', geopolitica: 'Geopolítica', osint: 'OSINT',
+  politica: 'Política', economia: 'Economia', defesa: 'Defesa', tecnologia: 'Tecnologia',
+  atualidades: 'Atualidades', videos: 'Vídeos', analises: 'Análises',
+  saude: 'Saúde', justica: 'Justiça', desastres: 'Desastres', seguranca: 'Segurança',
+};
+export const MENU = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','justica','saude','videos'];
+// todas as editorias de uma matéria (a principal primeiro)
+export const edsDe = (d: any): string[] => [...new Set([d.editoria, ...(d.editorias || [])])];
+
+export const STATUS: Record<string, string> = {
+  urgente: 'Urgente', desenvolvimento: 'Em desenvolvimento', confirmado: 'Confirmado', normal: '',
+};
+
+const TZ = 'America/Sao_Paulo';
+export const hora = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(d);
+export const dia = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short' }).format(d).replace('.', '');
+export const diaLongo = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, dateStyle: 'long' }).format(d);
+export const dataHora = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(d);
+export const chaveDia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);

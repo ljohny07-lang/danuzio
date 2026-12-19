@@ -1,0 +1,34 @@
+# Pages CMS (app.pagescms.org): editar notícias pelo celular, sem mexer em código
+media:
+  input: public/imagens
+  output: /imagens
+content:
+  - name: noticias
+    label: Notícias
+    type: collection
+    path: src/content/noticias
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [titulo, data, editoria, status]
+    fields:
+      - { name: titulo, label: Headline, type: string, required: true }
+      - { name: chamada, label: Chamada da faixa DN BREAKING NEWS, type: string }
+      - { name: chapeu, label: Chapéu, type: string }
+      - { name: linhaFina, label: Linha fina, type: text }
+      - { name: data, label: Data e hora, type: date, options: { time: true } }
+      - name: editoria
+        label: Editoria
+        type: select
+        options: { values: [brasil, mundo, geopolitica, osint, politica, economia, defesa, tecnologia, atualidades, videos, analises] }
+      - { name: pais, label: País, type: string, default: Brasil }
+      - { name: bandeira, label: Bandeira (emoji), type: string, default: "🇧🇷" }
+      - name: status
+        label: Status
+        type: select
+        options: { values: [normal, urgente, desenvolvimento, confirmado] }
+      - { name: breaking, label: Entra na faixa e no Agora, type: boolean }
+      - { name: destaque, label: Manchete da capa, type: boolean }
+      - { name: imagem, label: Foto (link do R2), type: string }
+      - { name: imagemCredito, label: Crédito da imagem, type: string }
+      - { name: telegram, label: Link do post no Telegram, type: string }
+      - { name: body, label: Texto, type: rich-text }
