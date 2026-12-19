@@ -282,3 +282,6 @@ section{padding:28px 0}
 @media (max-width:700px){.cotp-graf{height:380px}}
 .cotp-outros{display:flex;flex-wrap:wrap;gap:8px}
 .cotp-outros a{background:var(--card);border:1px solid var(--linha);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.cotp-per{display:flex;gap:6px;margin:0 0 8px}
+.cotp-per button{border:1px solid var(--linha);background:var(--card);color:var(--texto);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.cotp-per button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
