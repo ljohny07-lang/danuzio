@@ -21,3 +21,9 @@ fontes:
 Primeiro parágrafo respondendo à chamada.
 
 Segundo parágrafo com contexto.
+
+## Citação em destaque (fala, trecho de decisão ou declaração)
+
+> "Trecho da fala ou da decisão."
+>
+> Nome, cargo, onde disse
