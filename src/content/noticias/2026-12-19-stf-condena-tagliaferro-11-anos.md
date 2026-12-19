@@ -30,9 +30,9 @@ O relator, Alexandre de Moraes, votou pela condenação nos 4 crimes. Flávio Di
 
 Cármen Lúcia também votou pela condenação, mas tirou o crime de violação de sigilo, por entender que ele já está dentro do crime de obstrução, que é mais grave. Ela ficou vencida nesse ponto.
 
-Para Moraes, os vazamentos não foram acidentais. No voto, ele disse que Tagliaferro usou as mensagens para dar a narrativas contra o STF e o TSE uma:
+Para Moraes, os vazamentos não foram acidentais e serviram de arma contra o STF e o TSE. Segundo o voto, as mensagens deram:
 
-> "(...) aparência de legitimidade a narrativas fraudulentas (...)"
+> “(…) aparência de legitimidade a narrativas fraudulentas (…)”
 >
 > Alexandre de Moraes, relator, no voto
 
@@ -44,7 +44,7 @@ Tagliaferro chefiou a Assessoria Especial de Enfrentamento à Desinformação do
 
 Em agosto de 2024, mensagens reveladas pela Folha de S.Paulo mostraram pedidos informais dos gabinetes de Moraes no STF e no TSE para produzir relatórios contra alvos nas redes sociais e na imprensa. Em uma troca de dezembro de 2022, depois de Tagliaferro dizer que não tinha achado irregularidade em uma publicação, o juiz auxiliar Airton Vieira respondeu:
 
-> "Use a sua criatividade… rsrsrs"
+> “Use a sua criatividade… rsrsrs”
 >
 > Airton Vieira, juiz auxiliar de Moraes, em mensagem de dezembro de 2022
 

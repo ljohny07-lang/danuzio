@@ -22,7 +22,7 @@ Neel Nanda, um dos principais pesquisadores de segurança de inteligência artif
 
 Nanda disse acreditar que a indústria avança rápido demais e corre o risco de perder a capacidade de monitorar como os modelos de IA funcionam por dentro.
 
-> "O que a indústria deveria temer mais é causar algum Chernobyl da IA. Algum tipo de incidente grande e dramático que vire ainda mais a opinião pública e os reguladores contra ela."
+> “O que a indústria deveria temer mais é causar algum Chernobyl da IA. Algum tipo de incidente grande e dramático que vire ainda mais a opinião pública e os reguladores contra ela.”
 >
 > Neel Nanda, pesquisador de segurança de IA que deixou o Google DeepMind
 

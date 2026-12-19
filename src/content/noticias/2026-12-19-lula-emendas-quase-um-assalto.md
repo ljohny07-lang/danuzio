@@ -21,7 +21,7 @@ tags: ["Lula", "emendas", "Orçamento 2027", "Congresso", "Judiciário"]
 ---
 O presidente Lula (PT) chamou de "quase um assalto" os R$ 68,7 bilhões em emendas parlamentares do Orçamento de 2027, aprovado pelo Congresso na quinta-feira (17). A fala foi na noite de sexta-feira (18), na sede do Sindicato dos Metalúrgicos do ABC, em São Bernardo do Campo (SP), no ato de filiação de Guilherme Boulos e Erika Hilton ao PT.
 
-> "Enquanto a gente está levando o povo ao sacrifício, cortando algumas coisas para sobrar dinheiro para investir, eles aumentam para R$ 68 bilhões de emendas. É quase que um assalto. E a gente não pode aceitar isso. Essa pode ser a primeira briga nossa no novo mandato"
+> “Enquanto a gente está levando o povo ao sacrifício, cortando algumas coisas para sobrar dinheiro para investir, eles aumentam para R$ 68 bilhões de emendas. É quase que um assalto. E a gente não pode aceitar isso. Essa pode ser a primeira briga nossa no novo mandato”
 >
 > Luiz Inácio Lula da Silva, presidente da República
 

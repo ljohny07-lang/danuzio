@@ -22,7 +22,7 @@ O Brasil assinou com a fabricante sueca Saab a compra de mais 16 caças Gripen E
 
 O contrato amplia o acordo assinado em 2014 para a compra de 36 caças. Com o novo pedido, a Força Aérea Brasileira passa a ter 52 aeronaves encomendadas: 44 de um assento (F-39E) e 8 de dois assentos (F-39F). As entregas estão previstas até 2036.
 
-> "A Suécia recebe com satisfação a aquisição pelo Brasil de mais 16 caças Gripen E. O Gripen é uma das aeronaves de combate mais avançadas do mundo"
+> “A Suécia recebe com satisfação a aquisição pelo Brasil de mais 16 caças Gripen E. O Gripen é uma das aeronaves de combate mais avançadas do mundo”
 >
 > Pål Jonson, ministro da Defesa da Suécia, no X
 

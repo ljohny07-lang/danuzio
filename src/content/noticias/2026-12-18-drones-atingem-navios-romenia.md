@@ -25,7 +25,7 @@ O primeiro foi o Oris Sofi, de bandeira do Panamá, atingido a cerca de 13 km de
 
 Depois, o GMA Sultan, de bandeira do Togo, foi atingido a 4,3 km da costa romena, e o Queen B II, do Chipre, a 8,7 km, a caminho de um porto da Romênia.
 
-> "Esta é mais uma escalada irresponsável. A Rússia continua sua guerra de agressão contra a Ucrânia, e suas ações desestabilizadoras têm consequências diretas para a segurança da Romênia"
+> “Esta é mais uma escalada irresponsável. A Rússia continua sua guerra de agressão contra a Ucrânia, e suas ações desestabilizadoras têm consequências diretas para a segurança da Romênia”
 >
 > Ministério das Relações Exteriores da Romênia
 

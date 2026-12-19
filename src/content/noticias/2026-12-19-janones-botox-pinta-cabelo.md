@@ -20,7 +20,7 @@ tags: ["André Janones", "Câmara"]
 
 O deputado federal André Janones (Rede-MG) contou que faz botox e estimulador de colágeno, colocou porcelana nos dentes e pinta o cabelo e a barba. A declaração foi dada ao videocast "Conversa vai, conversa vem", do jornal O Globo, que foi ao ar nesta sexta-feira (18).
 
-> "Hoje, gasto comigo, faço botox, estimulador de colágeno, botei porcelana nos dentes. E preciso confessar... pinto cabelo e barba (risos). Eu sou grisalho"
+> “Hoje, gasto comigo, faço botox, estimulador de colágeno, botei porcelana nos dentes. E preciso confessar... pinto cabelo e barba (risos). Eu sou grisalho”
 >
 > André Janones, deputado federal
 

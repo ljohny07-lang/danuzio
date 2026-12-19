@@ -23,7 +23,7 @@ O presidente dos EUA, Donald Trump, disse na sexta-feira (18) que "algo muito dr
 
 A declaração foi dada em Mar-a-Lago, na Flórida, durante encontro com o presidente sul-coreano, Lee Jae Myung, com o secretário de Estado Marco Rubio ao lado. Um repórter perguntou se haveria uma operação para derrubar o regime cubano antes de 1º de janeiro, quando a ditadura completa 68 anos.
 
-> "Não quero ficar falando em derrubar um regime ou qualquer outra pessoa agora, mas há alguns que vão cair. Eles não vão ter escolha a não ser cair. Mas vocês vão ver resultados, em vez de conversa"
+> “Não quero ficar falando em derrubar um regime ou qualquer outra pessoa agora, mas há alguns que vão cair. Eles não vão ter escolha a não ser cair. Mas vocês vão ver resultados, em vez de conversa”
 >
 > Donald Trump, presidente dos EUA
 
