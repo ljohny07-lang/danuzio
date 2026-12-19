@@ -11,7 +11,6 @@ pais: "Cuba"
 bandeira: "🇨🇺"
 status: confirmado
 breaking: true
-destaque: true
 imagem: "/imagens/boeing-capa.webp"
 imagemCredito: "Imagem: Reprodução (fuzileiros) e Reprodução/Flightradar24 (mapa do voo)"
 telegram: "https://t.me/profdanuzioneto"
