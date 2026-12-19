@@ -10,8 +10,8 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
 breaking: true
-imagem: "/imagens/lula-g20-miami-vieira.svg"
-imagemCredito: "Imagem: Agência Brasil/Presidência da República"
+imagem: "/imagens/lula-mauro-vieira-serios.svg"
+imagemCredito: "Imagem: Marcelo Camargo/Agência Brasil"
 fontes:
   - nome: "Reuters: Lula deve nomear Audo Faleiro como ministro das Relações Exteriores, dizem fontes"
   - nome: "Itamaraty: Brasil não reconhece declaração final do G20 de Miami"
@@ -29,4 +29,4 @@ Faleiro é o número dois da Assessoria Especial da Presidência, comandada por 
 
 O Palácio do Planalto ainda não fez o anúncio oficial da troca. Esta matéria será atualizada quando houver confirmação oficial.
 
-Imagem: Agência Brasil/Presidência da República
+Imagem: Marcelo Camargo/Agência Brasil
