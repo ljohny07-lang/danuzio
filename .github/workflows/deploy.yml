@@ -21,6 +21,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
           PUBLIC_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

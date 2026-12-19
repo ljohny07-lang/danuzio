@@ -16,19 +16,26 @@ const d = n.data;
 const { Content } = await render(n);
 const url = new URL(link(n.id), Astro.site).href;
 const relacionadas = lista.filter((x: any) => x.id !== n.id && edsDe(x.data).some((e) => edsDe(d).includes(e))).sort((a: any, b: any) => edsDe(b.data).filter((e) => edsDe(d).includes(e)).length - edsDe(a.data).filter((e) => edsDe(d).includes(e)).length).slice(0, 3);
+const abs = (u?: string) => (u ? new URL(u, Astro.site).href : undefined);
+const redacao = /^reda/i.test(d.autor);
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'NewsArticle',
-  headline: d.titulo, description: d.linhaFina, datePublished: d.data.toISOString(),
-  dateModified: (d.atualizado || d.data).toISOString(), mainEntityOfPage: url,
-  image: d.imagem ? [d.imagem] : undefined, articleSection: edsDe(d).map((e) => EDITORIAS[e]),
-  author: [{ '@type': 'Person', name: d.autor }],
-  publisher: { '@type': 'Organization', name: SITE.nome, logo: { '@type': 'ImageObject', url: new URL('/icone-512.png', Astro.site).href } },
+  headline: d.titulo, description: d.linhaFina || d.titulo, inLanguage: 'pt-BR',
+  datePublished: d.data.toISOString(), dateModified: (d.atualizado || d.data).toISOString(),
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url }, url,
+  image: [abs(d.imagem) || abs('/og-padrao.png')],
+  articleSection: edsDe(d).map((e) => EDITORIAS[e]), keywords: d.tags?.length ? d.tags.join(', ') : undefined,
+  isAccessibleForFree: true,
+  author: [redacao ? { '@type': 'Organization', name: d.autor, url: abs('/') } : { '@type': 'Person', name: d.autor }],
+  publisher: { '@type': 'NewsMediaOrganization', name: SITE.nome, url: abs('/'), logo: { '@type': 'ImageObject', url: abs('/icone-512.png'), width: 512, height: 512 }, sameAs: Object.values(SITE.redes) },
 };
 const txt = encodeURIComponent(`${d.titulo} ${url}`);
 ---
 <Base titulo={d.titulo} descricao={d.linhaFina || d.titulo} imagem={d.imagem} tipo="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <meta slot="head" property="article:published_time" content={d.data.toISOString()} />
+  <meta slot="head" property="article:modified_time" content={(d.atualizado || d.data).toISOString()} />
+  {edsDe(d).map((e) => <meta slot="head" property="article:section" content={EDITORIAS[e]} />)}
   <article class="materia wrap" data-pagefind-body>
     {d.exemplo && <p class="aviso-ex" data-pagefind-ignore>Notícia de exemplo, só para ver o layout.</p>}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

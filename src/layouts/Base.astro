@@ -8,7 +8,8 @@ import { SITE, EDITORIAS, MENU } from '../lib/site';
 const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '' } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.slogan}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
-const og = imagem || new URL('/og-padrao.png', Astro.site).href;
+const og = new URL(imagem || '/og-padrao.png', Astro.site).href;  // o Google e as redes pedem endereço completo
+const googleVerif = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
 ---
@@ -19,6 +20,8 @@ const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{tituloPagina}</title>
   <meta name="description" content={descricao} />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  {googleVerif && <meta name="google-site-verification" content={googleVerif} />}
   <link rel="canonical" href={canonica} />
   <meta property="og:site_name" content={SITE.nome} />
   <meta property="og:type" content={tipo} />
@@ -29,6 +32,7 @@ const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@danuzioneto" />
+  <meta name="twitter:image" content={og} />
   <link rel="alternate" type="application/rss+xml" title={SITE.nome} href="/rss.xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
