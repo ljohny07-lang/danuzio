@@ -54,8 +54,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu a.agora{background:var(--breaking)}
 
 /* DN BREAKING NEWS */
-.bn{display:flex;align-items:stretch;background:var(--breaking);color:#fff;font-size:15px;position:relative}
-.bn .marca{flex:none;display:flex;align-items:center;gap:0;padding:0 16px;background:#b8121a;font-size:21px;letter-spacing:.3px;white-space:nowrap}
+.bn{display:flex;align-items:stretch;background:#A31319;color:#fff;font-size:15px;position:relative}
+.bn .marca{flex:none;display:flex;align-items:center;gap:0;padding:0 16px;background:#7A0D12;font-size:21px;letter-spacing:.3px;white-space:nowrap}
 .bn .marca .dn{font-family:"DM Serif Display",Georgia,serif;font-size:24px;margin-right:2px}
 .bn .marca .bk{font-weight:400}
 .bn .marca .nw{font-weight:800}
