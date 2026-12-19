@@ -27,4 +27,4 @@ A decisão passa por cima de bloqueios que democratas do Senado tinham colocado 
 
 O Departamento de Estado não comentou. Trump deve receber nesta semana, na Flórida, o novo primeiro-ministro de Israel, Gadi Eisenkot.
 
-Imagem: Reprodução/Casa Branca (Daniel Torok, domínio público)
+Imagem: Reprodução/Casa Branca (domínio público)

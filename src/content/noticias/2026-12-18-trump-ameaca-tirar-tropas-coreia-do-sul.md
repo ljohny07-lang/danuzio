@@ -35,4 +35,4 @@ Lee disse que o país vai elevar os gastos militares a 3,5% do PIB e afirmou: "N
 
 No mesmo encontro, Trump disse que deve se reunir com Kim Jong Un "em algum momento do ano que vem". Seria o primeiro encontro dos dois desde junho de 2019. Uma retirada em grande escala das tropas esbarra em limites que o Congresso americano colocou na lei de defesa.
 
-Imagem: Reprodução/Casa Branca (Daniel Torok, domínio público)
+Imagem: Reprodução/Casa Branca (domínio público)
