@@ -1,8 +1,15 @@
 ---
 // Foto da notícia. Sem foto, mostra um bloco tipográfico (nunca imagem genérica).
+// Nas listas e cards usa a versão leve de 640 px (gerada por scripts/miniaturas.mjs) quando ela existe.
+import { existsSync } from 'node:fs';
 const { n, grande = false } = Astro.props;
 const d = n.data;
+let src = d.imagem;
+if (!grande && d.imagem && d.imagem.startsWith('/imagens/')) {
+  const m = d.imagem.replace(/\.(webp|jpe?g|png|avif)$/i, '-mini.webp');
+  if (m !== d.imagem && existsSync(`public${m}`)) src = m;
+}
 ---
 {d.imagem
-  ? <div class="foto"><img src={d.imagem} alt={d.titulo} loading={grande ? 'eager' : 'lazy'} decoding="async" />{grande && d.imagemCredito && <span class="cred">{d.imagemCredito}</span>}</div>
+  ? <div class="foto"><img src={src} alt={d.titulo} width="640" height="400" loading={grande ? 'eager' : 'lazy'} fetchpriority={grande ? 'high' : undefined} decoding="async" />{grande && d.imagemCredito && <span class="cred">{d.imagemCredito}</span>}</div>
   : <div class="foto tipo" aria-hidden="true"><span>{d.chapeu}</span></div>}

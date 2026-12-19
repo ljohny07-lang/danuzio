@@ -6,5 +6,6 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://danuzio.pages.dev',
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'always' },
+  prefetch: { prefetchAll: true, defaultStrategy: 'tap' },
   integrations: [sitemap()],
 });
