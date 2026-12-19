@@ -47,3 +47,7 @@ No corpo da matéria, ponha em **negrito** (entre dois asteriscos de cada lado) 
 - Mapa do site: `/sitemap-index.xml`. Mapa de notícias (Google Notícias, últimos 2 dias): `/news-sitemap.xml`. Os dois estão no `robots.txt`.
 - Cada matéria tem a marcação NewsArticle (título, datas, foto, autor e editora) e as tags de prévia (Open Graph).
 - Verificação do Search Console: no Search Console, escolha "Prefixo do URL", método "Tag HTML" e copie só o código do `content`. Salve em GitHub > Settings > Secrets and variables > Actions > Variables com o nome `GOOGLE_SITE_VERIFICATION` e publique de novo. Depois envie os dois mapas em "Sitemaps".
+
+## Modo editor e manchete
+- Abrir https://danuzio.pages.dev/admin liga o modo editor naquele navegador e abre o painel. No site aparecem "✎ Editar" nas chamadas e, em cada matéria, "Editar matéria" e "Pôr na capa". Leitores não veem. /admin/?sair desliga.
+- Manchete da capa: a matéria em que "Manchete da capa" foi ligada por último fica 3 horas no topo; depois, ou sem nenhuma marcada, a manchete é a matéria mais nova.

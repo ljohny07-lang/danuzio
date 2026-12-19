@@ -81,7 +81,7 @@ content:
             - { value: desenvolvimento, label: "Em desenvolvimento" }
             - { value: urgente, label: "Urgente" }
             - { value: normal, label: "Sem selo" }
-      - { name: destaque, label: "Manchete da capa", type: boolean, default: false }
+      - { name: destaque, label: "Manchete da capa (fica 3 horas no topo; depois volta a mais nova)", type: boolean, default: false }
       - { name: breaking, label: "Vai para a faixa DN BREAKING NEWS? Só fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise). Notícia comum: deixe desligado", type: boolean, default: false }
       - { name: imagem, label: "Foto (do fato ou da pessoa da matéria)", type: image }
       - { name: imagemCredito, label: "Crédito (ex.: Imagem: Reprodução/Agência Brasil)", type: string }
