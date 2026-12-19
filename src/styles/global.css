@@ -246,3 +246,14 @@ section{padding:28px 0}
 #tema .sol{display:block}#tema .lua{display:none}
 :root[data-tema=claro] #tema .sol{display:none}:root[data-tema=claro] #tema .lua{display:block}
 .nq{white-space:nowrap}
+/* páginas de editoria: grade no computador, lista vertical no celular */
+.grade-ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+@media(max-width:900px){.grade-ed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .grade-ed{grid-template-columns:minmax(0,1fr);gap:0}
+  .grade-ed .card{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:12px;align-content:start;padding:14px 0;border-top:1px solid var(--linha)}
+  .grade-ed .card .foto{grid-column:2;grid-row:1/span 3;margin:0;aspect-ratio:16/10;border-radius:8px;align-self:start}
+  .grade-ed .card .foto.tipo span{display:none}
+  .grade-ed .card>:not(.foto){grid-column:1}
+  .grade-ed .card h3{font-size:17px;line-height:1.25;margin:4px 0 6px}
+}
