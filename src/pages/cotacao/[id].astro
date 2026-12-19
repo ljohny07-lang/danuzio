@@ -1,0 +1,38 @@
+---
+// Página de cada ativo: cotação e gráfico ao vivo pelo widget grátis do TradingView.
+// Os dados carregam no navegador do leitor, sem chave e sem custo para o site.
+import Base from '../../layouts/Base.astro';
+import { ATIVOS } from '../../lib/cotacoes';
+export function getStaticPaths() {
+  return ATIVOS.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props;
+---
+<Base titulo={`${a.nome}: cotação ao vivo`} descricao={`${a.desc}: cotação e gráfico em tempo real no portal Danuzio Neto.`}>
+  <div class="wrap cotp" style="max-width:980px;padding-top:22px">
+    <p class="hora" style="margin:0 0 6px"><a href="/">← Voltar à capa</a></p>
+    <h1 class="tit" style="margin:0 0 4px">{a.nome} <span class="vivo"><i></i>Ao vivo</span></h1>
+    <p class="hora" style="margin:0 0 14px">{a.desc}</p>
+    <div class="cotp-box" id="tv-info" data-tv={a.tv} style="min-height:96px"></div>
+    <div class="cotp-box cotp-graf" id="tv-graf" data-tv={a.tv}></div>
+    <nav class="cotp-outros" aria-label="Outras cotações">
+      {ATIVOS.filter((o) => o.id !== a.id).map((o) => <a href={`/cotacao/${o.id}/`}>{o.nome}</a>)}
+    </nav>
+    <p class="hora" style="margin:14px 0 0">Gráfico e cotação do <a href="https://br.tradingview.com/" rel="noopener" target="_blank">TradingView</a>. Ações e índices podem ter atraso de alguns minutos, conforme a bolsa.</p>
+  </div>
+  <script is:inline>
+  {
+    const escuro = document.documentElement.dataset.tema !== 'claro';
+    const poe = (id, arquivo, cfg) => {
+      const box = document.getElementById(id); const sym = box.dataset.tv;
+      const w = document.createElement('div'); w.className = 'tradingview-widget-container__widget'; box.appendChild(w);
+      const s = document.createElement('script'); s.async = true;
+      s.src = `https://s3.tradingview.com/external-embedding/${arquivo}`;
+      s.textContent = JSON.stringify({ symbol: sym, locale: 'br', colorTheme: escuro ? 'dark' : 'light', isTransparent: true, ...cfg });
+      box.className += ' tradingview-widget-container'; box.appendChild(s);
+    };
+    poe('tv-info', 'embed-widget-symbol-info.js', { width: '100%' });
+    poe('tv-graf', 'embed-widget-advanced-chart.js', { autosize: true, interval: 'D', timezone: 'America/Sao_Paulo', style: '1', allow_symbol_change: false, hide_side_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
+  }
+  </script>
+</Base>

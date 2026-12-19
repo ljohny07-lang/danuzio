@@ -25,7 +25,8 @@ export async function onRequestGet({ request, waitUntil }) {
   const dados = {};
   const res = await Promise.allSettled(SIMBOLOS.map(yahoo));
   res.forEach((r, i) => { if (r.status === 'fulfilled') dados[SIMBOLOS[i]] = r.value; });
-  if (!dados['BRL=X'] || !dados['BTC-USD']) { try { Object.assign(dados, { ...(await awesome()), ...dados }); } catch (e) {} }
+  // dólar comercial: a AwesomeAPI segue o mercado brasileiro (o BRL=X do Yahoo é câmbio internacional e diverge no fechamento)
+  try { const aw = await awesome(); dados['BRL=X'] = aw['BRL=X']; if (!dados['BTC-USD']) dados['BTC-USD'] = aw['BTC-USD']; } catch (e) {}
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), dados }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
   });

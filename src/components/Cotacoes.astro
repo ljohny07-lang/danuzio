@@ -1,38 +1,74 @@
 ---
-// Faixa de cotações. No site real os valores vêm de /api/cotacoes (functions/api/cotacoes.js).
-// Na prévia (PUBLIC_COTACOES_EXEMPLO=1) mostra valores de exemplo.
+// Bloco Mercado. Os valores vêm de /api/cotacoes (functions/api/cotacoes.js), a cada 5 minutos.
+// Rola sozinho devagar, pausa com o mouse em cima, dá para arrastar com o dedo ou o mouse,
+// e cada cotação abre a página /cotacao/<id>/ com gráfico ao vivo.
 import { ATIVOS } from '../lib/cotacoes';
 const exemplo = import.meta.env.PUBLIC_COTACOES_EXEMPLO === '1';
 const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v < 1000 ? 2 : 0, maximumFractionDigits: v < 1000 ? 2 : 0 });
 ---
 <section class="cot" aria-label="Cotações" data-pagefind-ignore>
   <div class="cot-t"><b>Mercado</b><span class="hora" id="cot-hora">{exemplo ? 'Valores de exemplo' : 'Atualiza a cada 5 min'}</span></div>
-  <ul class="cot-l">
-    {ATIVOS.map((a) => (
-      <li data-y={a.y} data-m={a.moeda}>
-        <span class="n">{a.nome}</span>
-        <span class="v num">{exemplo ? `${a.moeda} ${fmt(a.ex)}`.trim() : '—'}</span>
-        <span class={`p num ${exemplo ? (a.var >= 0 ? 'sobe' : 'cai') : ''}`}>{exemplo ? `${a.var >= 0 ? '▲' : '▼'} ${Math.abs(a.var).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : ''}</span>
-      </li>
-    ))}
-  </ul>
+  <div class="cot-pista" id="cot-pista">
+    <ul class="cot-l" id="cot-l">
+      {[0, 1].map((copia) => ATIVOS.map((a) => (
+        <li data-y={a.y} data-m={a.moeda} aria-hidden={copia ? 'true' : undefined}>
+          <a href={`/cotacao/${a.id}/`} tabindex={copia ? -1 : undefined} draggable="false">
+            <span class="n">{a.nome}</span>
+            <span class="v num">{exemplo ? `${a.moeda} ${fmt(a.ex)}`.trim() : '—'}</span>
+            <span class="p num">{exemplo ? `${a.var >= 0 ? '▲' : '▼'} ${Math.abs(a.var).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ''}</span>
+          </a>
+        </li>
+      )))}
+    </ul>
+  </div>
 </section>
 <script is:inline>
 {
   const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: v < 1000 ? 2 : 0, maximumFractionDigits: v < 1000 ? 2 : 0 });
+  const pct = (x) => `${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`;
   const carrega = async () => {
     try {
       const r = await fetch('/api/cotacoes', { cache: 'no-store' }); if (!r.ok) return;
       const { atualizado, dados } = await r.json();
-      document.querySelectorAll('.cot-l li').forEach((li) => {
+      document.querySelectorAll('#cot-l li').forEach((li) => {
         const d = dados[li.dataset.y]; if (!d || d.v == null) return;
         li.querySelector('.v').textContent = `${li.dataset.m} ${fmt(d.v)}`.trim();
         const p = li.querySelector('.p');
-        if (d.var != null) { p.textContent = `${d.var >= 0 ? '▲' : '▼'} ${Math.abs(d.var).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`; p.className = `p num ${d.var >= 0 ? 'sobe' : 'cai'}`; }
+        if (d.var != null) { p.textContent = pct(d.var); p.className = `p num ${d.var >= 0 ? 'sobe' : 'cai'}`; }
       });
       document.getElementById('cot-hora').textContent = 'Atualizado às ' + new Date(atualizado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      mede();
     } catch (e) {}
   };
+  // rolagem contínua, mais devagar que a faixa Breaking News
+  const pista = document.getElementById('cot-pista');
+  const lista = document.getElementById('cot-l');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pos = 0, meia = 1, sobre = false, arrastando = false, espera = 0, ultimo = 0;
+  const mede = () => { meia = lista.scrollWidth / 2 || 1; };
+  const vel = () => (matchMedia('(max-width:700px)').matches ? 32 : 40);
+  const poe = () => { pos = ((pos % meia) + meia) % meia; lista.style.transform = `translateX(${-pos}px)`; };
+  const quadro = (t) => {
+    const dt = ultimo ? Math.min(0.05, (t - ultimo) / 1000) : 0; ultimo = t;
+    if (!reduz && !sobre && !arrastando && t > espera) { pos += vel() * dt; poe(); }
+    requestAnimationFrame(quadro);
+  };
+  mede(); if (document.fonts) document.fonts.ready.then(mede); addEventListener('resize', mede);
+  requestAnimationFrame(quadro);
+  pista.addEventListener('mouseenter', () => { sobre = true; });
+  pista.addEventListener('mouseleave', () => { sobre = false; });
+  let x0 = 0, p0 = 0, moveu = false, id = null;
+  pista.addEventListener('pointerdown', (e) => { id = e.pointerId; x0 = e.clientX; p0 = pos; moveu = false; arrastando = true; });
+  pista.addEventListener('pointermove', (e) => {
+    if (!arrastando || e.pointerId !== id) return;
+    const dx = e.clientX - x0;
+    if (!moveu && Math.abs(dx) > 6) { moveu = true; try { pista.setPointerCapture(id); } catch (_) {} }
+    if (moveu) { pos = p0 - dx; poe(); }
+  });
+  const solta = () => { if (!arrastando) return; arrastando = false; id = null; espera = performance.now() + 2000; };
+  pista.addEventListener('pointerup', solta);
+  pista.addEventListener('pointercancel', solta);
+  pista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); moveu = false; } }, true);
   carrega(); setInterval(carrega, 300000);
 }
 </script>
