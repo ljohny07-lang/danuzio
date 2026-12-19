@@ -2,8 +2,8 @@
 // Busca as cotações no Yahoo Finance (gratuito, sem chave, mas não oficial) e guarda 5 minutos no cache.
 // Dólar e bitcoin têm reserva na AwesomeAPI (gratuita, brasileira). Se o Yahoo bloquear, troque por
 // Twelve Data ou brapi.dev (planos grátis com chave, guardada em variável do Cloudflare).
-// Brent fora: o BZ=F do Yahoo é outro contrato (mostrou 87,80 com o Brent da ICE a 90,02). O bloco manda para a página ao vivo.
-const SIMBOLOS = ['BRL=X', 'BTC-USD', '^BVSP', '^IXIC', 'GC=F', 'PETR4.SA', 'NVDA', 'PLTR', 'SPCX', 'ANT'];
+// Brent e ouro fora: o Yahoo usa outros contratos (BZ=F mostrou 87,80 com o Brent da ICE a 90,02; GC=F é o futuro, a página mostra o ouro à vista). O bloco manda para a página ao vivo.
+const SIMBOLOS = ['BRL=X', 'BTC-USD', '^BVSP', '^IXIC', 'PETR4.SA', 'NVDA', 'PLTR', 'SPCX', 'ANT'];
 
 async function yahoo(s) {
   const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1d&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
