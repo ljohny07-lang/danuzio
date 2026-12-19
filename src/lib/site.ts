@@ -10,7 +10,9 @@ export const SITE = {
     x: 'https://x.com/danuzioneto',
     instagram: 'https://www.instagram.com/danuzioneto/',
     threads: 'https://www.threads.com/@danuzioneto',
-    facebook: 'https://www.facebook.com/danuzioneto',
+    facebook: 'https://www.facebook.com/danuzionetoferreira',
+    youtube: 'https://www.youtube.com/@danuzioneto',
+    tiktok: 'https://www.tiktok.com/@profdanuzioneto',
   },
 };
 
