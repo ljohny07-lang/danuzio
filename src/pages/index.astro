@@ -10,13 +10,13 @@ import { hora, dia, EDITORIAS, edsDe } from '../lib/site';
 const lista = await todas();
 const principal = lista.find((n) => n.data.destaque) || lista[0];
 const usados = new Set([principal.id]);
-const secundarios = lista.filter((n) => !usados.has(n.id)).slice(0, 4);
+const secundarios = lista.slice(0, 4); // as 4 mais novas, mesmo que uma delas seja a manchete
 secundarios.forEach((n) => usados.add(n.id));
 // cada bloco mostra primeiro o que ainda não apareceu na capa
 const porEd = (eds: string[]) => { const d = lista.filter((n) => edsDe(n.data).some((e) => eds.includes(e))); return [...d.filter((n) => !usados.has(n.id)), ...d.filter((n) => usados.has(n.id))].slice(0, 3); };
 const blocos = [['Brasil', 'brasil', porEd(['brasil','politica','economia','videos','analises'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint'])]];
-// últimas: tudo da mais nova para a mais antiga, menos a manchete (até 30)
-const ultimas = lista.filter((n) => n.id !== principal.id).slice(0, 30);
+// últimas: tudo da mais nova para a mais antiga (até 30)
+const ultimas = lista.slice(0, 30);
 const temExemplo = lista.some((n) => n.data.exemplo);
 ---
 <Base ativo="inicio">

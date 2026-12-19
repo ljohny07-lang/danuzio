@@ -3,21 +3,31 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 const EDS = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','tecnologia','atualidades','videos','analises','saude','justica','desastres','seguranca','esportes'] as const;
 
+// Normaliza o que vem dos agentes e do painel, para a matéria nunca sumir das listas:
+// "Geopolítica" -> "geopolitica", "mundo, osint" -> ["mundo","osint"], data sem fuso -> horário de Brasília.
+const semAcento = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const ed = z.preprocess((v) => (typeof v === 'string' ? semAcento(v) : v), z.enum(EDS, { errorMap: () => ({ message: `editoria inválida. Use uma destas: ${EDS.join(', ')}` }) }));
+const lista = (v: unknown) => (v == null || v === '' ? [] : typeof v === 'string' ? v.split(',') : v);
+const dataBR = z.preprocess((v) => {
+  if (typeof v === 'string') { const t = v.trim().replace(' ', 'T'); return /([zZ]|[+-]\d\d:?\d\d)$/.test(t) ? t : `${t.length === 16 ? t + ':00' : t}-03:00`; }
+  return v;
+}, z.coerce.date({ errorMap: () => ({ message: 'data inválida. Use 2026-12-19T16:03:00-03:00' }) }));
+
 const noticias = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/noticias' }),
   schema: z.object({
-    titulo: z.string(),                       // headline
+    titulo: z.string().min(5, 'falta o título'),  // headline
     chamada: z.string().optional(),           // frase curta da faixa DN BREAKING NEWS (65 a 95 caracteres)
     chapeu: z.string().optional(),            // ex.: "CÂMARA APROVA:"
     linhaFina: z.string().optional(),
-    data: z.coerce.date(),
-    atualizado: z.coerce.date().optional(),
-    editoria: z.enum(EDS),
-    editorias: z.array(z.enum(EDS)).default([]),
+    data: dataBR,
+    atualizado: dataBR.optional(),
+    editoria: ed,
+    editorias: z.preprocess(lista, z.array(ed)).default([]),
     pais: z.string().default('Brasil'),
     bandeira: z.string().default('🇧🇷'),
     status: z.enum(['urgente','desenvolvimento','confirmado','normal']).default('normal'),
-    breaking: z.boolean().default(false),     // entra na faixa e no /agora
+    breaking: z.boolean().default(false),     // só marca; toda matéria já entra na faixa e no /agora
     destaque: z.boolean().default(false),     // manchete da capa
     imagem: z.string().optional(),            // URL (R2) da foto em WebP
     imagemCredito: z.string().optional(),     // ex.: "Imagem: Reprodução/Agência Brasil"
@@ -26,7 +36,7 @@ const noticias = defineCollection({
     telegram: z.string().url().optional(),    // link do post no Telegram do Danuzio
     fontes: z.array(z.object({ nome: z.string(), url: z.string().url().optional() })).default([]),
     atualizacoes: z.array(z.object({ hora: z.coerce.date(), texto: z.string() })).default([]),
-    tags: z.array(z.string()).default([]),
+    tags: z.preprocess(lista, z.array(z.string())).default([]),
     exemplo: z.boolean().default(false),      // notícia de exemplo, apagar antes de lançar
   }),
 });

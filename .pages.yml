@@ -1,4 +1,5 @@
-# Pages CMS (app.pagescms.org): editar notícias pelo celular, sem mexer em código
+# Painel de edição do site (Pages CMS): https://app.pagescms.org
+# Quem tem acesso ao repositório no GitHub (ou foi convidado pelo painel) entra e publica.
 media:
   input: public/imagens
   output: /imagens
@@ -9,26 +10,89 @@ content:
     path: src/content/noticias
     filename: "{year}-{month}-{day}-{primary}.md"
     view:
-      fields: [titulo, data, editoria, status]
+      fields: [titulo, data, status]
+      primary: titulo
+      default:
+        sort: data
+        order: desc
     fields:
-      - { name: titulo, label: Headline, type: string, required: true }
-      - { name: chamada, label: Chamada da faixa DN BREAKING NEWS, type: string }
-      - { name: chapeu, label: Chapéu, type: string }
-      - { name: linhaFina, label: Linha fina, type: text }
-      - { name: data, label: Data e hora, type: date, options: { time: true } }
+      - { name: titulo, label: "Título (headline)", type: string, required: true }
+      - { name: chamada, label: "Chamada da faixa (65 a 95 caracteres)", type: string }
+      - { name: chapeu, label: "Chapéu (ex.: CUBA:)", type: string }
+      - { name: linhaFina, label: "Linha fina", type: text }
+      - name: data
+        label: "Data e hora (Brasília)"
+        type: date
+        required: true
+        options: { time: true }
       - name: editoria
-        label: Editoria
+        label: "Editoria principal"
         type: select
-        options: { values: [brasil, mundo, geopolitica, osint, politica, economia, defesa, tecnologia, atualidades, videos, analises] }
-      - { name: pais, label: País, type: string, default: Brasil }
-      - { name: bandeira, label: Bandeira (emoji), type: string, default: "🇧🇷" }
+        required: true
+        options:
+          values:
+          - { value: brasil, label: "Brasil" }
+          - { value: mundo, label: "Mundo" }
+          - { value: geopolitica, label: "Geopolítica" }
+          - { value: osint, label: "OSINT" }
+          - { value: politica, label: "Política" }
+          - { value: economia, label: "Economia" }
+          - { value: defesa, label: "Defesa" }
+          - { value: tecnologia, label: "Tecnologia" }
+          - { value: atualidades, label: "Atualidades" }
+          - { value: videos, label: "Vídeos" }
+          - { value: analises, label: "Análises" }
+          - { value: saude, label: "Saúde" }
+          - { value: justica, label: "Justiça" }
+          - { value: desastres, label: "Desastres" }
+          - { value: seguranca, label: "Segurança" }
+          - { value: esportes, label: "Esportes" }
+      - name: editorias
+        label: "Outras editorias (marque todas que se aplicam)"
+        type: select
+        options:
+          multiple: true
+          values:
+          - { value: brasil, label: "Brasil" }
+          - { value: mundo, label: "Mundo" }
+          - { value: geopolitica, label: "Geopolítica" }
+          - { value: osint, label: "OSINT" }
+          - { value: politica, label: "Política" }
+          - { value: economia, label: "Economia" }
+          - { value: defesa, label: "Defesa" }
+          - { value: tecnologia, label: "Tecnologia" }
+          - { value: atualidades, label: "Atualidades" }
+          - { value: videos, label: "Vídeos" }
+          - { value: analises, label: "Análises" }
+          - { value: saude, label: "Saúde" }
+          - { value: justica, label: "Justiça" }
+          - { value: desastres, label: "Desastres" }
+          - { value: seguranca, label: "Segurança" }
+          - { value: esportes, label: "Esportes" }
+      - { name: pais, label: "País", type: string, default: "Brasil" }
+      - { name: bandeira, label: "Bandeira (emoji)", type: string, default: "🇧🇷" }
       - name: status
-        label: Status
+        label: "Status"
         type: select
-        options: { values: [normal, urgente, desenvolvimento, confirmado] }
-      - { name: breaking, label: Entra na faixa e no Agora, type: boolean }
-      - { name: destaque, label: Manchete da capa, type: boolean }
-      - { name: imagem, label: Foto (link do R2), type: string }
-      - { name: imagemCredito, label: Crédito da imagem, type: string }
-      - { name: telegram, label: Link do post no Telegram, type: string }
-      - { name: body, label: Texto, type: rich-text }
+        default: confirmado
+        options:
+          values:
+            - { value: confirmado, label: "Confirmado" }
+            - { value: desenvolvimento, label: "Em desenvolvimento" }
+            - { value: urgente, label: "Urgente" }
+            - { value: normal, label: "Sem selo" }
+      - { name: destaque, label: "Manchete da capa", type: boolean, default: false }
+      - { name: breaking, label: "Marca de breaking", type: boolean, default: false }
+      - { name: imagem, label: "Foto (do fato ou da pessoa da matéria)", type: image }
+      - { name: imagemCredito, label: "Crédito (ex.: Imagem: Reprodução/Agência Brasil)", type: string }
+      - { name: autor, label: "Autor", type: string, default: "Redação Danuzio Neto" }
+      - { name: telegram, label: "Link do post no Telegram do Danuzio", type: string }
+      - name: fontes
+        label: "Fontes"
+        type: object
+        list: true
+        fields:
+          - { name: nome, label: "Fonte", type: string, required: true }
+          - { name: url, label: "Link", type: string }
+      - { name: tags, label: "Tags", type: string, list: true }
+      - { name: body, label: "Texto da matéria", type: rich-text }
