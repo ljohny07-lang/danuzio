@@ -5,10 +5,10 @@ import Card from '../components/Card.astro';
 import Selo from '../components/Selo.astro';
 import Anuncio from '../components/Anuncio.astro';
 import Cotacoes from '../components/Cotacoes.astro';
-import { todas, link } from '../lib/noticias';
+import { todas, link, manchete } from '../lib/noticias';
 import { hora, dia, EDITORIAS, edsDe, semQuebra } from '../lib/site';
 const lista = await todas();
-const principal = lista.find((n) => n.data.destaque) || lista[0];
+const principal = manchete(lista);
 const usados = new Set([principal.id]);
 const secundarios = lista.filter((n) => n.id !== principal.id).slice(0, 4); // a manchete já está logo acima
 secundarios.forEach((n) => usados.add(n.id));
