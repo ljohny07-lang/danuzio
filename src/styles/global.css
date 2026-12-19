@@ -230,3 +230,7 @@ section{padding:28px 0}
 .materia figure img{width:100%;height:auto;border-radius:8px}
 /* editorias extras da matéria: mesmo chapéu, mais discreto */
 .chapeu.ed-extra{background:transparent;color:var(--suave);border:1px solid currentColor}
+
+/* Últimas notícias na capa */
+.ultimas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+@media(max-width:900px){.ultimas{grid-template-columns:minmax(0,1fr)}}

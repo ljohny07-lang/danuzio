@@ -15,6 +15,8 @@ secundarios.forEach((n) => usados.add(n.id));
 // cada bloco mostra primeiro o que ainda não apareceu na capa
 const porEd = (eds: string[]) => { const d = lista.filter((n) => edsDe(n.data).some((e) => eds.includes(e))); return [...d.filter((n) => !usados.has(n.id)), ...d.filter((n) => usados.has(n.id))].slice(0, 3); };
 const blocos = [['Brasil', 'brasil', porEd(['brasil','politica','economia','videos','analises'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint'])]];
+// últimas: tudo da mais nova para a mais antiga, menos a manchete (até 30)
+const ultimas = lista.filter((n) => n.id !== principal.id).slice(0, 30);
 const temExemplo = lista.some((n) => n.data.exemplo);
 ---
 <Base ativo="inicio">
@@ -50,6 +52,15 @@ const temExemplo = lista.some((n) => n.data.exemplo);
           </div>
         ))}
       </div>
+    </section>
+    <section>
+      <h2 class="tit bloco">Últimas notícias <a href="/agora/">Ver mais</a></h2>
+      <div class="ultimas">
+        {ultimas.map((n: any) => (
+          <a class="linha-n" href={link(n.id)}><span><span class="k">{n.data.chapeu}</span><br /><b>{n.data.titulo}</b><br /><small class="hora num">{dia(n.data.data)} · {hora(n.data.data)}</small></span><Foto n={n} /></a>
+        ))}
+      </div>
+      <p style="text-align:center;margin:18px 0 0"><a class="ver" href="/agora/">Ver mais notícias</a></p>
     </section>
     <Anuncio />
   </div>
