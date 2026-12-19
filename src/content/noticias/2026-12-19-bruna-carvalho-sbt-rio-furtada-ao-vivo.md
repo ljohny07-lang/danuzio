@@ -13,6 +13,8 @@ breaking: true
 imagem: "/imagens/bruna-carvalho-sbt-rio.svg"
 imagemCredito: "Imagem: Reprodução/SBT Notícias"
 fontes:
+  - nome: "Danuzio Neto no Instagram: vídeo da repórter furtada ao vivo"
+    url: "https://www.instagram.com/reel/DhJWYfSB0fy/"
   - nome: "SBT Jornalismo: vídeo oficial da entrada ao vivo de Bruna Carvalho"
     url: "https://www.youtube.com/shorts/A-GOobmrvP0"
   - nome: "SBT News: repórter furtada durante transmissão ao vivo no Rio"
@@ -30,10 +32,10 @@ O celular continuou transmitindo durante parte da fuga. Nas imagens, o suspeito 
 No estúdio, o apresentador Darlisson Dutra narrou a cena ao vivo e pediu ação da Polícia Militar do Rio. A repórter não se feriu e seguiu na programação.
 
 <div style="position:relative;padding-bottom:177.78%;height:0;overflow:hidden;max-width:420px;margin:24px auto;">
-<iframe src="https://www.youtube.com/embed/A-GOobmrvP0" title="Repórter do SBT Rio é furtada ao vivo durante reportagem" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>
+<iframe src="https://www.instagram.com/reel/DhJWYfSB0fy/embed" title="Repórter do SBT Rio é furtada ao vivo, post de Danuzio Neto" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>
 </div>
 
-<p style="text-align:center;font-size:0.9em;">Vídeo: SBT Jornalismo, canal oficial no YouTube. <a href="https://www.youtube.com/shorts/A-GOobmrvP0">Ver no YouTube</a></p>
+<p style="text-align:center;font-size:0.9em;">Vídeo: Danuzio Neto/SBT. <a href="https://www.instagram.com/reel/DhJWYfSB0fy/">Ver post do Danuzio no Instagram</a></p>
 
 ## Polícia reforçou policiamento
 
