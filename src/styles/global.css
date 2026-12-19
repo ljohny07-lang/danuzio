@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .capa .g{display:block}
 .manchete{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center}
 .manchete .foto{aspect-ratio:16/10;border-bottom:4px solid var(--azul)}
-.manchete h1{font-size:clamp(30px,4vw,54px);line-height:1.05;font-weight:900;margin:14px 0 10px;letter-spacing:-.5px}
+.manchete h1{font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:900;margin:14px 0 10px;letter-spacing:-.5px}
 .manchete:hover h1{color:var(--azul-claro)}
 .manchete p{color:var(--suave);margin:0 0 18px;max-width:65ch}
 .ler{display:inline-flex;align-items:center;gap:6px;background:var(--texto);color:var(--fundo);font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px;margin-right:10px}
@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cot{padding:18px 0 0}
 .cot-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .cot-t b{font-size:18px}
-.cot-l{list-style:none;margin:0;padding:0 0 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.cot-l{list-style:none;margin:0;padding:0 0 6px;scrollbar-width:thin;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
 .cot-l li{flex:none;scroll-snap-align:start;background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:9px 13px;min-width:128px}
 .cot-l .n{display:block;font-size:13px;color:var(--suave);font-weight:700}
 .cot-l .v{display:block;font-size:17px;font-weight:800}
@@ -207,7 +207,9 @@ section{padding:28px 0}
   .btn-tg{padding:9px}
   .manchete h1{font-size:26px;margin:10px 0 12px}
   .manchete .hora{font-size:13px}
-  .aba-agora{top:auto;bottom:90px;transform:none}
+  .aba-agora{display:none}
+  .cred{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;left:8px;max-width:none}
+  .bn .ctrl a{display:none}
   .tres,.quatro{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory}
   .tres .card{scroll-snap-align:start}
 }
@@ -240,3 +242,7 @@ section{padding:28px 0}
 @media(max-width:900px){.ultimas{grid-template-columns:minmax(0,1fr)}}
 
 @view-transition{navigation:auto}
+/* ícone do tema: sol no escuro (vai para o claro), lua no claro */
+#tema .sol{display:block}#tema .lua{display:none}
+:root[data-tema=claro] #tema .sol{display:none}:root[data-tema=claro] #tema .lua{display:block}
+.nq{white-space:nowrap}

@@ -5,7 +5,7 @@ import Selo from '../../components/Selo.astro';
 import Card from '../../components/Card.astro';
 import Anuncio from '../../components/Anuncio.astro';
 import { todas, link } from '../../lib/noticias';
-import { SITE, EDITORIAS, dataHora, hora, edsDe } from '../../lib/site';
+import { SITE, EDITORIAS, dataHora, hora, edsDe, semQuebra } from '../../lib/site';
 
 export async function getStaticPaths() {
   const lista = await todas();
@@ -35,7 +35,7 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
       {edsDe(d).map((e, i) => <a class={i ? 'chapeu ed-extra' : 'chapeu'} href={`/${e}/`} data-pagefind-filter="editoria">{EDITORIAS[e]}</a>)}
       <span class="hora">{d.bandeira} {d.pais}</span><Selo status={d.status} />
     </div>
-    <h1>{d.titulo}</h1>
+    <h1 set:html={semQuebra(d.titulo)} />
     {d.linhaFina && <p class="fina">{d.linhaFina}</p>}
     <p class="meta num">Por {d.autor} · {dataHora(d.data)} (Brasília){d.atualizado && ` · Atualizado ${dataHora(d.atualizado)}`}</p>
     {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}

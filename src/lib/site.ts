@@ -34,3 +34,8 @@ export const dia = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
 export const diaLongo = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, dateStyle: 'long' }).format(d);
 export const dataHora = (d: Date) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(d);
 export const chaveDia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
+
+// Título sem quebrar palavra com hífen no fim da linha (ex.: "C-130J", "F-35"). Devolve HTML seguro.
+export const semQuebra = (t: string) =>
+  t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+   .replace(/(\S*\w-\w\S*)/g, '<span class="nq">$1</span>');

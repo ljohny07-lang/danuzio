@@ -6,7 +6,7 @@ import Selo from '../components/Selo.astro';
 import Anuncio from '../components/Anuncio.astro';
 import Cotacoes from '../components/Cotacoes.astro';
 import { todas, link } from '../lib/noticias';
-import { hora, dia, EDITORIAS, edsDe } from '../lib/site';
+import { hora, dia, EDITORIAS, edsDe, semQuebra } from '../lib/site';
 const lista = await todas();
 const principal = lista.find((n) => n.data.destaque) || lista[0];
 const usados = new Set([principal.id]);
@@ -28,7 +28,7 @@ const temExemplo = lista.some((n) => n.data.exemplo);
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <span class="chapeu">{principal.data.chapeu || EDITORIAS[principal.data.editoria]}</span><Selo status={principal.data.status} />
         </div>
-        <h1>{principal.data.titulo}</h1>
+        <h1 set:html={semQuebra(principal.data.titulo)} />
         <span class="ler">Ler a notícia</span><span class="hora num">{dia(principal.data.data)} · {hora(principal.data.data)}</span>
         </div>
       </a>

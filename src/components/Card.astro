@@ -1,12 +1,12 @@
 ---
 import Foto from './Foto.astro';
 import { link } from '../lib/noticias';
-import { hora, dia } from '../lib/site';
+import { hora, dia, semQuebra } from '../lib/site';
 const { n } = Astro.props;
 ---
 <a class="card" href={link(n.id)}>
   <Foto n={n} />
   <span class="k">{n.data.chapeu}</span>
-  <h3>{n.data.titulo}</h3>
+  <h3 set:html={semQuebra(n.data.titulo)} />
   <span class="hora num">{dia(n.data.data)} · {hora(n.data.data)}</span>
 </a>
