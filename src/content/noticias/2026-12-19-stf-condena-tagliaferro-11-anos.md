@@ -10,8 +10,8 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true
-imagem: "/imagens/moraes-relator-tagliaferro.webp"
-imagemCredito: "Imagem: Ricardo Stuckert/Presidência da República (CC BY 2.0), Alexandre de Moraes, relator do caso"
+imagem: "/imagens/tagliaferro-ccj-camara.webp"
+imagemCredito: "Imagem: Renato Araújo/Câmara dos Deputados, Tagliaferro depõe por vídeo na CCJ da Câmara em 17/09/2025"
 fontes:
   - nome: "STF, Primeira Turma: julgamento virtual encerrado em 18/12/2026"
     url: "https://portal.stf.jus.br/"
@@ -56,4 +56,4 @@ No dia 10 de dezembro, a Corte di Cassazione, a corte superior italiana, rejeito
 
 Depois do voto de Moraes, Tagliaferro chamou o julgamento de "perseguição" e acusou o ministro de parcialidade. A defesa dele já tinha levado uma denúncia contra Moraes e o procurador-geral Paulo Gonet à Organização dos Estados Americanos (OEA).
 
-Imagem: Ricardo Stuckert/Presidência da República (CC BY 2.0)
+Imagem: Renato Araújo/Câmara dos Deputados
