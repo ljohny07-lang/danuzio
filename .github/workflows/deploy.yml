@@ -26,5 +26,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # cria o projeto "danuzioneto" na 1ª vez (se já existir, segue em frente)
-          preCommands: npx wrangler pages project create danuzioneto --production-branch=main || true
-          command: pages deploy dist --project-name=danuzioneto --branch=main
+          preCommands: npx wrangler pages project create danuzio --production-branch=main || true
+          command: pages deploy dist --project-name=danuzio --branch=main

@@ -22,7 +22,7 @@ Gatilho: Telegram Bot › Watch Updates (bot do portal).
 4. GitHub › Create a file em `src/content/noticias/<slug>.md`, no formato do `modelo-noticia.md`, com `telegram:` apontando para o post.
 5. Sleep de 120 s (tempo do GitHub Actions publicar).
 6. Telegram › Edit Message Text (ou Edit Caption, se o post tiver foto) acrescentando no fim:
-   `🔗 Leia no site: https://danuzioneto.pages.dev/noticia/<slug>/`
+   `🔗 Leia no site: https://danuzio.pages.dev/noticia/<slug>/`
    O bot precisa ser admin do canal com "Editar mensagens de outros". Se o Telegram não deixar editar, o plano B é o bot responder ao post com o link.
 
 **Rota 2: aprovação antes de publicar (fluxo do briefing)**
