@@ -61,7 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bn .marca .nw{font-weight:800}
 .bn .marca .sp{display:inline-block;width:.35em}
 .bn .pista{flex:1;overflow:hidden;position:relative}
-.bn .esteira{display:flex;gap:40px;white-space:nowrap;width:max-content;padding:11px 16px;animation:esteira var(--dur,70s) linear infinite}
+.bn .esteira{display:flex;white-space:nowrap;width:max-content;padding:11px 0 11px 16px;animation:esteira var(--dur,70s) linear infinite;will-change:transform}
+.bn .item{display:inline-flex;align-items:center}
+.bn .item .sep{margin:0 22px;opacity:.7;font-weight:800}
 .bn:hover .esteira,.bn:focus-within .esteira,.bn.pausado .esteira{animation-play-state:paused}
 .bn .item b{font-weight:800;margin-right:6px}
 .bn .item .h{opacity:.85;margin-right:6px}
@@ -69,14 +71,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bn .ctrl{flex:none;display:flex}
 .bn .ctrl button,.bn .ctrl a{border:0;background:transparent;width:44px;display:grid;place-items:center;color:#fff;border-left:1px solid rgba(255,255,255,.25);font-weight:800;font-size:13px}
 .bn .ctrl a{width:auto;padding:0 14px}
-.bn .uma{display:none;padding:11px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes esteira{to{transform:translateX(-50%)}}
 @media (max-width:700px){
-  .bn .esteira{display:none}.bn .uma{display:block}
+  .bn .esteira{padding:10px 0 10px 12px}
   .bn .marca{font-size:16px;padding:0 10px}.bn .marca .dn{font-size:19px}
   .bn .ctrl .vt{display:none}
 }
-@media (prefers-reduced-motion:reduce){.bn .esteira{animation:none}}
+@media (prefers-reduced-motion:reduce){.bn .esteira{animation:none}.bn .pista{overflow-x:auto;scrollbar-width:none}.bn .pista::-webkit-scrollbar{display:none}}
 .vivo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--suave)}
 .vivo i{width:8px;height:8px;border-radius:50%;background:var(--breaking)}
 .vivo.off i{background:var(--suave)}
