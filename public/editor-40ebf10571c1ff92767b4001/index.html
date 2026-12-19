@@ -14,7 +14,7 @@ try {
     localStorage.removeItem('editor');
     document.getElementById('msg').textContent = 'Modo editor desligado neste navegador.';
   } else {
-    localStorage.setItem('editor', '1');
+    localStorage.setItem('editor', '2');
     document.getElementById('msg').textContent = 'Modo editor ligado neste navegador. Abrindo o painel…';
     setTimeout(() => location.replace(painel), 600);
   }
