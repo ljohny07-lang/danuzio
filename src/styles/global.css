@@ -278,6 +278,7 @@ section{padding:28px 0}
 
 /* página de cotação ao vivo */
 .cotp-box{background:var(--card);border:1px solid var(--linha);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.cotp-box iframe{color-scheme:normal}
 .cotp-graf{min-height:580px}
 @media (max-width:700px){.cotp-graf{min-height:470px}}
 .cotp-outros{display:flex;flex-wrap:wrap;gap:8px}
