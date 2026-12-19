@@ -18,7 +18,7 @@ export const EDITORIAS: Record<string, string> = {
   brasil: 'Brasil', mundo: 'Mundo', geopolitica: 'Geopolítica', osint: 'OSINT',
   politica: 'Política', economia: 'Economia', defesa: 'Defesa', tecnologia: 'Tecnologia',
   atualidades: 'Atualidades', videos: 'Vídeos', analises: 'Análises',
-  saude: 'Saúde', justica: 'Justiça', desastres: 'Desastres', seguranca: 'Segurança',
+  saude: 'Saúde', justica: 'Justiça', desastres: 'Desastres', seguranca: 'Segurança', esportes: 'Esportes',
 };
 export const MENU = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','justica','saude','videos'];
 // todas as editorias de uma matéria (a principal primeiro)

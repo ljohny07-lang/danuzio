@@ -1,7 +1,7 @@
 // Formato de cada notícia (um arquivo .md em src/content/noticias)
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-const EDS = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','tecnologia','atualidades','videos','analises','saude','justica','desastres','seguranca'] as const;
+const EDS = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','tecnologia','atualidades','videos','analises','saude','justica','desastres','seguranca','esportes'] as const;
 
 const noticias = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/noticias' }),
