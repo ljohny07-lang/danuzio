@@ -57,7 +57,20 @@ dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.pus
       if (!pausado && !sobre && !arrastando && t > espera) { pos += vel() * dt; poe(); }
       requestAnimationFrame(quadro);
     };
-    mede(); if (document.fonts) document.fonts.ready.then(mede); addEventListener('resize', mede);
+    // no celular, cada manchete de 2 linhas fica só com a largura do texto, sem sobra
+    const aperta = () => {
+      const cel = matchMedia('(max-width:700px)').matches;
+      est.querySelectorAll('.t2').forEach((el) => {
+        el.style.width = '';
+        if (!cel) return;
+        const r = document.createRange(); r.selectNodeContents(el);
+        const esq = el.getBoundingClientRect().left;
+        const dir = Math.max(...[...r.getClientRects()].map((q) => q.right));
+        if (dir > esq) el.style.width = Math.ceil(dir - esq + 1) + 'px';
+      });
+      mede();
+    };
+    aperta(); if (document.fonts) document.fonts.ready.then(aperta); addEventListener('resize', aperta);
     requestAnimationFrame(quadro);
     const marca = (p) => { pausado = p; pb.textContent = p ? '▶' : '❚❚'; pb.setAttribute('aria-label', p ? 'Continuar faixa' : 'Pausar faixa'); };
     marca(pausado);
