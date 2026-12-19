@@ -1,5 +1,5 @@
 ---
-// Faixa DN BREAKING NEWS: fixa à esquerda, manchetes inteiras correndo como letreiro de TV (celular e computador), pausa, anterior/próximo e "Ver todas".
+// Faixa DN BREAKING NEWS: selo e manchetes inteiras correndo juntos como letreiro de TV (celular e computador), pausa, anterior/próximo e "Ver todas".
 import { faixa, link } from '../lib/noticias';
 import { hora, SITE } from '../lib/site';
 const itens = (await faixa()).slice(0, 12);
@@ -8,15 +8,19 @@ const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.band
 ---
 {itens.length > 0 && (
 <div class="bn" id="bn" role="region" aria-label="DN Breaking News" data-pagefind-ignore>
-  <a class="marca" href="/agora/" aria-label="DN Breaking News, ver todas">
-    <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
-  </a>
   <div class="pista">
     <div class="esteira" style={`--dur:${Math.max(30, itens.length * 12)}s`}>
-      {[...dados, ...dados].map((i, k) => (
-        <a class="item" href={i.u} tabindex={k >= dados.length ? -1 : undefined} aria-hidden={k >= dados.length ? 'true' : undefined}>
-          <span class="h num">{i.h}</span>{i.b} <span class="t">{i.t}</span><span class="sep" aria-hidden="true">•</span>
-        </a>
+      {[0, 1].map((volta) => (
+        <>
+          <a class="marca" href="/agora/" aria-label="DN Breaking News, ver todas" tabindex={volta ? -1 : undefined} aria-hidden={volta ? 'true' : undefined}>
+            <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
+          </a>
+          {dados.map((i) => (
+            <a class="item" href={i.u} tabindex={volta ? -1 : undefined} aria-hidden={volta ? 'true' : undefined}>
+              <span class="h num">{i.h}</span>{i.b} <span class="t">{i.t}</span><span class="sep" aria-hidden="true">•</span>
+            </a>
+          ))}
+        </>
       ))}
     </div>
   </div>
@@ -42,7 +46,7 @@ const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.band
     ritmo(); if (document.fonts) document.fonts.ready.then(ritmo); addEventListener('resize', ritmo);
     const marca = (p) => { pausado = p; bn.classList.toggle('pausado', p); pb.textContent = p ? '▶' : '❚❚'; pb.setAttribute('aria-label', p ? 'Continuar faixa' : 'Pausar faixa'); };
     pb.addEventListener('click', () => { if (pausado) { est.style.animation = ''; est.style.transform = ''; } marca(!pausado); });
-    const passo = (s) => { i = (i + s + n) % n; const alvo = est.children[i]; if (!alvo) return; est.style.animation = 'none'; est.style.transform = `translateX(-${alvo.offsetLeft - 16}px)`; marca(true); };
+    const passo = (s) => { i = (i + s + n) % n; const alvo = est.querySelectorAll('.item')[i]; if (!alvo) return; est.style.animation = 'none'; est.style.transform = `translateX(-${alvo.offsetLeft}px)`; marca(true); };
     const ant = document.getElementById('bn-ant'), prox = document.getElementById('bn-prox');
     if (ant) ant.addEventListener('click', () => passo(-1));
     if (prox) prox.addEventListener('click', () => passo(1));
