@@ -23,7 +23,9 @@ tags: ["Trump", "Coreia do Sul", "Kim Jong Un", "tropas"]
 ---
 Donald Trump ameaçou na sexta-feira (18) retirar as tropas americanas da Coreia do Sul se Seul não fechar um acordo sobre comércio e o custo dos militares. A fala foi feita antes da reunião com o presidente sul-coreano, Lee Jae Myung, em Mar-a-Lago, na Flórida.
 
-"Não podemos fazer negócios com um país que vai ter déficits e nós cuidamos das Forças Armadas dele. Tomara que a gente consiga chegar a um acordo. E, se não conseguirmos, teremos que sair", disse Trump.
+> "Não podemos fazer negócios com um país que vai ter déficits e nós cuidamos das Forças Armadas dele. Tomara que a gente consiga chegar a um acordo. E, se não conseguirmos, teremos que sair"
+>
+> Donald Trump, presidente dos EUA
 
 Perguntado sobre o papel dos soldados contra a Coreia do Norte, que tem armas nucleares, ele respondeu: "Eles vão ter que pensar nisso".
 

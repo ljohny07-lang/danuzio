@@ -23,7 +23,9 @@ O Japão anunciou na sexta-feira (18) uma nova estratégia de segurança naciona
 
 A estratégia prevê ampliar abrigos, preparar o país para falta de comida, combustível e remédios e proteger as redes de energia, água e comunicações.
 
-"Fortalecer a resiliência de todo o país, incluindo cidadãos, empresas e comunidades locais, é o que protegerá a paz e a prosperidade do Japão", disse a primeira-ministra, Sanae Takaichi.
+> "Fortalecer a resiliência de todo o país, incluindo cidadãos, empresas e comunidades locais, é o que protegerá a paz e a prosperidade do Japão"
+>
+> Sanae Takaichi, primeira-ministra do Japão
 
 ## Submarinos e gastos
 

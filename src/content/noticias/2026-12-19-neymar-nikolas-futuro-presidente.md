@@ -18,7 +18,9 @@ tags: ["Neymar", "Nikolas Ferreira", "PL"]
 ---
 O jogador Neymar Jr. chamou o deputado federal Nikolas Ferreira (PL-MG) de "futuro presidente" na noite de sexta-feira (18), numa festa no Hotel Unique, em São Paulo.
 
-"Uma salva de palmas para o futuro presidente aqui", disse Neymar, ao lado do deputado no palco.
+> "Uma salva de palmas para o futuro presidente aqui"
+>
+> Neymar, ao lado de Nikolas Ferreira no palco
 
 A festa foi promovida pelo atleta e marcou os 20 anos do Campeonato Brasileiro de Poker (BSOP). Teve shows de Matheus & Kauan, Thiaguinho e Jeito Moleque. Nikolas também tocou bateria durante o evento.
 
