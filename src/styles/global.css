@@ -165,7 +165,7 @@ section{padding:28px 0}
 .feed small{color:var(--suave)}
 
 /* matéria */
-.materia{max-width:760px;margin:0 auto;padding:28px 0}
+.materia{max-width:800px;margin:0 auto;padding:28px 20px}
 .materia h1{font-size:clamp(30px,4.4vw,52px);line-height:1.06;font-weight:900;margin:12px 0}
 .materia .fina{font-size:20px;color:var(--suave);margin:0 0 14px}
 .meta{color:var(--suave);font-size:14px;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:10px 0;margin-bottom:18px}
