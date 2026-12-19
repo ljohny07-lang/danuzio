@@ -3,7 +3,7 @@ export const SITE = {
   nome: 'Danuzio Neto',
   slogan: 'OSINT, Geopolítica e Atualidades',
   descricao: 'Portal de notícias do Danuzio Neto: Brasil, mundo, geopolítica e OSINT, com atualização em tempo real.',
-  breakingGrafia: 'separada' as 'separada' | 'junta',  // "DN BREAKING NEWS" ou "DNBREAKINGNEWS"
+  breakingGrafia: 'junta' as 'separada' | 'junta',  // "DN BREAKING NEWS" ou "DNBREAKINGNEWS"
   anuncios: true,                                       // mostra os espaços reservados para patrocinadores
   redes: {
     telegram: 'https://t.me/profdanuzioneto',

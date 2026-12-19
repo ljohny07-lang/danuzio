@@ -54,8 +54,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu a.agora{background:var(--breaking)}
 
 /* DN BREAKING NEWS */
-.bn{display:flex;align-items:stretch;background:#A31319;color:#fff;font-size:15px;position:relative}
-.bn .marca{flex:none;display:inline-flex;align-items:center;gap:0;padding:4px 14px;margin:-11px 22px -11px 0;align-self:stretch;background:#7A0D12;font-size:19px;letter-spacing:.3px;white-space:nowrap}
+.bn{display:flex;align-items:stretch;background:#ED1D2B;color:#fff;font-size:15px;position:relative}
+.bn .marca{flex:none;display:inline-flex;align-items:center;gap:0;padding:0;margin:0 26px 0 6px;font-size:19px;letter-spacing:0;white-space:nowrap;color:#fff}
 .bn .marca .dn{font-family:"DM Serif Display",Georgia,serif;font-size:24px;margin-right:2px}
 .bn .marca .bk{font-weight:400}
 .bn .marca .nw{font-weight:800}
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes esteira{to{transform:translateX(-50%)}}
 @media (max-width:700px){
   .bn .esteira{padding:10px 0}
-  .bn .marca{font-size:16px;padding:4px 10px;margin:-10px 18px -10px 0}.bn .marca .dn{font-size:19px}
+  .bn .marca{font-size:16px;margin:0 20px 0 4px}.bn .marca .dn{font-size:19px}
   .bn .ctrl .vt{display:none}
 }
 @media (prefers-reduced-motion:reduce){.bn .esteira{animation:none}.bn .pista{overflow-x:auto;scrollbar-width:none}.bn .pista::-webkit-scrollbar{display:none}}
