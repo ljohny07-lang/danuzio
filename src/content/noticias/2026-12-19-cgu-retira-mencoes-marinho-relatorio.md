@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/marinho-lula.webp"
 imagemCredito: "Imagem de arquivo: Reprodução/Palácio do Planalto (CC BY 2.0)"
 fontes:

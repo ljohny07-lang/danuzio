@@ -9,7 +9,7 @@ editorias: ["geopolitica", "defesa", "justica"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/maduro-iwo-jima.webp"
 imagemCredito: "Imagem: Reprodução/Forças Armadas dos EUA (domínio público)"
 fontes:

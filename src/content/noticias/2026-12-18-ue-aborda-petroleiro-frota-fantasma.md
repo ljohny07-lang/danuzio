@@ -9,7 +9,7 @@ editorias: ["mundo", "defesa"]
 pais: "União Europeia"
 bandeira: "🇪🇺"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/md-miranda-eunavfor.webp"
 imagemCredito: "Imagem: Reprodução/EUNAVFOR Atalanta"
 fontes:

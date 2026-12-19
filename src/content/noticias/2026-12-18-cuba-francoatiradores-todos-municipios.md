@@ -9,7 +9,7 @@ editorias: ["mundo", "defesa"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/tropas-cuba-praca.webp"
 imagemCredito: "Imagem: Reprodução"
 telegram: "https://t.me/profdanuzioneto/46179"

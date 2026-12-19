@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/nikolas-tribuna.webp"
 imagemCredito: "Imagem: Reprodução/Pablo Valadares/Câmara dos Deputados (CC BY 3.0)"
 fontes:

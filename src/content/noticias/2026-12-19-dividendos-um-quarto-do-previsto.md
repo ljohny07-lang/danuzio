@@ -9,7 +9,7 @@ editorias: ["brasil", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/bovespa-fachada.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (Wilfredo Rodríguez, CC BY-SA 4.0)"
 telegram: "https://t.me/profdanuzioneto/46201"

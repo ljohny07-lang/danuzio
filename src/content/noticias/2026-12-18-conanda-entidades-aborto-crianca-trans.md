@@ -9,7 +9,7 @@ editorias: ["politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/card-conanda.webp"
 imagemCredito: "Arte: Danuzio Neto"
 fontes:

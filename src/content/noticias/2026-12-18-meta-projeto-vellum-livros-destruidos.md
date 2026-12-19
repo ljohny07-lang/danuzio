@@ -9,7 +9,7 @@ editorias: ["mundo"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/meta-sede.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (LPS.1, CC0)"
 telegram: "https://t.me/profdanuzioneto/46172"

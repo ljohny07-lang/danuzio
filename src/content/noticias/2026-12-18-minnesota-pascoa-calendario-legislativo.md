@@ -9,7 +9,7 @@ editorias: ["politica"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/minnesota-capitolio.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (Joe Passe, CC BY-SA 2.0)"
 telegram: "https://t.me/profdanuzioneto/46196"

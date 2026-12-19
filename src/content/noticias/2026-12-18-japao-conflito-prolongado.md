@@ -9,7 +9,7 @@ editorias: ["mundo", "geopolitica"]
 pais: "Japão"
 bandeira: "🇯🇵"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/takaichi.webp"
 imagemCredito: "Imagem: Reprodução/Gabinete do Japão (CC BY 4.0)"
 telegram: "https://t.me/profdanuzioneto/46177"

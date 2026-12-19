@@ -9,7 +9,7 @@ editorias: ["mundo", "economia"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/rubio-podio.webp"
 imagemCredito: "Imagem: Reprodução/Departamento de Estado dos EUA"
 telegram: "https://t.me/profdanuzioneto/46187"

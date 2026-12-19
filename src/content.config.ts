@@ -27,7 +27,7 @@ const noticias = defineCollection({
     pais: z.string().default('Brasil'),
     bandeira: z.string().default('🇧🇷'),
     status: z.enum(['urgente','desenvolvimento','confirmado','normal']).default('normal'),
-    breaking: z.boolean().default(false),     // só marca; toda matéria já entra na faixa e no /agora
+    breaking: z.boolean().default(false),     // true só para fato grande e recente: entra na faixa DN BREAKING NEWS (Agora e listas recebem todas)
     destaque: z.boolean().default(false),     // manchete da capa
     imagem: z.string().optional(),            // URL (R2) da foto em WebP
     imagemCredito: z.string().optional(),     // ex.: "Imagem: Reprodução/Agência Brasil"

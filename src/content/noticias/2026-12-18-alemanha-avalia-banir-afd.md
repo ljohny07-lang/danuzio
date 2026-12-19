@@ -9,7 +9,7 @@ editorias: ["politica"]
 pais: "Alemanha"
 bandeira: "🇩🇪"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/siegmund-afd.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (Roy Zuo, CC BY-SA 4.0)"
 fontes:

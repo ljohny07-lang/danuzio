@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/card-recuperacao-judicial.webp"
 imagemCredito: "Arte: Danuzio Neto"
 telegram: "https://t.me/profdanuzioneto/46182"

@@ -82,7 +82,7 @@ content:
             - { value: urgente, label: "Urgente" }
             - { value: normal, label: "Sem selo" }
       - { name: destaque, label: "Manchete da capa", type: boolean, default: false }
-      - { name: breaking, label: "Marca de breaking", type: boolean, default: false }
+      - { name: breaking, label: "Vai para a faixa DN BREAKING NEWS? Só fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise). Notícia comum: deixe desligado", type: boolean, default: false }
       - { name: imagem, label: "Foto (do fato ou da pessoa da matéria)", type: image }
       - { name: imagemCredito, label: "Crédito (ex.: Imagem: Reprodução/Agência Brasil)", type: string }
       - { name: autor, label: "Autor", type: string, default: "Redação Danuzio Neto" }

@@ -9,7 +9,7 @@ editorias: ["mundo"]
 pais: "Reino Unido"
 bandeira: "🇬🇧"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/neel-nanda.webp"
 imagemCredito: "Imagem: Reprodução/neelnanda.io"
 telegram: "https://t.me/profdanuzioneto/46195"

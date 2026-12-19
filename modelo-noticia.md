@@ -8,7 +8,7 @@ editoria: brasil
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: normal
-breaking: true
+breaking: false   # true só para fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise): vai para a faixa DN BREAKING NEWS
 destaque: false
 imagem: "https://imagens.seudominio.com/2026/12/foto.webp"
 imagemCredito: "Imagem: Reprodução/Fonte"

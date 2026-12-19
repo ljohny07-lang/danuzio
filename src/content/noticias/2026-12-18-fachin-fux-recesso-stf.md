@@ -9,7 +9,7 @@ editorias: ["brasil", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/stf-fachada.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (Jorge Luiz Castro, CC BY-SA 4.0)"
 telegram: "https://t.me/profdanuzioneto/46185"

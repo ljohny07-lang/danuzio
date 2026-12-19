@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/janja-lula.webp"
 imagemCredito: "Imagem: Reprodução/Ricardo Stuckert/PR (CC BY-SA 2.0)"
 telegram: "https://t.me/profdanuzioneto/46174"

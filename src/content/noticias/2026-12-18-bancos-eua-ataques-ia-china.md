@@ -9,7 +9,7 @@ editorias: ["mundo", "economia", "geopolitica"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/card-bancos-ia.webp"
 imagemCredito: "Arte: Danuzio Neto"
 telegram: "https://t.me/profdanuzioneto/46194"

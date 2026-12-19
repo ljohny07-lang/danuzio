@@ -28,7 +28,7 @@ Para ver valores de exemplo sem internet: `PUBLIC_COTACOES_EXEMPLO=1 npm run bui
 
 ## Nova notícia
 Copiar `modelo-noticia.md` para `src/content/noticias/<slug>.md`. O link fica `/noticia/<slug>/`.
-`breaking: true` põe a notícia na faixa e no /agora. `destaque: true` vira manchete da capa.
+Toda notícia entra no /agora, em Hoje, Últimas e nas editorias. `breaking: true` põe a notícia também na faixa DN BREAKING NEWS: só para fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise), não para notícia comum. `destaque: true` vira manchete da capa.
 
 ## Antes de lançar
 - Apagar as notícias com `exemplo: true`.

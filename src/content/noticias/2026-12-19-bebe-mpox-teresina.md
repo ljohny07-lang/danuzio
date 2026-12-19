@@ -9,7 +9,7 @@ editorias: ["saude"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/mpox-bebe-unicef.webp"
 imagemCredito: "Imagem: Reprodução/UNICEF/Benekire (ilustrativa)"
 telegram: "https://t.me/profdanuzioneto/46204"

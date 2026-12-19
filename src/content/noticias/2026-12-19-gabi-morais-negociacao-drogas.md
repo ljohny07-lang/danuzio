@@ -9,7 +9,7 @@ editorias: ["justica", "seguranca", "esportes"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 telegram: "https://t.me/profdanuzioneto/46207"
 imagem: "/imagens/gabi-morais-corinthians.webp"
 imagemCredito: "Imagem: Reprodução/Fabio Giannelli/Agência Soccer Digital (CC0)"

@@ -1,8 +1,8 @@
 ---
 // Faixa DN BREAKING NEWS: fixa à esquerda, manchetes inteiras correndo como letreiro de TV (celular e computador), pausa, anterior/próximo e "Ver todas".
-import { breaking, link } from '../lib/noticias';
+import { faixa, link } from '../lib/noticias';
 import { hora, SITE } from '../lib/site';
-const itens = (await breaking()).slice(0, 12);
+const itens = (await faixa()).slice(0, 12);
 const junta = SITE.breakingGrafia === 'junta';
 const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.bandeira, t: n.data.chamada || n.data.titulo, u: link(n.id) }));
 ---

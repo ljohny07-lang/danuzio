@@ -9,7 +9,7 @@ editorias: ["mundo"]
 pais: "EUA"
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/deloitte.webp"
 imagemCredito: "Imagem: Reprodução/Wikimedia Commons (iMahesh, CC BY-SA 4.0)"
 telegram: "https://t.me/profdanuzioneto/46183"

@@ -9,7 +9,7 @@ editorias: ["politica", "saude"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/sarney.webp"
 imagemCredito: "Imagem: Reprodução/Agência Senado (Marcos Brandão, CC BY 2.0)"
 telegram: "https://t.me/profdanuzioneto/46176"

@@ -9,7 +9,7 @@ editorias: ["justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/deolane.webp"
 imagemCredito: "Imagem: Reprodução/Multishow (CC BY 3.0)"
 telegram: "https://t.me/profdanuzioneto/46205"

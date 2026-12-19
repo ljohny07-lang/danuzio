@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/erika-hilton.webp"
 imagemCredito: "Imagem: Reprodução/Câmara dos Deputados (Vinicius Loures, CC BY 3.0)"
 telegram: "https://t.me/profdanuzioneto/46173"

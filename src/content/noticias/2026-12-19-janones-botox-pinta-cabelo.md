@@ -9,7 +9,7 @@ editorias: ["brasil"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/janones.webp"
 imagemCredito: "Imagem: Reprodução/TSE (CC BY 4.0)"
 telegram: "https://t.me/profdanuzioneto/46203"

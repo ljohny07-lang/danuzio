@@ -9,7 +9,7 @@ editorias: ["mundo", "defesa"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/guantanamo-pista.webp"
 imagemCredito: "Imagem: Reprodução/Marinha dos EUA (domínio público)"
 telegram: "https://t.me/profdanuzioneto/46186"
