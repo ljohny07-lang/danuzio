@@ -1,6 +1,6 @@
 ---
 // Faixa DN BREAKING NEWS: letreiro de TV com o selo DNBREAKINGNEWS a cada 2 manchetes curtas.
-// Roda sozinho, pausa com o botão ou com o mouse em cima, e dá para arrastar com o dedo ou o mouse.
+// No celular cada manchete ocupa até 2 linhas (com reticências no fim). Roda sozinho, pausa com o botão ou com o mouse em cima, e dá para arrastar com o dedo ou o mouse.
 import { faixa, link } from '../lib/noticias';
 import { SITE } from '../lib/site';
 const itens = (await faixa()).slice(0, 12);
@@ -27,7 +27,7 @@ dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.pus
         </a>
       ) : (
         <a class="item" href={dados[p.i].u} title={dados[p.i].cheio} tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false" data-i={copia ? undefined : p.i}>
-          {dados[p.i].b} <span class="t">{dados[p.i].t}</span>
+          <span class="bd">{dados[p.i].b}</span><span class="t">{dados[p.i].t}</span><span class="t2">{dados[p.i].cheio}</span>
         </a>
       )))}
     </div>
