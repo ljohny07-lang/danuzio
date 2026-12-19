@@ -1,27 +1,35 @@
 ---
-// Faixa DN BREAKING NEWS: selo e manchetes inteiras correndo juntos como letreiro de TV (celular e computador), pausa, anterior/próximo e "Ver todas".
+// Faixa DN BREAKING NEWS: letreiro de TV com o selo DNBREAKINGNEWS a cada 2 manchetes curtas.
+// Roda sozinho, pausa com o botão ou com o mouse em cima, e dá para arrastar com o dedo ou o mouse.
 import { faixa, link } from '../lib/noticias';
-import { hora, SITE } from '../lib/site';
+import { SITE } from '../lib/site';
 const itens = (await faixa()).slice(0, 12);
 const junta = SITE.breakingGrafia === 'junta';
-const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.bandeira, t: n.data.chamada || n.data.titulo, u: link(n.id) }));
+const curto = (t: string, max = 52) => {
+  if (t.length <= max) return t;
+  const c = t.slice(0, max);
+  const corte = c.lastIndexOf(' ');
+  return (corte > 25 ? c.slice(0, corte) : c).replace(/[\s,;:.–-]+$/, '') + '…';
+};
+const dados = itens.map((n) => ({ b: n.data.bandeira, t: curto(n.data.chamada || n.data.titulo), cheio: n.data.chamada || n.data.titulo, u: link(n.id) }));
+// sequência de uma volta: selo, 2 manchetes, selo, 2 manchetes...
+type Peca = { selo: true } | { selo: false; i: number };
+const volta: Peca[] = [];
+dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.push({ selo: false, i }); });
 ---
 {itens.length > 0 && (
 <div class="bn" id="bn" role="region" aria-label="DN Breaking News" data-pagefind-ignore>
-  <div class="pista">
-    <div class="esteira" style={`--dur:${Math.max(30, itens.length * 12)}s`}>
-      {[0, 1].map((volta) => (
-        <>
-          <a class="marca" href="/agora/" aria-label="DN Breaking News, ver todas" tabindex={volta ? -1 : undefined} aria-hidden={volta ? 'true' : undefined}>
-            <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
-          </a>
-          {dados.map((i) => (
-            <a class="item" href={i.u} tabindex={volta ? -1 : undefined} aria-hidden={volta ? 'true' : undefined}>
-              <span class="h num">{i.h}</span>{i.b} <span class="t">{i.t}</span><span class="sep" aria-hidden="true">•</span>
-            </a>
-          ))}
-        </>
-      ))}
+  <div class="pista" id="bn-pista">
+    <div class="esteira" id="bn-esteira">
+      {[0, 1].map((copia) => volta.map((p) => p.selo ? (
+        <a class="marca" href="/agora/" aria-label="DN Breaking News, ver todas" tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false">
+          <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
+        </a>
+      ) : (
+        <a class="item" href={dados[p.i].u} title={dados[p.i].cheio} tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false" data-i={copia ? undefined : p.i}>
+          {dados[p.i].b} <span class="t">{dados[p.i].t}</span>
+        </a>
+      )))}
     </div>
   </div>
   <div class="ctrl">
@@ -30,26 +38,56 @@ const dados = itens.map((n) => ({ id: n.id, h: hora(n.data.data), b: n.data.band
     <button class="vt" id="bn-prox" aria-label="Próxima chamada">›</button>
     <a href="/agora/">VER TODAS</a>
   </div>
-  <script is:inline type="application/json" id="bn-dados" set:html={JSON.stringify(dados)}></script>
 </div>
 )}
 <script is:inline>
 {
   const bn = document.getElementById('bn');
   if (bn) {
-    const est = bn.querySelector('.esteira');
-    const n = JSON.parse(document.getElementById('bn-dados').textContent).length;
+    const pista = document.getElementById('bn-pista');
+    const est = document.getElementById('bn-esteira');
     const pb = document.getElementById('bn-pausa');
-    let i = 0, pausado = false;
-    // velocidade fixa em pixels por segundo, como letreiro de TV: mais lenta no celular para dar tempo de ler
-    const ritmo = () => { const meia = est.scrollWidth / 2; const vel = matchMedia('(max-width:700px)').matches ? 55 : 75; est.style.setProperty('--dur', Math.max(20, meia / vel) + 's'); };
-    ritmo(); if (document.fonts) document.fonts.ready.then(ritmo); addEventListener('resize', ritmo);
-    const marca = (p) => { pausado = p; bn.classList.toggle('pausado', p); pb.textContent = p ? '▶' : '❚❚'; pb.setAttribute('aria-label', p ? 'Continuar faixa' : 'Pausar faixa'); };
-    pb.addEventListener('click', () => { if (pausado) { est.style.animation = ''; est.style.transform = ''; } marca(!pausado); });
-    const passo = (s) => { i = (i + s + n) % n; const alvo = est.querySelectorAll('.item')[i]; if (!alvo) return; est.style.animation = 'none'; est.style.transform = `translateX(-${alvo.offsetLeft}px)`; marca(true); };
-    const ant = document.getElementById('bn-ant'), prox = document.getElementById('bn-prox');
-    if (ant) ant.addEventListener('click', () => passo(-1));
-    if (prox) prox.addEventListener('click', () => passo(1));
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pos = 0, meia = 1, pausado = reduz, sobre = false, arrastando = false, espera = 0, ultimo = 0;
+    const mede = () => { meia = est.scrollWidth / 2 || 1; };
+    const vel = () => (matchMedia('(max-width:700px)').matches ? 75 : 100); // pixels por segundo
+    const poe = () => { pos = ((pos % meia) + meia) % meia; est.style.transform = `translateX(${-pos}px)`; };
+    const quadro = (t) => {
+      const dt = ultimo ? Math.min(0.05, (t - ultimo) / 1000) : 0; ultimo = t;
+      if (!pausado && !sobre && !arrastando && t > espera) { pos += vel() * dt; poe(); }
+      requestAnimationFrame(quadro);
+    };
+    mede(); if (document.fonts) document.fonts.ready.then(mede); addEventListener('resize', mede);
+    requestAnimationFrame(quadro);
+    const marca = (p) => { pausado = p; pb.textContent = p ? '▶' : '❚❚'; pb.setAttribute('aria-label', p ? 'Continuar faixa' : 'Pausar faixa'); };
+    marca(pausado);
+    pb.addEventListener('click', () => marca(!pausado));
+    // mouse em cima pausa no computador
+    pista.addEventListener('mouseenter', () => { sobre = true; });
+    pista.addEventListener('mouseleave', () => { sobre = false; });
+    // arrastar com o dedo ou com o mouse
+    let x0 = 0, p0 = 0, moveu = false, id = null;
+    pista.addEventListener('pointerdown', (e) => { id = e.pointerId; x0 = e.clientX; p0 = pos; moveu = false; arrastando = true; });
+    pista.addEventListener('pointermove', (e) => {
+      if (!arrastando || e.pointerId !== id) return;
+      const dx = e.clientX - x0;
+      if (!moveu && Math.abs(dx) > 6) { moveu = true; try { pista.setPointerCapture(id); } catch (_) {} }
+      if (moveu) { pos = p0 - dx; poe(); }
+    });
+    const solta = () => { if (!arrastando) return; arrastando = false; id = null; espera = performance.now() + 1500; };
+    pista.addEventListener('pointerup', solta);
+    pista.addEventListener('pointercancel', solta);
+    // depois de arrastar, o toque não abre a matéria
+    pista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); moveu = false; } }, true);
+    // anterior e próximo pulam de manchete em manchete
+    const itens = [...est.querySelectorAll('.item[data-i]')];
+    const passo = (s) => {
+      const atual = itens.findIndex((el) => el.offsetLeft > pos + 2);
+      const alvo = itens[((atual < 0 ? 0 : atual) + (s > 0 ? 0 : -2) + itens.length) % itens.length];
+      if (alvo) { pos = alvo.offsetLeft; poe(); espera = performance.now() + 2500; }
+    };
+    document.getElementById('bn-ant').addEventListener('click', () => passo(-1));
+    document.getElementById('bn-prox').addEventListener('click', () => passo(1));
   }
 }
 </script>

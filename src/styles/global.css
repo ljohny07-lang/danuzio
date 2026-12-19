@@ -60,11 +60,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bn .marca .bk{font-weight:400}
 .bn .marca .nw{font-weight:800}
 .bn .marca .sp{display:inline-block;width:.35em}
-.bn .pista{flex:1;overflow:hidden;position:relative}
-.bn .esteira{display:flex;white-space:nowrap;width:max-content;padding:11px 0;animation:esteira var(--dur,70s) linear infinite;will-change:transform}
+.bn .pista{flex:1;overflow:hidden;position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.bn .pista:active{cursor:grabbing}
+.bn .esteira{display:flex;white-space:nowrap;width:max-content;padding:11px 0;will-change:transform}
 .bn .item{display:inline-flex;align-items:center}
-.bn .item .sep{margin:0 22px;opacity:.7;font-weight:800}
-.bn:hover .esteira,.bn:focus-within .esteira,.bn.pausado .esteira{animation-play-state:paused}
+.bn .item{margin-right:30px}
+.bn .item .t{margin-left:6px}
 .bn .item b{font-weight:800;margin-right:6px}
 .bn .item .h{opacity:.85;margin-right:6px}
 .bn .item:hover span.t{text-decoration:underline}
@@ -77,7 +78,6 @@ button{font:inherit;color:inherit;cursor:pointer}
   .bn .marca{font-size:16px;margin:0 20px 0 4px}.bn .marca .dn{font-size:19px}
   .bn .ctrl .vt{display:none}
 }
-@media (prefers-reduced-motion:reduce){.bn .esteira{animation:none}.bn .pista{overflow-x:auto;scrollbar-width:none}.bn .pista::-webkit-scrollbar{display:none}}
 .vivo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--suave)}
 .vivo i{width:8px;height:8px;border-radius:50%;background:var(--breaking)}
 .vivo.off i{background:var(--suave)}
