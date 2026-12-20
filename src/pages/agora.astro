@@ -81,7 +81,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
           box.append(el('span', 'hora num', fmtH(a.data)), el('span', 'urg-ico', ICO[a.tipo] || '⚠️'));
-          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? 'ALERTA EXTREMO' : 'ALERTA');
+          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? '⚠ ALERTA EXTREMO' : '⚠ ALERTA');
           txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
           const k = fmtK(a.data);
