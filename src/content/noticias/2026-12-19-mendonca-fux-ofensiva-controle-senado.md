@@ -10,6 +10,7 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true
+destaque: true
 imagem: "/imagens/mendonca-fux-stf.svg"
 imagemCredito: "Imagem: Rosinei Coutinho/STF (domínio público, via Wikimedia Commons; fotos de arquivo de André Mendonça e Luiz Fux)"
 telegram: "https://t.me/profdanuzioneto/46212"

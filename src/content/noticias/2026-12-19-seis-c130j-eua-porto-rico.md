@@ -10,7 +10,7 @@ pais: "Porto Rico"
 bandeira: "🇵🇷"
 status: desenvolvimento
 breaking: false
-destaque: true
+destaque: false
 imagem: "/imagens/c130j-porto-rico.svg"
 imagemCredito: "Imagem: Master Sgt. Rafael Rosa/U.S. Air National Guard/DVIDS (domínio público), foto do exercício Tropic Thunder 2026; mapa: Reprodução/OSINTdefender/Flightradar24"
 telegram: "https://t.me/profdanuzioneto/46208"
