@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { ler, gravar, apagar, listarInscricoes } from './alertas-cf.mjs';
 
 const ns = process.env.ALERTAS_KV;

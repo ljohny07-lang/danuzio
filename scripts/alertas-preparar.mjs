@@ -1,7 +1,7 @@
 // Roda no GitHub antes do build: acha (ou cria) o KV dos alertas, gera as chaves VAPID uma vez só
 // e liga o KV ao site pelo wrangler.toml. Se algo falhar (ex.: token sem permissão de KV), o site sai normal, sem alertas.
 import fs from 'node:fs';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { temCredenciais, acharOuCriarKV, ler, gravar } from './alertas-cf.mjs';
 
 try {
