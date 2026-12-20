@@ -421,3 +421,4 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 @keyframes hoje-seta{50%{transform:translateX(4px)}}
 @media(max-width:560px){.hoje-trilho{grid-auto-columns:74%;scrollbar-width:none;padding-bottom:4px}.hoje-trilho::-webkit-scrollbar{display:none}}
 @media(min-width:561px){.hoje-dica{display:none}}
+@media(min-width:561px){.hoje-trilho>*:nth-child(n+5){display:none}}
