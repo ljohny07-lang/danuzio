@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Bandeira from '../components/Bandeira.astro';
 import { breaking, link } from '../lib/noticias';
 import { hora, diaLongo, chaveDia, EDITORIAS, STATUS, edsDe } from '../lib/site';
 const lista = await breaking();
@@ -29,7 +30,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
             {itens.map((n) => (
               <li data-pais={n.data.pais} data-ed={edsDe(n.data).join(' ')} data-st={n.data.status}>
                 <a href={link(n.id)}>
-                  <span class="hora num">{hora(n.data.data)}</span><span aria-label={n.data.pais}>{n.data.bandeira}</span>
+                  <span class="hora num">{hora(n.data.data)}</span><span class="bd-img"><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /></span>
                   <span><b>{n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]} · {n.data.pais}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span>
                 </a>
               </li>

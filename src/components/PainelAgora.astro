@@ -1,6 +1,7 @@
 ---
 // Lista "Agora" na lateral, opcional: abre e fecha pelo botão fixo, sem atrapalhar a leitura.
 import { breaking, link } from '../lib/noticias';
+import Bandeira from './Bandeira.astro';
 import { hora, EDITORIAS, STATUS } from '../lib/site';
 const itens = (await breaking()).slice(0, 15);
 ---
@@ -10,7 +11,7 @@ const itens = (await breaking()).slice(0, 15);
     <div class="painel-t"><b>Agora</b> <span class="vivo" id="vivo"><i></i>Ao vivo</span><button class="ico" id="fecha-agora" aria-label="Fechar lista">×</button></div>
     <ol id="agora-ol">
       {itens.map((n) => (
-        <li><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b>{n.data.bandeira} {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
+        <li><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /> {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
       ))}
     </ol>
     <a class="ver" href="/agora/">Ver todas →</a>
@@ -34,7 +35,7 @@ const itens = (await breaking()).slice(0, 15);
         let novas = 0;
         d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
           const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
-          a.href = i.u; h.className = 'hora num'; h.textContent = i.h; b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
+          a.href = i.u; h.className = 'hora num'; h.textContent = i.h; if (i.f) { const im = document.createElement('img'); im.className = 'flag'; im.src = `/bandeiras/${i.f}.svg`; im.alt = i.p || ''; im.width = 22; im.height = 16; b.append(im, ' ' + i.t); } else b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
           s.append(b, sm); a.append(h, s); li.append(a); ol.prepend(li); vistos.add(i.u); novas++;
         });
         if (novas && p.hidden) aba.classList.add('nova');

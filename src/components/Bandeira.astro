@@ -1,0 +1,6 @@
+---
+import { codigoBandeira } from '../lib/bandeira';
+const { emoji = '', pais = '' } = Astro.props;
+const c = codigoBandeira(emoji);
+---
+{c ? <img class="flag" src={`/bandeiras/${c}.svg`} alt={pais} title={pais} width="22" height="16" loading="lazy" decoding="async" /> : <span aria-label={pais}>{emoji}</span>}
