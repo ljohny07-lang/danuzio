@@ -32,12 +32,22 @@ const temExemplo = lista.some((n) => n.data.exemplo);
         <span class="ler">Ler a notícia</span><span class="hora num">{dia(principal.data.data)} · {hora(principal.data.data)}</span>
         </div>
       </a>
+      {/* só no computador: mais chamadas na primeira tela, com cara de portal (equipe, 20/12) */}
+      <div class="capa-lado">
+        {secundarios.slice(0, 2).map((n) => <Card n={n} />)}
+      </div>
+      <div class="capa-lista">
+        <h2>Mais notícias</h2>
+        {[...secundarios.slice(2), ...lista.filter((n) => !usados.has(n.id)).slice(0, 4)].map((n) => (
+          <a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><b set:html={semQuebra(n.data.titulo)} /></a>
+        ))}
+      </div>
     </div>
   </div>
   <div class="wrap">
     <Cotacoes />
     {temExemplo && <p class="hora" style="text-align:center;margin:14px 0 0">Notícias de exemplo, só para ver o layout.</p>}
-    <section>
+    <section class="hoje-capa">
       <h2 class="tit">Hoje na capa</h2>
       <div class="tres quatro">{secundarios.map((n) => <Card n={n} />)}</div>
     </section>
