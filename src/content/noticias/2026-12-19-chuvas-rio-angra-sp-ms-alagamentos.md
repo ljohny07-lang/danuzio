@@ -9,7 +9,7 @@ editorias: ["desastres", "atualidades", "seguranca"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/jardim-helena-alagado-17-12-2026.svg"
 imagemCredito: "Imagem: Portal Jardim Helena ZL/Myhood, rua alagada em frente ao 59º DP, Jardim Helena, São Paulo, 17/12/2026"
 fontes:
