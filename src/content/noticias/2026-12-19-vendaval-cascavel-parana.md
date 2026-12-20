@@ -10,7 +10,7 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false
-imagem: "/imagens/cascavel-vendaval.svg"
+imagem: "/imagens/cascavel-arvores.svg"
 imagemCredito: "Imagem: Redes sociais"
 fontes:
   - nome: "Corpo de Bombeiros: mais de 15 ocorrências, sem vítimas graves no balanço inicial"
