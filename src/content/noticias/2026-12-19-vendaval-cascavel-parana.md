@@ -10,8 +10,8 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false
-imagem: "/imagens/cascavel-arvores.svg"
-imagemCredito: "Imagem: Redes sociais"
+imagem: "/imagens/cascavel-telhado.svg"
+imagemCredito: "Imagem: CGN"
 fontes:
   - nome: "Corpo de Bombeiros: mais de 15 ocorrências, sem vítimas graves no balanço inicial"
 tags: ["Cascavel", "Paraná", "vendaval", "temporal"]
@@ -33,4 +33,4 @@ O fenômeno foi associado a um **Complexo Convectivo de Mesoescala**. O Inmet ma
 <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhJn16CBZ4u/" data-instgrm-version="14"></blockquote>
 <script async src="https://www.instagram.com/embed.js"></script>
 
-Imagem: Redes sociais
+Imagem: CGN
