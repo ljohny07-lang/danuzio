@@ -1,5 +1,5 @@
 ---
-titulo: "Rio recebe 3 mil frascos de vacina contra mpox, que podem render até 15 mil doses"
+titulo: "Rio de Janeiro recebe apenas 15 mil doses de vacina contra mpox"
 chamada: "Rio de Janeiro recebe apenas 15 mil doses de vacina contra mpox"
 chapeu: "RIO DE JANEIRO:"
 linhaFina: "Ministério da Saúde entregou os frascos no sábado (19); com a aplicação intradérmica, cada frasco pode render até cinco doses, e novas remessas estão previstas para janeiro."
