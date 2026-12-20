@@ -4,3 +4,4 @@ dist/
 .env
 public/imagens/*-mini.webp
 wrangler.toml
+public/og/

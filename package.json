@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "prebuild": "node scripts/miniaturas.mjs"
+    "prebuild": "node scripts/miniaturas.mjs && node scripts/og.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",
