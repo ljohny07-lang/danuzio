@@ -414,3 +414,10 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .ea-lista{min-width:0;flex:1}
 .ea-lista a{flex:0 0 auto}
 @media(max-width:600px){.em-alta .wrap{gap:10px;padding-top:8px;padding-bottom:8px}.ea-lista a{font-size:12.5px;padding:4px 10px}}
+/* Hoje na capa no celular: 12 matérias para deslizar, com a próxima aparecendo na beira (20/12) */
+.hoje-tit{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hoje-dica{font-size:12.5px;font-weight:600;opacity:.75;white-space:nowrap}
+.hoje-dica b{color:#e11d2a;display:inline-block;animation:hoje-seta 1.6s ease-in-out infinite}
+@keyframes hoje-seta{50%{transform:translateX(4px)}}
+@media(max-width:560px){.hoje-trilho{grid-auto-columns:74%;scrollbar-width:none;padding-bottom:4px}.hoje-trilho::-webkit-scrollbar{display:none}}
+@media(min-width:561px){.hoje-dica{display:none}}

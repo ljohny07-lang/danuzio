@@ -13,6 +13,8 @@ const principal = manchete(lista);
 const usados = new Set([principal.id]);
 const secundarios = lista.filter((n) => n.id !== principal.id).slice(0, 4); // a manchete já está logo acima
 secundarios.forEach((n) => usados.add(n.id));
+// carrossel "Hoje na capa" do celular: as 12 mais novas depois da manchete, para passar para os lados (equipe, 20/12)
+const hoje = lista.filter((n) => n.id !== principal.id).slice(0, 12);
 // cada bloco mostra primeiro o que ainda não apareceu na capa
 const porEd = (eds: string[]) => { const d = lista.filter((n) => edsDe(n.data).some((e) => eds.includes(e))); return [...d.filter((n) => !usados.has(n.id)), ...d.filter((n) => usados.has(n.id))].slice(0, 3); };
 const blocos = [['Brasil', 'brasil', porEd(['brasil','politica','economia','videos','analises'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint'])]];
@@ -50,8 +52,8 @@ const temExemplo = lista.some((n) => n.data.exemplo);
     <Cotacoes />
     {temExemplo && <p class="hora" style="text-align:center;margin:14px 0 0">Notícias de exemplo, só para ver o layout.</p>}
     <section class="hoje-capa">
-      <h2 class="tit">Hoje na capa</h2>
-      <div class="tres quatro">{secundarios.map((n) => <Card n={n} />)}</div>
+      <div class="hoje-tit"><h2 class="tit">Hoje na capa</h2><span class="hoje-dica">{hoje.length} matérias · deslize <b aria-hidden="true">→</b></span></div>
+      <div class="tres quatro hoje-trilho">{hoje.map((n) => <Card n={n} />)}</div>
     </section>
     <section>
       <div class="duas">
