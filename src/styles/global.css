@@ -453,6 +453,6 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 /* alertas curtos do Agora (fontes oficiais) */
 .feed li.urg > a,.feed li.urg > div{display:grid;grid-template-columns:60px 30px minmax(0,1fr);gap:10px;padding:14px 12px;margin:6px 0;border-radius:10px;border:1px solid rgba(227,27,35,.45);background:rgba(227,27,35,.10);align-items:start}
 .feed li.urg-extremo > a,.feed li.urg-extremo > div{background:rgba(227,27,35,.20);border-color:var(--breaking)}
-.feed li.urg .urg-ico{font-size:20px;line-height:1.2}
+.feed li.urg .urg-ico{display:flex;padding-top:1px}
 .feed li.urg .urg-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--breaking);border-radius:4px;padding:2px 6px;margin-bottom:4px}
 .feed li.urg:not(.urg-extremo) .urg-tag{background:#d9480f}

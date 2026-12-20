@@ -69,19 +69,25 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     const fmtK = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d));
     const fmtDia = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' });
-    const ICO = { terremoto: '🌐', tsunami: '🌊', TC: '🌀', FL: '🌊', VO: '🌋', inmet: '⛈️', mercado: '📉', equipe: '🚨' };
+    // ícones próprios (emoji não aparece igual no Windows): triângulo amarelo para alerta, sirene vermelha para urgente
+    const SVG = {
+      alerta: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
+      extremo: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
+    };
     const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const urg = async () => {
       try {
         const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
         const { itens } = await r.json();
+        // TEMPORÁRIO (só prévia): ?exemplo mostra um alerta urgente de mentira para o print; tirar antes de publicar
+        if (location.search.includes('exemplo')) itens.unshift({ nivel: 'extremo', tipo: 'equipe', data: new Date().toISOString(), texto: 'EXEMPLO: alerta vermelho de chuva forte e vendaval no litoral de SP', fonte: 'INMET', nota: 'exemplo da prévia', url: '' });
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         for (const a of itens) {
           const li = el('li', 'urg urg-' + a.nivel); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
-          box.append(el('span', 'hora num', fmtH(a.data)), el('span', 'urg-ico', ICO[a.tipo] || '⚠️'));
-          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? '⚠ ALERTA EXTREMO' : '⚠ ALERTA');
+          box.append(el('span', 'hora num', fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
+          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA');
           txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
           const k = fmtK(a.data);
