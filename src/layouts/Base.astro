@@ -13,7 +13,7 @@ const googleVerif = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
 const vapid = import.meta.env.PUBLIC_VAPID_KEY;  // chave pública dos alertas no celular (vem do deploy)
-const ICONES: Record<string, string> = { brasil: '🇧🇷', mundo: '🌎', geopolitica: '🗺️', osint: '🛰️', politica: '🏛️', economia: '💰', defesa: '🛡️', tecnologia: '💻', atualidades: '📰', videos: '▶️', analises: '📊', saude: '🩺', justica: '⚖️', desastres: '🌪️', seguranca: '🚨', esportes: '⚽', aviacao: '✈️' };  // ícones das editorias no menu ☰
+const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>`, agora: `<circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8"/>`, brasil: `<path d="M5 21V4h13l-2.5 4.5L18 13H5"/>`, mundo: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>`, geopolitica: `<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>`, osint: `<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`, politica: `<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/>`, economia: `<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>`, defesa: `<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>`, aviacao: `<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>`, tecnologia: `<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>`, atualidades: `<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/>`, videos: `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>`, analises: `<path d="M5 20V11M11 20V5M17 20v-7M2 20h20"/>`, saude: `<path d="M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.4 8.8 11.4 8.8 11.4s8.8-6 8.8-11.4z"/>`, justica: `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>`, desastres: `<path d="M12 3l10 18H2zM12 10v5M12 18v.01"/>`, seguranca: `<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`, esportes: `<circle cx="12" cy="12" r="9"/>`, app: `<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>`, sobre: `<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>`, contato: `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>`, metodologia: `<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>`};  // ícones em SVG do menu ☰ (aparecem igual em qualquer sistema)
 ---
 <!DOCTYPE html>
 <html lang="pt-BR" data-vapid={vapid || undefined}>
@@ -87,15 +87,15 @@ const ICONES: Record<string, string> = { brasil: '🇧🇷', mundo: '🌎', geop
     </div>
     <a class="gaveta-busca" href="/busca/"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar notícias</a>
     <div class="gaveta-lista">
-      <a href="/"><span class="i">🏠</span>Início</a>
-      <a href="/agora/" class="g-agora"><span class="i">🔴</span>Agora</a>
-      {Object.entries(EDITORIAS).filter(([k]) => k !== 'esportes').map(([k, v]) => <a href={`/${k}/`}><span class="i">{ICONES[k] || '•'}</span>{v}</a>)}
+      <a href="/"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.inicio}</svg>`} />Início</a>
+      <a href="/agora/" class="g-agora"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.agora}</svg>`} />Agora</a>
+      {Object.entries(EDITORIAS).filter(([k]) => k !== 'esportes').map(([k, v]) => <a href={`/${k}/`}><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES[k] || ''}</svg>`} />{v}</a>)}
     </div>
     <div class="gaveta-lista gaveta-portal">
-      <a href="/app/"><span class="i">📲</span>Baixe o app</a>
-      <a href="/sobre/"><span class="i">ℹ️</span>Sobre</a>
-      <a href="/contato/"><span class="i">✉️</span>Contato</a>
-      <a href="/metodologia/"><span class="i">✅</span>Metodologia e correções</a>
+      <a href="/app/"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.app}</svg>`} />Baixe o app</a>
+      <a href="/sobre/"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.sobre}</svg>`} />Sobre</a>
+      <a href="/contato/"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.contato}</svg>`} />Contato</a>
+      <a href="/metodologia/"><span class="i" set:html={`<svg viewBox="0 0 24 24">${ICONES.metodologia}</svg>`} />Metodologia e correções</a>
     </div>
     <div class="gaveta-redes">
       <a href={SITE.redes.telegram}>Telegram</a><a href={SITE.redes.instagram}>Instagram</a><a href={SITE.redes.x}>X</a><a href={SITE.redes.youtube}>YouTube</a><a href={SITE.redes.tiktok}>TikTok</a><a href={SITE.redes.facebook}>Facebook</a><a href={SITE.redes.threads}>Threads</a>

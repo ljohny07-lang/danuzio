@@ -351,7 +351,10 @@ html.sem-rolar{overflow:hidden}
 @media (min-width:900px){.topo .btn-tg{display:inline-flex}}
 .gaveta-busca{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.1);color:#f8f8f8;font-weight:700;font-size:16px}
 .gaveta-busca svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2}
-.gaveta-lista a .i{display:inline-block;width:1.5em;text-align:center;margin-right:6px}
+.gaveta-lista a{display:flex;align-items:center}
+.gaveta-lista a .i{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:10px;flex:none;color:#9fc0e0}
+.gaveta-lista a .i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gaveta-lista a.g-agora .i{color:#ff5a5f}
 .gaveta{left:auto;right:0;transform:translateX(100%);box-shadow:-6px 0 30px rgba(0,0,0,.4)}
 .gaveta.aberta{transform:none}
 .ico-tg-m{display:none}
