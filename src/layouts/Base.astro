@@ -55,6 +55,7 @@ const vapid = import.meta.env.PUBLIC_VAPID_KEY;  // chave pública dos alertas n
   <header class="topo">
     <div class="wrap">
       <div class="linha1">
+        <button class="ico btn-menu" id="menu-abrir" type="button" aria-label="Abrir menu" aria-controls="gaveta" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <a class="logo" href="/" aria-label={`${SITE.nome}, ir para a capa`}>
           <img src="/logo-danuzio-branco.png" alt="Danuzio" width="150" height="40" /><small>{SITE.slogan}</small>
         </a>
@@ -76,6 +77,39 @@ const vapid = import.meta.env.PUBLIC_VAPID_KEY;  // chave pública dos alertas n
       </nav>
     </div>
   </header>
+  <div class="gaveta-fundo" id="gaveta-fundo" hidden></div>
+  <nav class="gaveta" id="gaveta" aria-label="Menu" hidden>
+    <div class="gaveta-topo">
+      <img src="/logo-danuzio-branco.png" alt="Danuzio" width="120" height="32" />
+      <button class="ico" id="menu-fechar" type="button" aria-label="Fechar menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="gaveta-lista">
+      <a href="/">Início</a>
+      <a href="/agora/" class="g-agora">Agora</a>
+      {Object.entries(EDITORIAS).map(([k, v]) => <a href={`/${k}/`}>{v}</a>)}
+      <a href="/busca/">Buscar</a>
+    </div>
+    <div class="gaveta-lista gaveta-portal">
+      <a href="/app/">📲 Baixe o app</a>
+      <a href="/sobre/">Sobre</a>
+      <a href="/contato/">Contato</a>
+      <a href="/metodologia/">Metodologia e correções</a>
+    </div>
+    <div class="gaveta-redes">
+      <a href={SITE.redes.telegram}>Telegram</a><a href={SITE.redes.instagram}>Instagram</a><a href={SITE.redes.x}>X</a><a href={SITE.redes.youtube}>YouTube</a><a href={SITE.redes.tiktok}>TikTok</a><a href={SITE.redes.facebook}>Facebook</a><a href={SITE.redes.threads}>Threads</a>
+    </div>
+  </nav>
+  <script is:inline>
+  {
+    const g = document.getElementById('gaveta'), f = document.getElementById('gaveta-fundo'), b = document.getElementById('menu-abrir');
+    const abrir = () => { g.hidden = false; f.hidden = false; requestAnimationFrame(() => { g.classList.add('aberta'); f.classList.add('aberta'); }); b.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('sem-rolar'); document.getElementById('menu-fechar').focus(); };
+    const fechar = () => { g.classList.remove('aberta'); f.classList.remove('aberta'); b.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('sem-rolar'); setTimeout(() => { g.hidden = true; f.hidden = true; }, 200); };
+    b.addEventListener('click', abrir);
+    document.getElementById('menu-fechar').addEventListener('click', fechar);
+    f.addEventListener('click', fechar);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !g.hidden) fechar(); });
+  }
+  </script>
   <BreakingBar />
   <main><slot /></main>
   <PainelAgora />
