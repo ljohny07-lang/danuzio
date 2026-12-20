@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { todas } from '../../lib/noticias';
+import { ASSUNTOS, assuntosDe } from '../../lib/assuntos';
+export async function getStaticPaths() {
+  const lista = await todas();
+  // só cria a página do assunto que já tem matéria; os outros aparecem quando a primeira matéria chegar
+  return ASSUNTOS.map((a) => ({ params: { slug: a.slug }, props: { a, itens: lista.filter((n) => assuntosDe(n.data).includes(a.slug)) } })).filter((p) => p.props.itens.length);
+}
+const { a, itens } = Astro.props;
+---
+<Base titulo={a.nome} descricao={`Notícias sobre ${a.nome} no portal Danuzio Neto.`}>
+  <div class="wrap">
+    <section>
+      <p class="ass-rot">Assunto</p>
+      <h1 class="tit bloco">{a.nome}</h1>
+      {itens.length ? <div class="grade-ed">{itens.map((n: any) => <Card n={n} />)}</div> : <p>Ainda não há notícias sobre {a.nome}. <a class="ver" href="/agora/">Ver o Agora</a></p>}
+    </section>
+  </div>
+</Base>

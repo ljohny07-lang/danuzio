@@ -1,4 +1,5 @@
 ---
+import { assuntosDe, nomeAssunto } from '../../lib/assuntos';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Selo from '../../components/Selo.astro';
@@ -50,6 +51,9 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     <div class="corpo"><Content /></div>
     {d.atualizacoes.length > 0 && (
       <div class="caixa"><h2>Atualizações</h2><ol>{d.atualizacoes.map((a: any, i: number) => <li id={`atualizacao-${i + 1}`}><b class="num">{hora(a.hora)}</b> {a.texto}</li>)}</ol></div>
+    )}
+    {assuntosDe(d).length > 0 && (
+      <div class="assuntos"><span>Assuntos</span>{assuntosDe(d).map((s) => <a href={`/assunto/${s}/`} data-pagefind-filter="assunto">{nomeAssunto(s)}</a>)}</div>
     )}
     {d.fontes.length > 0 && (
       <div class="caixa"><h2>Fontes</h2><ul>{d.fontes.map((f: any) => <li>{f.url ? <a href={f.url} rel="nofollow noopener">{f.nome}</a> : f.nome}</li>)}</ul></div>

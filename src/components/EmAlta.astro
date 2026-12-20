@@ -1,0 +1,12 @@
+---
+// Faixa fina "Em alta" com os assuntos do momento (EUA x Cuba na frente)
+import { todas } from '../lib/noticias';
+import { emAlta } from '../lib/assuntos';
+const itens = emAlta(await todas());
+---
+<nav class="em-alta" aria-label="Assuntos em alta">
+  <div class="wrap">
+    <span class="ea-rot">Em alta</span>
+    <div class="ea-lista">{itens.map((a) => <a href={`/assunto/${a.slug}/`} class={a.destaque ? 'ea-top' : ''}>{a.destaque && <span class="ea-ponto" aria-hidden="true"></span>}{a.nome}</a>)}</div>
+  </div>
+</nav>

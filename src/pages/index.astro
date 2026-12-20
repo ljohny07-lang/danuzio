@@ -5,6 +5,7 @@ import Card from '../components/Card.astro';
 import Selo from '../components/Selo.astro';
 import Anuncio from '../components/Anuncio.astro';
 import Cotacoes from '../components/Cotacoes.astro';
+import EmAlta from '../components/EmAlta.astro';
 import { todas, link, manchete } from '../lib/noticias';
 import { hora, dia, EDITORIAS, edsDe, semQuebra } from '../lib/site';
 const lista = await todas();
@@ -20,6 +21,7 @@ const ultimas = lista.slice(0, 30);
 const temExemplo = lista.some((n) => n.data.exemplo);
 ---
 <Base ativo="inicio">
+  <EmAlta />
   <div class="capa">
     <div class="wrap g">
       <a class="manchete" href={link(principal.id)}>

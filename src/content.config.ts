@@ -38,6 +38,7 @@ const noticias = defineCollection({
     fontes: z.array(z.object({ nome: z.string(), url: z.string().url().optional() })).default([]),
     atualizacoes: z.array(z.object({ hora: z.coerce.date(), texto: z.string() })).default([]),
     tags: z.preprocess(lista, z.array(z.string())).default([]),
+    assuntos: z.preprocess(lista, z.array(z.string())).default([]), // assuntos marcados à mão (além dos automáticos), ex.: ["eua-x-cuba"]
     exemplo: z.boolean().default(false),      // notícia de exemplo, apagar antes de lançar
   }),
 });
