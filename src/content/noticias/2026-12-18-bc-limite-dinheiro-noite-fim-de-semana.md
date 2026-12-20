@@ -5,7 +5,7 @@ chapeu: "BANCO CENTRAL:"
 linhaFina: "A regra, contra golpes, vale a partir de 1º de março de 2027. O que passar do limite fica liberado às 6h do dia útil seguinte."
 data: 2026-12-18T22:31:00-03:00
 atualizado: 2026-12-20T09:26:00-03:00
-atualizacoes: [{hora: "09:26", texto: "Matéria detalhada com os dados da Resolução BCB nº 639: limites, horários, exceções e como pedir teto maior"}]
+atualizacoes: [{hora: "2026-12-20T09:26:00-03:00", texto: "Matéria detalhada com os dados da Resolução BCB nº 639: limites, horários, exceções e como pedir teto maior"}]
 editoria: economia
 editorias: ["brasil", "seguranca", "tecnologia"]
 pais: "Brasil"
