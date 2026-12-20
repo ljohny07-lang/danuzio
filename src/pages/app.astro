@@ -1,0 +1,72 @@
+---
+// Página para instalar o site como app no celular (link para divulgar: /app)
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Baixe o app" descricao="Instale o app do Danuzio Neto no celular: notícias de Brasil, mundo, geopolítica e OSINT na tela inicial." imagem="/icone-512.png">
+  <section class="wrap app-pg">
+    <img class="app-ic" src="/icone-192.png" alt="Ícone do app Danuzio" width="96" height="96" />
+    <h1>App do Danuzio Neto</h1>
+    <p class="app-sub">Notícias na tela inicial do celular, abrindo como um app, sem loja e de graça.</p>
+
+    <div id="app-ok" class="app-box" hidden>
+      <strong>O app já está instalado neste aparelho.</strong>
+      <a class="app-btn" href="/">Abrir as notícias</a>
+    </div>
+
+    <button id="app-instalar" class="app-btn" type="button" hidden>Instalar o app</button>
+
+    <div id="app-ios" class="app-box" hidden>
+      <strong>No iPhone (Safari):</strong>
+      <ol>
+        <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li>
+        <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+        <li>Toque em <b>Adicionar</b>.</li>
+      </ol>
+      <small>Se abriu pelo Instagram ou outro app, toque em ⋯ e escolha abrir no Safari primeiro.</small>
+    </div>
+
+    <div id="app-android" class="app-box" hidden>
+      <strong>No Android:</strong>
+      <ol>
+        <li>Toque no menu <b>⋮</b> do navegador.</li>
+        <li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+        <li>Confirme em <b>Instalar</b>.</li>
+      </ol>
+      <small>No navegador da Samsung: menu <b>≡</b> → <b>Adicionar página a</b> → <b>Tela inicial</b>. Se abriu pelo Instagram, abra primeiro no Chrome.</small>
+    </div>
+
+    <div id="app-pc" class="app-box" hidden>
+      <strong>No computador (Chrome ou Edge):</strong>
+      <p>Clique no ícone de instalar na barra de endereço, ou no menu ⋮ → <b>Instalar Danuzio Neto</b>.</p>
+    </div>
+  </section>
+
+  <script is:inline>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const ua = navigator.userAgent;
+    const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    if (instalado) { $('app-ok').hidden = false; return; }
+    const passos = () => { (ios ? $('app-ios') : android ? $('app-android') : $('app-pc')).hidden = false; };
+    let pedido = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); pedido = e;
+      $('app-instalar').hidden = false;
+      ['app-ios', 'app-android', 'app-pc'].forEach((x) => ($(x).hidden = true));
+    });
+    $('app-instalar').addEventListener('click', async () => {
+      if (!pedido) { passos(); return; }
+      pedido.prompt();
+      const r = await pedido.userChoice; pedido = null;
+      $('app-instalar').hidden = true;
+      if (r.outcome === 'accepted') $('app-ok').hidden = false; else passos();
+    });
+    window.addEventListener('appinstalled', () => { $('app-instalar').hidden = true; $('app-ok').hidden = false; });
+    // sem pedido automático do navegador (iPhone, Samsung, Instagram etc.): mostra os passos
+    setTimeout(() => { if (!pedido) passos(); }, 1500);
+    if (ios) passos();
+  })();
+  </script>
+</Base>

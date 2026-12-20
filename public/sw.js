@@ -1,6 +1,6 @@
 // Service worker simples: abre a última versão salva quando a conexão cai.
 // Só cuida das páginas e do agora.json; imagens e arquivos vão direto para a rede (mais rápido).
-const CACHE = 'dn-v2';
+const CACHE = 'dn-v3';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/agora/']))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', (e) => {

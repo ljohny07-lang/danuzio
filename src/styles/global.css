@@ -296,3 +296,15 @@ html[data-editor] .barra-editor button{background:transparent;color:var(--texto)
 html[data-editor] .barra-editor small{flex-basis:100%;font-size:13px;color:var(--texto-2,var(--texto));opacity:.8}
 html[data-editor] main a[href^="/noticia/"]{position:relative}
 html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right:8px;z-index:5;background:#f5b301;color:#152C41;font:700 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+
+/* página /app: instalar o site como app */
+.app-pg{max-width:560px;text-align:center;padding:36px 16px 48px}
+.app-ic{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.35);margin:0 auto 16px;display:block}
+.app-pg h1{font-size:28px;margin:0 0 8px}
+.app-sub{color:var(--texto-2,var(--texto));opacity:.85;margin:0 0 22px}
+.app-btn{display:inline-block;background:#ED1D2B;color:#fff;border:0;border-radius:999px;padding:14px 28px;font:700 17px inherit;cursor:pointer;text-decoration:none;margin:6px 0 10px}
+.app-box{text-align:left;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:16px 18px;margin:14px 0}
+.app-box ol{margin:10px 0 8px 20px;padding:0}
+.app-box li{margin:6px 0}
+.app-box small{opacity:.8;font-size:14px}
+.app-box .app-btn{margin-top:12px}
