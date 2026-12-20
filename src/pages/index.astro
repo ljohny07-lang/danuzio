@@ -52,7 +52,7 @@ const temExemplo = lista.some((n) => n.data.exemplo);
     <Cotacoes />
     {temExemplo && <p class="hora" style="text-align:center;margin:14px 0 0">Notícias de exemplo, só para ver o layout.</p>}
     <section class="hoje-capa">
-      <div class="hoje-tit"><h2 class="tit">Hoje na capa</h2><span class="hoje-dica">{hoje.length} matérias · deslize <b aria-hidden="true">→</b></span></div>
+      <h2 class="tit">Hoje na capa</h2>
       <div class="tres quatro hoje-trilho">{hoje.map((n) => <Card n={n} />)}</div>
     </section>
     <section>
