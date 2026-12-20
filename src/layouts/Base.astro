@@ -167,7 +167,9 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   (() => {
     const ifs = [...document.querySelectorAll('.corpo iframe[src*="instagram.com/"]')];
     if (!ifs.length) return;
-    ifs.forEach((f) => { const p = f.parentElement; if (p && !p.classList.contains('reel')) { p.classList.add('reel'); p.removeAttribute('style'); } f.removeAttribute('style'); f.setAttribute('scrolling', 'no'); });
+    ifs.forEach((f) => { const p = f.parentElement; if (p && !p.classList.contains('reel')) { p.classList.add('reel'); p.removeAttribute('style'); } f.removeAttribute('style'); f.setAttribute('scrolling', 'no');
+      // Reels: mostra só o vídeo (esconde o topo com perfil e a parte de baixo com curtidas e comentário)
+      if (/\/reels?\//.test(f.src) && !f.parentElement.classList.contains('recorte')) { const r = document.createElement('div'); r.className = 'recorte'; f.before(r); r.append(f); f.closest('.reel').classList.add('so-video'); } });
     // altura pelo formato do Reels (cabeçalho + vídeo 4:5 + curtidas), sem a linha de comentário e sem sobra branca
     const medir = () => ifs.forEach((f) => { if (!f.dataset.medido) f.style.height = Math.round(f.clientWidth * 1.243 + 178) + 'px'; });
     medir(); addEventListener('resize', medir);

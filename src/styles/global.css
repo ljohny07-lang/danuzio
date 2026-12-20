@@ -359,3 +359,8 @@ html.sem-rolar{overflow:hidden}
 .gaveta.aberta{transform:none}
 .ico-tg-m{display:none}
 @media (max-width:899px){.topo .ico-xtopo{display:none}.topo .ico-tg-m{display:grid}}
+
+/* Reels só com o vídeo: recorta o embed do Instagram (topo de 55px fora, quadro 4:5 do vídeo) */
+.corpo .reel.so-video{padding:6px}
+.corpo .reel .recorte{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:11px;background:#000}
+.corpo .reel .recorte iframe{width:calc(100% + 2px);max-width:none;margin:-55px 0 0 -1px;border-radius:0}
