@@ -75,7 +75,7 @@ export const ASSUNTOS: Assunto[] = [
   // Desastres e emergências
   { slug: 'emergencias', nome: 'Emergências', grupo: 'Desastres', termos: ['emergencia*', 'defesa civil', 'resgate*', 'alerta'] },
   { slug: 'desastres', nome: 'Desastres', grupo: 'Desastres', termos: ['desastre*', 'tragedia*', 'vendaval', 'temporal', 'enchente*', 'deslizamento*', 'incendio*'] },
-  { slug: 'chuvas', nome: 'Chuvas', grupo: 'Desastres', termos: ['chuva*', 'alagamento*', 'enchente*', 'temporal', 'tempestade*', 'vendaval'] },
+  { slug: 'chuvas', nome: 'Chuvas e enchentes', grupo: 'Desastres', termos: ['chuva*', 'alagamento*', 'alagad*', 'enchente*', 'inundac*', 'inundad*', 'temporal', 'tempestade*', 'vendaval', 'transbord*'] },
   { slug: 'terremotos', nome: 'Terremotos', grupo: 'Desastres', termos: ['terremoto*', 'sismo*', 'abalo sismico', 'tsunami*'] },
   { slug: 'tornados', nome: 'Tornados', grupo: 'Desastres', termos: ['tornado*'] },
   { slug: 'furacoes', nome: 'Furacões', grupo: 'Desastres', termos: ['furacao', 'furacoes', 'tufao', 'ciclone*'] },
@@ -154,7 +154,7 @@ export const ASSUNTOS: Assunto[] = [
 
 // Destaque "Em alta". Os da lista fixa vêm primeiro (EUA x Cuba na frente, pedido da equipe);
 // depois entram sozinhos os assuntos com mais matérias nas últimas 72 horas.
-export const EM_ALTA_FIXOS = ['eua-x-cuba', 'ciberataques-ia'];
+export const EM_ALTA_FIXOS = ['eua-x-cuba', 'ciberataques-ia', 'chuvas'];  // Chuvas e enchentes fixo a pedido da equipe (20/12)
 
 const norm = (v: string) => ' ' + v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const casa = (texto: string, termo: string) => {
