@@ -3,6 +3,7 @@
 // No celular cada manchete ocupa até 2 linhas (com reticências no fim). Roda sozinho, pausa com o botão ou com o mouse em cima, e dá para arrastar com o dedo ou o mouse.
 import { faixa, link } from '../lib/noticias';
 import { SITE } from '../lib/site';
+import Bandeira from './Bandeira.astro';
 const itens = (await faixa()).slice(0, 12);
 const junta = SITE.breakingGrafia === 'junta';
 const curto = (t: string, max = 52) => {
@@ -11,7 +12,7 @@ const curto = (t: string, max = 52) => {
   const corte = c.lastIndexOf(' ');
   return (corte > 25 ? c.slice(0, corte) : c).replace(/[\s,;:.–-]+$/, '') + '…';
 };
-const dados = itens.map((n) => ({ b: n.data.bandeira, t: curto(n.data.chamada || n.data.titulo), cheio: n.data.chamada || n.data.titulo, u: link(n.id) }));
+const dados = itens.map((n) => ({ b: n.data.bandeira, p: n.data.pais, t: curto(n.data.chamada || n.data.titulo), cheio: n.data.chamada || n.data.titulo, u: link(n.id) }));
 // sequência de uma volta: selo, 2 manchetes, selo, 2 manchetes...
 type Peca = { selo: true } | { selo: false; i: number };
 const volta: Peca[] = [];
@@ -27,7 +28,7 @@ dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.pus
         </a>
       ) : (
         <a class="item" href={dados[p.i].u} title={dados[p.i].cheio} tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false" data-i={copia ? undefined : p.i}>
-          <span class="bd">{dados[p.i].b}</span><span class="t">{dados[p.i].t}</span><span class="t2">{dados[p.i].cheio}</span>
+          <span class="bd"><Bandeira emoji={dados[p.i].b} pais={dados[p.i].p} /></span><span class="t">{dados[p.i].t}</span><span class="t2">{dados[p.i].cheio}</span>
         </a>
       )))}
     </div>

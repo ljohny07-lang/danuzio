@@ -369,3 +369,4 @@ html.sem-rolar{overflow:hidden}
 img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-radius:3px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 .feed .bd-img{display:flex;align-items:flex-start;padding-top:3px}
 .painel li b img.flag{margin-right:7px}
+.bn .bd img.flag{width:20px;height:15px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
