@@ -1,0 +1,4 @@
+Alertas curtos escritos pela equipe para o topo do Agora (sem matéria).
+Um arquivo .md por alerta. Some sozinho depois das horas marcadas (padrão 12).
+Campos: texto (até 160 caracteres), nivel (extremo ou alerta), data, horas, fonte, url (link da fonte oficial).
+Só com fonte oficial ou confirmação em duas fontes sérias.

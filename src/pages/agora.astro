@@ -12,7 +12,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
 <Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
   <div class="wrap" style="max-width:860px;padding-top:24px">
     <h1 class="tit" style="margin-bottom:8px">Agora <span class="vivo" id="vivo"><i></i>Ao vivo</span></h1>
-    <p class="hora" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria.</p>
+    <p class="hora" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais.</p>
     <div class="filtros">
       <label class="sr" for="f-pais">País</label>
       <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
@@ -28,7 +28,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           <h2 class="dia-t">{diaLongo(itens[0].data.data)}</h2>
           <ol>
             {itens.map((n) => (
-              <li data-pais={n.data.pais} data-ed={edsDe(n.data).join(' ')} data-st={n.data.status}>
+              <li data-pais={n.data.pais} data-ed={edsDe(n.data).join(' ')} data-st={n.data.status} data-t={n.data.data.toISOString()}>
                 <a href={link(n.id)}>
                   <span class="hora num">{hora(n.data.data)}</span><span class="bd-img"><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /></span>
                   <span><b>{n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]} · {n.data.pais}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span>
@@ -64,6 +64,41 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
         if (scrollY < 200) location.reload(); else { pendentes = n; novas.textContent = `${n} ${n > 1 ? 'novas notícias' : 'nova notícia'}, toque para ver`; novas.style.display = 'block'; }
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Última sincronização: ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     };
+    // alertas curtos de fontes oficiais (USGS, GDACS, tsunami, INMET, mercado e equipe), por ordem de horário
+    const feed = document.getElementById('feed');
+    const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+    const fmtK = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d));
+    const fmtDia = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' });
+    const ICO = { terremoto: '🌐', tsunami: '🌊', TC: '🌀', FL: '🌊', VO: '🌋', inmet: '⛈️', mercado: '📉', equipe: '🚨' };
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const urg = async () => {
+      try {
+        const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
+        const { itens } = await r.json();
+        feed.querySelectorAll('li.urg').forEach((li) => li.remove());
+        for (const a of itens) {
+          const li = el('li', 'urg urg-' + a.nivel); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
+          const box = el(a.url ? 'a' : 'div');
+          if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
+          box.append(el('span', 'hora num', fmtH(a.data)), el('span', 'urg-ico', ICO[a.tipo] || '⚠️'));
+          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? 'ALERTA EXTREMO' : 'ALERTA');
+          txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
+          box.append(txt); li.append(box);
+          const k = fmtK(a.data);
+          let dia = feed.querySelector(`.dia[data-dia="${k}"]`);
+          if (!dia) {
+            dia = el('div', 'dia'); dia.dataset.dia = k; dia.append(el('h2', 'dia-t', fmtDia(a.data)), el('ol'));
+            const depois = [...feed.querySelectorAll('.dia')].find((d) => d.dataset.dia < k);
+            feed.insertBefore(dia, depois || null);
+          }
+          const ol = dia.querySelector('ol');
+          const antes = [...ol.children].find((x) => x.dataset.t && x.dataset.t < a.data);
+          ol.insertBefore(li, antes || null);
+        }
+        aplica();
+      } catch (e) {}
+    };
+    urg(); setInterval(urg, 120000);
     novas.addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
     setInterval(checa, 30000);
   }

@@ -1,0 +1,149 @@
+// Cloudflare Pages Function: /api/urgente
+// Alertas curtos em tempo real para o Agora (pedido da equipe, 20/12). Sem IA e sem custo:
+// só fontes oficiais e gratuitas, com limites altos para não dar alarme falso. Guarda 3 minutos no cache.
+//   Terremotos: USGS (M5.0+ nas últimas 12 h)
+//   Ciclones, enchentes e vulcões: GDACS (ONU e Comissão Europeia), só alerta laranja ou vermelho
+//   Tsunami: centros de alerta dos EUA (PTWC e NTWC), só aviso, ameaça ou vigilância
+//   Alerta vermelho do INMET (Grande Perigo)
+//   Dólar (variação de 2% ou mais no dia) e Ibovespa (queda de 3% ou mais), de /api/cotacoes
+//   Alertas escritos pela equipe: /urgentes.json (pasta src/content/urgentes)
+
+const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
+const H = 3600e3;
+const pega = (url, tipo = 'json') =>
+  fetch(url, { headers: UA, signal: AbortSignal.timeout(8000), cf: { cacheTtl: 120 } }).then((r) => {
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    return tipo === 'json' ? r.json() : r.text();
+  });
+
+// nomes de lugar do USGS e do GDACS em português
+const PAISES = {
+  Japan: 'Japão', Indonesia: 'Indonésia', Philippines: 'Filipinas', Turkey: 'Turquia', 'Türkiye': 'Turquia', Mexico: 'México', Peru: 'Peru', Chile: 'Chile',
+  Argentina: 'Argentina', Bolivia: 'Bolívia', Colombia: 'Colômbia', Ecuador: 'Equador', Venezuela: 'Venezuela', Brazil: 'Brasil', Cuba: 'Cuba',
+  'Papua New Guinea': 'Papua-Nova Guiné', 'New Zealand': 'Nova Zelândia', Taiwan: 'Taiwan', China: 'China', India: 'Índia', Iran: 'Irã', Iraq: 'Iraque',
+  Afghanistan: 'Afeganistão', Pakistan: 'Paquistão', Greece: 'Grécia', Italy: 'Itália', Russia: 'Rússia', Alaska: 'Alasca', Hawaii: 'Havaí',
+  California: 'Califórnia', 'Puerto Rico': 'Porto Rico', Haiti: 'Haiti', 'Dominican Republic': 'República Dominicana', Guatemala: 'Guatemala',
+  'El Salvador': 'El Salvador', 'Costa Rica': 'Costa Rica', Nicaragua: 'Nicarágua', Panama: 'Panamá', Honduras: 'Honduras', Vanuatu: 'Vanuatu',
+  Tonga: 'Tonga', Fiji: 'Fiji', 'Solomon Islands': 'Ilhas Salomão', Myanmar: 'Mianmar', Nepal: 'Nepal', Vietnam: 'Vietnã', Bangladesh: 'Bangladesh',
+  'United States': 'Estados Unidos', Australia: 'Austrália', Madagascar: 'Madagascar', Mozambique: 'Moçambique', Spain: 'Espanha', Portugal: 'Portugal',
+  Israel: 'Israel', Lebanon: 'Líbano', Syria: 'Síria', Ukraine: 'Ucrânia', Algeria: 'Argélia', Morocco: 'Marrocos', Iceland: 'Islândia',
+  'South Sandwich Islands region': 'região das Ilhas Sandwich do Sul', 'Mid-Atlantic Ridge': 'Dorsal Mesoatlântica', 'Kermadec Islands': 'Ilhas Kermadec',
+};
+const RUMO = { N: 'norte', S: 'sul', E: 'leste', W: 'oeste', NE: 'nordeste', NW: 'noroeste', SE: 'sudeste', SW: 'sudoeste',
+  NNE: 'norte-nordeste', ENE: 'leste-nordeste', ESE: 'leste-sudeste', SSE: 'sul-sudeste', SSW: 'sul-sudoeste', WSW: 'oeste-sudoeste', WNW: 'oeste-noroeste', NNW: 'norte-noroeste' };
+const traduz = (s = '') => {
+  let t = s.trim();
+  for (const [en, pt] of Object.entries(PAISES)) t = t.replace(new RegExp(`\\b${en}\\b`, 'g'), pt);
+  return t.replace(/^(\d+) km ([NSEW]{1,3}) of (.+)$/, (_, km, r, l) => `a ${km} km a ${RUMO[r] || r} de ${l}`);
+};
+
+async function terremotos() {
+  const j = await pega('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson');
+  return j.features
+    .filter((f) => f.properties.mag >= 5 && Date.now() - f.properties.time < 12 * H && f.properties.type === 'earthquake')
+    .map((f) => {
+      const p = f.properties, m = p.mag.toFixed(1).replace('.', ',');
+      const forte = p.mag >= 7 || ['orange', 'red'].includes(p.alert);
+      return {
+        id: 'usgs-' + f.id, tipo: 'terremoto', nivel: forte ? 'extremo' : 'alerta', data: new Date(p.time).toISOString(),
+        texto: `Terremoto de magnitude ${m} ${/^a \d/.test(traduz(p.place)) ? traduz(p.place) : 'em ' + traduz(p.place)}`,
+        nota: p.status === 'reviewed' ? '' : 'estimativa preliminar',
+        fonte: 'USGS', url: p.url,
+      };
+    });
+}
+
+const TIPOS_GDACS = { TC: 'Ciclone tropical', FL: 'Enchente', VO: 'Erupção vulcânica', WF: 'Incêndio florestal', DR: 'Seca' };
+async function gdacs() {
+  const ontem = new Date(Date.now() - 3 * 24 * H).toISOString().slice(0, 10);
+  const hoje = new Date(Date.now() + 24 * H).toISOString().slice(0, 10);
+  const j = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC;FL;VO&fromdate=${ontem}&todate=${hoje}&alertlevel=orange;red`);
+  return (j.features || [])
+    .map((f) => f.properties)
+    .filter((p) => p && String(p.iscurrent) === 'true' && ['Orange', 'Red'].includes(p.alertlevel))
+    .map((p) => {
+      const tipo = TIPOS_GDACS[p.eventtype] || 'Desastre';
+      const nome = p.eventtype === 'TC' && p.eventname ? ` ${p.eventname}` : '';
+      return {
+        id: `gdacs-${p.eventtype}-${p.eventid}-${p.episodeid || ''}`, tipo: p.eventtype, nivel: p.alertlevel === 'Red' ? 'extremo' : 'alerta',
+        data: new Date((p.datemodified || p.fromdate) + (/Z|[+-]\d\d:?\d\d$/.test(p.datemodified || p.fromdate) ? '' : 'Z')).toISOString(),
+        texto: `${tipo}${nome}${p.country ? ' em ' + traduz(p.country) : ''}: alerta ${p.alertlevel === 'Red' ? 'vermelho' : 'laranja'} da ONU`,
+        nota: '', fonte: 'GDACS', url: p.url?.report || 'https://www.gdacs.org/',
+      };
+    });
+}
+
+async function tsunami() {
+  const feeds = [['PTWC', 'https://www.tsunami.gov/events/xml/PHEBAtom.xml'], ['NTWC', 'https://www.tsunami.gov/events/xml/PAAQAtom.xml']];
+  const out = [];
+  for (const [nome, url] of feeds) {
+    const x = await pega(url, 'text').catch(() => '');
+    for (const e of x.split('<entry>').slice(1)) {
+      const tit = (e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+      const quando = (e.match(/<updated>([\s\S]*?)<\/updated>/) || [])[1];
+      const id = (e.match(/<id>([\s\S]*?)<\/id>/) || [])[1] || tit;
+      if (!quando || Date.now() - Date.parse(quando) > 12 * H) continue;
+      // só aviso, ameaça ou vigilância; "Information Statement" e "no threat" ficam de fora
+      if (!/warning|threat|advisory|watch/i.test(tit) || /information|no tsunami threat|cancel/i.test(tit)) continue;
+      const lugar = (e.match(/<summary[^>]*>([\s\S]*?)<\/summary>/) || [])[1] || '';
+      out.push({
+        id: 'tsu-' + id, tipo: 'tsunami', nivel: 'extremo', data: new Date(quando).toISOString(),
+        texto: `Alerta de tsunami emitido pelo centro ${nome} dos EUA`, nota: lugar.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120),
+        fonte: `${nome} (NOAA)`, url: 'https://www.tsunami.gov/',
+      });
+    }
+  }
+  return out;
+}
+
+async function inmet() {
+  const j = await pega('https://apiprevmet3.inmet.gov.br/avisos/ativos');
+  const agora = Date.now();
+  const hora = (s) => Date.parse(String(s).replace(' ', 'T') + ':00-03:00');
+  return (j.hoje || [])
+    .filter((a) => a.severidade === 'Grande Perigo' && !a.encerrado && hora(a.inicio) <= agora + 6 * H && hora(a.fim) >= agora)
+    .map((a) => ({
+      id: 'inmet-' + a.id, tipo: 'inmet', nivel: 'extremo', data: new Date(Math.min(hora(a.inicio), agora)).toISOString(),
+      texto: `Alerta vermelho do INMET: ${a.descricao} em ${String(a.estados || '').split(',').join(', ')}`,
+      nota: `até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} às ${String(a.fim).slice(11, 16)}`,
+      fonte: 'INMET', url: 'https://avisos.inmet.gov.br/',
+    }));
+}
+
+async function mercado(origem) {
+  const j = await pega(new URL('/api/cotacoes', origem).toString());
+  const d = j.dados || {}, out = [], dia = new Date().toISOString().slice(0, 10);
+  const pct = (v) => `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`;
+  const usd = d['BRL=X'];
+  if (usd && Math.abs(usd.var) >= 2)
+    out.push({ id: `usd-${dia}-${usd.var > 0 ? 'a' : 'b'}`, tipo: 'mercado', nivel: 'alerta', data: j.atualizado,
+      texto: `Dólar ${usd.var > 0 ? 'dispara' : 'despenca'} ${pct(usd.var)} hoje e vai a R$ ${usd.v.toFixed(2).replace('.', ',')}`, nota: '', fonte: 'AwesomeAPI', url: '/cotacao/' });
+  const ibov = d['^BVSP'];
+  if (ibov && ibov.var <= -3)
+    out.push({ id: `ibov-${dia}`, tipo: 'mercado', nivel: 'alerta', data: j.atualizado,
+      texto: `Ibovespa despenca ${pct(ibov.var)} hoje`, nota: '', fonte: 'B3 via Yahoo Finance', url: '/cotacao/' });
+  return out;
+}
+
+async function equipe(origem) {
+  const j = await pega(new URL('/urgentes.json', origem).toString());
+  return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
+}
+
+export async function onRequestGet({ request, waitUntil }) {
+  const cache = caches.default;
+  const chave = new Request(new URL('/api/urgente', request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo;
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url) };
+  const nomes = Object.keys(fontes);
+  const res = await Promise.allSettled(nomes.map((n) => fontes[n]()));
+  const itens = [], falhas = [];
+  res.forEach((r, i) => (r.status === 'fulfilled' ? itens.push(...r.value) : falhas.push(nomes[i])));
+  itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas }), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
+  });
+  waitUntil(cache.put(chave, resp.clone()));
+  return resp;
+}

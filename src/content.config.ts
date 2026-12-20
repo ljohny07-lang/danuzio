@@ -43,4 +43,17 @@ const noticias = defineCollection({
   }),
 });
 
-export const collections = { noticias };
+// Alertas curtos do Agora escritos pela equipe (sem matéria). Somem sozinhos depois de "horas".
+const urgentes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/urgentes' }),
+  schema: z.object({
+    texto: z.string().min(10).max(160, 'alerta curto: até 160 caracteres'),
+    nivel: z.enum(['extremo', 'alerta']).default('alerta'),
+    data: dataBR,
+    horas: z.number().min(1).max(72).default(12),
+    fonte: z.string().min(2, 'diga a fonte oficial'),
+    url: z.string().url().optional(),
+  }),
+});
+
+export const collections = { noticias, urgentes };
