@@ -11,7 +11,8 @@
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
 const pega = (url, tipo = 'json') =>
-  fetch(url, { headers: UA, signal: AbortSignal.timeout(8000), cf: { cacheTtl: 120 } }).then((r) => {
+  fetch(url, { headers: UA, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 120 } }).then((r) => {
+    if (r.status === 204) return tipo === 'json' ? {} : '';
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return tipo === 'json' ? r.json() : r.text();
   });
@@ -137,7 +138,19 @@ export async function onRequestGet({ request, waitUntil }) {
   if (salvo) return salvo;
   const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url) };
   const nomes = Object.keys(fontes);
-  const res = await Promise.allSettled(nomes.map((n) => fontes[n]()));
+  // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
+  const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
+  const res = await Promise.allSettled(nomes.map(async (n) => {
+    try {
+      const v = await fontes[n]();
+      waitUntil(cache.put(guarda(n), new Response(JSON.stringify(v), { headers: { 'Cache-Control': 'public, max-age=21600' } })));
+      return v;
+    } catch (e) {
+      const velho = await cache.match(guarda(n));
+      if (velho) return (await velho.json()).filter((a) => Date.parse(a.data) + 12 * H > Date.now());
+      throw e;
+    }
+  }));
   const itens = [], falhas = [];
   res.forEach((r, i) => (r.status === 'fulfilled' ? itens.push(...r.value) : falhas.push(nomes[i])));
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
