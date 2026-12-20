@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Selo from '../../components/Selo.astro';
 import Card from '../../components/Card.astro';
 import Anuncio from '../../components/Anuncio.astro';
+import Comentarios from '../../components/Comentarios.astro';
 import { todas, link } from '../../lib/noticias';
 import { SITE, EDITORIAS, dataHora, hora, edsDe, semQuebra } from '../../lib/site';
 
@@ -65,6 +66,7 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
       <button id="copiar" data-url={url}>Copiar link</button>
     </div>
     <p data-pagefind-ignore><a class="ver" href="/agora/">← Voltar ao Agora</a> &nbsp; <a class="ver" href={d.telegram || SITE.redes.telegram}>Acompanhar no Telegram</a></p>
+    <Comentarios slug={n.id} />
   </article>
   <div class="wrap">
     <Anuncio />

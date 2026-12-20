@@ -422,3 +422,31 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 @media(max-width:560px){.hoje-trilho{grid-auto-columns:74%;scrollbar-width:none;padding-bottom:4px}.hoje-trilho::-webkit-scrollbar{display:none}}
 @media(min-width:561px){.hoje-dica{display:none}}
 @media(min-width:561px){.hoje-trilho>*:nth-child(n+5){display:none}}
+
+/* Comentários dos leitores (20/12) */
+.coments{margin:34px 0 10px;padding-top:22px;border-top:1px solid var(--linha)}
+.cm-lista{display:grid;gap:12px;margin:14px 0 18px}
+.cm{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+.cm-pendente{border-style:dashed;opacity:.85}.cm-oculto{opacity:.55}
+.cm-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.cm-hora{font-size:12.5px;opacity:.65}
+.cm-selo{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#e11d2a;color:#fff}
+.cm-selo.cm-assinante{background:#c9a227;color:#1a1300}
+.cm-estado{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--linha)}
+.cm-texto{margin:6px 0 0;white-space:pre-line;font-size:15.5px;line-height:1.5}
+.cm-admin{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cm-admin button,.cm-link{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:inherit;cursor:pointer}
+.cm-link{border:0;padding:0;text-decoration:underline}
+.cm-vazio{opacity:.75;margin:0}
+.cm-cad,.cm-novo{display:grid;gap:10px;max-width:640px}
+.cm-cad input,.cm-novo textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:inherit;width:100%;box-sizing:border-box}
+.cm-novo textarea{resize:vertical;min-height:86px}
+.cm-cad button,.cm-novo button[type=submit]{font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;border:0;background:#e11d2a;color:#fff;cursor:pointer;justify-self:start}
+.cm-novo button[disabled]{opacity:.6}
+.cm-acoes{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cm-cont,.cm-cod{font-size:12px;opacity:.6}
+.cm-dica,.cm-quem{margin:0;font-size:14.5px}
+.cm-priv{margin:0;font-size:12.5px;opacity:.7;line-height:1.45}
+.cm-msg{font-size:14px;margin:10px 0 0}.cm-msg.erro{color:#ff6b6b}
+.cm-pote{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.coments [hidden]{display:none!important}

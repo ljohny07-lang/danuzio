@@ -1,0 +1,124 @@
+---
+// Comentários no fim de cada matéria (pedido da equipe, 20/12). Fala com /api/comentarios.
+// Cadastro simples: nome obrigatório, e-mail e telefone opcionais. A chave do leitor fica só neste navegador.
+const { slug } = Astro.props;
+---
+<section class="coments" id="comentarios" data-m={slug} data-pagefind-ignore>
+  <h2 class="tit">Comentários</h2>
+  <div class="cm-lista" aria-live="polite"><p class="cm-vazio">Carregando comentários…</p></div>
+
+  <form class="cm-cad" hidden>
+    <p class="cm-dica">Para comentar, diga só seu nome. E-mail e telefone são opcionais.</p>
+    <input name="nome" maxlength="60" placeholder="Seu nome" autocomplete="name" required />
+    <input name="email" type="email" maxlength="120" placeholder="E-mail (opcional)" autocomplete="email" />
+    <input name="tel" type="tel" maxlength="30" placeholder="Telefone (opcional)" autocomplete="tel" />
+    <input name="site" class="cm-pote" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button type="submit">Entrar e comentar</button>
+    <p class="cm-priv">Seu e-mail e telefone não aparecem no site e servem só para a equipe falar com você sobre seus comentários ou uma assinatura. Mais na <a href="/privacidade/">política de privacidade</a>.</p>
+  </form>
+
+  <form class="cm-novo" hidden>
+    <p class="cm-quem"></p>
+    <textarea name="texto" maxlength="1000" rows="3" placeholder="Escreva seu comentário" required></textarea>
+    <input name="site" class="cm-pote" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="cm-acoes"><span class="cm-cont">0/1000</span><button type="submit">Publicar comentário</button></div>
+    <p class="cm-priv">Comentários com ofensa, palavrão ou link só aparecem depois que a equipe aprovar.</p>
+  </form>
+  <p class="cm-msg" role="status"></p>
+</section>
+
+<script is:inline>
+(() => {
+  const box = document.getElementById('comentarios'); if (!box) return;
+  const m = box.dataset.m, API = '/api/comentarios', CH = 'dn-leitor';
+  const $ = (s) => box.querySelector(s);
+  const lista = $('.cm-lista'), cad = $('.cm-cad'), novo = $('.cm-novo'), msg = $('.cm-msg');
+  let chave = localStorage.getItem(CH) || '', eu = null;
+  const cab = () => ({ 'Content-Type': 'application/json', ...(chave ? { 'X-Leitor': chave } : {}) });
+  const aviso = (t, erro) => { msg.textContent = t || ''; msg.className = 'cm-msg' + (erro ? ' erro' : ''); };
+  const SELO = { admin: 'Equipe Danuzio', assinante: 'Assinante' };
+  const quando = (d) => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  async function api(corpo) {
+    const r = await fetch(API, { method: 'POST', headers: cab(), body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
+    return j;
+  }
+
+  function desenha(cs) {
+    lista.textContent = '';
+    if (!cs.length) { lista.appendChild(el('p', 'cm-vazio', 'Seja o primeiro a comentar.')); return; }
+    for (const c of cs) {
+      const li = el('article', 'cm' + (c.status !== 'ok' ? ' cm-' + c.status : ''));
+      const top = el('div', 'cm-top');
+      top.appendChild(el('b', null, c.nome));
+      if (SELO[c.papel]) top.appendChild(el('span', 'cm-selo cm-' + c.papel, SELO[c.papel]));
+      top.appendChild(el('time', 'cm-hora', quando(c.data)));
+      if (c.status === 'pendente') top.appendChild(el('span', 'cm-estado', c.meu && eu?.papel !== 'admin' ? 'Aguardando aprovação' : 'Pendente'));
+      if (c.status === 'oculto') top.appendChild(el('span', 'cm-estado', 'Oculto'));
+      li.appendChild(top);
+      li.appendChild(el('p', 'cm-texto', c.texto));
+      if (eu?.papel === 'admin') {
+        const ad = el('div', 'cm-admin');
+        const bt = (rot, fn) => { const b = el('button', null, rot); b.type = 'button'; b.onclick = fn; ad.appendChild(b); };
+        if (c.status !== 'ok') bt('Aprovar', () => moderar(c.id, 'ok'));
+        if (c.status === 'ok') bt('Ocultar', () => moderar(c.id, 'oculto'));
+        bt('Apagar', () => { if (confirm('Apagar este comentário de vez?')) moderar(c.id, 'apagar'); });
+        if (c.rid && c.papel !== 'admin') bt(c.papel === 'assinante' ? 'Tirar assinante' : 'Marcar assinante', () => papel(c.rid, c.papel === 'assinante' ? 'leitor' : 'assinante'));
+        li.appendChild(ad);
+      }
+      lista.appendChild(li);
+    }
+  }
+
+  function mostraForms() {
+    cad.hidden = !!eu; novo.hidden = !eu;
+    if (eu) {
+      const q = $('.cm-quem'); q.textContent = '';
+      q.append('Comentando como ', el('b', null, eu.nome));
+      if (SELO[eu.papel]) q.append(' · ', el('span', 'cm-selo cm-' + eu.papel, SELO[eu.papel]));
+      const sair = el('button', 'cm-link', 'sair'); sair.type = 'button';
+      sair.onclick = () => { if (confirm('Sair? Neste aparelho você vai precisar se cadastrar de novo para comentar.')) { localStorage.removeItem(CH); chave = ''; eu = null; carregar(); } };
+      q.append(' · ', sair, el('span', 'cm-cod', ` · código ${eu.rid}`));
+    }
+  }
+
+  async function carregar() {
+    try {
+      const r = await fetch(`${API}?m=${encodeURIComponent(m)}`, { headers: cab() });
+      const j = await r.json();
+      if (j.ativo === false) { box.hidden = true; return; }
+      eu = j.eu; if (!eu && chave) { localStorage.removeItem(CH); chave = ''; }
+      desenha(j.comentarios || []); mostraForms();
+    } catch { lista.textContent = ''; lista.appendChild(el('p', 'cm-vazio', 'Não foi possível carregar os comentários agora.')); }
+  }
+  async function moderar(id, status) { try { await api({ acao: 'moderar', m, id, status }); carregar(); } catch (e) { aviso(e.message, true); } }
+  async function papel(rid, p) { try { await api({ acao: 'papel', rid, papel: p }); aviso(p === 'assinante' ? 'Leitor marcado como assinante.' : 'Assinatura retirada.'); carregar(); } catch (e) { aviso(e.message, true); } }
+
+  cad.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); aviso('');
+    const f = new FormData(cad);
+    try {
+      const j = await api({ acao: 'cadastro', nome: f.get('nome'), email: f.get('email'), tel: f.get('tel'), site: f.get('site') });
+      if (j.key) { chave = j.key; localStorage.setItem(CH, chave); eu = j.eu; }
+      mostraForms(); novo.querySelector('textarea').focus();
+    } catch (e) { aviso(e.message, true); }
+  });
+  const ta = novo.querySelector('textarea'), cont = $('.cm-cont');
+  ta.addEventListener('input', () => { cont.textContent = `${ta.value.length}/1000`; });
+  novo.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); aviso('');
+    const bt = novo.querySelector('button[type=submit]'); bt.disabled = true;
+    try {
+      const j = await api({ acao: 'comentar', m, texto: ta.value, site: new FormData(novo).get('site') });
+      ta.value = ''; cont.textContent = '0/1000';
+      aviso(j.status === 'pendente' ? 'Recebido. Seu comentário aparece depois que a equipe aprovar.' : 'Comentário publicado.');
+      carregar();
+    } catch (e) { aviso(e.message, true); }
+    bt.disabled = false;
+  });
+  carregar();
+})();
+</script>

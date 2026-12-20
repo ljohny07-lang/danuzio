@@ -18,11 +18,11 @@ async function json(caminho, opcoes) {
 
 export function temCredenciais() { return Boolean(TOKEN && CONTA); }
 
-export async function acharOuCriarKV() {
+export async function acharOuCriarKV(nome = NOME_KV) {
   const j = await json('?per_page=100');
-  const achado = j.result.find((n) => n.title === NOME_KV);
+  const achado = j.result.find((n) => n.title === nome);
   if (achado) return achado.id;
-  const c = await json('', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: NOME_KV }) });
+  const c = await json('', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: nome }) });
   return c.result.id;
 }
 
