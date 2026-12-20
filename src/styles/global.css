@@ -324,3 +324,7 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 .publi{margin:14px 0;text-align:center}
 .publi-rotulo{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:4px}
 .publi img{display:block;width:100%;height:auto;border-radius:8px}
+
+/* Reels do Instagram nas matérias: moldura na cor do site e altura do tamanho do post (ajustada pelo script) */
+.corpo .reel{max-width:380px;margin:24px auto;padding:6px;background:var(--card2, var(--fundo2));border:1px solid var(--linha);border-radius:16px;position:static;height:auto}
+.corpo .reel iframe{display:block;width:100%;height:600px;border:0;border-radius:11px;background:var(--fundo2);position:static}

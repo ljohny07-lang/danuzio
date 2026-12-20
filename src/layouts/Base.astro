@@ -126,6 +126,21 @@ const vapid = import.meta.env.PUBLIC_VAPID_KEY;  // chave pública dos alertas n
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
   </script>
+  <script is:inline>
+  // Reels/posts do Instagram nas matérias: tira a sobra branca usando a altura que o próprio Instagram informa
+  (() => {
+    const ifs = [...document.querySelectorAll('.corpo iframe[src*="instagram.com/"]')];
+    if (!ifs.length) return;
+    ifs.forEach((f) => { const p = f.parentElement; if (p && !p.classList.contains('reel')) { p.classList.add('reel'); p.removeAttribute('style'); } f.removeAttribute('style'); });
+    addEventListener('message', (e) => {
+      if (e.origin !== 'https://www.instagram.com') return;
+      let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+      const h = d && d.type === 'MEASURE' && d.details ? Math.round(+d.details.height) : 0;
+      if (!(h > 150 && h < 2500)) return;
+      ifs.forEach((f) => { if (f.contentWindow === e.source) f.style.height = h + 'px'; });
+    });
+  })();
+  </script>
   {vapid && <script is:inline defer src="/alertas.js"></script>}
   {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   <script is:inline>
