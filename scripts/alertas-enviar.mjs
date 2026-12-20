@@ -32,7 +32,9 @@ devidos.sort((a, b) => b.d - a.d);
 
 const msg = execSync('git log -1 --format=%B').toString();
 const teste = msg.includes('[teste-alerta]');
-if (!devidos.length && !teste) { console.log('Nenhum alerta novo.'); process.exit(0); }
+// [alerta-ultima]: manda a matéria mais recente do site, só se houver no máximo 2 inscrições (lançamento com a equipe e o Danuzio)
+const ultima = msg.includes('[alerta-ultima]');
+if (!devidos.length && !teste && !ultima) { console.log('Nenhum alerta novo.'); process.exit(0); }
 
 const inscricoes = await listarInscricoes(ns);
 console.log('Inscrições:', inscricoes.length, '(teste:', inscricoes.filter((s) => s.t).length + ')');
@@ -62,4 +64,22 @@ for (const m of devidos.slice(0, 3)) {
   await gravar(ns, `enviado:${m.id}`, new Date().toISOString());  // marca antes, para nunca repetir
   const r = await mandar(inscricoes, { titulo: m.titulo, corpo: 'Toque para ler no Danuzio Neto', url: m.url, tag: m.id });
   console.log('Alerta', m.id, r);
+}
+
+if (ultima) {
+  if (inscricoes.length > 2) console.log('Alerta da última NÃO enviado: há', inscricoes.length, 'inscrições (limite 2).');
+  else {
+    let m = null;
+    for (const arq of fs.readdirSync(pasta).filter((f) => f.endsWith('.md'))) {
+      const topo = fs.readFileSync(path.join(pasta, arq), 'utf8').split(/^---\s*$/m)[1] || '';
+      if (/^exemplo:\s*true\s*$/m.test(topo)) continue;
+      const d = dataBR(campo(topo, 'data'));
+      if (!m || d > m.d) m = { id: arq.replace(/\.md$/, ''), titulo: campo(topo, 'chamada') || campo(topo, 'titulo'), d };
+    }
+    if (m && !(await ler(ns, `enviado:${m.id}`))) {
+      await gravar(ns, `enviado:${m.id}`, new Date().toISOString());
+      const r = await mandar(inscricoes, { titulo: m.titulo, corpo: 'Toque para ler no Danuzio Neto', url: `/noticia/${m.id}/`, tag: m.id });
+      console.log('Alerta da última', m.id, r);
+    } else console.log('Alerta da última: já enviado ou sem matéria', m && m.id);
+  }
 }
