@@ -326,9 +326,6 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 .publi img{display:block;width:100%;height:auto;border-radius:8px}
 
 /* menu ☰ (gaveta) */
-.topo .linha1 .btn-menu{margin-right:-6px;flex:none}
-.topo .linha1{justify-content:flex-start}
-.topo .linha1 .acoes{margin-left:auto}
 .gaveta-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;opacity:0;transition:opacity .2s}
 .gaveta-fundo.aberta{opacity:1}
 .gaveta{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);background:var(--topo);color:#f8f8f8;z-index:81;overflow-y:auto;padding:10px 16px calc(24px + env(safe-area-inset-bottom));transform:translateX(-100%);transition:transform .2s ease;box-shadow:6px 0 30px rgba(0,0,0,.4)}
@@ -344,3 +341,16 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 html.sem-rolar{overflow:hidden}
 .gaveta-lista:not(.gaveta-portal){display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
 .gaveta-lista a{padding:9px 4px}
+/* Reels do Instagram nas matérias: moldura na cor do site e altura do tamanho do post (ajustada pelo script) */
+.corpo .reel{max-width:380px;margin:24px auto;padding:6px;background:var(--card2, var(--fundo2));border:1px solid var(--linha);border-radius:16px;position:static;height:auto}
+.corpo .reel iframe{display:block;width:100%;height:600px;border:0;border-radius:11px;background:var(--fundo2);position:static}
+
+/* ☰ no lugar do Telegram, igual aos outros ícones; Telegram fica no menu */
+.btn-menu svg{width:24px;height:24px;stroke-width:2.2;stroke-linecap:round}
+.topo .btn-tg{display:none}
+@media (min-width:900px){.topo .btn-tg{display:inline-flex}}
+.gaveta-busca{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.1);color:#f8f8f8;font-weight:700;font-size:16px}
+.gaveta-busca svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2}
+.gaveta-lista a .i{display:inline-block;width:1.5em;text-align:center;margin-right:6px}
+.gaveta{left:auto;right:0;transform:translateX(100%);box-shadow:-6px 0 30px rgba(0,0,0,.4)}
+.gaveta.aberta{transform:none}
