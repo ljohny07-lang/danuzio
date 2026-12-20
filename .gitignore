@@ -3,3 +3,4 @@ dist/
 .astro/
 .env
 public/imagens/*-mini.webp
+wrangler.toml

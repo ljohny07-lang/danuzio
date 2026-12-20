@@ -39,6 +39,13 @@ import Base from '../layouts/Base.astro';
       <strong>No computador (Chrome ou Edge):</strong>
       <p>Clique no ícone de instalar na barra de endereço, ou no menu ⋮ → <b>Instalar Danuzio Neto</b>.</p>
     </div>
+    <div id="alertas" class="app-box" hidden>
+      <strong>🚨 Alertas urgentes</strong>
+      <p>Só as notícias mais urgentes, poucas por dia. Chegam mesmo com o app fechado.</p>
+      <button id="alertas-ligar" class="app-btn" type="button" hidden>Receber alertas</button>
+      <p id="alertas-msg" class="alertas-msg"></p>
+      <button id="alertas-desligar" class="app-link" type="button" hidden>Desligar alertas</button>
+    </div>
   </section>
 
   <script is:inline>
@@ -68,5 +75,30 @@ import Base from '../layouts/Base.astro';
     setTimeout(() => { if (!pedido) passos(); }, 1500);
     if (ios) passos();
   })();
+  </script>
+  <script is:inline>
+  // alertas: espera o alertas.js (carregado em todas as páginas quando o deploy liga os alertas)
+  window.addEventListener('load', async () => {
+    const $ = (id) => document.getElementById(id);
+    const A = window.dnAlertas; if (!document.documentElement.dataset.vapid) return;
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const teste = new URLSearchParams(location.search).has('teste-alerta');
+    const box = $('alertas'), msg = $('alertas-msg'), ligar = $('alertas-ligar'), deslig = $('alertas-desligar');
+    box.hidden = false;
+    const mostrar = (e) => {
+      ligar.hidden = !(e === 'desligado'); deslig.hidden = e !== 'ligado';
+      msg.textContent = {
+        ligado: 'Alertas ligados neste aparelho.' + (teste ? ' (inscrição de teste)' : ''),
+        desligado: '',
+        bloqueado: 'Os alertas estão bloqueados. Libere as notificações do Danuzio nas configurações do celular.',
+        'sem-suporte': ios && !instalado ? 'No iPhone, instale o app primeiro (passos acima) e abra por ele para ligar os alertas.' : 'Este navegador não recebe alertas. Use o Chrome no Android ou o app instalado no iPhone.',
+      }[e] || '';
+    };
+    if (!A || !A.suportado) return mostrar('sem-suporte');
+    mostrar(await A.estado());
+    ligar.addEventListener('click', async () => { msg.textContent = 'Ligando…'; try { mostrar(await A.ativar(teste)); } catch (e) { msg.textContent = 'Não deu certo agora. Tente de novo.'; } });
+    deslig.addEventListener('click', async () => { mostrar(await A.desligar()); });
+  });
   </script>
 </Base>

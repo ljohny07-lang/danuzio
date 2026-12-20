@@ -29,6 +29,7 @@ const noticias = defineCollection({
     status: z.enum(['urgente','desenvolvimento','confirmado','normal']).default('normal'),
     breaking: z.boolean().default(false),     // true só para fato grande e recente: entra na faixa DN BREAKING NEWS (Agora e listas recebem todas)
     destaque: z.boolean().default(false),     // manchete da capa
+    alerta: z.boolean().default(false),       // true = manda alerta no celular de quem ativou (uma vez só; só urgência real)
     imagem: z.string().optional(),            // URL (R2) da foto em WebP
     imagemCredito: z.string().optional(),     // ex.: "Imagem: Reprodução/Agência Brasil"
     video: z.string().optional(),

@@ -17,12 +17,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Preparar alertas no celular
+        run: node scripts/alertas-preparar.mjs
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
           PUBLIC_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PUBLIC_VAPID_KEY: ${{ env.PUBLIC_VAPID_KEY }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -30,3 +37,9 @@ jobs:
           # cria o projeto "danuzioneto" na 1ª vez (se já existir, segue em frente)
           preCommands: npx wrangler pages project create danuzio --production-branch=main || true
           command: pages deploy dist --project-name=danuzio --branch=main
+      - name: Enviar alertas no celular (matérias com alerta ligado, uma vez cada)
+        run: node scripts/alertas-enviar.mjs
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

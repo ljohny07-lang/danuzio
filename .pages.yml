@@ -83,6 +83,7 @@ content:
             - { value: normal, label: "Sem selo" }
       - { name: destaque, label: "Manchete da capa (fica 3 horas no topo; depois volta a mais nova)", type: boolean, default: false }
       - { name: breaking, label: "Vai para a faixa DN BREAKING NEWS? Só fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise). Notícia comum: deixe desligado", type: boolean, default: false }
+      - { name: alerta, label: "🚨 Enviar alerta no celular? Só urgência real: decisão grande do STF, ação militar, morte de figura pública, catástrofe, fato de última hora que muda o dia. Vai uma vez só para quem ativou os alertas, ao salvar (até 24 h depois da hora da matéria). Na dúvida, deixe desligado", type: boolean, default: false }
       - { name: imagem, label: "Foto (do fato ou da pessoa da matéria)", type: image }
       - { name: imagemCredito, label: "Crédito (ex.: Imagem: Reprodução/Agência Brasil)", type: string }
       - { name: autor, label: "Autor", type: string, default: "Redação Danuzio Neto" }

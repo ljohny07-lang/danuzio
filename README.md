@@ -51,3 +51,11 @@ No corpo da matéria, ponha em **negrito** (entre dois asteriscos de cada lado) 
 ## Modo editor e manchete
 - O modo editor só liga pelo endereço do editor (combinado com a equipe, não fica escrito aqui). No site aparecem "✎ Editar" nas chamadas e, em cada matéria, "Editar matéria" e "Pôr na capa". Leitores não veem. O botão "Sair do modo editor" desliga. Salvar no painel exige a conta do GitHub com acesso ao repositório.
 - Manchete da capa: a matéria em que "Manchete da capa" foi ligada por último fica 3 horas no topo; depois, ou sem nenhuma marcada, a manchete é a matéria mais nova.
+
+## Alertas no celular (só urgência real)
+
+- Quem instala o app (página `/app`) recebe o convite "Receber alertas urgentes?" na 1ª abertura; quem toca em "Agora não" não é perguntado de novo. Também dá para ligar ou desligar na página `/app`.
+- Funciona no Android (Chrome) e no iPhone a partir do iOS 16.4, com o app na tela de início.
+- Para mandar um alerta: no painel, ligue **"🚨 Enviar alerta no celular?"** na matéria e salve. O alerta sai depois do deploy, uma vez só por matéria (editar depois não reenvia) e só para matérias das últimas 24 horas.
+- Tudo grátis: as inscrições ficam no KV `danuzio-alertas` do Cloudflare (sem nome nem e-mail), criado pelo próprio deploy com o token que já existe. Se o token não tiver permissão de KV, o site sai normal e os alertas ficam desligados (aviso amarelo no log do deploy).
+- Teste sem avisar leitores: abrir `/app?teste-alerta` e ligar os alertas marca a inscrição como teste; um commit com `[teste-alerta]` na mensagem manda um aviso só para essas inscrições.

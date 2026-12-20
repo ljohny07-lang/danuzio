@@ -12,9 +12,10 @@ const og = new URL(imagem || '/og-padrao.png', Astro.site).href;  // o Google e 
 const googleVerif = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
+const vapid = import.meta.env.PUBLIC_VAPID_KEY;  // chave pública dos alertas no celular (vem do deploy)
 ---
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-vapid={vapid || undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -123,6 +124,7 @@ const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
   </script>
+  {vapid && <script is:inline defer src="/alertas.js"></script>}
   {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   <script is:inline>
   // modo editor (ligado só pelo endereço do editor): botões de edição, montados aqui para não ficarem no HTML público
