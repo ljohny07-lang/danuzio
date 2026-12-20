@@ -9,7 +9,7 @@ editorias: ["seguranca", "videos", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/bruna-carvalho-sbt-rio.svg"
 imagemCredito: "Imagem: Reprodução/SBT Notícias"
 fontes:

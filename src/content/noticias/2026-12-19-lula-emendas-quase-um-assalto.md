@@ -9,7 +9,7 @@ editorias: ["brasil", "economia", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/lula-sindicato-abc.webp"
 imagemCredito: "Imagem de arquivo: Reprodução/Lula Oficial (CC BY-SA 4.0)"
 fontes:

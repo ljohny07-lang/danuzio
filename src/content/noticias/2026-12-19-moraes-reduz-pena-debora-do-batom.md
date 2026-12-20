@@ -9,7 +9,7 @@ editorias: ["brasil", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/estatua-justica-stf.webp"
 imagemCredito: "Imagem: Reprodução/STF (domínio público)"
 telegram: "https://t.me/profdanuzioneto/46202"

@@ -9,7 +9,7 @@ editorias: ["politica", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/stf-ministros-plenario-2026.svg"
 imagemCredito: "Imagem: Antonio Augusto/STF (domínio público, via Wikimedia Commons; foto de arquivo de 12/02/2026)"
 telegram: "https://t.me/profdanuzioneto/46210"

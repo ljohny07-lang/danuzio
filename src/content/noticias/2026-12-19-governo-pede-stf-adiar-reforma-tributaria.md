@@ -9,7 +9,7 @@ editorias: ["economia", "politica", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/stf-predio-alex-pereira.svg"
 imagemCredito: "Imagem: Alex Pereira/Wikimedia Commons (domínio público)"
 telegram: "https://t.me/profdanuzioneto/46209"

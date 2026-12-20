@@ -10,7 +10,7 @@ editorias: ["mundo", "defesa", "osint", "aviacao"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/boeing-capa.webp"
 imagemCredito: "Imagem: Reprodução (fuzileiros) e Reprodução/Flightradar24 (mapa do voo)"
 telegram: "https://t.me/profdanuzioneto"

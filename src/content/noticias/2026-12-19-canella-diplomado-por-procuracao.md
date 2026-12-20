@@ -9,7 +9,7 @@ editorias: ["brasil", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/canella.webp"
 imagemCredito: "Imagem: Reprodução/TSE"
 telegram: "https://t.me/profdanuzioneto/46206"
