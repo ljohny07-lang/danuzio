@@ -1,13 +1,13 @@
 // Comentários dos leitores (pedido da equipe, 20/12). Tudo guardado no KV privado "danuzio-comentarios".
-// Cadastro simples: só o nome é obrigatório; e-mail e telefone são opcionais e nunca aparecem no site.
-// Cada leitor recebe um código público (rid) e uma chave secreta que fica só no navegador dele (aqui guardamos só o hash).
+// Sem cadastro (equipe, 20/12): o leitor escreve só o nome e o comentário. No 1º comentário o site cria sozinho
+// um código público (rid) e uma chave secreta que fica só no navegador dele (aqui guardamos só o hash),
+// para os próximos comentários e para a equipe ser reconhecida.
 // Papéis: leitor, assinante e admin ("Equipe Danuzio"). Admins vêm de config/admins-comentarios.json (gravado no deploy).
 // A prévia (previa.danuzio.pages.dev) usa as mesmas chaves com o prefixo "p:", para teste nunca aparecer no site.
 //
 // GET  /api/comentarios?m=<matéria>          lista (admin também vê pendentes e ocultos)
 // GET  /api/comentarios?eu=1                  dados do leitor da chave
-// POST {acao:'cadastro', nome, email, tel}
-// POST {acao:'comentar', m, texto}
+// POST {acao:'comentar', m, texto, nome}   (nome só é usado no 1º comentário, sem chave)
 // POST {acao:'moderar', m, id, status:'ok'|'oculto'|'apagar'}   só admin
 // POST {acao:'papel', rid, papel:'leitor'|'assinante'}          só admin
 // A chave secreta vai no cabeçalho "X-Leitor".
@@ -68,35 +68,36 @@ export async function onRequestPost({ request, env }) {
   if (!b || typeof b.acao !== 'string') return resp({ erro: 'pedido inválido' }, 400);
   if (b.site) return resp({ ok: true });  // campo escondido: só robô preenche
 
-  if (b.acao === 'cadastro') {
-    const nome = limpa(b.nome, 60);
-    const email = limpa(b.email, 120).toLowerCase();
-    const tel = limpa(b.tel, 30).replace(/[^0-9+() -]/g, '');
-    if (nome.length < 2) return resp({ erro: 'Escreva seu nome.' }, 400);
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resp({ erro: 'Confira o e-mail ou deixe em branco.' }, 400);
-    const ip = request.headers.get('CF-Connecting-IP') || '0';
-    const rlIp = `${pre}rlc:${await sha(ip)}`;
-    const n = +(await env.COMENTARIOS.get(rlIp)) || 0;
-    if (n >= 5) return resp({ erro: 'Muitos cadastros deste endereço hoje. Tente amanhã.' }, 429);
-    await env.COMENTARIOS.put(rlIp, String(n + 1), { expirationTtl: 86400 });
-    const rid = aleatorio(4), key = aleatorio(24);
-    const p = { rid, nome, email, tel, papel: 'leitor', criado: new Date().toISOString() };
-    await env.COMENTARIOS.put(`${pre}leitor:${rid}`, JSON.stringify(p));
-    await env.COMENTARIOS.put(`${pre}chave:${await sha(key)}`, rid);
-    return resp({ ok: true, key, eu: publico(p) });
-  }
+  let eu = await leitor(env, pre, request);
+  let novaChave = null;
+  const ipHash = await sha(request.headers.get('CF-Connecting-IP') || '0');
 
-  const eu = await leitor(env, pre, request);
-  if (!eu) return resp({ erro: 'Faça o cadastro para comentar.' }, 401);
+  if (b.acao === 'comentar' && !eu) {
+    // 1º comentário deste navegador: cria o leitor só com o nome
+    const nome = limpa(b.nome, 60);
+    if (nome.length < 2) return resp({ erro: 'Escreva seu nome.' }, 400);
+    const rlIp = `${pre}rlc:${ipHash}`;
+    const n = +(await env.COMENTARIOS.get(rlIp)) || 0;
+    if (n >= 20) return resp({ erro: 'Muitos comentários novos deste endereço hoje. Tente amanhã.' }, 429);
+    await env.COMENTARIOS.put(rlIp, String(n + 1), { expirationTtl: 86400 });
+    const rid = aleatorio(4);
+    novaChave = aleatorio(24);
+    eu = { rid, nome, papel: 'leitor', criado: new Date().toISOString() };
+    await env.COMENTARIOS.put(`${pre}leitor:${rid}`, JSON.stringify(eu));
+    await env.COMENTARIOS.put(`${pre}chave:${await sha(novaChave)}`, rid);
+  }
+  if (!eu) return resp({ erro: 'Só a equipe pode fazer isso.' }, 403);
 
   if (b.acao === 'comentar') {
     if (!slugOk(b.m)) return resp({ erro: 'matéria inválida' }, 400);
     const texto = typeof b.texto === 'string' ? b.texto.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000) : '';
     if (texto.length < 3) return resp({ erro: 'Escreva o comentário.' }, 400);
     if (eu.papel !== 'admin') {
-      const rl = `${pre}rl:${eu.rid}`;
-      if (await env.COMENTARIOS.get(rl)) return resp({ erro: 'Espere um minuto para comentar de novo.' }, 429);
+      const rl = `${pre}rl:${eu.rid}`, rlIp = `${pre}rli:${ipHash}`;
+      if (!novaChave && (await env.COMENTARIOS.get(rl))) return resp({ erro: 'Espere um minuto para comentar de novo.' }, 429);
+      if (novaChave && (await env.COMENTARIOS.get(rlIp))) return resp({ erro: 'Espere um minuto para comentar de novo.' }, 429);
       await env.COMENTARIOS.put(rl, '1', { expirationTtl: 60 });
+      if (novaChave) await env.COMENTARIOS.put(rlIp, '1', { expirationTtl: 60 });
       const dia = `${pre}dia:${eu.rid}`;
       const n = +(await env.COMENTARIOS.get(dia)) || 0;
       if (n >= 30) return resp({ erro: 'Limite de comentários de hoje atingido.' }, 429);
@@ -108,7 +109,7 @@ export async function onRequestPost({ request, env }) {
     const c = { id: aleatorio(5), rid: eu.rid, nome: eu.nome, papel: eu.papel, texto, data: new Date().toISOString(), status };
     lista.push(c);
     await env.COMENTARIOS.put(chave, JSON.stringify(lista.slice(-500)));
-    return resp({ ok: true, status, comentario: { ...c, meu: true } });
+    return resp({ ok: true, status, key: novaChave || undefined, eu: publico(eu), comentario: { ...c, meu: true } });
   }
 
   if (eu.papel !== 'admin') return resp({ erro: 'Só a equipe pode fazer isso.' }, 403);

@@ -1,28 +1,19 @@
 ---
 // Comentários no fim de cada matéria (pedido da equipe, 20/12). Fala com /api/comentarios.
-// Cadastro simples: nome obrigatório, e-mail e telefone opcionais. A chave do leitor fica só neste navegador.
+// Sem cadastro: nome + comentário. No 1º comentário o servidor cria uma chave que fica só neste navegador.
 const { slug } = Astro.props;
 ---
 <section class="coments" id="comentarios" data-m={slug} data-pagefind-ignore>
   <h2 class="tit">Comentários</h2>
   <div class="cm-lista" aria-live="polite"><p class="cm-vazio">Carregando comentários…</p></div>
 
-  <form class="cm-cad" hidden>
-    <p class="cm-dica">Para comentar, diga só seu nome. E-mail e telefone são opcionais.</p>
-    <input name="nome" maxlength="60" placeholder="Seu nome" autocomplete="name" required />
-    <input name="email" type="email" maxlength="120" placeholder="E-mail (opcional)" autocomplete="email" />
-    <input name="tel" type="tel" maxlength="30" placeholder="Telefone (opcional)" autocomplete="tel" />
-    <input name="site" class="cm-pote" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <button type="submit">Entrar e comentar</button>
-    <p class="cm-priv">Seu e-mail e telefone não aparecem no site e servem só para a equipe falar com você sobre seus comentários ou uma assinatura. Mais na <a href="/privacidade/">política de privacidade</a>.</p>
-  </form>
-
-  <form class="cm-novo" hidden>
-    <p class="cm-quem"></p>
+  <form class="cm-novo">
+    <p class="cm-quem" hidden></p>
+    <input name="nome" class="cm-nome" maxlength="60" placeholder="Seu nome" autocomplete="name" />
     <textarea name="texto" maxlength="1000" rows="3" placeholder="Escreva seu comentário" required></textarea>
     <input name="site" class="cm-pote" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <div class="cm-acoes"><span class="cm-cont">0/1000</span><button type="submit">Publicar comentário</button></div>
-    <p class="cm-priv">Comentários com ofensa, palavrão ou link só aparecem depois que a equipe aprovar.</p>
+    <p class="cm-priv">Sem cadastro: só o nome e o comentário. Comentários com ofensa, palavrão ou link só aparecem depois que a equipe aprovar. Mais na <a href="/privacidade/">política de privacidade</a>.</p>
   </form>
   <p class="cm-msg" role="status"></p>
 </section>
@@ -32,7 +23,7 @@ const { slug } = Astro.props;
   const box = document.getElementById('comentarios'); if (!box) return;
   const m = box.dataset.m, API = '/api/comentarios', CH = 'dn-leitor';
   const $ = (s) => box.querySelector(s);
-  const lista = $('.cm-lista'), cad = $('.cm-cad'), novo = $('.cm-novo'), msg = $('.cm-msg');
+  const lista = $('.cm-lista'), novo = $('.cm-novo'), msg = $('.cm-msg');
   let chave = localStorage.getItem(CH) || '', eu = null;
   const cab = () => ({ 'Content-Type': 'application/json', ...(chave ? { 'X-Leitor': chave } : {}) });
   const aviso = (t, erro) => { msg.textContent = t || ''; msg.className = 'cm-msg' + (erro ? ' erro' : ''); };
@@ -74,13 +65,13 @@ const { slug } = Astro.props;
   }
 
   function mostraForms() {
-    cad.hidden = !!eu; novo.hidden = !eu;
+    const q = $('.cm-quem'), nome = $('.cm-nome');
+    q.hidden = !eu; nome.hidden = !!eu; nome.required = !eu; q.textContent = '';
     if (eu) {
-      const q = $('.cm-quem'); q.textContent = '';
       q.append('Comentando como ', el('b', null, eu.nome));
       if (SELO[eu.papel]) q.append(' · ', el('span', 'cm-selo cm-' + eu.papel, SELO[eu.papel]));
-      const sair = el('button', 'cm-link', 'sair'); sair.type = 'button';
-      sair.onclick = () => { if (confirm('Sair? Neste aparelho você vai precisar se cadastrar de novo para comentar.')) { localStorage.removeItem(CH); chave = ''; eu = null; carregar(); } };
+      const sair = el('button', 'cm-link', 'trocar nome'); sair.type = 'button';
+      sair.onclick = () => { localStorage.removeItem(CH); chave = ''; eu = null; mostraForms(); nome.focus(); };
       q.append(' · ', sair, el('span', 'cm-cod', ` · código ${eu.rid}`));
     }
   }
@@ -97,22 +88,16 @@ const { slug } = Astro.props;
   async function moderar(id, status) { try { await api({ acao: 'moderar', m, id, status }); carregar(); } catch (e) { aviso(e.message, true); } }
   async function papel(rid, p) { try { await api({ acao: 'papel', rid, papel: p }); aviso(p === 'assinante' ? 'Leitor marcado como assinante.' : 'Assinatura retirada.'); carregar(); } catch (e) { aviso(e.message, true); } }
 
-  cad.addEventListener('submit', async (ev) => {
-    ev.preventDefault(); aviso('');
-    const f = new FormData(cad);
-    try {
-      const j = await api({ acao: 'cadastro', nome: f.get('nome'), email: f.get('email'), tel: f.get('tel'), site: f.get('site') });
-      if (j.key) { chave = j.key; localStorage.setItem(CH, chave); eu = j.eu; }
-      mostraForms(); novo.querySelector('textarea').focus();
-    } catch (e) { aviso(e.message, true); }
-  });
   const ta = novo.querySelector('textarea'), cont = $('.cm-cont');
   ta.addEventListener('input', () => { cont.textContent = `${ta.value.length}/1000`; });
   novo.addEventListener('submit', async (ev) => {
     ev.preventDefault(); aviso('');
     const bt = novo.querySelector('button[type=submit]'); bt.disabled = true;
     try {
-      const j = await api({ acao: 'comentar', m, texto: ta.value, site: new FormData(novo).get('site') });
+      const f = new FormData(novo);
+      const j = await api({ acao: 'comentar', m, texto: ta.value, nome: eu ? undefined : f.get('nome'), site: f.get('site') });
+      if (j.key) { chave = j.key; localStorage.setItem(CH, chave); }
+      if (j.eu) eu = j.eu;
       ta.value = ''; cont.textContent = '0/1000';
       aviso(j.status === 'pendente' ? 'Recebido. Seu comentário aparece depois que a equipe aprovar.' : 'Comentário publicado.');
       carregar();
