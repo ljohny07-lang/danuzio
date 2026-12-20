@@ -342,3 +342,5 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 .gaveta-redes{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0}
 .gaveta-redes a{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px;font-weight:700}
 html.sem-rolar{overflow:hidden}
+.gaveta-lista:not(.gaveta-portal){display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.gaveta-lista a{padding:9px 4px}
