@@ -53,7 +53,7 @@ async function mandar(lista, carga) {
 }
 
 if (teste) {
-  const r = await mandar(inscricoes.filter((s) => s.t), { titulo: 'Teste de alerta do Danuzio Neto', corpo: 'Se chegou, os alertas estão funcionando.', url: '/', tag: 'teste' });
+  const r = await mandar(inscricoes.filter((s) => s.t), { titulo: 'Teste de alerta do Danuzio', corpo: 'Se chegou, os alertas estão funcionando. Toque para abrir.', url: '/app/', tag: 'teste' });
   console.log('Teste:', r);
 }
 
