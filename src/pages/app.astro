@@ -96,7 +96,10 @@ import Base from '../layouts/Base.astro';
       }[e] || '';
     };
     if (!A || !A.suportado) return mostrar('sem-suporte');
-    mostrar(await A.estado());
+    const est = await A.estado();
+    // link de teste num aparelho que já ativou: marca a inscrição como teste sem pedir nada de novo
+    if (teste && est === 'ligado') { try { await A.ativar(true); } catch (e) {} }
+    mostrar(est);
     ligar.addEventListener('click', async () => { msg.textContent = 'Ligando…'; try { mostrar(await A.ativar(teste)); } catch (e) { msg.textContent = 'Não deu certo agora. Tente de novo.'; } });
     deslig.addEventListener('click', async () => { mostrar(await A.desligar()); });
   });

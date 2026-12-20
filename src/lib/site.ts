@@ -5,6 +5,10 @@ export const SITE = {
   descricao: 'Portal de notícias do Danuzio Neto: Brasil, mundo, geopolítica e OSINT, com atualização em tempo real.',
   breakingGrafia: 'junta' as 'separada' | 'junta',  // "DN BREAKING NEWS" ou "DNBREAKINGNEWS"
   anuncios: true,                                       // mostra os espaços reservados para patrocinadores
+  // Patrocinadores do site antigo (ok da equipe em 20/dez). Sem link até ele mandar os endereços novos.
+  patrocinadores: [
+    { nome: 'Daily Talks', imagem: '/imagens/anuncios/daily-talks.webp', alt: 'Daily Talks: agende sua aula de inglês. Aprenda inglês do zero com aulas personalizadas ao seu ritmo.', largura: 1568, altura: 313, link: '' },
+  ] as { nome: string; imagem: string; alt: string; largura: number; altura: number; link: string }[],
   redes: {
     telegram: 'https://t.me/profdanuzioneto',
     x: 'https://x.com/danuzioneto',

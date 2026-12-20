@@ -319,3 +319,8 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 .alerta-pedido button{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .alerta-pedido .sim{background:#fff;color:#152C41}
 .alerta-pedido .nao{background:transparent;color:#fff;opacity:.85}
+
+/* patrocinadores */
+.publi{margin:14px 0;text-align:center}
+.publi-rotulo{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:4px}
+.publi img{display:block;width:100%;height:auto;border-radius:8px}

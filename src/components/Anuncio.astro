@@ -1,4 +1,15 @@
 ---
+// Espaço de patrocinador. Os anúncios ficam em src/lib/site.ts (patrocinadores); sem link enquanto não chegarem os endereços novos.
 import { SITE } from '../lib/site';
+const { posicao = 0 } = Astro.props;
+const lista = SITE.patrocinadores || [];
+const p = lista.length ? lista[posicao % lista.length] : null;
 ---
-{SITE.anuncios && <div class="anuncio" data-pagefind-ignore>Espaço para patrocinador</div>}
+{SITE.anuncios && (p ? (
+  <aside class="publi" data-pagefind-ignore aria-label={`Publicidade: ${p.nome}`}>
+    <span class="publi-rotulo">Publicidade</span>
+    {p.link
+      ? <a href={p.link} rel="sponsored noopener" target="_blank"><img src={p.imagem} alt={p.alt} width={p.largura} height={p.altura} loading="lazy" decoding="async" /></a>
+      : <img src={p.imagem} alt={p.alt} width={p.largura} height={p.altura} loading="lazy" decoding="async" />}
+  </aside>
+) : <div class="anuncio" data-pagefind-ignore>Espaço para patrocinador</div>)}
