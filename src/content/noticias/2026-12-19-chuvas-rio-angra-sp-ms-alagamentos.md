@@ -10,8 +10,8 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
 breaking: true
-imagem: "/imagens/alagamento-catete-rio-arquivo.svg"
-imagemCredito: "Imagem: Alberto Lemos/Wikimedia Commons (CC BY-SA 4.0), arquivo de 2019"
+imagem: "/imagens/jardim-helena-alagado-17-12-2026.svg"
+imagemCredito: "Imagem: Portal Jardim Helena ZL/Myhood, rua alagada em frente ao 59º DP, Jardim Helena, São Paulo, 17/12/2026"
 fontes:
   - nome: "COR-Rio/Prefeitura do Rio: boletim de ventos de 19/12, com dados de Inmet, Redemet e Alerta Rio"
     url: "https://www.instagram.com/p/DhJZd9aK4X7/"
@@ -93,4 +93,4 @@ A Defesa Civil orienta a população a:
 
 A situação segue em desenvolvimento e os números podem ser atualizados pelos órgãos oficiais.
 
-Imagem: Alberto Lemos/Wikimedia Commons (CC BY-SA 4.0), arquivo de alagamento no Catete, Rio de Janeiro, em 2019. A foto é ilustrativa e não retrata os temporais deste sábado.
+Imagem: Portal Jardim Helena ZL/Myhood, rua alagada em frente ao 59º DP, Jardim Helena, São Paulo, 17/12/2026
