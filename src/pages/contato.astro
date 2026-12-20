@@ -1,0 +1,25 @@
+---
+// RASCUNHO (branch paginas-institucionais): só vai ao ar com o ok da equipe.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+const email = 'equipedanuzioneto@gmail.com';  // contato profissional publicado no canal oficial do YouTube do Danuzio
+---
+<Base titulo="Contato" descricao="Fale com o portal Danuzio Neto: e-mail profissional, correções e redes.">
+  <article class="materia wrap">
+    <h1>Contato</h1>
+    <div class="corpo">
+      <p><b>E-mail profissional:</b> <a href={`mailto:${email}`}>{email}</a></p>
+      <p><b>Correções:</b> se encontrou um erro numa matéria, mande o link e o que está errado para o e-mail acima. Toda correção fica registrada na própria matéria.</p>
+      <h2>Redes</h2>
+      <ul>
+        <li><a href={SITE.redes.telegram}>Telegram</a></li>
+        <li><a href={SITE.redes.instagram}>Instagram</a></li>
+        <li><a href={SITE.redes.x}>X</a></li>
+        <li><a href={SITE.redes.youtube}>YouTube</a></li>
+        <li><a href={SITE.redes.tiktok}>TikTok</a></li>
+        <li><a href={SITE.redes.facebook}>Facebook</a></li>
+        <li><a href={SITE.redes.threads}>Threads</a></li>
+      </ul>
+    </div>
+  </article>
+</Base>

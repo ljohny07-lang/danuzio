@@ -1,0 +1,20 @@
+---
+// RASCUNHO (branch paginas-institucionais): só vai ao ar com o ok da equipe.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base titulo="Sobre" descricao="Quem faz o portal Danuzio Neto: notícias de Brasil, mundo, geopolítica e OSINT, com apuração própria.">
+  <article class="materia wrap">
+    <h1>Sobre o portal</h1>
+    <div class="corpo">
+      <p>O portal <b>Danuzio Neto</b> publica notícias de Brasil, mundo, geopolítica, defesa e OSINT (inteligência de fontes abertas), atualizadas ao longo do dia.</p>
+      <p>À frente do portal está <b>Danuzio Neto</b>, professor formado em Letras e criador de conteúdo sobre política e geopolítica, com presença no Instagram, X, YouTube, TikTok, Facebook, Threads e Telegram.</p>
+      <h2>Como trabalhamos</h2>
+      <p>As matérias são próprias e citam a fonte original de cada informação: órgãos oficiais, documentos, perfis oficiais, contas de OSINT e agências internacionais. Veículos brasileiros são citados quando a informação é exclusiva deles. Erros são corrigidos e a correção fica registrada na matéria. Veja a <a href="/metodologia/">metodologia e correções</a>.</p>
+      <h2>O que defendemos</h2>
+      <p>Liberdade de expressão, transparência com o leitor, rigor na apuração e compromisso com a verdade dos fatos.</p>
+      <h2>Onde acompanhar</h2>
+      <p>Além do site, as notícias chegam pelo <a href={SITE.redes.telegram}>Telegram</a>, pelo <a href="/app/">app do Danuzio Neto</a>, com alertas para as notícias mais urgentes, e pelas redes do Danuzio. Fale com a gente pela página de <a href="/contato/">contato</a>.</p>
+    </div>
+  </article>
+</Base>
