@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<rect width="1200" height="750" fill="#0b2a4a"/>
+<text x="60" y="90" font-family="Arial,sans-serif" font-size="44" font-weight="bold" fill="#ffffff">Banco do Brasil: a queda do lucro</text>
+<text x="60" y="140" font-family="Arial,sans-serif" font-size="26" fill="#cfe3f5">Lucro líquido ajustado divulgado pelo banco</text>
+<g font-family="Arial,sans-serif">
+<rect x="60" y="190" width="330" height="210" rx="18" fill="#ffffff"/>
+<text x="90" y="265" font-size="58" font-weight="bold" fill="#0b2a4a">R$ 37,9 bi</text>
+<text x="90" y="320" font-size="25" fill="#333333">lucro recorde em 2024</text>
+<rect x="435" y="190" width="330" height="210" rx="18" fill="#ffffff"/>
+<text x="465" y="265" font-size="58" font-weight="bold" fill="#b00020">R$ 1,27 bi</text>
+<text x="465" y="320" font-size="25" fill="#333333">3º trimestre de 2026</text>
+<text x="465" y="355" font-size="25" fill="#333333">queda de 66,5% em um ano</text>
+<rect x="810" y="190" width="330" height="210" rx="18" fill="#ffffff"/>
+<text x="840" y="265" font-size="52" font-weight="bold" fill="#b00020">R$ 9 a 11 bi</text>
+<text x="840" y="320" font-size="25" fill="#333333">projeção para 2026 inteiro</text>
+<text x="840" y="355" font-size="25" fill="#333333">cerca de 70% abaixo de 2024</text>
+<text x="60" y="480" font-size="28" fill="#ffffff">ROE: 2,8% no 3º trimestre de 2026 (era 8,4% um ano antes)</text>
+<text x="60" y="530" font-size="28" fill="#ffffff">Custo do crédito: R$ 21,2 bilhões no trimestre, alta de 18,4%</text>
+<text x="60" y="580" font-size="28" fill="#ffffff">Inadimplência do agro acima de 90 dias: mais de 6,9% em setembro</text>
+<text x="60" y="680" font-size="22" fill="#cfe3f5">Fonte: balanços do Banco do Brasil. Infográfico: Danuzio Neto.</text>
+</g></svg>
