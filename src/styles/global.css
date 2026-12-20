@@ -377,11 +377,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .capa{padding:22px 0}
   .capa .g{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.95fr);gap:26px;align-items:start}
   .capa .manchete{display:block}
-  .capa .manchete .foto{aspect-ratio:16/9}
+  .capa .manchete .foto{aspect-ratio:16/8.5}
   .capa .manchete h1{font-size:clamp(26px,2.2vw,32px);line-height:1.12;margin:12px 0 10px}
   .capa .manchete .m-texto{padding-top:14px}
-  .capa-lado{display:grid;gap:20px;align-content:start}
-  .capa-lado .card .foto{aspect-ratio:16/9;margin-bottom:8px}
+  .capa-lado{display:grid;gap:16px;align-content:start}
+  .capa-lado .card .foto{aspect-ratio:2/1;margin-bottom:8px}
   .capa-lado .card h3{font-size:17px;line-height:1.25;margin:4px 0}
   .capa-lista{display:block;border-left:1px solid var(--linha);padding-left:22px}
   .capa-lista h2{font-size:15px;text-transform:uppercase;letter-spacing:.5px;color:var(--suave);margin:0 0 6px}
