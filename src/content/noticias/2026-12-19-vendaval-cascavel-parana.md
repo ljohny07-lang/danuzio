@@ -30,6 +30,7 @@ O **Corpo de Bombeiros** atendeu mais de 15 ocorrências durante a noite. No bal
 
 O fenômeno foi associado a um **Complexo Convectivo de Mesoescala**. O Inmet manteve alerta para os 399 municípios do Paraná no sábado (19).
 
-Vídeo do Danuzio no Instagram: https://www.instagram.com/reel/DhJn16CBZ4u/
+<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhJn16CBZ4u/" data-instgrm-version="14"></blockquote>
+<script async src="https://www.instagram.com/embed.js"></script>
 
 Imagem: Redes sociais
