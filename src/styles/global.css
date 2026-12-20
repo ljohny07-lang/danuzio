@@ -411,3 +411,6 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .ass-busca>div{display:flex;flex-wrap:wrap;gap:8px}
 .ass-rot{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e11d2a}
 .busca-alta[hidden],.ass-busca[hidden]{display:none}
+.ea-lista{min-width:0;flex:1}
+.ea-lista a{flex:0 0 auto}
+@media(max-width:600px){.em-alta .wrap{gap:10px;padding-top:8px;padding-bottom:8px}.ea-lista a{font-size:12.5px;padding:4px 10px}}
