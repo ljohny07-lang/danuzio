@@ -33,7 +33,7 @@ const alta = emAlta(lista);
     const mostra = (txt) => {
       const t = norm(txt); alvo.textContent = '';
       if (t.length < 2) { caixa.hidden = true; alta.hidden = false; return; }
-      const achados = dados.filter((a) => a.k.some((k) => (' ' + k).includes(' ' + t) || (t.length > 3 && t.startsWith(k) && k.length > 3))).sort((a, b) => b.c - a.c).slice(0, 8);
+      const achados = dados.filter((a) => a.k.some((k) => (' ' + k).includes(' ' + t) || (t.length > 3 && t.startsWith(k) && k.length > 3))).map((a) => ({ ...a, p: (' ' + a.k[0]).includes(' ' + t) ? 1 : 0 })).sort((a, b) => b.p - a.p || b.c - a.c).slice(0, 8);
       achados.forEach((a) => { const l = document.createElement('a'); l.href = `/assunto/${a.s}/`; l.textContent = `${a.n} (${a.c})`; alvo.appendChild(l); });
       caixa.hidden = !achados.length; alta.hidden = !!achados.length;
     };
