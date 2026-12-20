@@ -410,3 +410,4 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .ass-busca{margin:14px 0 4px}
 .ass-busca>div{display:flex;flex-wrap:wrap;gap:8px}
 .ass-rot{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e11d2a}
+.busca-alta[hidden],.ass-busca[hidden]{display:none}

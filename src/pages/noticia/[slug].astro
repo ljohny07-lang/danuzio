@@ -41,7 +41,7 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     {d.exemplo && <p class="aviso-ex" data-pagefind-ignore>Notícia de exemplo, só para ver o layout.</p>}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       {edsDe(d).map((e, i) => <a class={i ? 'chapeu ed-extra' : 'chapeu'} href={`/${e}/`} data-pagefind-filter="editoria">{EDITORIAS[e]}</a>)}
-      <span class="hora">{d.bandeira} {d.pais}</span><Selo status={d.status} />
+      <span class="hora" data-pagefind-ignore>{d.bandeira} {d.pais}</span><span data-pagefind-ignore><Selo status={d.status} /></span>
     </div>
     <h1 set:html={semQuebra(d.titulo)} />
     {d.linhaFina && <p class="fina">{d.linhaFina}</p>}
