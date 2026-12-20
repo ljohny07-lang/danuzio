@@ -438,10 +438,10 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .cm-admin button,.cm-link{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:inherit;cursor:pointer}
 .cm-link{border:0;padding:0;text-decoration:underline}
 .cm-vazio{opacity:.75;margin:0}
-.cm-cad,.cm-novo{display:grid;gap:10px;max-width:640px}
-.cm-cad input,.cm-novo textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:inherit;width:100%;box-sizing:border-box}
+.cm-novo{display:grid;gap:10px;max-width:640px}
+.cm-novo input.cm-nome,.cm-novo textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:inherit;width:100%;box-sizing:border-box}
 .cm-novo textarea{resize:vertical;min-height:86px}
-.cm-cad button,.cm-novo button[type=submit]{font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;border:0;background:#e11d2a;color:#fff;cursor:pointer;justify-self:start}
+.cm-novo button[type=submit]{font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;border:0;background:#e11d2a;color:#fff;cursor:pointer;justify-self:start}
 .cm-novo button[disabled]{opacity:.6}
 .cm-acoes{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cm-cont,.cm-cod{font-size:12px;opacity:.6}
