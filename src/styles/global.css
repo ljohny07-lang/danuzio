@@ -308,3 +308,4 @@ html[data-editor] .ed-lapis{display:inline-block;position:absolute;top:8px;right
 .app-box li{margin:6px 0}
 .app-box small{opacity:.8;font-size:14px}
 .app-box .app-btn{margin-top:12px}
+.app-pg [hidden]{display:none!important}
