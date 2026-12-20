@@ -39,7 +39,7 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
   {edsDe(d).map((e) => <meta slot="head" property="article:section" content={EDITORIAS[e]} />)}
   <article class="materia wrap" data-pagefind-body>
     {d.exemplo && <p class="aviso-ex" data-pagefind-ignore>Notícia de exemplo, só para ver o layout.</p>}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" data-pagefind-ignore>
       {edsDe(d).map((e, i) => <a class={i ? 'chapeu ed-extra' : 'chapeu'} href={`/${e}/`} data-pagefind-filter="editoria">{EDITORIAS[e]}</a>)}
       <span class="hora" data-pagefind-ignore>{d.bandeira} {d.pais}</span><span data-pagefind-ignore><Selo status={d.status} /></span>
     </div>
