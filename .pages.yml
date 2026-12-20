@@ -47,6 +47,7 @@ content:
           - { value: desastres, label: "Desastres" }
           - { value: seguranca, label: "Segurança" }
           - { value: esportes, label: "Esportes" }
+          - { value: aviacao, label: "Aviação" }
       - name: editorias
         label: "Outras editorias (marque todas que se aplicam)"
         type: select
@@ -69,6 +70,7 @@ content:
           - { value: desastres, label: "Desastres" }
           - { value: seguranca, label: "Segurança" }
           - { value: esportes, label: "Esportes" }
+          - { value: aviacao, label: "Aviação" }
       - { name: pais, label: "País", type: string, default: "Brasil" }
       - { name: bandeira, label: "Bandeira (emoji)", type: string, default: "🇧🇷" }
       - name: status

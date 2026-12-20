@@ -1,7 +1,7 @@
 // Formato de cada notícia (um arquivo .md em src/content/noticias)
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-const EDS = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','tecnologia','atualidades','videos','analises','saude','justica','desastres','seguranca','esportes'] as const;
+const EDS = ['brasil','mundo','geopolitica','osint','politica','economia','defesa','tecnologia','atualidades','videos','analises','saude','justica','desastres','seguranca','esportes','aviacao'] as const;
 
 // Normaliza o que vem dos agentes e do painel, para a matéria nunca sumir das listas:
 // "Geopolítica" -> "geopolitica", "mundo, osint" -> ["mundo","osint"], data sem fuso -> horário de Brasília.

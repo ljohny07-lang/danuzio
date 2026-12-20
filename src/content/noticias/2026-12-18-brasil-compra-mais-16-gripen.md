@@ -5,7 +5,7 @@ chapeu: "DEFESA:"
 linhaFina: "O novo contrato com a sueca Saab amplia o acordo de 2014, que previa 36 caças. As entregas vão até 2036."
 data: 2026-12-18T17:36:00-04:00
 editoria: defesa
-editorias: ["brasil"]
+editorias: ["brasil", "aviacao"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 status: confirmado

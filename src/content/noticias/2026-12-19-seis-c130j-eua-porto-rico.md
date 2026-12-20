@@ -5,7 +5,7 @@ chapeu: "CARIBE:"
 linhaFina: "Movimentação ocorre um dia após o fim do exercício Tropic Thunder 2026 e em meio ao aumento de voos de carga para Guantánamo; número de seis aeronaves ainda não foi confirmado por fonte oficial."
 data: 2026-12-19T16:03:00-03:00
 editoria: mundo
-editorias: ["geopolitica", "osint", "defesa"]
+editorias: ["geopolitica", "osint", "defesa", "aviacao"]
 pais: "Porto Rico"
 bandeira: "🇵🇷"
 status: desenvolvimento

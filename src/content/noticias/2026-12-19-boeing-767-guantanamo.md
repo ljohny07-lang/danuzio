@@ -6,7 +6,7 @@ linhaFina: "O avião da Omni Air saiu direto da base aérea de Cherry Point, na 
 data: 2026-12-19T11:55:00-03:00
 atualizado: 2026-12-19T12:40:00-03:00
 editoria: geopolitica
-editorias: ["mundo", "defesa", "osint"]
+editorias: ["mundo", "defesa", "osint", "aviacao"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 status: confirmado

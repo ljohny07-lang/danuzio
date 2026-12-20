@@ -354,3 +354,5 @@ html.sem-rolar{overflow:hidden}
 .gaveta-lista a .i{display:inline-block;width:1.5em;text-align:center;margin-right:6px}
 .gaveta{left:auto;right:0;transform:translateX(100%);box-shadow:-6px 0 30px rgba(0,0,0,.4)}
 .gaveta.aberta{transform:none}
+.ico-tg-m{display:none}
+@media (max-width:899px){.topo .ico-xtopo{display:none}.topo .ico-tg-m{display:grid}}
