@@ -88,7 +88,7 @@ const ICONES: Record<string, string> = { brasil: '🇧🇷', mundo: '🌎', geop
     <div class="gaveta-lista">
       <a href="/"><span class="i">🏠</span>Início</a>
       <a href="/agora/" class="g-agora"><span class="i">🔴</span>Agora</a>
-      {Object.entries(EDITORIAS).map(([k, v]) => <a href={`/${k}/`}><span class="i">{ICONES[k] || '•'}</span>{v}</a>)}
+      {Object.entries(EDITORIAS).filter(([k]) => k !== 'esportes').map(([k, v]) => <a href={`/${k}/`}><span class="i">{ICONES[k] || '•'}</span>{v}</a>)}
     </div>
     <div class="gaveta-lista gaveta-portal">
       <a href="/app/"><span class="i">📲</span>Baixe o app</a>
