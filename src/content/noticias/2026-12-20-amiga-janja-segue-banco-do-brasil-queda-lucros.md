@@ -10,8 +10,8 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/banco-do-brasil-sede-brasilia.svg"
-imagemCredito: "Imagem: Agência Senado (CC BY 2.0)"
+imagem: "/imagens/tarciana-medeiros-banco-do-brasil.svg"
+imagemCredito: "Imagem: Web Summit Rio (CC BY 2.0)"
 telegram: "https://t.me/profdanuzioneto/46215"
 fontes:
   - nome: "Revista Oeste, citada no post do Danuzio: permanência de Tarciana Medeiros e queda de 70% nos lucros em dois anos"
@@ -86,6 +86,6 @@ Nos bastidores de Brasília, a cadeira que ela ocupa é associada à influência
 
 **O que falta confirmar:** se Lula manterá Tarciana no cargo no novo mandato, se formalizará a escolha de Rossano Maranhão noticiada em 8 de dezembro ou se indicará outro nome. Até lá, ela segue presidente do Banco do Brasil, com o lucro do banco cerca de 70% menor do que dois anos atrás.
 
-A foto de capa mostra a fachada do edifício-sede do Banco do Brasil, em Brasília, em imagem de arquivo de 2018.
+A foto de capa mostra Tarciana Medeiros, presidente do Banco do Brasil, em imagem de arquivo do Web Summit Rio 2023.
 
-Imagem: Agência Senado (CC BY 2.0)
+Imagem: Web Summit Rio (CC BY 2.0)
