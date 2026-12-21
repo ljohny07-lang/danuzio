@@ -210,22 +210,30 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
       ...(cat ? { cat } : {}),
     };
   }).filter(Boolean);
-  // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
-  // vários lugares no mesmo alerta (ex.: dois desabamentos em ruas diferentes) vêm separados por ";" e viram um ponto cada
-  let buscas = 0;
-  // o mais novo primeiro; lugar já guardado (achado ou não) não conta no limite de buscas da rodada
+  // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
+  // Todos os lugares já buscados ficam numa só lista guardada (1 leitura e 1 gravação por rodada), porque o Cloudflare
+  // limita os pedidos de cada rodada e, passando do limite, a planilha toda falhava e os alertas novos ficavam sem ponto (21/12).
+  const lista = await lugaresGuardados();
+  const agora2 = Date.now();
+  let buscas = 0, mudou = false;
   for (const i of itens.filter((x) => x.local && x.lat == null).sort((x, y) => Date.parse(y.data) - Date.parse(x.data))) {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
     for (const nome of partes) {
-      const guardado = await jaBuscado(nome);
-      if (!guardado && buscas >= 12) break;
-      if (!guardado) buscas++;
-      const p = await geo(nome, env, origem).catch(() => null);
-      if (p) locais.push({ nome, ...p });
+      const k = nome.toLowerCase();
+      let g = lista[k];
+      const valido = g && (g.p ? agora2 - g.t < 30 * 864e5 : agora2 - g.t < H);
+      if (!valido) {
+        if (buscas >= 6) continue;
+        buscas++;
+        const r = await geo(nome, env, origem);
+        if (r.p || !r.erro) { lista[k] = g = { p: r.p, t: agora2 }; mudou = true; } else g = null;
+      }
+      if (g?.p) locais.push({ nome, lat: g.p[0], lon: g.p[1] });
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
+  if (mudou) await guardaLugares(lista);
   return itens;
 }
 // coluna I "Categoria" (pedido da equipe, 21/12): cada tipo de fato tem um ícone no mapa
@@ -241,69 +249,48 @@ function categoria(t = '') {
   if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
   return '';
 }
-// acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon e Nominatim.
-// O Nominatim sozinho falhava muito vindo do Cloudflare (21/12: alerta de Florianópolis e outros 11 ficaram sem ponto).
-// Lugar achado fica guardado 30 dias; lugar não achado espera 1 hora para tentar de novo, sem gastar as buscas de cada rodada.
+// acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon (OpenStreetMap).
+// Responde { p: [lat, lon] } ou { p: null } quando não achou; erro: true quando algum serviço falhou (tenta de novo depois).
 async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro = null) {
-  const cache = caches.default;
-  const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
-  const falhou = new Request(`https://danuzio.pages.dev/api/geo-falhou2/${encodeURIComponent(lugar.toLowerCase())}`);
-  const salvo = await cache.match(chave);
-  if (salvo && !rastro) return salvo.json();
-  if (!rastro && await cache.match(falhou)) return null;
-  // cada serviço responde o ponto, "nada" (não achou) ou dá erro (fora do ar ou limite de pedidos).
-  // Photon e Nominatim pedem no máximo 1 busca por segundo: espera entre uma e outra.
   const ok = (r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   const tenta = [
     async () => {
       if (!env.ESRI_KEY) return 'nada';
       const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
         { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then(ok);
-      if (j.error) throw new Error('esri');
+      if (j.error) throw new Error('esri ' + (j.error.code || ''));
       const c = (j.candidates || [])[0];
-      return c && c.score >= 80 ? { lat: c.location.y, lon: c.location.x } : 'nada';
+      return c && c.score >= 80 ? [c.location.y, c.location.x] : 'nada';
     },
     async () => {
-      await espera();
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const c = j.features?.[0]?.geometry?.coordinates;
-      return c ? { lat: c[1], lon: c[0] } : 'nada';
-    },
-    async () => {
-      await espera();
-      const [a] = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
-      return a ? { lat: +a.lat, lon: +a.lon } : 'nada';
+      return c ? [c[1], c[0]] : 'nada';
     },
   ];
   let erro = false;
   for (const f of tenta) {
     const q = await f().catch((e) => { erro = true; rastro?.push('erro ' + String(e?.message || e).slice(0, 80)); return null; });
     rastro?.push(JSON.stringify(q));
-    if (q && q !== 'nada' && Number.isFinite(q.lat) && Number.isFinite(q.lon)) {
-      const p = { lat: +q.lat.toFixed(4), lon: +q.lon.toFixed(4) };
-      await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
-      return p;
-    }
+    if (Array.isArray(q) && q.every(Number.isFinite)) return { p: q.map((n) => +n.toFixed(4)) };
   }
-  // só marca "não achado" quando os serviços responderam e não acharam; se algum deu erro, tenta de novo na próxima rodada
-  if (!erro) await cache.put(falhou, new Response('1', { headers: { 'Cache-Control': 'public, max-age=3600' } }));
-  return null;
+  return { p: null, erro };
 }
-async function jaBuscado(lugar) {
-  const k = encodeURIComponent(lugar.toLowerCase());
-  return !!((await caches.default.match(new Request(`https://danuzio.pages.dev/api/geo/${k}`))) || (await caches.default.match(new Request(`https://danuzio.pages.dev/api/geo-falhou2/${k}`))));
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v1');
+async function lugaresGuardados() {
+  const r = await caches.default.match(CHAVE_LUGARES).catch(() => null);
+  return r ? r.json().catch(() => ({})) : {};
 }
-let ultimaBusca = 0;
-async function espera() {
-  const falta = ultimaBusca + 1100 - Date.now();
-  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
-  ultimaBusca = Date.now();
+async function guardaLugares(lista) {
+  const agora = Date.now();
+  const limpa = Object.fromEntries(Object.entries(lista).filter(([, g]) => agora - g.t < 30 * 864e5).slice(-400));
+  await caches.default.put(CHAVE_LUGARES, new Response(JSON.stringify(limpa), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
 }
 export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   const pede = new URL(request.url);
-  if (pede.searchParams.has('geo')) { const rastro = []; await geo(pede.searchParams.get('geo'), env, pede.origin, rastro); return new Response(JSON.stringify(rastro)); }
+  if (pede.searchParams.has('geo')) { const rastro = []; rastro.push(JSON.stringify(await geo(pede.searchParams.get('geo'), env, pede.origin, rastro))); return new Response(JSON.stringify(rastro)); }
   if (pede.searchParams.has('plan')) { const t0 = Date.now(); try { const v = await planilha(env, pede.origin); return new Response(JSON.stringify({ ms: Date.now() - t0, sem: v.filter((x) => x.local && x.lat == null).map((x) => x.local) })); } catch (e) { return new Response(JSON.stringify({ ms: Date.now() - t0, erro: String(e?.stack || e).slice(0, 400) })); } }
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
