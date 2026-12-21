@@ -133,6 +133,8 @@ import Base from '../layouts/Base.astro';
     if (fundo === 'nitido') return; // o estilo da Esri já vem em português
     for (const l of map.getStyle().layers || []) {
       if (l.type !== 'symbol' || (l as any).source === 'noticias') continue;
+      // o mapa-base desenha um avião em cada aeroporto grande, que se confunde com a camada de aviões em emergência
+      if (/airport|aerodrome|aeroway/.test(l.id + ' ' + ((l as any)['source-layer'] || ''))) { map.setLayoutProperty(l.id, 'visibility', 'none'); continue; }
       const t = JSON.stringify(map.getLayoutProperty(l.id, 'text-field') || '');
       if (/name/.test(t) && !/ref|housenumber/.test(t)) map.setLayoutProperty(l.id, 'text-field', NOME_PT as any);
     }
