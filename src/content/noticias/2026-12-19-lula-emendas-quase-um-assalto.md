@@ -7,7 +7,7 @@ data: 2026-12-19T06:31:00-04:00
 editoria: politica
 editorias: ["brasil", "economia", "justica"]
 pais: "Brasil"
-local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
+local: { nome: "Sindicato dos Metalúrgicos do ABC, São Bernardo do Campo (SP)", lat: -23.7206, lon: -46.5482 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

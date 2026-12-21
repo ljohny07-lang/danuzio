@@ -8,7 +8,7 @@ editoria: mundo
 editorias: ["geopolitica", "defesa"]
 pais: "Iraque"
 bandeira: "🇮🇶"
-local: { nome: "Al-Batha, Dhi Qar (Iraque)", lat: 30.6000, lon: 46.9000 }
+local: { nome: "Al-Batha, Dhi Qar (Iraque)", lat: 31.1200, lon: 45.8800 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/ataque-eua-iraque-2026.webp"
