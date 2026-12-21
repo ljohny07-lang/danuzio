@@ -54,7 +54,9 @@ import Base from '../layouts/Base.astro';
   import 'maplibre-gl/dist/maplibre-gl.css';
 
   const OFM = 'https://tiles.openfreemap.org';
-  const ESTILO_MAPA = `${OFM}/styles/liberty`;
+  // mapa normal: claro no tema azul e no claro; escuro (estilo "dark" do OpenFreeMap) no tema preto
+  const preto = () => document.documentElement.dataset.tema === 'preto';
+  const estiloMapa = () => `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
   const estiloSat = (_?: string): any => ({
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
@@ -102,7 +104,7 @@ import Base from '../layouts/Base.astro';
 
   const celular = matchMedia('(max-width:700px)').matches;
   const map = new maplibregl.Map({
-    container: 'mapa', style: ESTILO_MAPA, center: [-52, -12], zoom: celular ? 1.6 : 2.4,
+    container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
     attributionControl: { compact: true }, maxPitch: 60,
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -137,6 +139,7 @@ import Base from '../layouts/Base.astro';
       if (/airport|aerodrome|aeroway/.test(l.id + ' ' + ((l as any)['source-layer'] || ''))) { map.setLayoutProperty(l.id, 'visibility', 'none'); continue; }
       const t = JSON.stringify(map.getLayoutProperty(l.id, 'text-field') || '');
       if (/name/.test(t) && !/ref|housenumber/.test(t)) map.setLayoutProperty(l.id, 'text-field', NOME_PT as any);
+      if (fundo === 'mapa' && preto() && /^place_/.test(l.id)) map.setPaintProperty(l.id, 'text-color', /country/.test(l.id) ? '#c9ced4' : '#9aa1a9');
     }
   };
   const camadas = () => {
@@ -382,6 +385,10 @@ import Base from '../layouts/Base.astro';
     } catch {}
   };
   map.on('load', carrega);
+  // trocou o tema com o mapa aberto: troca o mapa normal junto
+  let temaAntes = preto();
+  new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa()); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
   const lt = document.getElementById('legenda-tipos');
   if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`;
   // satélite nítido: só liga depois que a chave da Esri estiver no Cloudflare
@@ -403,7 +410,7 @@ import Base from '../layouts/Base.astro';
     fundo = b.dataset.fundo!;
     map.setStyle(fundo === 'satelite' ? estiloSat('') : fundo === 'nitido'
       ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
-      : ESTILO_MAPA);
+      : estiloMapa());
     document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((b) => b.addEventListener('click', () => {

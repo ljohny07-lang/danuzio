@@ -15,6 +15,12 @@
   --breaking:#E31B23;
   --verde:#387932;
 }
+/* modo preto (pedido da equipe, 21/12): preto de verdade, como o "Apagar as luzes" do X; azul da marca nos destaques */
+:root[data-tema=preto]{
+  --fundo:#000000; --fundo2:#0a0a0a; --card:#121315; --card2:#1a1c1f; --linha:#2a2d31;
+  --texto:#f8f8f8; --suave:#a8afb7; --topo:#000000; --azul:#3C618D; --azul-claro:#93bce8;
+}
+:root[data-tema=preto] .topo{border-bottom:1px solid #1f2226}
 :root[data-tema=claro]{
   color-scheme:light;
   --fundo:#e3e7eb; --fundo2:#dbe0e6; --card:#f1f3f5; --card2:#e7ebef; --linha:#c9d1da;
@@ -252,9 +258,11 @@ section{padding:28px 0}
 @media(max-width:900px){.ultimas{grid-template-columns:minmax(0,1fr)}}
 
 @view-transition{navigation:auto}
-/* ícone do tema: sol no escuro (vai para o claro), lua no claro */
-#tema .sol{display:block}#tema .lua{display:none}
-:root[data-tema=claro] #tema .sol{display:none}:root[data-tema=claro] #tema .lua{display:block}
+/* ícone do tema mostra o próximo: azul → preto (círculo cheio) → claro (sol) → azul (lua) */
+#tema svg{display:none}
+#tema .preto{display:block}
+:root[data-tema=preto] #tema .preto{display:none}:root[data-tema=preto] #tema .sol{display:block}
+:root[data-tema=claro] #tema .preto{display:none}:root[data-tema=claro] #tema .lua{display:block}
 .nq{white-space:nowrap}
 /* páginas de editoria: grade no computador, lista vertical no celular */
 .grade-ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
@@ -557,3 +565,6 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 /* Agora: bloco de alertas ativos fixo no topo (21/12) */
 .feed .dia.ativos .dia-t{color:var(--breaking)}
 .feed .dia.ativos{margin-bottom:8px}
+:root[data-tema=preto] .foto{background:linear-gradient(135deg,#1a1c1f,#000)}
+:root[data-tema=preto] .alerta-pedido{background:#121315;border:1px solid #2a2d31}
+:root[data-tema=preto] .mapa{background:#000}
