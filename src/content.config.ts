@@ -58,4 +58,20 @@ const urgentes = defineCollection({
   }),
 });
 
-export const collections = { noticias, urgentes };
+// Situação de emergência e calamidade (decretos), para o Mapa. Saem sozinhas depois de "fim".
+const emergencias = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/emergencias' }),
+  schema: z.object({
+    titulo: z.string().min(5),
+    nivel: z.enum(['emergencia', 'calamidade']).default('emergencia'),
+    local: z.string(),
+    resumo: z.string().max(600),
+    inicio: dataBR,
+    fim: dataBR,
+    fonte: z.string().min(2, 'diga a fonte oficial'),
+    url: z.string().url().optional(),
+    pontos: z.array(z.object({ nome: z.string(), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })).min(1),
+  }),
+});
+
+export const collections = { noticias, urgentes, emergencias };

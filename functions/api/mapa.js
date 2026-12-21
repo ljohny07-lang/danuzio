@@ -50,7 +50,11 @@ export async function onRequestGet({ request, waitUntil }) {
   const alertas = urg.itens || [];
   const [a, b] = await Promise.allSettled([inmet(), gdacs(alertas)]);
   const areas = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])];
+  // No mapa (pedido da equipe, 21/12): aviso oficial que a própria fonte ainda mantém (INMET, ONU, tsunami) fica enquanto
+  // ela não retirar; o resto (terremoto, alertas da equipe e da planilha) sai em no máximo 24 horas.
+  const VIVOS = ['inmet', 'TC', 'FL', 'VO', 'tsunami'];
   const pontos = alertas.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon))
+    .filter((x) => VIVOS.includes(x.tipo) || Date.now() - Date.parse(x.data) <= 24 * H)
     .map(({ area, ...x }) => x);
   const resp = new Response(JSON.stringify({
     atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },

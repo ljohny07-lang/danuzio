@@ -136,3 +136,38 @@ content:
       - { name: horas, label: "Some depois de quantas horas", type: number, default: 12 }
       - { name: fonte, label: "Fonte oficial", type: string, required: true }
       - { name: url, label: "Link da fonte", type: string }
+  - name: emergencias
+    label: "Emergências e calamidades (Mapa)"
+    type: collection
+    path: src/content/emergencias
+    filename: "{year}-{month}-{day}-emergencia.md"
+    view:
+      fields: [titulo, nivel, fim]
+      primary: titulo
+      default:
+        sort: inicio
+        order: desc
+    fields:
+      - { name: titulo, label: "Título curto", type: string, required: true }
+      - name: nivel
+        label: "Tipo"
+        type: select
+        required: true
+        options:
+          values:
+          - { value: emergencia, label: "Situação de emergência (laranja)" }
+          - { value: calamidade, label: "Calamidade pública (vermelho)" }
+      - { name: local, label: "Onde (ex.: Mato Grosso do Sul)", type: string, required: true }
+      - { name: resumo, label: "Resumo (até 600 caracteres)", type: text, required: true }
+      - { name: inicio, label: "Início (data do decreto)", type: date, required: true, options: { time: true } }
+      - { name: fim, label: "Fim (o ponto sai do mapa depois desta data)", type: date, required: true, options: { time: true } }
+      - { name: fonte, label: "Fonte oficial (decreto, portaria)", type: string, required: true }
+      - { name: url, label: "Link da fonte", type: string }
+      - name: pontos
+        label: "Lugares no mapa"
+        type: object
+        list: true
+        fields:
+          - { name: nome, label: "Cidade", type: string }
+          - { name: lat, label: "Latitude", type: number }
+          - { name: lon, label: "Longitude", type: number }

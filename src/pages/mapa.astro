@@ -18,11 +18,21 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="noticias" aria-pressed="true"><i class="pt pt-n"></i>Notícias</button>
           <button type="button" data-cam="alertas" aria-pressed="true"><i class="pt pt-a"></i>Alertas</button>
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Áreas de risco</button>
+          <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
+          <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
         </div>
       </div>
     </div>
     <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
-    <p class="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET (amarelo, laranja e vermelho) e alertas da ONU (GDACS). Satélite: NASA Blue Marble, bom para ver países e estados.</p>
+    <div class="mapa-legenda" aria-label="Legenda">
+      <span><i style="background:#FFC400"></i>Perigo potencial</span>
+      <span><i style="background:#F28C28"></i>Perigo</span>
+      <span><i style="background:#E31B23"></i>Grande perigo</span>
+      <span><i class="r" style="background:#F28C28"></i>Situação de emergência</span>
+      <span><i class="r" style="background:#B3001B"></i>Calamidade pública</span>
+      <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
+    </div>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET e alertas da ONU (GDACS), em amarelo, laranja ou vermelho conforme a gravidade, enquanto a fonte mantiver o aviso. Os demais alertas ficam no mapa por até 24 horas. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Satélite: NASA Blue Marble, bom para ver países e estados.</p>
   </div>
 </Base>
 
@@ -75,7 +85,10 @@ import Base from '../layouts/Base.astro';
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
 
   let proj: 'globe' | 'mercator' = 'globe';
-  const ligado = { noticias: true, alertas: true, areas: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false };
+  let emerg: any = { type: 'FeatureCollection', features: [] };
+  let fogo: any = { type: 'FeatureCollection', features: [] };
+  let fogoCarregado = false;
   let noticias: any = { type: 'FeatureCollection', features: [] };
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
@@ -104,6 +117,20 @@ import Base from '../layouts/Base.astro';
       layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     if (!map.getLayer('noticia')) map.addLayer({ id: 'noticia', type: 'circle', source: 'noticias', filter: ['!', ['has', 'point_count']],
       paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 8, 2, 13, 10, 17], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+    if (!map.getSource('fogo')) map.addSource('fogo', { type: 'geojson', data: fogo });
+    if (!map.getLayer('fogo-calor')) map.addLayer({ id: 'fogo-calor', type: 'heatmap', source: 'fogo', maxzoom: 8,
+      paint: { 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 4, 6, 14], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 7, 1.4],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,120,0,0)', 0.25, 'rgba(255,170,0,.55)', 0.6, 'rgba(255,90,0,.8)', 1, 'rgba(200,0,0,.95)'],
+        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 0] } });
+    if (!map.getLayer('fogo')) map.addLayer({ id: 'fogo', type: 'circle', source: 'fogo', minzoom: 6,
+      paint: { 'circle-color': '#FF5A00', 'circle-radius': 4, 'circle-stroke-width': 1, 'circle-stroke-color': '#FFE08A' } });
+    if (!map.getSource('emerg')) map.addSource('emerg', { type: 'geojson', data: emerg });
+    if (!map.getLayer('emerg')) map.addLayer({ id: 'emerg', type: 'circle', source: 'emerg',
+      paint: { 'circle-color': ['match', ['get', 'nivel'], 'calamidade', '#B3001B', '#F28C28'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 7, 9],
+        'circle-stroke-width': 2, 'circle-stroke-color': '#fff', 'circle-opacity': 0.95 } });
+    if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
+      layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     visivel();
@@ -112,6 +139,8 @@ import Base from '../layouts/Base.astro';
     const v = (on: boolean) => (on ? 'visible' : 'none');
     ['grupos', 'grupos-n', 'noticia', 'noticia-n'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.noticias)));
     ['areas-fill', 'areas-linha'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.areas)));
+    ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
+    ['fogo-calor', 'fogo'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.queimadas)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
@@ -145,6 +174,52 @@ import Base from '../layouts/Base.astro';
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
 
+  map.on('click', 'emerg', (e) => {
+    const p: any = e.features![0].properties;
+    const ate = new Date(p.fim).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag ${p.nivel === 'calamidade' ? 'extremo' : ''}">${p.nivel === 'calamidade' ? 'CALAMIDADE PÚBLICA' : 'SITUAÇÃO DE EMERGÊNCIA'}</small><b>${esc(p.titulo)}</b>
+       <span>${esc(p.lugar)} · em vigor até ${esc(ate)}</span><p>${esc(p.resumo)}</p><p>Fonte: ${esc(p.fonte)}</p>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a>` : ''}</div>`).addTo(map);
+  });
+  map.on('click', 'fogo', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small>Foco de queimada · INPE</small><b>${esc(p.m)}${p.e ? ' (' + esc(p.e) + ')' : ''}, ${esc(p.p)}</b>
+       <span>${hora(p.t)} · satélite ${esc(p.s)}</span>${p.r ? `<p>Risco de fogo: ${esc(p.r)}</p>` : ''}
+       <a href="https://terrabrasilis.dpi.inpe.br/queimadas/situacao-atual/" target="_blank" rel="noopener">Ver no INPE ›</a></div>`).addTo(map);
+  });
+  ['emerg', 'fogo'].forEach((l) => {
+    map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
+  });
+
+  // queimadas: focos do INPE na América do Sul nas últimas 24 horas (arquivo diário, grátis e aberto). Só baixa quando liga.
+  const carregaFogo = async () => {
+    const dia = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
+    const agora = Date.now(), base = 'https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/America_Sul/focos_diario_';
+    const textos = await Promise.all([new Date(agora - 864e5), new Date(agora)].map((d) => fetch(`${base}${dia(d)}.csv`).then((r) => (r.ok ? r.text() : '')).catch(() => '')));
+    const vistos = new Set<string>(), feats: any[] = [];
+    for (const t of textos) {
+      const linhas = t.split('\n');
+      for (let i = 1; i < linhas.length; i++) {
+        const c = linhas[i].split(',');
+        if (c.length < 8) continue;
+        const quando = Date.parse(c[3].replace(' ', 'T') + 'Z');
+        if (!(agora - quando <= 864e5) || vistos.has(c[0])) continue;
+        vistos.add(c[0]);
+        const lat = +c[1], lon = +c[2];
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] },
+          properties: { t: new Date(quando).toISOString(), s: c[4], m: c[5], e: c[6], p: c[7], r: c[13] && c[13] !== '' && +c[13] >= 0 ? `${Math.round(+c[13] * 100)}%` : '' } });
+      }
+    }
+    fogo = { type: 'FeatureCollection', features: feats };
+    (map.getSource('fogo') as any)?.setData(fogo);
+    fogoCarregado = true;
+    const nota = document.getElementById('mapa-nota');
+    if (nota) nota.dataset.focos = String(feats.length);
+  };
+
   // alertas: marcadores com o mesmo ícone do Agora
   const poeAlertas = () => {
     marcas.splice(0).forEach((m) => m.remove());
@@ -174,6 +249,14 @@ import Base from '../layouts/Base.astro';
       (map.getSource('noticias') as any)?.setData(noticias);
     } catch {}
     try {
+      const em = await fetch('/emergencias.json').then((r) => r.json());
+      const hoje = Date.now();
+      emerg = { type: 'FeatureCollection', features: em.itens.filter((x: any) => Date.parse(x.fim) >= hoje && Date.parse(x.inicio) <= hoje).flatMap((x: any) =>
+        x.pontos.map((p: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { ...x, pontos: '', lugar: p.nome } }))) };
+      (map.getSource('emerg') as any)?.setData(emerg);
+    } catch {}
+    if (ligado.queimadas) carregaFogo();
+    try {
       const m = await fetch('/api/mapa').then((r) => r.json());
       areas = m.areas; pontos = m.pontos || [];
       (map.getSource('areas') as any)?.setData(areas);
@@ -196,5 +279,6 @@ import Base from '../layouts/Base.astro';
   document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
+    if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
   }));
 </script>
