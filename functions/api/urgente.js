@@ -266,12 +266,12 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
         { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then(ok);
       if (j.error) throw new Error('esri ' + (j.error.code || ''));
       const c = (j.candidates || [])[0];
-      return c && c.score >= 80 ? [c.location.y, c.location.x, `${c.address} ${c.attributes?.CntryName || ''} ${c.attributes?.Region || ''} ${c.attributes?.Country || ''}`] : 'nada';
+      return c && c.score >= 80 ? [c.location.y, c.location.x, `${c.attributes?.CntryName || ''} ${c.attributes?.Region || ''} ${c.attributes?.Country || ''}`] : 'nada';
     },
     async () => {
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
-      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
     // não achou o lugar exato (rodovia, rio, bairro): fica pelo menos na cidade, com os dois últimos pedaços (ex.: "Dourados, MS")
     async () => {
@@ -280,7 +280,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       const curto = partes.slice(-2).join(', ');
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(curto)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
-      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
     // nome estrangeiro que o Photon só acha sozinho (ex.: "Zaporizhzhia, Ucrânia"): busca o primeiro pedaço e confere o país
     async () => {
@@ -288,7 +288,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       if (partes.length < 2) return 'nada';
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(partes[0])}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
-      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
   ];
   let erro = false;
@@ -303,9 +303,9 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
   }
   return { p: null, erro };
 }
-const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v4');
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v5');
 // nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
-const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
+const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ucrania', 'ukrain', 'ukr', 'russia', 'russ', 'rus', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
   ['estados unidos', 'united states', 'eua', 'usa', 'us'], ['alemanha', 'german', 'deutsch', 'de'], ['franca', 'france', 'fr'], ['italia', 'ital', 'it'],
   ['reino unido', 'united kingdom', 'england', 'inglaterra', 'gb'], ['ira', 'iran', 'ir'], ['iraque', 'iraq', 'iq'], ['israel', 'il'], ['siria', 'syria', 'sy'],
   ['libano', 'leban', 'lb'], ['palestina', 'palestin', 'gaza', 'ps'], ['iemen', 'yemen', 'ye'], ['egito', 'egypt', 'eg'], ['turquia', 'turk', 'tr'],
@@ -321,9 +321,13 @@ const tira = (t = '') => String(t).toLowerCase().normalize('NFD').replace(/[\u03
 function confere(lugar, achado) {
   const fim = String(lugar).split(',').map((x) => x.trim()).filter(Boolean).pop() || '';
   const a = ` ${tira(achado)} `;
-  if (UFS.includes(fim)) return /brasil|brazil| br /.test(a);
+  const noBrasil = /brasil|brazil| br | bra /.test(a);
+  if (UFS.includes(fim)) return noBrasil;
   const f = tira(fim);
-  if (!f) return true;
+  // um nome só (ex.: "Mar do Caribe"): não tem país para conferir
+  if (!f || !String(lugar).includes(',')) return true;
+  // lugar fora do Brasil não pode cair no Brasil (ex.: "Crimeia" achou o bairro Criméia, em São Paulo)
+  if (noBrasil && !/^bras/.test(f)) return false;
   const grupo = NOMES.find((g) => g.some((n) => n.length > 2 && f.startsWith(n)));
   const nomes = grupo ? grupo : [f.slice(0, 5)];
   return nomes.some((n) => (n.length <= 2 ? a.includes(` ${n} `) : a.includes(n)));
