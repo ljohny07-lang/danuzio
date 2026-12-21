@@ -11,8 +11,8 @@ bandeira: "🇺🇸"
 local: { nome: "São Francisco, Califórnia (EUA)", lat: 37.7749, lon: -122.4194 }
 status: confirmado
 breaking: false
-imagem: "/imagens/amodei-altman-casa-branca.jpg"
-imagemCredito: "Imagem: Lawrence Jackson/Casa Branca/Wikimedia Commons, arquivo de 2023"
+imagem: "/imagens/dario-amodei-sam-altman.jpg"
+imagemCredito: "Imagem: Simon Walker/No 10 Downing Street e Village Global/Wikimedia Commons (CC BY 2.0)"
 fontes:
   - nome: "Anthropic: lançamento do Claude Opus 5.6 e do Claude Sonnet 5.6"
     url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
