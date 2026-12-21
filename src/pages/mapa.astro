@@ -12,7 +12,8 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="seg" role="radiogroup" aria-label="Fundo">
           <button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button>
-          <button type="button" data-fundo="satelite" aria-pressed="false">Satélite</button>
+          <button type="button" data-fundo="satelite" aria-pressed="false">Satélite de hoje</button>
+          <button type="button" data-fundo="nitido" aria-pressed="false" disabled title="Aguardando a chave da Esri">Satélite nítido</button>
         </div>
         <div class="seg camadas" aria-label="Mostrar">
           <button type="button" data-cam="noticias" aria-pressed="true"><i class="pt pt-n"></i>Notícias</button>
@@ -20,6 +21,14 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Áreas de risco</button>
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
+          <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
+          <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
+          <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Período">
+          <button type="button" data-per="1" aria-pressed="false">24 horas</button>
+          <button type="button" data-per="7" aria-pressed="true">7 dias</button>
+          <button type="button" data-per="30" aria-pressed="false">30 dias</button>
         </div>
       </div>
     </div>
@@ -31,8 +40,11 @@ import Base from '../layouts/Base.astro';
       <span><i class="r" style="background:#F28C28"></i>Situação de emergência</span>
       <span><i class="r" style="background:#B3001B"></i>Calamidade pública</span>
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
+      <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
+      <span><i class="v"></i>Avião em emergência</span>
+      <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET e alertas da ONU (GDACS), em amarelo, laranja ou vermelho conforme a gravidade, enquanto a fonte mantiver o aviso. Os demais alertas ficam no mapa por até 24 horas. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Satélite: NASA Blue Marble, bom para ver países e estados.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET e alertas da ONU (GDACS), em amarelo, laranja ou vermelho conforme a gravidade, enquanto a fonte mantiver o aviso. Os demais alertas ficam no mapa por até 24 horas. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite de hoje: foto da NASA tirada hoje, boa para ver fumaça, enchente grande e nuvem de furacão. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos.</p>
   </div>
 </Base>
 
@@ -49,11 +61,16 @@ import Base from '../layouts/Base.astro';
       sat: { type: 'raster', tileSize: 256, maxzoom: 8,
         tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
         attribution: 'Imagem: NASA Blue Marble (GIBS)' },
+      // foto do dia anterior (satélite VIIRS da NASA); onde o satélite não passou, aparece o Blue Marble por baixo
+      hoje: { type: 'raster', tileSize: 256, maxzoom: 9,
+        tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${new Date(Date.now() - 864e5).toISOString().slice(0, 10)}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
+        attribution: 'Imagem do dia: NASA VIIRS (GIBS)' },
       omt: { type: 'vector', url: `${OFM}/planet` },
     },
     layers: [
       { id: 'fundo', type: 'background', paint: { 'background-color': '#0b1a2b' } },
       { id: 'sat', type: 'raster', source: 'sat' },
+      { id: 'hoje', type: 'raster', source: 'hoje' },
       { id: 'estados', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 3,
         filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
         paint: { 'line-color': 'rgba(255,255,255,.45)', 'line-width': 0.7, 'line-dasharray': [2, 2] } },
@@ -85,7 +102,14 @@ import Base from '../layouts/Base.astro';
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
 
   let proj: 'globe' | 'mercator' = 'globe';
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false };
+  let periodo = 7; // dias
+  let ciclones: any = { type: 'FeatureCollection', features: [] };
+  const marcasAviao: maplibregl.Marker[] = [];
+  let sismos: any[] = [];
+  let guerra: any[] = [];
+  let itensNoticias: any[] = [];
+  const vazio = { type: 'FeatureCollection', features: [] as any[] };
   let emerg: any = { type: 'FeatureCollection', features: [] };
   let fogo: any = { type: 'FeatureCollection', features: [] };
   let fogoCarregado = false;
@@ -96,7 +120,10 @@ import Base from '../layouts/Base.astro';
 
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
+  let fundo = 'mapa';
+  let chaveEsri = '';
   const portugues = () => {
+    if (fundo === 'nitido') return; // o estilo da Esri já vem em português
     for (const l of map.getStyle().layers || []) {
       if (l.type !== 'symbol' || (l as any).source === 'noticias') continue;
       const t = JSON.stringify(map.getLayoutProperty(l.id, 'text-field') || '');
@@ -131,6 +158,23 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
       layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+    for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio]] as const)
+      if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: dado as any });
+    const corC = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
+    if (!map.getLayer('cic-area')) map.addLayer({ id: 'cic-area', type: 'fill', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'fill-color': corC as any, 'fill-opacity': 0.18 } });
+    if (!map.getLayer('cic-borda')) map.addLayer({ id: 'cic-borda', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'line-color': corC as any, 'line-width': 1 } });
+    if (!map.getLayer('cic-passou')) map.addLayer({ id: 'cic-passou', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'trajeto'], paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': 0.8 } });
+    if (!map.getLayer('cic-vai')) map.addLayer({ id: 'cic-vai', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'previsto'], paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [2, 1.5] } });
+    if (!map.getLayer('cic-centro')) map.addLayer({ id: 'cic-centro', type: 'circle', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
+      paint: { 'circle-color': corC as any, 'circle-radius': 9, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('cic-nome')) map.addLayer({ id: 'cic-nome', type: 'symbol', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
+      layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 } });
+    if (!map.getLayer('sismos')) map.addLayer({ id: 'sismos', type: 'circle', source: 'sismos',
+      paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
+      paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     visivel();
@@ -141,9 +185,32 @@ import Base from '../layouts/Base.astro';
     ['areas-fill', 'areas-linha'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.areas)));
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['fogo-calor', 'fogo'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.queimadas)));
+    ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
+    marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
+    ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
+
+  // linha do tempo: notícias, terremotos e conflitos do período escolhido
+  const ponto = (lon: number, lat: number, props: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: props });
+  const filtra = () => {
+    const desde = Date.now() - periodo * 864e5, ha24 = Date.now() - 864e5;
+    const lugares = new Map<string, any[]>();
+    for (const i of itensNoticias) {
+      if (Date.parse(i.dt) < desde) continue;
+      const k = `${i.lat},${i.lon}`; if (!lugares.has(k)) lugares.set(k, []); lugares.get(k)!.push(i);
+    }
+    noticias = { type: 'FeatureCollection', features: [...lugares.values()].map((g) =>
+      ponto(g[0].lon, g[0].lat, { ...g[0], n: g.length, s: g.some((x) => x.s === 'urgente') ? 'urgente' : g[0].s, lista: JSON.stringify(g) })) };
+    (map.getSource('noticias') as any)?.setData(noticias);
+    (map.getSource('sismos') as any)?.setData({ type: 'FeatureCollection', features: sismos
+      .filter((q) => { const t = Date.parse(q.t); return t >= desde && t < ha24; }).map((q) => ponto(q.lon, q.lat, q)) });
+    // o UCDP publica com um mês de atraso: conta o período a partir do dia mais recente que ele tem
+    const ultimo = guerra.reduce((m, g) => Math.max(m, Date.parse(g.t) || 0), 0);
+    (map.getSource('guerra') as any)?.setData({ type: 'FeatureCollection', features: guerra
+      .filter((g) => Date.parse(g.t) >= ultimo - periodo * 864e5).map((g) => ponto(g.lon, g.lat, g)) });
+  };
 
   // notícias
   map.on('click', 'noticia', (e) => {
@@ -188,7 +255,44 @@ import Base from '../layouts/Base.astro';
        <span>${hora(p.t)} · satélite ${esc(p.s)}</span>${p.r ? `<p>Risco de fogo: ${esc(p.r)}</p>` : ''}
        <a href="https://terrabrasilis.dpi.inpe.br/queimadas/situacao-atual/" target="_blank" rel="noopener">Ver no INPE ›</a></div>`).addTo(map);
   });
-  ['emerg', 'fogo'].forEach((l) => {
+  const KMH = (n: number | null) => (n == null ? '' : `${n} km/h`);
+  map.on('click', 'cic-centro', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag ${p.nivel >= 3 ? 'extremo' : 'alerta'}">CICLONE</small><b>${esc(p.nome)}</b>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
+       <p>Linha cheia: por onde passou. Tracejada: trajeto previsto. Mancha: área que ele pode atingir.</p><p>Fonte: ${esc(p.fonte)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+  });
+  const AVIAO = (cor: string) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z" fill="${cor}" stroke="#1d1d1d" stroke-width="1" stroke-linejoin="round"/></svg>`;
+  const poeAvioes = (lista: any[]) => {
+    marcasAviao.splice(0).forEach((m) => m.remove());
+    for (const p of lista) {
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'aviao-pin';
+      el.innerHTML = AVIAO(p.militar ? '#E31B23' : '#FFC400');
+      (el.firstElementChild as HTMLElement).style.transform = `rotate(${p.rumo ?? 0}deg)`;
+      el.setAttribute('aria-label', `${p.militar ? 'Avião militar' : 'Avião'} com código ${p.codigo}`);
+      const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
+        `<div class="pop-a"><small class="tag ${p.codigo === '7500' || p.militar ? 'extremo' : 'alerta'}">${p.militar ? 'AVIÃO MILITAR' : 'AVIÃO'} · CÓDIGO ${esc(p.codigo)}</small>
+         <b>${esc(p.voo || p.reg || 'Sem identificação')}${p.desc || p.tipo ? ' · ' + esc(p.desc || p.tipo) : ''}</b>
+         <p>O piloto transmite o código de ${esc(p.motivo)}. Isso nem sempre quer dizer perigo: pode ser um aviso de rotina ou erro no rádio.</p>
+         <span>${p.alt != null ? `${p.alt.toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null ? ' · ' + KMH(p.vel) : ''}</span>
+         <p>Fonte: adsb.lol (dados abertos ODbL)</p></div>`);
+      marcasAviao.push(new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
+    }
+    visivel();
+  };
+  map.on('click', 'sismos', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small>Terremoto · USGS</small><b>Magnitude ${(+p.mag).toFixed(1)}</b><span>${hora(p.t)}</span><p>${esc(p.lugar)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+  });
+  map.on('click', 'guerra', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag extremo">CONFLITO ARMADO</small><b>${esc(p.lugar)}</b><span>${new Date(p.t + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
+       <p>${esc(p.tipo)}${p.lado ? ': ' + esc(p.lado) : ''}. Mortes estimadas: ${esc(String(p.mortos))}.</p><p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0)</p></div>`).addTo(map);
+  });
+  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -238,15 +342,20 @@ import Base from '../layouts/Base.astro';
 
   const carrega = async () => {
     try {
-      const n = await fetch('/mapa.json').then((r) => r.json());
       // notícias no mesmo lugar (ex.: várias em Brasília) viram um ponto só, com a lista ao tocar
-      const lugares = new Map<string, any[]>();
-      for (const i of n.itens) { const k = `${i.lat},${i.lon}`; if (!lugares.has(k)) lugares.set(k, []); lugares.get(k)!.push(i); }
-      noticias = { type: 'FeatureCollection', features: [...lugares.values()].map((g) => ({
-        type: 'Feature', geometry: { type: 'Point', coordinates: [g[0].lon, g[0].lat] },
-        properties: { ...g[0], n: g.length, s: g.some((x) => x.s === 'urgente') ? 'urgente' : g[0].s, lista: JSON.stringify(g) },
-      })) };
-      (map.getSource('noticias') as any)?.setData(noticias);
+      itensNoticias = (await fetch('/mapa.json').then((r) => r.json())).itens;
+      filtra();
+    } catch {}
+    try {
+      const c = await fetch('/api/camadas').then((r) => r.json());
+      ciclones = c.ciclones; sismos = c.terremotos || [];
+      poeAvioes(c.avioes || []);
+      (map.getSource('ciclones') as any)?.setData(ciclones);
+      filtra();
+    } catch {}
+    try {
+      const g = await fetch('/api/conflitos').then((r) => r.json());
+      if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
     } catch {}
     try {
       const em = await fetch('/emergencias.json').then((r) => r.json());
@@ -264,6 +373,13 @@ import Base from '../layouts/Base.astro';
     } catch {}
   };
   map.on('load', carrega);
+  // satélite nítido: só liga depois que a chave da Esri estiver no Cloudflare
+  fetch('/api/config').then((r) => r.json()).then((c) => {
+    if (!c.esri) return;
+    chaveEsri = c.esri;
+    const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
+    if (b) { b.disabled = false; b.removeAttribute('title'); }
+  }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
 
   // botões
@@ -273,12 +389,19 @@ import Base from '../layouts/Base.astro';
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-fundo]').forEach((b) => b.addEventListener('click', () => {
     if (b.getAttribute('aria-pressed') === 'true') return;
-    map.setStyle(b.dataset.fundo === 'satelite' ? ESTILO_SAT : ESTILO_MAPA);
+    fundo = b.dataset.fundo!;
+    map.setStyle(fundo === 'satelite' ? ESTILO_SAT : fundo === 'nitido'
+      ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
+      : ESTILO_MAPA);
     document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
     if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
+  }));
+  document.querySelectorAll<HTMLButtonElement>('[data-per]').forEach((b) => b.addEventListener('click', () => {
+    periodo = +b.dataset.per!; filtra();
+    document.querySelectorAll('[data-per]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
 </script>

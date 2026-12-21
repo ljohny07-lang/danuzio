@@ -533,3 +533,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .mapa-legenda i{width:14px;height:10px;border-radius:2px;display:inline-block;opacity:.85;border:1px solid rgba(255,255,255,.5)}
 .mapa-legenda i.r{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
 .mapa-legenda i.f{width:10px;height:10px;border-radius:50%;background:#FF5A00;border:1px solid #FFE08A}
+/* mapa: camadas novas (21/12) */
+.aviao-pin{background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.pt-c{background:conic-gradient(#E31B23 0 25%,#F28C28 0 50%,#FFC400 0 75%,#fff 0);border-radius:50%}
+.pt-v{background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
+.pt-g{background:#8B0000}
+.mapa-legenda i.c{width:16px;height:0;border-top:2px dashed #fff;border-left:0;border-right:0;border-bottom:0;background:none}
+.mapa-legenda i.v{width:12px;height:12px;border:0;background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}

@@ -148,7 +148,7 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
-// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar
+// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const csv = (t) => {
   const linhas = []; let campo = '', linha = [], aspas = false;
@@ -177,11 +177,17 @@ async function planilha() {
   if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv')) return [];
   const [, ...linhas] = csv(await r.text());
   const agora = Date.now();
-  return linhas.map((c) => {
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', la = '', lo = ''] = c.map((x) => (x || '').trim());
-    const lat = parseFloat(la.replace(',', '.')), lon = parseFloat(lo.replace(',', '.'));
+  const itens = linhas.map((c) => {
+    // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = ''] = c.map((x) => (x || '').trim());
+    let lat = NaN, lon = NaN, nomeLocal = '';
+    const par = local.match(/^(-?\d+(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+    if (par) { lat = parseFloat(par[1].replace(',', '.')); lon = parseFloat(par[2].replace(',', '.')); }
+    else if (/^-?\d+([.,]\d+)?$/.test(local) && lo) { lat = parseFloat(local.replace(',', '.')); lon = parseFloat(lo.replace(',', '.')); }
+    else nomeLocal = local.slice(0, 80);
     const t = quando(hora);
-    const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
+    // padrão 24 h no ar (regra da equipe: 24 h ou até a Defesa Civil retirar, que é quando o Gemini marca ENCERRADO)
+    const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 24));
     const st = status.toUpperCase();
     if (!(st === 'ATIVO' || st === '') || !texto || !fonte || Number.isNaN(t)) return null;
     if (t > agora + H || t + h * H < agora) return null;
@@ -192,8 +198,28 @@ async function planilha() {
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
       ...(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
+      ...(nomeLocal ? { local: nomeLocal } : {}),
     };
   }).filter(Boolean);
+  // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
+  for (const i of itens.filter((x) => x.local && x.lat == null).slice(0, 5)) {
+    const p = await geo(i.local).catch(() => null);
+    if (p) Object.assign(i, p);
+  }
+  return itens;
+}
+async function geo(lugar) {
+  const cache = caches.default;
+  const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo.json();
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`,
+    { headers: UA, signal: AbortSignal.timeout(6000) });
+  if (!r.ok) return null;
+  const [a] = await r.json();
+  const p = a ? { lat: +(+a.lat).toFixed(4), lon: +(+a.lon).toFixed(4) } : null;
+  if (p) await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
+  return p;
 }
 
 export async function onRequestGet({ request, waitUntil }) {
