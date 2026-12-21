@@ -458,7 +458,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 /* alertas no painel lateral Agora */
 .painel li.urg > a,.painel li.urg > div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 8px;margin:6px 0;border-radius:8px;border:1px solid rgba(227,27,35,.45);background:rgba(227,27,35,.10)}
 .painel li.urg-extremo > a,.painel li.urg-extremo > div{background:rgba(227,27,35,.2);border-color:var(--breaking)}
-.painel li.urg .urg-tag{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:#d9480f;border-radius:4px;padding:2px 6px 2px 3px;margin-bottom:4px}
+.painel li.urg .urg-tag{display:flex;width:fit-content;align-items:center;gap:5px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:#d9480f;border-radius:4px;padding:2px 6px 2px 3px;margin-bottom:4px}
 .painel li.urg-extremo .urg-tag{background:var(--breaking)}
 .painel li.urg .urg-tag svg{background:rgba(255,255,255,.92);border-radius:3px;padding:1px}
 /* no celular, a aba Agora volta discreta: estreita, menor e meio transparente */
@@ -466,3 +466,4 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .aba-agora{display:flex;top:auto;bottom:96px;transform:none;padding:9px 4px;font-size:11px;letter-spacing:.5px;gap:5px;opacity:.82;border-radius:8px 0 0 8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .aba-agora i{width:6px;height:6px}
 }
+.painel li.urg b{display:block}
