@@ -82,25 +82,21 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
         const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
         const { itens } = await r.json();
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
+        // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
+        let topo = feed.querySelector('.dia.ativos');
+        if (!topo) { topo = el('div', 'dia ativos'); topo.dataset.dia = 'ativos'; topo.append(el('h2', 'dia-t', 'Alertas ativos'), el('ol')); feed.prepend(topo); }
+        const hoje = fmtK(Date.now());
         for (const a of itens) {
           const li = el('li', 'urg urg-' + a.nivel); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
-          box.append(el('span', 'hora num', fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
+          box.append(el('span', 'hora num', fmtK(a.data) === hoje ? fmtH(a.data) : new Date(a.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
           const txt = el('span'); const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', saude: 'SAÚDE' }; const tag = el('i', 'urg-tag', (CATN[a.cat] ? CATN[a.cat] + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
           txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
-          const k = fmtK(a.data);
-          let dia = feed.querySelector(`.dia[data-dia="${k}"]`);
-          if (!dia) {
-            dia = el('div', 'dia'); dia.dataset.dia = k; dia.append(el('h2', 'dia-t', fmtDia(a.data)), el('ol'));
-            const depois = [...feed.querySelectorAll('.dia')].find((d) => d.dataset.dia < k);
-            feed.insertBefore(dia, depois || null);
-          }
-          const ol = dia.querySelector('ol');
-          const antes = [...ol.children].find((x) => x.dataset.t && x.dataset.t < a.data);
-          ol.insertBefore(li, antes || null);
+          topo.querySelector('ol').append(li);
         }
+        topo.hidden = !itens.length;
         aplica();
       } catch (e) {}
     };

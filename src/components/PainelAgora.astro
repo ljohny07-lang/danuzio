@@ -36,7 +36,7 @@ const itens = (await breaking()).slice(0, 15);
         d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
           const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
           a.href = i.u; h.className = 'hora num'; h.textContent = i.h; if (i.f) { const im = document.createElement('img'); im.className = 'flag'; im.src = `/bandeiras/${i.f}.svg`; im.alt = i.p || ''; im.width = 22; im.height = 16; b.append(im, ' ' + i.t); } else b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
-          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.prepend(li); vistos.add(i.u); novas++;
+          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.insertBefore(li, ol.querySelector('li:not(.urg)')); vistos.add(i.u); novas++;
         });
         if (novas && p.hidden) aba.classList.add('nova');
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Sem conexão'; }
@@ -54,18 +54,18 @@ const itens = (await breaking()).slice(0, 15);
         const { itens } = await r.json();
         ol.querySelectorAll('li.urg').forEach((x) => x.remove());
         let tem = false;
-        for (const u of itens) {
+        const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+        // alertas ativos ficam fixos no topo da lista, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
+        for (const u of [...itens].reverse()) {
           const li = document.createElement('li'), a = document.createElement(u.url ? 'a' : 'div');
           li.className = 'urg urg-' + u.nivel; li.dataset.t = u.data;
           if (u.url) { a.href = u.url; if (/^https?:/.test(u.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
-          const h = document.createElement('span'); h.className = 'hora num'; h.textContent = fmtH(u.data);
+          const h = document.createElement('span'); h.className = 'hora num'; h.textContent = (new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(u.data);
           const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
           tag.className = 'urg-tag'; tag.innerHTML = SVG[u.nivel] || SVG.alerta; const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', saude: 'SAÚDE' }; tag.append((CATN[u.cat] ? CATN[u.cat] + ' · ' : '') + (u.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
           b.textContent = u.texto; sm.textContent = 'Fonte: ' + u.fonte;
           s.append(tag, b, sm); a.append(h, s); li.append(a);
-          const antes = [...ol.children].find((x) => x.dataset.t && x.dataset.t < u.data);
-          if (!antes && ol.children.length >= 15) continue; // mais antigo que a lista: fica só no /agora
-          ol.insertBefore(li, antes || null); tem = true;
+          ol.prepend(li); tem = true;
         }
         if (tem && p.hidden && itens.some((u) => u.nivel === 'extremo' && Date.now() - Date.parse(u.data) < 3 * 3600e3)) aba.classList.add('nova');
       } catch (e) {}
