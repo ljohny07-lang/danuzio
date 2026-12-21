@@ -426,75 +426,62 @@ import Base from '../layouts/Base.astro';
   }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
 
-  // busca de lugares, como no Google Maps: sugestões enquanto digita (Esri, com a chave do site) e o mapa vai até o lugar
-  const GEO = 'https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer';
+  // busca de lugares, como no Google Maps: sugestões enquanto digita e o mapa vai até o lugar (busca pelo /api/busca)
   const bTxt = document.getElementById('busca-txt') as HTMLInputElement;
   const bLista = document.getElementById('busca-lista') as HTMLUListElement;
   const bLimpa = document.getElementById('busca-limpa') as HTMLButtonElement;
-  let sugestoes: { text: string; magicKey?: string; lon?: number; lat?: number }[] = [];
+  type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
+  let sugestoes: Lugar[] = [];
   let marcaBusca: maplibregl.Marker | null = null;
   let tBusca = 0, nBusca = 0;
-  const limpaTexto = (t: string) => t.replace(/, BRA$/, ', Brasil').replace(/, USA$/, ', EUA');
-  const mostra = (lista: typeof sugestoes) => {
+  const mostra = (lista: Lugar[]) => {
     sugestoes = lista;
-    bLista.innerHTML = lista.map((x, i) => `<li role="option" data-i="${i}">${esc(limpaTexto(x.text))}</li>`).join('')
-      + (lista.length && chaveEsri ? '<li class="por" aria-hidden="true">Powered by Esri</li>' : '');
+    bLista.innerHTML = lista.map((x, i) => `<li role="option" data-i="${i}">${esc(x.text)}</li>`).join('')
+      + (lista.length && lista.some((x) => x.k) ? '<li class="por" aria-hidden="true">Powered by Esri</li>' : '');
     bLista.hidden = !lista.length;
   };
-  const vaiPara = (lon: number, lat: number, nome: string, ext?: any) => {
+  const vaiPara = (x: Lugar) => {
     marcaBusca?.remove();
-    marcaBusca = new maplibregl.Marker({ color: '#3C618D', opacityWhenCovered: 0 }).setLngLat([lon, lat])
-      .setPopup(new maplibregl.Popup({ className: 'pop', offset: 28 }).setHTML(`<div class="pop-a"><b>${esc(nome)}</b></div>`)).addTo(map);
-    if (ext && Number.isFinite(ext.xmin)) map.fitBounds([[ext.xmin, ext.ymin], [ext.xmax, ext.ymax]], { padding: 40, maxZoom: 17, duration: 1600 });
-    else map.flyTo({ center: [lon, lat], zoom: 12, duration: 1600 });
+    marcaBusca = new maplibregl.Marker({ color: '#3C618D', opacityWhenCovered: 0 }).setLngLat([x.lon!, x.lat!])
+      .setPopup(new maplibregl.Popup({ className: 'pop', offset: 28 }).setHTML(`<div class="pop-a"><b>${esc(x.text)}</b></div>`)).addTo(map);
+    const e = x.ext;
+    if (e && Number.isFinite(e.xmin) && e.xmax > e.xmin) map.fitBounds([[e.xmin, e.ymin], [e.xmax, e.ymax]], { padding: 40, maxZoom: 17, duration: 1600 });
+    else map.flyTo({ center: [x.lon!, x.lat!], zoom: 15, duration: 1600 });
     mostra([]); bTxt.blur();
   };
-  // sem a chave da Esri ou se ela falhar: OpenStreetMap (Photon), só ao apertar Enter
-  const buscaOsm = async (q: string) => {
-    const j = await fetch(`https://photon.komoot.io/api/?limit=5&q=${encodeURIComponent(q)}`).then((r) => r.json());
-    return (j.features || []).map((f: any) => {
-      const p = f.properties || {};
-      return { text: [p.name, p.street && `${p.street}${p.housenumber ? ' ' + p.housenumber : ''}`, p.city, p.state, p.country].filter(Boolean).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i).join(', '),
-        lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
-    });
+  const acha = async (q: string, k = '') => {
+    const r: Lugar[] = await fetch(`/api/busca?acha&q=${encodeURIComponent(q)}${k ? '&k=' + encodeURIComponent(k) : ''}`).then((r) => r.json()).catch(() => []);
+    if (r[0]) vaiPara(r[0]); else mostra([{ text: 'Nada encontrado' }]);
   };
-  const escolhe = async (x: (typeof sugestoes)[0]) => {
-    bTxt.value = limpaTexto(x.text);
-    if (x.lon != null && x.lat != null) return vaiPara(x.lon, x.lat, bTxt.value);
-    const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(x.text)}${x.magicKey ? '&magicKey=' + encodeURIComponent(x.magicKey) : ''}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
-    const c = j?.candidates?.[0];
-    if (c) vaiPara(c.location.x, c.location.y, limpaTexto(c.address || x.text), c.extent);
+  const escolhe = (x: Lugar) => {
+    if (x.text === 'Nada encontrado') return;
+    bTxt.value = x.text;
+    if (x.lon != null && x.lat != null) return vaiPara(x);
+    acha(x.text, x.k);
   };
   const sugere = async (q: string) => {
     const n = ++nBusca;
     const par = q.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/);
     if (par) return mostra([{ text: `Coordenadas ${par[1]}, ${par[2]}`, lat: parseFloat(par[1].replace(',', '.')), lon: parseFloat(par[2].replace(',', '.')) }]);
-    if (q.length < 3 || !chaveEsri) return mostra([]);
+    if (q.length < 3) return mostra([]);
     const c = map.getCenter();
-    const j = await fetch(`${GEO}/suggest?f=json&maxSuggestions=6&langCode=pt&location=${c.lng.toFixed(3)},${c.lat.toFixed(3)}&text=${encodeURIComponent(q)}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
-    if (n === nBusca) mostra(j?.suggestions || []);
+    const r = await fetch(`/api/busca?q=${encodeURIComponent(q)}&lon=${c.lng.toFixed(1)}&lat=${c.lat.toFixed(1)}`).then((r) => r.json()).catch(() => []);
+    if (n === nBusca && document.activeElement === bTxt) mostra(r);
   };
   bTxt.addEventListener('input', () => {
     bLimpa.hidden = !bTxt.value;
-    clearTimeout(tBusca); tBusca = window.setTimeout(() => sugere(bTxt.value.trim()), 250);
+    clearTimeout(tBusca); tBusca = window.setTimeout(() => sugere(bTxt.value.trim()), 300);
   });
   bLista.addEventListener('mousedown', (e) => e.preventDefault());
   bLista.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]'); if (li) escolhe(sugestoes[+li.dataset.i!]); });
   bTxt.addEventListener('blur', () => setTimeout(() => (bLista.hidden = true), 150));
   bTxt.addEventListener('focus', () => { if (sugestoes.length) bLista.hidden = false; });
   bLimpa.addEventListener('click', () => { bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null; bTxt.focus(); });
-  document.getElementById('busca')!.addEventListener('submit', async (e) => {
+  document.getElementById('busca')!.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = bTxt.value.trim(); if (!q) return;
-    clearTimeout(tBusca);
-    if (sugestoes[0]) return escolhe(sugestoes[0]);
-    if (chaveEsri) {
-      const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(q)}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
-      const c = j?.candidates?.[0];
-      if (c) return vaiPara(c.location.x, c.location.y, limpaTexto(c.address), c.extent);
-    }
-    const o = await buscaOsm(q).catch(() => []);
-    if (o[0]) vaiPara(o[0].lon, o[0].lat, o[0].text); else mostra([{ text: 'Nada encontrado' }]);
+    clearTimeout(tBusca); nBusca++;
+    if (sugestoes[0] && sugestoes[0].text !== 'Nada encontrado') escolhe(sugestoes[0]); else acha(q);
   });
 
   // botões
