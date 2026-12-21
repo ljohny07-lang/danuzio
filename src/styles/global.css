@@ -601,3 +601,30 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .eu-acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .eu-acoes button{border:1px solid var(--linha);background:none;color:var(--texto);border-radius:20px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .eu-acoes .eu-prim{background:#3C618D;border-color:#3C618D;color:#fff}
+/* gaveta de opções do mapa (celular) */
+.cam-ctrl{display:none}
+.cam-btn{display:grid;place-items:center;color:#333}
+.cam-btn svg{width:20px;height:20px}
+.mapa-gaveta{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:78%;overflow-y:auto;background:var(--card);color:var(--texto);border-top:1px solid var(--linha);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.45);padding:6px 14px 16px}
+.gav-topo{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;background:var(--card);padding:8px 0 6px;z-index:1}
+.gav-topo b{font-size:16px}
+.gav-topo button{border:0;background:var(--card2);color:var(--texto);width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.mapa-ops.em-gaveta{display:flex;flex-direction:column;gap:14px}
+.em-gaveta .seg,.em-gaveta .seg.camadas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:none;border:0;padding:0;border-radius:0;width:auto}
+.em-gaveta .seg::before{content:attr(data-titulo);grid-column:1/-1;font:800 13px "DM Sans";color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+.em-gaveta .seg button,.em-gaveta .seg.camadas button{flex-direction:column;justify-content:center;gap:6px;white-space:normal;text-align:center;line-height:1.2;min-height:62px;padding:8px 4px;border-radius:12px;background:var(--card2);color:var(--texto);border:2px solid transparent;box-shadow:none;opacity:1;font-size:12.5px}
+.em-gaveta .seg button[aria-pressed=true]{border-color:#3C618D;background:rgba(60,97,141,.22);color:var(--texto)}
+.em-gaveta .seg.camadas button[aria-pressed=false]{opacity:.7}
+.em-gaveta .seg.camadas .pt{width:18px;height:18px;border-width:2px}
+.em-gaveta .seg-periodo button{min-height:40px}
+.em-gaveta .seg-fundo button::before,.em-gaveta .seg-formato button::before{content:"";width:100%;height:42px;border-radius:8px;display:block}
+.em-gaveta [data-fundo=mapa]::before{background:linear-gradient(160deg,#a8cbf0 0 38%,#f1ead6 38% 70%,#cfe5c4 70%)}
+.em-gaveta [data-fundo=satelite]::before{background:radial-gradient(circle at 30% 40%,#3f6b3a 0 22%,transparent 23%),radial-gradient(circle at 70% 65%,#8a7a52 0 18%,transparent 19%),#0b2a4a}
+.em-gaveta [data-fundo=nitido]::before{background:repeating-linear-gradient(45deg,#6d6a60 0 6px,#8d8a7d 6px 9px),#777}
+.em-gaveta [data-proj=globe]::before{background:radial-gradient(circle at 50% 50%,#7fb0e6 0 38%,transparent 39%),#0b1a2b}
+.em-gaveta [data-proj=mercator]::before{background:linear-gradient(#0b1a2b 0 15%,#7fb0e6 15% 85%,#0b1a2b 85%)}
+@media(max-width:700px){
+  .cam-ctrl{display:block}
+  .mapa{height:calc(100dvh - 200px);min-height:420px}
+}
+.seg button[hidden]{display:none!important}

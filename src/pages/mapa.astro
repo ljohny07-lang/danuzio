@@ -6,16 +6,16 @@ import Base from '../layouts/Base.astro';
     <div class="mapa-barra">
       <h1>Mapa <span class="vivo"><i></i>Ao vivo</span></h1>
       <div class="mapa-ops" role="group" aria-label="Opções do mapa">
-        <div class="seg" role="radiogroup" aria-label="Formato">
+        <div class="seg seg-formato" role="radiogroup" aria-label="Formato" data-titulo="Formato">
           <button type="button" data-proj="globe" aria-pressed="true">Globo 3D</button>
           <button type="button" data-proj="mercator" aria-pressed="false">Plano</button>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Fundo">
+        <div class="seg seg-fundo" role="radiogroup" aria-label="Fundo" data-titulo="Tipo de mapa">
           <button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button>
           <button type="button" data-fundo="satelite" aria-pressed="false">Satélite</button>
           <button type="button" data-fundo="nitido" aria-pressed="false" disabled title="Aguardando a chave da Esri">Satélite nítido</button>
         </div>
-        <div class="seg camadas" aria-label="Mostrar">
+        <div class="seg camadas" aria-label="Mostrar" data-titulo="Camadas">
           <button type="button" data-cam="noticias" aria-pressed="true"><i class="pt pt-n"></i>Notícias</button>
           <button type="button" data-cam="alertas" aria-pressed="true"><i class="pt pt-a"></i>Alertas</button>
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Áreas de risco</button>
@@ -26,7 +26,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Período">
+        <div class="seg seg-periodo" role="radiogroup" aria-label="Período" data-titulo="Período">
           <button type="button" data-per="1" aria-pressed="false">24 horas</button>
           <button type="button" data-per="7" aria-pressed="true">7 dias</button>
           <button type="button" data-per="30" aria-pressed="false">30 dias</button>
@@ -41,6 +41,10 @@ import Base from '../layouts/Base.astro';
         <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
         <ul id="busca-lista" role="listbox" hidden></ul>
       </form>
+      <div class="mapa-gaveta" id="gaveta-mapa" role="dialog" aria-label="Opções do mapa" hidden>
+        <div class="gav-topo"><b>Opções do mapa</b><button type="button" id="gaveta-fecha" aria-label="Fechar">×</button></div>
+        <div id="gaveta-corpo"></div>
+      </div>
     </div>
     <div class="mapa-legenda" aria-label="Legenda">
       <span><i style="background:#FFC400"></i>Perigo potencial</span>
@@ -111,6 +115,22 @@ import Base from '../layouts/Base.astro';
   const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   const hora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·');
 
+  // celular: as opções saem do topo e vão para uma gaveta aberta por um botão de camadas no mapa, como no Google Maps
+  const ops = document.querySelector<HTMLElement>('.mapa-ops')!, barra = document.querySelector<HTMLElement>('.mapa-barra')!;
+  const gaveta = document.getElementById('gaveta-mapa')!, corpo = document.getElementById('gaveta-corpo')!;
+  const camBtn = document.createElement('button');
+  camBtn.type = 'button'; camBtn.className = 'cam-btn'; camBtn.setAttribute('aria-label', 'Tipo de mapa e camadas'); camBtn.title = 'Tipo de mapa e camadas';
+  camBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="currentColor"/><path d="m2.5 12 9.5 5 9.5-5M2.5 16l9.5 5 9.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const abreGaveta = (sim: boolean) => { gaveta.hidden = !sim; camBtn.setAttribute('aria-expanded', String(sim)); if (sim) (document.getElementById('gaveta-fecha') as HTMLElement).focus(); };
+  camBtn.addEventListener('click', () => abreGaveta(gaveta.hidden));
+  document.getElementById('gaveta-fecha')!.addEventListener('click', () => { abreGaveta(false); camBtn.focus(); });
+  const mqCel = matchMedia('(max-width:700px)');
+  const arruma = () => {
+    if (mqCel.matches) { if (ops.parentElement !== corpo) corpo.appendChild(ops); ops.classList.add('em-gaveta'); }
+    else { abreGaveta(false); if (ops.parentElement !== barra) barra.appendChild(ops); ops.classList.remove('em-gaveta'); }
+  };
+  mqCel.addEventListener('change', arruma); arruma();
+
   const celular = matchMedia('(max-width:700px)').matches;
   const map = new maplibregl.Map({
     container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
@@ -122,6 +142,7 @@ import Base from '../layouts/Base.astro';
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+  map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
   // A posição fica só no aparelho: o site não envia nem guarda.
   // Botão próprio (o do MapLibre trava depois de um erro): cada toque começa a busca de novo.
@@ -201,6 +222,7 @@ import Base from '../layouts/Base.astro';
   // a pessoa arrastou o mapa: o ponto continua andando, mas o mapa para de segui-la até tocar no botão de novo
   map.on('dragstart', () => { if (seguir) { seguir = false; if (euBtn.dataset.estado === 'seguindo') euBtn.dataset.estado = 'ligado'; } });
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.appendChild(euBtn); return d; }, onRemove: () => {} }, 'bottom-right');
+
 
   let proj: 'globe' | 'mercator' = 'globe';
   // limite de afastar, como no Google Maps: o mapa plano sempre enche a altura da tela e o globo nunca fica pequeno no meio
