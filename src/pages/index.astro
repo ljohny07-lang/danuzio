@@ -17,7 +17,7 @@ secundarios.forEach((n) => usados.add(n.id));
 const hoje = lista.filter((n) => n.id !== principal.id).slice(0, 12);
 // cada bloco mostra primeiro o que ainda não apareceu na capa
 const porEd = (eds: string[]) => { const d = lista.filter((n) => edsDe(n.data).some((e) => eds.includes(e))); return [...d.filter((n) => !usados.has(n.id)), ...d.filter((n) => usados.has(n.id))].slice(0, 3); };
-const blocos = [['Brasil', 'brasil', porEd(['brasil','politica','economia','videos','analises'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint'])]];
+const blocos = [['Brasil', 'brasil', porEd(['brasil'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint','tecnologia'])]];
 // últimas: tudo da mais nova para a mais antiga (até 30)
 const ultimas = lista.slice(0, 30);
 const temExemplo = lista.some((n) => n.data.exemplo);
