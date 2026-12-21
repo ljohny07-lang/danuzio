@@ -288,7 +288,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
   }
   return { p: null, erro };
 }
-const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v1');
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v2');
 async function lugaresGuardados() {
   const r = await caches.default.match(CHAVE_LUGARES).catch(() => null);
   return r ? r.json().catch(() => ({})) : {};
