@@ -502,7 +502,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-n{background:#2f6fb5}.pt-a{background:#E31B23}.pt-r{background:#F28C28;border-radius:2px}
 .mapa{height:calc(100dvh - 250px);min-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--linha);background:#0b1a2b}
 .mapa-nota{font-size:13px;color:var(--suave);margin:10px 2px 0}
-.alerta-pin{background:none;border:0;padding:0 0 9px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));position:relative;display:flex;flex-direction:column;align-items:center}
+.alerta-pin{background:none;border:0;padding:0 0 9px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));display:flex;flex-direction:column;align-items:center}
 /* haste do alfinete: a ponta marca o lugar e deixa a bolinha da notícia à vista */
 .alerta-pin::after{content:'';position:absolute;bottom:0;left:50%;width:2px;height:11px;margin-left:-1px;background:#fff;border-radius:1px}
 .alerta-pin.extremo svg{animation:pisca 1.6s ease-in-out infinite}
