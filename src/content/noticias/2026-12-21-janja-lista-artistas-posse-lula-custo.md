@@ -11,7 +11,7 @@ bandeira: "🇧🇷"
 status: confirmado
 breaking: true
 imagem: "/imagens/janja-artistas-posse-lula.svg"
-imagemCredito: "Imagem: Reprodução"
+imagemCredito: "Imagem: Reprodução/Coordenação da Posse Presidencial"
 fontes:
   - nome: "Coordenação da Posse Presidencial 2027: lista completa de atrações do Festival do Brasil"
     url: "https://pt.org.br/posse-de-lula-tera-mais-de-70-artistas-no-festival-do-brasil/"
