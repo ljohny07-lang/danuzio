@@ -561,6 +561,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 /* mapa: ícone por tipo de alerta (21/12) */
 .cat-pin{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;background:#F2A900;color:#1d1d1d;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .cat-pin.extremo{background:#E31B23;color:#fff}
+.cat-pin.fechado{background:#DC2626;border:2px solid #fff}
 .mapa-legenda.tipos{margin-top:6px;align-items:center}
 .mapa-legenda.tipos b{font-size:12px;color:var(--suave)}
 .mapa-legenda.tipos .cat-pin{width:20px;height:20px;border-width:1.5px;box-shadow:none}
