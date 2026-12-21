@@ -282,6 +282,14 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
       return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
+    // nome estrangeiro que o Photon só acha sozinho (ex.: "Zaporizhzhia, Ucrânia"): busca o primeiro pedaço e confere o país
+    async () => {
+      const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
+      if (partes.length < 2) return 'nada';
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(partes[0])}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+    },
   ];
   let erro = false;
   for (const f of tenta) {
