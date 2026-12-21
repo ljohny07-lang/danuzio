@@ -306,15 +306,15 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('ufs')) map.addSource('ufs', { type: 'geojson', data: '/api/divisas' });
     if (!map.getSource('municipios')) map.addSource('municipios', { type: 'geojson', data: semMunis as any });
     if (!map.getLayer('ufs-area')) map.addLayer({ id: 'ufs-area', type: 'fill', source: 'ufs', paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
-    if (!map.getLayer('munis-linha')) map.addLayer({ id: 'munis-linha', type: 'line', source: 'municipios', minzoom: 6.5,
-      paint: { 'line-color': 'rgba(255,255,255,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6.5, 0.4, 10, 1], 'line-dasharray': [3, 2] } });
+    if (!map.getLayer('munis-linha')) map.addLayer({ id: 'munis-linha', type: 'line', source: 'municipios', minzoom: 6,
+      paint: { 'line-color': 'rgba(255,255,255,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 10, 1], 'line-dasharray': [3, 2] } });
     if (!map.getLayer('ufs-linha')) map.addLayer({ id: 'ufs-linha', type: 'line', source: 'ufs',
       paint: { 'line-color': 'rgba(255,255,255,.85)', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 8, 1.8] } });
     juntaMunis();
   };
   // municípios só dos estados na tela, ao aproximar
   const pedeMunis = () => {
-    if (fundo === 'mapa' || map.getZoom() < 6.5 || !map.getLayer('ufs-area')) return;
+    if (fundo === 'mapa' || map.getZoom() < 6 || !map.getLayer('ufs-area')) return;
     const codigos = new Set(map.queryRenderedFeatures({ layers: ['ufs-area'] }).map((f: any) => String(f.properties?.codarea || '')).filter((c) => /^\d{2}$/.test(c)));
     codigos.forEach((c) => {
       if (munis[c]) return;
