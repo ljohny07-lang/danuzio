@@ -267,7 +267,7 @@ function categoria(t = '') {
   if (/incendi|fogo/.test(s)) return 'incendio';
   if (/vento|vendaval|tornado|furac|ciclone|tempestade/.test(s)) return 'vento';
   if (/apagao|sem energia|falta de luz|energia eletrica/.test(s)) return 'apagao';
-  if (/falta de agua|sem agua|abastecimento de agua|\bagua\b/.test(s)) return 'agua';
+  if (/falta de agua|sem agua|abastecimento de agua|^agua$/.test(s)) return 'agua';
   if (/fora do ar|servic|pane|pix|internet|\bapps?\b|hacker/.test(s)) return 'servico';
   if (/saude|surto|epidem|virus|doenca|hospital|nuclear|radioativ/.test(s)) return 'saude';
   if (/infra|transport|ponte|rodovi|estrada|porto/.test(s)) return 'infra';
@@ -276,8 +276,8 @@ function categoria(t = '') {
 }
 // a coluna I dá o tipo geral; o texto acerta o ícone dentro dele (pedido da equipe, 21/12):
 // estrada ou ponte fechada = X vermelho; greve de ônibus = ônibus; enchente, deslizamento etc. no Desastre
-const FECHADO = /interditad|interdi[cç][aã]o|bloquead|fechad|queda de ponte|ponte caiu|rompimento|sem passagem/i;
-const REABERTO = /retomad|reabert|liberad[ao] (para|ao|o) tr[aá]fego|normalizad/i;
+const FECHADO = /interditad|interdi[cç][aã]o|bloquead|fechad|queda d[ae] ponte|ponte caiu|rompimento|sem passagem/i;
+const REABERTO = /retomad|\breabert[oa]s?\b|liberad[ao] (para|ao|o) tr[aá]fego|normalizad/i;
 function tipo(cat, texto) {
   const t = String(texto || '');
   if (cat === 'infra' || cat === 'estrada') {
