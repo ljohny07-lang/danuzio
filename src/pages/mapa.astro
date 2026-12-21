@@ -135,11 +135,18 @@ import Base from '../layouts/Base.astro';
   const map = new maplibregl.Map({
     container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
     attributionControl: { compact: true }, maxPitch: 60,
+    // celular: um dedo rola a página, dois dedos mexem o mapa (como o Google Maps dentro de sites); na tela cheia, um dedo volta a mexer
+    cooperativeGestures: mqCel.matches,
     locale: {
+      'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa',
+      'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para aproximar o mapa',
+      'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + rolagem para aproximar o mapa',
       'NavigationControl.ResetBearing': 'Voltar o norte para cima', 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar',
       'FullscreenControl.Enter': 'Tela cheia', 'FullscreenControl.Exit': 'Sair da tela cheia',
     },
   });
+  // arraste mais calmo: o mapa desliza menos depois de soltar o dedo
+  map.dragPan.enable({ linearity: 0.25, easing: (t: number) => 1 - Math.pow(1 - t, 3), deceleration: 4500, maxSpeed: 600 });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
@@ -563,6 +570,10 @@ import Base from '../layouts/Base.astro';
   const bTxt = document.getElementById('busca-txt') as HTMLInputElement;
   const bLista = document.getElementById('busca-lista') as HTMLUListElement;
   const bLimpa = document.getElementById('busca-limpa') as HTMLButtonElement;
+  const bForm = document.getElementById('busca') as HTMLFormElement;
+  // celular: só a lupa; ao tocar abre a barra, e fecha no X ou ao sair dela vazia
+  const abreBusca = (sim: boolean) => { bForm.classList.toggle('aberta', sim); if (sim) setTimeout(() => bTxt.focus(), 30); };
+  bForm.addEventListener('click', () => { if (mqCel.matches && !bForm.classList.contains('aberta')) abreBusca(true); });
   type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
   let sugestoes: Lugar[] = [];
   let marcaBusca: maplibregl.Marker | null = null;
@@ -607,9 +618,13 @@ import Base from '../layouts/Base.astro';
   });
   bLista.addEventListener('mousedown', (e) => e.preventDefault());
   bLista.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]'); if (li) escolhe(sugestoes[+li.dataset.i!]); });
-  bTxt.addEventListener('blur', () => setTimeout(() => (bLista.hidden = true), 150));
+  bTxt.addEventListener('blur', () => setTimeout(() => { bLista.hidden = true; if (mqCel.matches && !bTxt.value) abreBusca(false); }, 150));
   bTxt.addEventListener('focus', () => { if (sugestoes.length) bLista.hidden = false; });
-  bLimpa.addEventListener('click', () => { bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null; bTxt.focus(); });
+  bLimpa.addEventListener('click', (e) => {
+    e.stopPropagation();
+    bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null;
+    if (mqCel.matches) abreBusca(false); else bTxt.focus();
+  });
   document.getElementById('busca')!.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = bTxt.value.trim(); if (!q) return;
