@@ -213,6 +213,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
   // Todos os lugares já buscados ficam numa só lista guardada (1 leitura e 1 gravação por rodada), porque o Cloudflare
   // limita os pedidos de cada rodada e, passando do limite, a planilha toda falhava e os alertas novos ficavam sem ponto (21/12).
+  // nada aqui pode derrubar a planilha: se a busca de lugar falhar, o alerta entra no Agora sem ponto e tenta de novo na rodada seguinte
+  try {
   const lista = await lugaresGuardados();
   const agora2 = Date.now();
   let buscas = 0, mudou = false;
@@ -234,6 +236,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
   if (mudou) await guardaLugares(lista);
+  } catch {}
   return itens;
 }
 // coluna I "Categoria" (pedido da equipe, 21/12): cada tipo de fato tem um ícone no mapa
@@ -264,6 +267,15 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
     },
     async () => {
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      const c = j.features?.[0]?.geometry?.coordinates;
+      return c ? [c[1], c[0]] : 'nada';
+    },
+    // não achou o lugar exato (rodovia, rio, bairro): fica pelo menos na cidade, com os dois últimos pedaços (ex.: "Dourados, MS")
+    async () => {
+      const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
+      if (partes.length < 3) return 'nada';
+      const curto = partes.slice(-2).join(', ');
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(curto)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const c = j.features?.[0]?.geometry?.coordinates;
       return c ? [c[1], c[0]] : 'nada';
     },
@@ -312,7 +324,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const itens = [], falhas = [];
   res.forEach((r, i) => (r.status === 'fulfilled' ? itens.push(...r.value) : falhas.push(nomes[i])));
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
-  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas }), {
+  // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
+  const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
   });
   waitUntil(cache.put(chave, resp.clone()));
