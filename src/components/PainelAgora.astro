@@ -11,7 +11,7 @@ const itens = (await breaking()).slice(0, 15);
     <div class="painel-t"><b>Agora</b> <span class="vivo" id="vivo"><i></i>Ao vivo</span><button class="ico" id="fecha-agora" aria-label="Fechar lista">×</button></div>
     <ol id="agora-ol">
       {itens.map((n) => (
-        <li><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /> {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
+        <li data-t={n.data.data.toISOString()}><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /> {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
       ))}
     </ol>
     <a class="ver" href="/agora/">Ver todas →</a>
@@ -36,12 +36,41 @@ const itens = (await breaking()).slice(0, 15);
         d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
           const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
           a.href = i.u; h.className = 'hora num'; h.textContent = i.h; if (i.f) { const im = document.createElement('img'); im.className = 'flag'; im.src = `/bandeiras/${i.f}.svg`; im.alt = i.p || ''; im.width = 22; im.height = 16; b.append(im, ' ' + i.t); } else b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
-          s.append(b, sm); a.append(h, s); li.append(a); ol.prepend(li); vistos.add(i.u); novas++;
+          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.prepend(li); vistos.add(i.u); novas++;
         });
         if (novas && p.hidden) aba.classList.add('nova');
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Sem conexão'; }
     }, 30000);
     aba.addEventListener('click', () => aba.classList.remove('nova'));
+    // alertas curtos de fontes oficiais (os mesmos do /agora), na ordem do horário
+    const SVG = {
+      alerta: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
+      extremo: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
+    };
+    const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+    const urg = async () => {
+      try {
+        const r = await fetch('/api/urgente'); if (!r.ok) return;
+        const { itens } = await r.json();
+        ol.querySelectorAll('li.urg').forEach((x) => x.remove());
+        let tem = false;
+        for (const u of itens) {
+          const li = document.createElement('li'), a = document.createElement(u.url ? 'a' : 'div');
+          li.className = 'urg urg-' + u.nivel; li.dataset.t = u.data;
+          if (u.url) { a.href = u.url; if (/^https?:/.test(u.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
+          const h = document.createElement('span'); h.className = 'hora num'; h.textContent = fmtH(u.data);
+          const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
+          tag.className = 'urg-tag'; tag.innerHTML = SVG[u.nivel] || SVG.alerta; tag.append(u.nivel === 'extremo' ? 'URGENTE' : 'ALERTA');
+          b.textContent = u.texto; sm.textContent = 'Fonte: ' + u.fonte;
+          s.append(tag, b, sm); a.append(h, s); li.append(a);
+          const antes = [...ol.children].find((x) => x.dataset.t && x.dataset.t < u.data);
+          if (!antes && ol.children.length >= 15) continue; // mais antigo que a lista: fica só no /agora
+          ol.insertBefore(li, antes || null); tem = true;
+        }
+        if (tem && p.hidden && itens.some((u) => u.nivel === 'extremo' && Date.now() - Date.parse(u.data) < 3 * 3600e3)) aba.classList.add('nova');
+      } catch (e) {}
+    };
+    urg(); setInterval(urg, 120000);
   }
 }
 </script>
