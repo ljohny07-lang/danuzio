@@ -21,7 +21,11 @@ async function inmet() {
       try {
         return [{ type: 'Feature', geometry: enxuga(JSON.parse(a.poligono)), properties: {
           fonte: 'INMET', nivel: NIVEL[a.severidade] || 1, titulo: `${a.descricao} (${a.severidade})`,
-          texto: String(a.riscos || '').slice(0, 220), quando: `${String(a.inicio).slice(8, 10)}/${String(a.inicio).slice(5, 7)} ${String(a.inicio).slice(11, 16)} até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} ${String(a.fim).slice(11, 16)}`,
+          fenomeno: String(a.descricao || 'Aviso de tempo'), grau: String(a.severidade || ''),
+          estados: String(a.estados || '').replace(/,\s*/g, ', ').slice(0, 160),
+          // início e fim em milissegundos: o mapa só mostra o aviso entre esses dois horários (pedido da equipe, 21/12)
+          ini: hora(a.inicio), fim: hora(a.fim),
+          texto: String(a.riscos || '').slice(0, 220), quando: `${String(a.inicio).slice(8, 10)}/${String(a.inicio).slice(5, 7)} às ${String(a.inicio).slice(11, 16)} até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} às ${String(a.fim).slice(11, 16)}`,
           url: 'https://avisos.inmet.gov.br/',
         } }];
       } catch { return []; }
@@ -35,7 +39,7 @@ async function gdacs(alertas) {
     const g = await pega(a.area);
     return (g.features || []).filter((f) => /Polygon/.test(f.geometry?.type || '')).map((f) => ({
       type: 'Feature', geometry: enxuga(f.geometry),
-      properties: { fonte: 'GDACS', nivel: a.nivel === 'extremo' ? 3 : 2, titulo: a.texto, texto: '', quando: '', url: a.url },
+      properties: { fonte: 'GDACS', nivel: a.nivel === 'extremo' ? 3 : 2, titulo: a.texto, fenomeno: a.texto, grau: a.nivel === 'extremo' ? 'Alerta vermelho' : 'Alerta laranja', texto: '', quando: '', ini: 0, fim: 4e12, url: a.url },
     }));
   }));
   return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
@@ -43,7 +47,7 @@ async function gdacs(alertas) {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/mapa?v=3', request.url).toString());
+  const chave = new Request(new URL('/api/mapa?v=4', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
