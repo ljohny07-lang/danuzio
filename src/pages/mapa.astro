@@ -308,6 +308,12 @@ import Base from '../layouts/Base.astro';
   const juntaMunis = () => { const s = map.getSource('municipios') as any; if (s) s.setData({ type: 'FeatureCollection', features: Object.values(munis).flatMap((g: any) => g.features || []) }); };
   const SIGLAS: Record<string, string> = { '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO', '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA', '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP', '41': 'PR', '42': 'SC', '43': 'RS', '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF' };
   const sigla: any = ['match', ['to-string', ['get', 'codarea']], ...Object.entries(SIGLAS).flat(), ''];
+  // usa uma fonte que o próprio mapa de fundo tem (OpenFreeMap e Esri têm fontes diferentes)
+  const fonteDoMapa = (): string[] => {
+    const fs = (map.getStyle().layers || []).map((l: any) => l.layout?.['text-font'])
+      .filter((f: any) => Array.isArray(f) && f.length && f.every((x: any) => typeof x === 'string'));
+    return fs.find((f: string[]) => /bold|semibold|medium/i.test(f.join(' '))) || fs[0] || ['Noto Sans Bold'];
+  };
   const divisas = () => {
     const sat = fundo !== 'mapa';
     const traco = sat ? 'rgba(255,255,255,.6)' : 'rgba(150,160,172,.65)';
@@ -321,9 +327,9 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mundo-ufs')) map.addSource('mundo-ufs', { type: 'geojson', data: '/api/divisas?mundo=1' });
     if (!map.getLayer('mundo-linha')) map.addLayer({ id: 'mundo-linha', type: 'line', source: 'mundo-ufs',
       paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 8, 1.2], 'line-dasharray': [2, 2] } });
-    if (fundo !== 'nitido' && !(fundo === 'mapa' && usaEsri()) && !map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
-      layout: { 'text-field': sigla, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
-      paint: { 'text-color': sat ? '#fff' : '#aeb6bf', 'text-halo-color': 'rgba(0,0,0,.6)', 'text-halo-width': 1.2 } });
+    if (!map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
+      layout: { 'text-field': sigla, 'text-font': fonteDoMapa(), 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
+      paint: { 'text-color': sat || preto() ? '#e6e9ec' : '#55606b', 'text-halo-color': sat || preto() ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.85)', 'text-halo-width': 1.2 } });
     juntaMunis();
   };
   // municípios só dos estados na tela, ao aproximar
@@ -347,7 +353,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('areas-fill')) map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': cor as any, 'fill-opacity': 0.28 } });
     if (!map.getLayer('areas-linha')) map.addLayer({ id: 'areas-linha', type: 'line', source: 'areas', paint: { 'line-color': cor as any, 'line-width': 1.2 } });
     if (!map.getLayer('areas-nome')) map.addLayer({ id: 'areas-nome', type: 'symbol', source: 'areas', minzoom: 4.5, filter: ['==', ['get', 'fonte'], 'INMET'],
-      layout: { 'text-field': ['get', 'fenomeno'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'symbol-placement': 'point' },
+      layout: { 'text-field': ['get', 'fenomeno'], 'text-font': fonteDoMapa(), 'text-size': 12, 'symbol-placement': 'point' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.4 } });
     noHorario();
     if (!map.getLayer('grupos')) map.addLayer({ id: 'grupos', type: 'circle', source: 'noticias', filter: ['has', 'point_count'],
