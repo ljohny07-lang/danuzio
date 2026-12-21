@@ -32,7 +32,15 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
     </div>
-    <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+    <div class="mapa-caixa">
+      <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+      <form class="mapa-busca" id="busca" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
+        <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
+        <ul id="busca-lista" role="listbox" hidden></ul>
+      </form>
+    </div>
     <div class="mapa-legenda" aria-label="Legenda">
       <span><i style="background:#FFC400"></i>Perigo potencial</span>
       <span><i style="background:#F28C28"></i>Perigo</span>
@@ -339,7 +347,8 @@ import Base from '../layouts/Base.astro';
   // alertas: marcadores com o mesmo ícone do Agora
   const poeAlertas = () => {
     marcas.splice(0).forEach((m) => m.remove());
-    for (const a of pontos) {
+    // o mais novo por último, para ficar por cima
+    for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
       el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
@@ -349,8 +358,25 @@ import Base from '../layouts/Base.astro';
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       marcas.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
     }
+    afasta();
     visivel();
   };
+  // alertas muito perto (ex.: Rio e Juiz de Fora no mapa do mundo) se abrem em leque para um não esconder o outro
+  const afasta = () => {
+    const xy = marcas.map((m) => map.project(m.getLngLat()));
+    const grupo: number[] = marcas.map((_, i) => i);
+    for (let i = 0; i < xy.length; i++) for (let j = 0; j < i; j++)
+      if (Math.hypot(xy[i].x - xy[j].x, xy[i].y - xy[j].y) < 26) { grupo[i] = grupo[j]; break; }
+    const membros = new Map<number, number[]>();
+    grupo.forEach((g, i) => { if (!membros.has(g)) membros.set(g, []); membros.get(g)!.push(i); });
+    for (const lista of membros.values()) lista.forEach((i, k) => {
+      if (lista.length < 2) { marcas[i].setOffset([0, 0]); return; }
+      const ang = (2 * Math.PI * k) / lista.length - Math.PI / 2, r = 15 + lista.length * 2;
+      marcas[i].setOffset([Math.round(r * Math.cos(ang)), Math.round(r * Math.sin(ang))]);
+    });
+  };
+  map.on('zoomend', afasta);
+  map.on('moveend', afasta);
 
   const carrega = async () => {
     try {
@@ -399,6 +425,77 @@ import Base from '../layouts/Base.astro';
     if (b) { b.disabled = false; b.removeAttribute('title'); }
   }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
+
+  // busca de lugares, como no Google Maps: sugestões enquanto digita (Esri, com a chave do site) e o mapa vai até o lugar
+  const GEO = 'https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer';
+  const bTxt = document.getElementById('busca-txt') as HTMLInputElement;
+  const bLista = document.getElementById('busca-lista') as HTMLUListElement;
+  const bLimpa = document.getElementById('busca-limpa') as HTMLButtonElement;
+  let sugestoes: { text: string; magicKey?: string; lon?: number; lat?: number }[] = [];
+  let marcaBusca: maplibregl.Marker | null = null;
+  let tBusca = 0, nBusca = 0;
+  const limpaTexto = (t: string) => t.replace(/, BRA$/, ', Brasil').replace(/, USA$/, ', EUA');
+  const mostra = (lista: typeof sugestoes) => {
+    sugestoes = lista;
+    bLista.innerHTML = lista.map((x, i) => `<li role="option" data-i="${i}">${esc(limpaTexto(x.text))}</li>`).join('')
+      + (lista.length && chaveEsri ? '<li class="por" aria-hidden="true">Powered by Esri</li>' : '');
+    bLista.hidden = !lista.length;
+  };
+  const vaiPara = (lon: number, lat: number, nome: string, ext?: any) => {
+    marcaBusca?.remove();
+    marcaBusca = new maplibregl.Marker({ color: '#3C618D', opacityWhenCovered: 0 }).setLngLat([lon, lat])
+      .setPopup(new maplibregl.Popup({ className: 'pop', offset: 28 }).setHTML(`<div class="pop-a"><b>${esc(nome)}</b></div>`)).addTo(map);
+    if (ext && Number.isFinite(ext.xmin)) map.fitBounds([[ext.xmin, ext.ymin], [ext.xmax, ext.ymax]], { padding: 40, maxZoom: 17, duration: 1600 });
+    else map.flyTo({ center: [lon, lat], zoom: 12, duration: 1600 });
+    mostra([]); bTxt.blur();
+  };
+  // sem a chave da Esri ou se ela falhar: OpenStreetMap (Photon), só ao apertar Enter
+  const buscaOsm = async (q: string) => {
+    const j = await fetch(`https://photon.komoot.io/api/?limit=5&q=${encodeURIComponent(q)}`).then((r) => r.json());
+    return (j.features || []).map((f: any) => {
+      const p = f.properties || {};
+      return { text: [p.name, p.street && `${p.street}${p.housenumber ? ' ' + p.housenumber : ''}`, p.city, p.state, p.country].filter(Boolean).filter((v: string, i: number, a: string[]) => a.indexOf(v) === i).join(', '),
+        lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
+    });
+  };
+  const escolhe = async (x: (typeof sugestoes)[0]) => {
+    bTxt.value = limpaTexto(x.text);
+    if (x.lon != null && x.lat != null) return vaiPara(x.lon, x.lat, bTxt.value);
+    const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(x.text)}${x.magicKey ? '&magicKey=' + encodeURIComponent(x.magicKey) : ''}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
+    const c = j?.candidates?.[0];
+    if (c) vaiPara(c.location.x, c.location.y, limpaTexto(c.address || x.text), c.extent);
+  };
+  const sugere = async (q: string) => {
+    const n = ++nBusca;
+    const par = q.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/);
+    if (par) return mostra([{ text: `Coordenadas ${par[1]}, ${par[2]}`, lat: parseFloat(par[1].replace(',', '.')), lon: parseFloat(par[2].replace(',', '.')) }]);
+    if (q.length < 3 || !chaveEsri) return mostra([]);
+    const c = map.getCenter();
+    const j = await fetch(`${GEO}/suggest?f=json&maxSuggestions=6&langCode=pt&location=${c.lng.toFixed(3)},${c.lat.toFixed(3)}&text=${encodeURIComponent(q)}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
+    if (n === nBusca) mostra(j?.suggestions || []);
+  };
+  bTxt.addEventListener('input', () => {
+    bLimpa.hidden = !bTxt.value;
+    clearTimeout(tBusca); tBusca = window.setTimeout(() => sugere(bTxt.value.trim()), 250);
+  });
+  bLista.addEventListener('mousedown', (e) => e.preventDefault());
+  bLista.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]'); if (li) escolhe(sugestoes[+li.dataset.i!]); });
+  bTxt.addEventListener('blur', () => setTimeout(() => (bLista.hidden = true), 150));
+  bTxt.addEventListener('focus', () => { if (sugestoes.length) bLista.hidden = false; });
+  bLimpa.addEventListener('click', () => { bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null; bTxt.focus(); });
+  document.getElementById('busca')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = bTxt.value.trim(); if (!q) return;
+    clearTimeout(tBusca);
+    if (sugestoes[0]) return escolhe(sugestoes[0]);
+    if (chaveEsri) {
+      const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(q)}&token=${encodeURIComponent(chaveEsri)}`).then((r) => r.json()).catch(() => null);
+      const c = j?.candidates?.[0];
+      if (c) return vaiPara(c.location.x, c.location.y, limpaTexto(c.address), c.extent);
+    }
+    const o = await buscaOsm(q).catch(() => []);
+    if (o[0]) vaiPara(o[0].lon, o[0].lat, o[0].text); else mostra([{ text: 'Nada encontrado' }]);
+  });
 
   // botões
   document.querySelectorAll<HTMLButtonElement>('[data-proj]').forEach((b) => b.addEventListener('click', () => {
