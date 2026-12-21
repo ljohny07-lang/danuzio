@@ -289,7 +289,7 @@ import Base from '../layouts/Base.astro';
          <p>O piloto transmite o código de ${esc(p.motivo)}. Isso nem sempre quer dizer perigo: pode ser um aviso de rotina ou erro no rádio.</p>
          <span>${p.alt != null ? `${p.alt.toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null ? ' · ' + KMH(p.vel) : ''}</span>
          <p>Fonte: adsb.lol (dados abertos ODbL)</p></div>`);
-      marcasAviao.push(new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
+      marcasAviao.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
     }
     visivel();
   };
@@ -347,7 +347,7 @@ import Base from '../layouts/Base.astro';
         `<div class="pop-a"><small class="tag ${a.nivel}">${CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : ''}${a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'}</small><b>${esc(a.texto)}</b>
          <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
-      marcas.push(new maplibregl.Marker({ element: el }).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
+      marcas.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
     }
     visivel();
   };
