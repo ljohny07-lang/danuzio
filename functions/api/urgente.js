@@ -172,7 +172,7 @@ const quando = (s = '') => {
   const [, d, mes, a, h, min] = m;
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
-async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
+async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
     { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
   // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
@@ -218,7 +218,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
   try {
   const lista = await lugaresGuardados();
   const agora2 = Date.now();
-  let buscas = 0, mudou = false;
+  // os lugares novos são buscados depois da resposta (o site não fica esperando) e entram no mapa na rodada seguinte, uns 3 minutos depois
+  const faltam = [];
   for (const i of itens.filter((x) => x.local && x.lat == null).sort((x, y) => Date.parse(y.data) - Date.parse(x.data))) {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
@@ -227,16 +228,24 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
       let g = lista[k];
       const valido = g && (g.p ? agora2 - g.t < 30 * 864e5 : agora2 - g.t < H);
       if (!valido) {
-        if (buscas >= 6) continue;
-        buscas++;
-        const r = await geo(nome, env, origem);
-        if (r.p || !r.erro) { lista[k] = g = { p: r.p, t: agora2 }; mudou = true; } else g = null;
+        if (!faltam.includes(nome)) faltam.push(nome);
+        g = null;
       }
       if (g?.p) locais.push({ nome, lat: g.p[0], lon: g.p[1] });
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
-  if (mudou) await guardaLugares(lista);
+  if (faltam.length) {
+    const busca = (async () => {
+      let mudou = false;
+      for (const nome of faltam.slice(0, 5)) {
+        const r = await geo(nome, env, origem).catch(() => ({ p: null, erro: true }));
+        if (r.p || !r.erro) { lista[nome.toLowerCase()] = { p: r.p, t: Date.now() }; mudou = true; }
+      }
+      if (mudou) await guardaLugares({ ...(await lugaresGuardados()), ...lista });
+    })();
+    if (depois) depois(busca); else await busca;
+  }
   } catch {}
   return itens;
 }
@@ -349,7 +358,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (pede.searchParams.has('plan')) { const t0 = Date.now(); try { const v = await planilha(env, pede.origin); return new Response(JSON.stringify({ ms: Date.now() - t0, sem: v.filter((x) => x.local && x.lat == null).map((x) => x.local) })); } catch (e) { return new Response(JSON.stringify({ ms: Date.now() - t0, erro: String(e?.stack || e).slice(0, 400) })); } }
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin) };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
