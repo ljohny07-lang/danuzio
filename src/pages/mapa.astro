@@ -94,21 +94,23 @@ import Base from '../layouts/Base.astro';
     portugues();
     map.setProjection({ type: proj });
     if (!map.getSource('areas')) map.addSource('areas', { type: 'geojson', data: areas });
-    if (!map.getSource('noticias')) map.addSource('noticias', { type: 'geojson', data: noticias, cluster: true, clusterRadius: 38, clusterMaxZoom: 7 });
+    if (!map.getSource('noticias')) map.addSource('noticias', { type: 'geojson', data: noticias, cluster: true, clusterRadius: 38, clusterMaxZoom: 7, clusterProperties: { total: ['+', ['get', 'n']] } });
     const cor = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
     if (!map.getLayer('areas-fill')) map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': cor as any, 'fill-opacity': 0.28 } });
     if (!map.getLayer('areas-linha')) map.addLayer({ id: 'areas-linha', type: 'line', source: 'areas', paint: { 'line-color': cor as any, 'line-width': 1.2 } });
     if (!map.getLayer('grupos')) map.addLayer({ id: 'grupos', type: 'circle', source: 'noticias', filter: ['has', 'point_count'],
-      paint: { 'circle-color': '#2f6fb5', 'circle-radius': ['step', ['get', 'point_count'], 15, 10, 19, 30, 24], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': '#2f6fb5', 'circle-radius': ['step', ['get', 'total'], 15, 10, 19, 30, 24], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('grupos-n')) map.addLayer({ id: 'grupos-n', type: 'symbol', source: 'noticias', filter: ['has', 'point_count'],
-      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#fff' } });
+      layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     if (!map.getLayer('noticia')) map.addLayer({ id: 'noticia', type: 'circle', source: 'noticias', filter: ['!', ['has', 'point_count']],
-      paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': 8, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 8, 2, 13, 10, 17], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
+      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     visivel();
   };
   const visivel = () => {
     const v = (on: boolean) => (on ? 'visible' : 'none');
-    ['grupos', 'grupos-n', 'noticia'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.noticias)));
+    ['grupos', 'grupos-n', 'noticia', 'noticia-n'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.noticias)));
     ['areas-fill', 'areas-linha'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.areas)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
@@ -118,10 +120,14 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'noticia', (e) => {
     const p: any = e.features![0].properties;
     const c = (e.features![0].geometry as any).coordinates.slice();
-    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(c).setHTML(
-      `<a class="pop-n" href="${esc(p.u)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}
-       <small>${p.f ? `<img class="bd" src="/bandeiras/${esc(p.f)}.svg" alt="">` : ''}${esc(p.l)} · ${esc(p.h)} de ${esc(p.d)}</small>
-       <b>${esc(p.ti)}</b><span>Ler a notícia ›</span></a>`).addTo(map);
+    const g: any[] = JSON.parse(p.lista || '[]');
+    const html = g.length > 1
+      ? `<div class="pop-l"><small>${g[0].f ? `<img class="bd" src="/bandeiras/${esc(g[0].f)}.svg" alt="">` : ''}${esc(g[0].l)} · ${g.length} notícias</small><ol>${g.map((i) =>
+          `<li><a href="${esc(i.u)}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : '<i></i>'}<span><em>${esc(i.h)} de ${esc(i.d)}</em>${esc(i.t)}</span></a></li>`).join('')}</ol></div>`
+      : `<a class="pop-n" href="${esc(p.u)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}
+         <small>${p.f ? `<img class="bd" src="/bandeiras/${esc(p.f)}.svg" alt="">` : ''}${esc(p.l)} · ${esc(p.h)} de ${esc(p.d)}</small>
+         <b>${esc(p.ti)}</b><span>Ler a notícia ›</span></a>`;
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c).setHTML(html).addTo(map);
   });
   map.on('click', 'grupos', async (e) => {
     const f: any = e.features![0];
@@ -158,7 +164,13 @@ import Base from '../layouts/Base.astro';
   const carrega = async () => {
     try {
       const n = await fetch('/mapa.json').then((r) => r.json());
-      noticias = { type: 'FeatureCollection', features: n.itens.map((i: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [i.lon, i.lat] }, properties: i })) };
+      // notícias no mesmo lugar (ex.: várias em Brasília) viram um ponto só, com a lista ao tocar
+      const lugares = new Map<string, any[]>();
+      for (const i of n.itens) { const k = `${i.lat},${i.lon}`; if (!lugares.has(k)) lugares.set(k, []); lugares.get(k)!.push(i); }
+      noticias = { type: 'FeatureCollection', features: [...lugares.values()].map((g) => ({
+        type: 'Feature', geometry: { type: 'Point', coordinates: [g[0].lon, g[0].lat] },
+        properties: { ...g[0], n: g.length, s: g.some((x) => x.s === 'urgente') ? 'urgente' : g[0].s, lista: JSON.stringify(g) },
+      })) };
       (map.getSource('noticias') as any)?.setData(noticias);
     } catch {}
     try {
