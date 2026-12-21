@@ -25,20 +25,24 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const acha = u.searchParams.has('acha');
   const k = (u.searchParams.get('k') || '').slice(0, 400);
   if (q.length < 2) return json([]);
-  const chave = new Request(`https://cache.danuzio/api/busca?v=2&a=${acha ? 1 : 0}&q=${encodeURIComponent(q.toLowerCase())}&k=${encodeURIComponent(k)}`);
+  const chave = new Request(`${u.origin}/__cacheapi/busca?v=3&a=${acha ? 1 : 0}&q=${encodeURIComponent(q.toLowerCase())}&k=${encodeURIComponent(k)}`);
   const c = await caches.default.match(chave);
   if (c) return c;
   let out = [];
   try {
     if (env.ESRI_KEY) {
       const tk = `&token=${encodeURIComponent(env.ESRI_KEY)}`;
+      // a chave da Esri só aceita pedidos vindos do site: manda o endereço do site junto
+      const ref = { headers: { Referer: `${u.origin}/`, Origin: u.origin } };
       if (acha) {
-        const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(q)}${k ? '&magicKey=' + encodeURIComponent(k) : ''}${tk}`).then((r) => r.json());
+        const j = await fetch(`${GEO}/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(q)}${k ? '&magicKey=' + encodeURIComponent(k) : ''}${tk}`, ref).then((r) => r.json());
+        if (j.error && u.searchParams.has('dbg')) return json({ erro: j.error });
         out = (j.candidates || []).slice(0, 1).map((x) => ({ text: limpa(x.address), lon: x.location.x, lat: x.location.y, ext: x.extent }));
       } else {
         const lon = parseFloat(u.searchParams.get('lon')), lat = parseFloat(u.searchParams.get('lat'));
         const perto = Number.isFinite(lon) && Number.isFinite(lat) ? `&location=${lon.toFixed(1)},${lat.toFixed(1)}` : '';
-        const j = await fetch(`${GEO}/suggest?f=json&maxSuggestions=6&langCode=pt${perto}&text=${encodeURIComponent(q)}${tk}`).then((r) => r.json());
+        const j = await fetch(`${GEO}/suggest?f=json&maxSuggestions=6&langCode=pt${perto}&text=${encodeURIComponent(q)}${tk}`, ref).then((r) => r.json());
+        if (j.error && u.searchParams.has('dbg')) return json({ erro: j.error });
         out = (j.suggestions || []).map((x) => ({ text: limpa(x.text), k: x.magicKey }));
       }
     }
