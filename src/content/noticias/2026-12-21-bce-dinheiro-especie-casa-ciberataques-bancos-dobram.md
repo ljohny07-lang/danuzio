@@ -1,5 +1,5 @@
 ---
-titulo: "BCE manda europeu guardar dinheiro em espécie em casa após ciberataques a bancos dobrarem"
+titulo: "Banco Central Europeu manda europeu guardar dinheiro em espécie em casa após ciberataques a bancos dobrarem"
 chamada: "Incidentes relatados pelos bancos saltaram de 45 para 90 em 2026, impulsionados por IA"
 chapeu: "FRANKFURT:"
 linhaFina: "Supervisora do Banco Central Europeu admite risco de interrupções nos pagamentos e pede reserva limitada para emergências."
@@ -11,8 +11,8 @@ bandeira: "🇩🇪"
 local: { nome: "Banco Central Europeu, Frankfurt (Alemanha)", lat: 50.1097, lon: 8.7028 }
 status: confirmado
 breaking: false
-imagem: "/imagens/bce-frankfurt-maslmaslmasl.webp"
-imagemCredito: "Imagem: Maslmaslmasl/Wikimedia Commons (CC BY-SA 4.0), arquivo de 2015"
+imagem: "/imagens/anneli-tuominen-bce.webp"
+imagemCredito: "Imagem: Angela Morant/Banco Central Europeu"
 fontes:
   - nome: "Reuters: supervisora do BCE recomenda dinheiro em espécie em casa"
     url: "https://www.reuters.com/pt/economia/TPAAJC7JORKPNIBHM72Q4JYNWQ-2026-12-21/"
