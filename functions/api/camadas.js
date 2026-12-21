@@ -13,7 +13,9 @@ const CAT = { TD: 'Depressão tropical', TS: 'Tempestade tropical', HU: 'Furacã
 
 async function gdacs() {
   const de = new Date(Date.now() - 7 * 24 * H).toISOString().slice(0, 10), ate = new Date(Date.now() + 24 * H).toISOString().slice(0, 10);
-  const j = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromdate=${de}&todate=${ate}`);
+  // sem ciclone no período, o GDACS responde vazio (sem JSON): conta como nenhum
+  const txt = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromdate=${de}&todate=${ate}`, 'text');
+  const j = txt.trim().startsWith('{') ? JSON.parse(txt) : { features: [] };
   const atuais = (j.features || []).filter((f) => String(f.properties?.iscurrent) === 'true').slice(0, 6);
   const out = [];
   await Promise.allSettled(atuais.map(async (f) => {
@@ -82,7 +84,7 @@ async function terremotos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/camadas', request.url).toString());
+  const chave = new Request(new URL('/api/camadas?v=3', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const [a, b, c, d] = await Promise.allSettled([gdacs(), nhc(), avioes(), terremotos()]);

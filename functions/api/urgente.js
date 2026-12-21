@@ -186,8 +186,8 @@ async function planilha() {
     else if (/^-?\d+([.,]\d+)?$/.test(local) && lo) { lat = parseFloat(local.replace(',', '.')); lon = parseFloat(lo.replace(',', '.')); }
     else nomeLocal = local.slice(0, 80);
     const t = quando(hora);
-    // padrão 24 h no ar (regra da equipe: 24 h ou até a Defesa Civil retirar, que é quando o Gemini marca ENCERRADO)
-    const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 24));
+    // horas no ar (regra da equipe, 21/12): 6 serviço fora do ar, 12 a 24 a maioria, até 72 desastre ou guerra; vazio = 12
+    const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
     const st = status.toUpperCase();
     if (!(st === 'ATIVO' || st === '') || !texto || !fonte || Number.isNaN(t)) return null;
     if (t > agora + H || t + h * H < agora) return null;
