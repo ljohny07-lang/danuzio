@@ -581,3 +581,13 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .mapa-busca li:hover{background:var(--card2)}
 .mapa-busca li.por{font-size:11px;color:var(--suave);cursor:default;padding:4px 14px 2px;text-align:right}
 .mapa-busca li.por:hover{background:none}
+/* minha localização no mapa */
+.eu-btn{display:grid;place-items:center;color:#333}
+.eu-btn svg{width:20px;height:20px}
+.eu-btn[data-estado=buscando]{color:#3C618D;animation:eu-pisca 1s infinite}
+.eu-btn[data-estado=seguindo]{color:#1a73e8}
+.eu-btn[data-estado=ligado]{color:#555}
+.eu-btn[data-estado=erro]{color:#E31B23}
+@keyframes eu-pisca{50%{opacity:.35}}
+.eu-ponto{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25),0 1px 4px rgba(0,0,0,.4)}
+.mapa-aviso{position:absolute;left:10px;right:60px;bottom:40px;z-index:4;background:var(--card);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.4)}
