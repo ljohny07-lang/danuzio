@@ -7,6 +7,7 @@ data: 2026-12-18T05:54:00-03:00
 editoria: tecnologia
 editorias: ["mundo"]
 pais: "EUA"
+local: { nome: "Menlo Park, Califórnia (EUA)", lat: 37.4848, lon: -122.1484 }
 bandeira: "🇺🇸"
 status: confirmado
 breaking: false

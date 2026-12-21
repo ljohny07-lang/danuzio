@@ -55,6 +55,7 @@ async function terremotos() {
         texto: `Terremoto de magnitude ${m} ${((l) => /^(a \d|no |na |perto )/.test(l) ? l : /^região/.test(l) ? 'na ' + l : 'em ' + l)(traduz(p.place))}`,
         nota: p.status === 'reviewed' ? '' : 'estimativa preliminar',
         fonte: 'USGS', url: p.url,
+        lat: f.geometry?.coordinates?.[1], lon: f.geometry?.coordinates?.[0], local: traduz(p.place),
       };
     });
 }
@@ -65,9 +66,9 @@ async function gdacs() {
   const hoje = new Date(Date.now() + 24 * H).toISOString().slice(0, 10);
   const j = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC;FL;VO&fromdate=${ontem}&todate=${hoje}&alertlevel=orange;red`);
   return (j.features || [])
-    .map((f) => f.properties)
-    .filter((p) => p && String(p.iscurrent) === 'true' && ['Orange', 'Red'].includes(p.alertlevel))
-    .map((p) => {
+    .filter((f) => f.properties && String(f.properties.iscurrent) === 'true' && ['Orange', 'Red'].includes(f.properties.alertlevel))
+    .map((f) => {
+      const p = f.properties, c = f.geometry?.type === 'Point' ? f.geometry.coordinates : null;
       const tipo = TIPOS_GDACS[p.eventtype] || 'Desastre';
       const nome = p.eventtype === 'TC' && p.eventname ? ` ${p.eventname}` : '';
       return {
@@ -75,6 +76,7 @@ async function gdacs() {
         data: new Date((p.datemodified || p.fromdate) + (/Z|[+-]\d\d:?\d\d$/.test(p.datemodified || p.fromdate) ? '' : 'Z')).toISOString(),
         texto: `${tipo}${nome}${p.country ? ' em ' + traduz(p.country) : ''}: alerta ${p.alertlevel === 'Red' ? 'vermelho' : 'laranja'} da ONU`,
         nota: '', fonte: 'GDACS', url: p.url?.report || 'https://www.gdacs.org/',
+        lat: c?.[1], lon: c?.[0], area: p.url?.geometry || '',
       };
     });
 }
@@ -102,6 +104,15 @@ async function tsunami() {
   return out;
 }
 
+// centro aproximado de um polígono GeoJSON (texto ou objeto), para pôr o alerta no mapa
+const centro = (g) => {
+  try {
+    const o = typeof g === 'string' ? JSON.parse(g) : g;
+    const pts = (o.type === 'MultiPolygon' ? o.coordinates.flat(2) : o.coordinates.flat(1));
+    const [x, y] = pts.reduce((a, [px, py]) => [a[0] + px, a[1] + py], [0, 0]);
+    return { lat: +(y / pts.length).toFixed(4), lon: +(x / pts.length).toFixed(4) };
+  } catch { return {}; }
+};
 async function inmet() {
   const j = await pega('https://apiprevmet3.inmet.gov.br/avisos/ativos');
   const agora = Date.now();
@@ -113,6 +124,7 @@ async function inmet() {
       texto: `Alerta vermelho do INMET: ${a.descricao} em ${String(a.estados || '').split(',').join(', ')}`,
       nota: `até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} às ${String(a.fim).slice(11, 16)}`,
       fonte: 'INMET', url: 'https://avisos.inmet.gov.br/',
+      ...centro(a.poligono),
     }));
 }
 
@@ -166,7 +178,8 @@ async function planilha() {
   const [, ...linhas] = csv(await r.text());
   const agora = Date.now();
   return linhas.map((c) => {
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', la = '', lo = ''] = c.map((x) => (x || '').trim());
+    const lat = parseFloat(la.replace(',', '.')), lon = parseFloat(lo.replace(',', '.'));
     const t = quando(hora);
     const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
     const st = status.toUpperCase();
@@ -178,6 +191,7 @@ async function planilha() {
       data: new Date(t).toISOString(), horas: h,
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
+      ...(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
     };
   }).filter(Boolean);
 }

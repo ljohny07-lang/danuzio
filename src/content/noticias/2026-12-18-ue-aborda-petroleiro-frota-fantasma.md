@@ -7,6 +7,7 @@ data: 2026-12-18T23:10:00-04:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "União Europeia"
+local: { nome: "Golfo de Áden", lat: 12.5, lon: 47.0 }
 bandeira: "🇪🇺"
 status: confirmado
 breaking: false

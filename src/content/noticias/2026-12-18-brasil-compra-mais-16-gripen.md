@@ -7,6 +7,7 @@ data: 2026-12-18T17:36:00-04:00
 editoria: defesa
 editorias: ["brasil", "aviacao"]
 pais: "Brasil"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true

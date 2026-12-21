@@ -7,6 +7,7 @@ data: 2026-12-18T20:59:00-03:00
 editoria: tecnologia
 editorias: ["mundo", "economia", "geopolitica"]
 pais: "EUA"
+local: { nome: "Nova York (EUA)", lat: 40.7128, lon: -74.006 }
 bandeira: "🇺🇸"
 status: confirmado
 breaking: false

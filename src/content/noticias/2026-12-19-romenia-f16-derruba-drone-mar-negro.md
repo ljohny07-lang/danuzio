@@ -7,6 +7,7 @@ data: 2026-12-19T17:50:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa", "osint", "seguranca"]
 pais: "Romênia"
+local: { nome: "Mar Negro (Romênia)", lat: 44.6, lon: 29.6 }
 bandeira: "🇷🇴"
 status: confirmado
 breaking: true

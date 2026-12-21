@@ -7,6 +7,7 @@ data: 2026-12-18T21:05:00-03:00
 editoria: tecnologia
 editorias: ["mundo"]
 pais: "Reino Unido"
+local: { nome: "Londres (Reino Unido)", lat: 51.5072, lon: -0.1276 }
 bandeira: "🇬🇧"
 status: confirmado
 breaking: false

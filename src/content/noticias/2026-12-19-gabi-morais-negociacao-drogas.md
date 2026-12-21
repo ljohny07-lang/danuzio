@@ -7,6 +7,7 @@ data: 2026-12-19T15:25:00-03:00
 editoria: brasil
 editorias: ["justica", "seguranca", "esportes"]
 pais: "Brasil"
+local: { nome: "Fortaleza (CE)", lat: -3.7319, lon: -38.5267 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

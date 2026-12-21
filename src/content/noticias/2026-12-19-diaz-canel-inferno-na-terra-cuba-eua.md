@@ -7,6 +7,7 @@ data: 2026-12-19T18:50:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa"]
 pais: "Cuba"
+local: { nome: "Havana (Cuba)", lat: 23.1136, lon: -82.3666 }
 bandeira: "🇨🇺"
 status: confirmado
 breaking: true

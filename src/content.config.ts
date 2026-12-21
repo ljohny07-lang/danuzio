@@ -26,6 +26,7 @@ const noticias = defineCollection({
     editorias: z.preprocess(lista, z.array(ed)).default([]),
     pais: z.string().default('Brasil'),
     bandeira: z.string().default('🇧🇷'),
+    local: z.object({ nome: z.string(), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(), // onde aconteceu, para a página Mapa
     status: z.enum(['urgente','desenvolvimento','confirmado','normal']).default('normal'),
     breaking: z.boolean().default(false),     // true só para fato grande e recente: entra na faixa DN BREAKING NEWS (Agora e listas recebem todas)
     destaque: z.boolean().default(false),     // manchete da capa
@@ -53,6 +54,7 @@ const urgentes = defineCollection({
     horas: z.number().min(1).max(72).default(12),
     fonte: z.string().min(2, 'diga a fonte oficial'),
     url: z.string().url().optional(),
+    local: z.object({ nome: z.string(), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   }),
 });
 

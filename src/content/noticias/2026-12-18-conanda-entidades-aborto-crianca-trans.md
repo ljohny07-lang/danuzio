@@ -7,6 +7,7 @@ data: 2026-12-18T18:31:00-04:00
 editoria: brasil
 editorias: ["politica"]
 pais: "Brasil"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

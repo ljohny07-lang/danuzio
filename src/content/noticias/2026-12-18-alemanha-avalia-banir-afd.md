@@ -7,6 +7,7 @@ data: 2026-12-18T17:46:00-04:00
 editoria: mundo
 editorias: ["politica"]
 pais: "Alemanha"
+local: { nome: "Berlim (Alemanha)", lat: 52.52, lon: 13.405 }
 bandeira: "🇩🇪"
 status: confirmado
 breaking: false

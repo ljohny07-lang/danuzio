@@ -7,6 +7,7 @@ data: 2026-12-18T23:10:00-04:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Romênia"
+local: { nome: "Mar Negro, perto de Sulina (Romênia)", lat: 45.12, lon: 29.8 }
 bandeira: "🇷🇴"
 status: confirmado
 breaking: true

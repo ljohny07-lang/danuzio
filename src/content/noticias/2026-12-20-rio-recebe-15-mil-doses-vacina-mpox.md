@@ -7,6 +7,7 @@ data: 2026-12-20T10:23:00-03:00
 editoria: brasil
 editorias: ["saude", "atualidades"]
 pais: "Brasil"
+local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

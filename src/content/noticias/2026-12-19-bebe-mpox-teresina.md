@@ -7,6 +7,7 @@ data: 2026-12-19T09:52:00-03:00
 editoria: brasil
 editorias: ["saude"]
 pais: "Brasil"
+local: { nome: "Teresina (PI)", lat: -5.092, lon: -42.8038 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

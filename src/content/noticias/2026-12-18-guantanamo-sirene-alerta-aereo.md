@@ -7,6 +7,7 @@ data: 2026-12-18T18:54:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Cuba"
+local: { nome: "Guantánamo (Cuba)", lat: 20.1444, lon: -75.2092 }
 bandeira: "🇨🇺"
 status: desenvolvimento
 breaking: false
