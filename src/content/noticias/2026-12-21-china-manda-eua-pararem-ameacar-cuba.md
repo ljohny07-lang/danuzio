@@ -11,8 +11,8 @@ bandeira: "🇨🇳"
 local: { nome: "Pequim (China)", lat: 39.9042, lon: 116.4074 }
 status: confirmado
 breaking: false
-imagem: "/imagens/china-defende-cuba-2026.webp"
-imagemCredito: "Imagem: Wikimedia Commons"
+imagem: "/imagens/guo-jiakun-mfa-china.webp"
+imagemCredito: "Imagem: Ministério das Relações Exteriores da China (arquivo, 30/10/2026)"
 fontes:
   - nome: "Ministério das Relações Exteriores da China, coletiva de Guo Jiakun em 21/12"
     url: "https://theheraldghana.com/china-dares-us-to-stop-cuba-pressure-campaign-warns-against-interference-in-beijing-havana-ties/"
@@ -35,4 +35,3 @@ Guo afirmou que Pequim continuará apoiando Cuba na defesa da soberania e tomar�
 
 A fala veio um dia depois de Rubio classificar Cuba como **"Estado fracassado"** e dizer que Washington fará tudo o que puder para acelerar uma mudança na ilha.
 
-Imagem: Wikimedia Commons
