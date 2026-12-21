@@ -5,7 +5,7 @@ chapeu: "FRANKFURT:"
 linhaFina: "Supervisora do Banco Central Europeu admite risco de interrupções nos pagamentos e pede reserva limitada para emergências."
 data: 2026-12-21T16:45:00-03:00
 editoria: economia
-editorias: ["tecnologia", "mundo"]
+editorias: ["mundo", "tecnologia"]
 pais: "Alemanha"
 bandeira: "🇩🇪"
 local: { nome: "Banco Central Europeu, Frankfurt (Alemanha)", lat: 50.1097, lon: 8.7028 }
@@ -18,6 +18,7 @@ fontes:
     url: "https://www.reuters.com/pt/economia/TPAAJC7JORKPNIBHM72Q4JYNWQ-2026-12-21/"
   - nome: "Hoje no Mundo Militar no Telegram"
     url: "https://t.me/hojeno_mundomilitar"
+assuntos: ["europa", "alemanha", "bancos", "ciberataques-ia"]
 tags: ["Banco Central Europeu", "ciberataques", "bancos", "inteligência artificial", "zona do euro"]
 ---
 
