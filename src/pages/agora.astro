@@ -91,7 +91,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
           box.append(el('span', 'hora num', fmtK(a.data) === hoje ? fmtH(a.data) : new Date(a.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
-          const txt = el('span'); const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', saude: 'SAÚDE' }; const tag = el('i', 'urg-tag', (CATN[a.cat] ? CATN[a.cat] + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
+          const txt = el('span'); const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', estrada: 'ESTRADA FECHADA', onibus: 'TRANSPORTE', trem: 'TRANSPORTE', aviao: 'AVIAÇÃO', explosao: 'EXPLOSÃO', enchente: 'ENCHENTE', deslizamento: 'DESLIZAMENTO', incendio: 'INCÊNDIO', vento: 'VENTO FORTE', apagao: 'APAGÃO', agua: 'FALTA DE ÁGUA', saude: 'SAÚDE' }; const tag = el('i', 'urg-tag', (CATN[a.cat] ? CATN[a.cat] + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
           txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
           topo.querySelector('ol').append(li);

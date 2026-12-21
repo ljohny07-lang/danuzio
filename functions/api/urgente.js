@@ -182,7 +182,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
     const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = ''] = c.map((x) => (x || '').trim());
-    const cat = categoria(lo) || categoria(texto);
+    const cat = tipo(categoria(lo) || categoria(texto), texto);
     let lat = NaN, lon = NaN, nomeLocal = '';
     const par = local.match(/^(-?\d+(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
     if (par) { lat = parseFloat(par[1].replace(',', '.')); lon = parseFloat(par[2].replace(',', '.')); }
@@ -253,16 +253,46 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
 function categoria(t = '') {
   const s = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (!s) return '';
-  if (/atentad|ataque|explos|terror/.test(s)) return 'atentado';
-  if (/tiro|disparo|baleado|violencia|crime/.test(s)) return 'tiroteio';
-  if (/guerra|bombard|missil|drone|conflito|militar/.test(s)) return 'guerra';
-  if (/acident|queda|colis|naufrag/.test(s)) return 'acidente';
-  // ponte, estrada, trem, porto, aeroporto, transporte (pedido da equipe, 21/12: ponte da Crimeia não é ataque)
-  if (/infra|transport|ponte|rodovi|estrada|ferrovi|trem|metro|porto|aeroport|onibus/.test(s)) return 'infra';
-  if (/desastr|desab|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
-  if (/fora do ar|servic|pane|apagao|pix|internet|app/.test(s)) return 'servico';
-  if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
+  if (/atentad|terror/.test(s)) return 'atentado';
+  if (/tiro|disparo|baleado/.test(s)) return 'tiroteio';
+  if (/explos/.test(s)) return 'explosao';
+  if (/guerra|bombard|missil|drone|militar|conflito/.test(s)) return 'guerra';
+  if (/estrada fechada|ponte fechada|rodovia fechada|ponte caida/.test(s)) return 'estrada';
+  if (/aviao|aeroport|\bvoos?\b|aereo/.test(s)) return 'aviao';
+  if (/onibus|greve/.test(s)) return 'onibus';
+  if (/\btrem|trens|metro\b|ferrovi/.test(s)) return 'trem';
+  if (/acident|colis|naufrag/.test(s)) return 'acidente';
+  if (/enchent|inunda|alagam/.test(s)) return 'enchente';
+  if (/desliz/.test(s)) return 'deslizamento';
+  if (/incendi|fogo/.test(s)) return 'incendio';
+  if (/vento|vendaval|tornado|furac|ciclone|tempestade/.test(s)) return 'vento';
+  if (/apagao|sem energia|falta de luz|energia eletrica/.test(s)) return 'apagao';
+  if (/falta de agua|sem agua|abastecimento de agua|^agua$/.test(s)) return 'agua';
+  if (/fora do ar|servic|pane|pix|internet|\bapps?\b|hacker/.test(s)) return 'servico';
+  if (/saude|surto|epidem|virus|doenca|hospital|nuclear|radioativ/.test(s)) return 'saude';
+  if (/infra|transport|ponte|rodovi|estrada|porto/.test(s)) return 'infra';
+  if (/desastr|chuva|desab|barragem|defesa civil|clima/.test(s)) return 'desastre';
   return '';
+}
+// a coluna I dá o tipo geral; o texto acerta o ícone dentro dele (pedido da equipe, 21/12):
+// estrada ou ponte fechada = X vermelho; greve de ônibus = ônibus; enchente, deslizamento etc. no Desastre
+const FECHADO = /interditad|interdi[cç][aã]o|bloquead|fechad|queda d[ae] ponte|ponte caiu|rompimento|sem passagem/i;
+const REABERTO = /retomad|\breabert[oa]s?\b|liberad[ao] (para|ao|o) tr[aá]fego|normalizad/i;
+function tipo(cat, texto) {
+  const t = String(texto || '');
+  if (cat === 'infra' || cat === 'estrada') {
+    if (/[oô]nibus|greve/i.test(t)) return 'onibus';
+    if (/\btrens?\b|metr[oô]|ferrovi/i.test(t)) return 'trem';
+    if (/aeroporto|\bvoos?\b/i.test(t)) return 'aviao';
+    if (FECHADO.test(t) && !REABERTO.test(t)) return 'estrada';
+    return 'infra';
+  }
+  if (cat === 'desastre') {
+    for (const k of ['enchente', 'deslizamento', 'incendio', 'vento', 'apagao', 'agua']) if (categoria(t) === k) return k;
+    if (/enchent|inunda|alagam/i.test(t)) return 'enchente';
+    if (/desliz/i.test(t)) return 'deslizamento';
+  }
+  return cat;
 }
 // acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon (OpenStreetMap).
 // Responde { p: [lat, lon] } ou { p: null } quando não achou; erro: true quando algum serviço falhou (tenta de novo depois).
