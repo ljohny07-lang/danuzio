@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Supremo Tribunal Federal, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
 breaking: true
-imagem: "/imagens/mendonca-hugo-motta-inquerito-master.svg"
-imagemCredito: "Imagem: Gustavo Moreno/STF e Câmara dos Deputados"
+imagem: "/imagens/hugo-motta-camara.jpg"
+imagemCredito: "Imagem: Reprodução"
 fontes:
   - nome: "Fabio Serapião, do UOL: apuração exclusiva sobre a autorização do inquérito"
     url: "https://noticias.uol.com.br/colunas/fabio-serapiao/2026/12/21/mendonca-autoriza-investigacao-contra-hugo-motta-sobre-relacao-com-vorcaro.htm"
