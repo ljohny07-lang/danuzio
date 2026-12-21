@@ -1,22 +1,24 @@
 ---
-titulo: "Governo recua e pede ao STF adiar reforma tributária para março"
-chamada: "Um dia após o STF manter janeiro por 7 a 3, governo propõe acordo para empurrar a cobrança plena para 1º de março"
+titulo: "Toffoli homologa acordo e reforma tributária é adiada para março de 2027"
+chamada: "Toffoli homologa acordo e empurra cobrança da CBS, do IBS e do Imposto Seletivo para 1º de março de 2027"
 chapeu: "BRASÍLIA:"
-linhaFina: "Fazenda, AGU e Comitê Gestor do IBS acolheram o pedido das confederações e vão propor acordo judicial; até o STF homologar, continua valendo 1º de janeiro de 2027."
+linhaFina: "Decisão desta segunda-feira (21) mantém os tributos atuais até fevereiro e ainda passará pelo plenário virtual do STF, das 18h de hoje às 18h de terça-feira (22)."
 data: 2026-12-19T16:52:00-03:00
-atualizado: 2026-12-20T09:55:00-03:00
-atualizacoes: [{hora: "2026-12-20T09:55:00-03:00", texto: "Matéria ampliada com o julgamento de 7 a 3 no STF, a alíquota de 10,5% da CBS, a reação das confederações e o cronograma completo; foto de capa trocada."}]
+atualizado: 2026-12-21T17:40:00-03:00
+atualizacoes: [{hora: "2026-12-20T09:55:00-03:00", texto: "Matéria ampliada com o julgamento de 7 a 3 no STF, a alíquota de 10,5% da CBS, a reação das confederações e o cronograma completo; foto de capa trocada."}, {hora: "2026-12-21T17:40:00-03:00", texto: "Toffoli homologou o acordo e adiou a cobrança para 1º de março de 2027; plenário virtual vota o referendo das 18h de segunda às 18h de terça."}]
 editoria: brasil
 editorias: ["economia", "politica", "justica"]
 pais: "Brasil"
-local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 bandeira: "🇧🇷"
+local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
-breaking: false
+breaking: true
 imagem: "/imagens/toffoli-plenario-stf.svg"
 imagemCredito: "Imagem: Cesar Itiberê/Presidência da República (CC BY 2.0), via Wikimedia Commons"
-telegram: "https://t.me/profdanuzioneto/46209"
+telegram: "https://t.me/profdanuzioneto/46226"
 fontes:
+  - nome: "Reuters: Toffoli homologa acordo para adiar a entrada em vigor da reforma tributária para março"
+    url: "https://www.reuters.com/pt/brasil/PANMAJQFRVMV5AND4TC3VDPD4A-2026-12-21/"
   - nome: "Ministério da Fazenda, AGU e Comitê Gestor do IBS: nota conjunta sobre o acordo para propor ao STF a prorrogação do início da reforma tributária"
     url: "https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/fazenda-agu-e-o-comite-gestor-do-ibs-acolhem-pedidos-de-setores-economicos-para-propor-ao-STF-prorrogacao-inicio-da-reforma-tributaria"
   - nome: "STF: confederações pedem adiamento de nova etapa da reforma tributária (ADI 8.053)"
@@ -27,11 +29,33 @@ fontes:
     url: "https://imprensa.portaldaindustria.com.br/posicionamentos/adiamento-da-implementacao-da-reforma-tributaria-contribui-para-transicao-mais-segura-setor-produtivo-elogia-o-governo/"
 tags: ["reforma tributária", "STF", "Dias Toffoli", "Ministério da Fazenda", "AGU", "IBS", "CBS", "Imposto Seletivo", "ADI 8053", "ADI 8071"]
 ---
+O ministro **Dias Toffoli**, do Supremo Tribunal Federal (STF), homologou nesta segunda-feira (21) o acordo entre o governo federal e as entidades do setor produtivo para **adiar o início da cobrança da reforma tributária de 1º de janeiro para 1º de março de 2027**.
+
+Com a homologação, a cobrança da **Contribuição sobre Bens e Serviços (CBS)**, do **Imposto sobre Bens e Serviços (IBS)** e do **Imposto Seletivo** não começa mais em janeiro. Até março, continua valendo o regime atual, com a cobrança regular de **PIS/Pasep, Cofins, IPI, IOF sobre seguros, ICMS e ISS**, segundo a Reuters.
+
+A decisão ainda passará pelo **plenário virtual extraordinário do STF**, convocado pelo presidente da Corte, ministro **Edson Fachin**, das **18h desta segunda-feira (21) às 18h de terça-feira (22)**.
+
+Toffoli deixou claro que o adiamento é definitivo no prazo pactuado e que não aceitará novos pedidos para empurrar a entrada em vigor da reforma.
+
+> "A postergação ora pactuada e homologada estritamente por razões de segurança jurídica no tempo, possui caráter excepcional, único e improrrogável."
+>
+> — Ministro Dias Toffoli, na decisão que homologou o acordo, nesta segunda-feira (21)
+
+## Adiamento pode custar até R$ 16,9 bilhões
+
+Documento da **Advocacia-Geral da União (AGU)** citado na decisão calcula uma perda possível de arrecadação entre **R$ 14,4 bilhões e R$ 16,9 bilhões** com os dois meses de adiamento.
+
+Parte desse valor pode ser compensada pela redução, no mesmo período, dos repasses a dois fundos de compensação de estados e municípios: **R$ 5,6 bilhões** de um fundo e **R$ 4,6 bilhões** do outro. Com isso, a perda líquida estimada cairia para algo entre **R$ 4,4 bilhões e R$ 6,7 bilhões**, segundo a AGU.
+
+Toffoli também previu que o **Executivo e o Legislativo** façam adaptações ao Orçamento de 2027 por causa das possíveis perdas com o adiamento.
+
+## Como se chegou ao acordo
+
 O governo federal recuou e vai pedir ao Supremo Tribunal Federal (STF) o adiamento do início da cobrança plena da reforma tributária. A data passaria de **1º de janeiro para 1º de março de 2027**, uma prorrogação de **60 dias** do período de testes.
 
 O anúncio foi feito no sábado (19), em nota conjunta do Ministério da Fazenda, da Advocacia-Geral da União (AGU) e do Comitê Gestor do IBS. Os três órgãos **acolheram o pedido das confederações nacionais dos setores econômicos** e vão propor um acordo judicial nos processos que questionam o início da reforma.
 
-O movimento veio **um dia depois de o STF manter o calendário de janeiro por 7 votos a 3**. Ou seja: as confederações perderam o adiamento no voto, na sexta-feira (18), e ganharam a mesma data pela via do acordo com o governo, no sábado (19). Falta agora o Supremo homologar.
+O movimento veio **um dia depois de o STF manter o calendário de janeiro por 7 votos a 3**. Ou seja: as confederações perderam o adiamento no voto, na sexta-feira (18), e ganharam a mesma data pela via do acordo com o governo, no sábado (19). Faltava, então, o Supremo homologar, o que Toffoli fez nesta segunda-feira (21).
 
 > "Até que o Acordo seja eventualmente aprovado pelo Supremo Tribunal Federal, permanece valendo o calendário de início da Reforma em 1º de janeiro de 2027. As empresas portanto precisam continuar se preparando para essa data."
 >
@@ -39,7 +63,7 @@ O movimento veio **um dia depois de o STF manter o calendário de janeiro por 7 
 
 ## O que o acordo prevê
 
-Se o STF homologar o acordo, o desenho é o seguinte:
+Com o acordo homologado por Toffoli, o desenho é o seguinte:
 
 - **O período de testes da reforma é prorrogado até 1º de março de 2027**, com janeiro e fevereiro ainda como meses de teste.
 - **Em 1º de março começa plenamente a cobrança da CBS, do IBS e do Imposto Seletivo**, o chamado imposto do pecado, sobre bens e serviços nocivos à saúde ou ao meio ambiente.
@@ -47,7 +71,7 @@ Se o STF homologar o acordo, o desenho é o seguinte:
 - A prorrogação serve, segundo o governo, para as empresas **se adaptarem às novas normas e concluírem os ajustes nos sistemas operacionais**, com a União e o Comitê Gestor do IBS dando as bases dessa adaptação.
 - Em 2027, o Fisco **priorizará orientação e regularização de inconsistências**, em vez de punição imediata por erro na virada do sistema.
 
-A nota conjunta **não informa a data em que o acordo será protocolado nem prazo para o STF decidir**. Também não traz assinatura nominal de ministro: quem assina são os três órgãos. O que falta confirmar, portanto, é quando a proposta chega ao relator e quando será homologada — até lá, vale janeiro.
+A nota conjunta não trazia assinatura nominal de ministro: quem assinou foram os três órgãos. O acordo chegou ao relator e foi homologado nesta segunda-feira (21), restando o referendo do plenário virtual.
 
 ## Um dia antes, o STF tinha dito não
 
@@ -79,12 +103,11 @@ As entidades dizem que **parte da cadeia produtiva não teve tempo suficiente pa
 
 ## Cronograma: o que muda e o que não muda
 
-- **Até o STF homologar o acordo:** nada muda. Vale o início em **1º de janeiro de 2027**, e a orientação oficial é as empresas continuarem se preparando para essa data.
-- **Se o acordo for homologado:** janeiro e fevereiro de 2027 seguem como período de testes; PIS, Cofins, IPI e IOF-Seguros valem até **28 de fevereiro**; e a cobrança plena de **CBS, IBS e Imposto Seletivo** começa em **1º de março de 2027**.
-- **Se o STF negar o acordo:** permanece o calendário original, com a CBS substituindo PIS e Cofins já em janeiro, à alíquota de referência de **10,5%** fixada pelo Senado para 2027.
+- **Com a homologação de Toffoli, nesta segunda-feira (21):** o início da cobrança plena saiu de **1º de janeiro** e foi para **1º de março de 2027**, restando o referendo do plenário virtual.
+- **Janeiro e fevereiro de 2027:** seguem como período de adaptação, com PIS, Cofins, IPI e IOF-Seguros valendo até **28 de fevereiro**; a cobrança plena de **CBS, IBS e Imposto Seletivo** começa em **1º de março de 2027**.
+- **A alíquota de referência da CBS para 2027**, fixada pelo Senado, é de **10,5%**.
 - **O que a reforma troca:** a CBS, federal, substitui PIS e Cofins; o IBS, de estados e municípios, substitui gradualmente ICMS e ISS; e o Imposto Seletivo incide sobre produtos nocivos à saúde ou ao meio ambiente.
 - **A transição completa** para o novo modelo de tributação sobre o consumo é progressiva e vai até **2033**.
 
-Para o contribuinte, o ponto imediato é um só: **o adiamento ainda não vale**. Ele depende de homologação do STF, e a própria nota do governo manda as empresas seguirem prontas para 1º de janeiro.
+Para o contribuinte, o ponto imediato é um só: **ninguém deixa de pagar imposto em janeiro e fevereiro**. Só continua pagando os tributos atuais, enquanto a cobrança nova fica para **1º de março de 2027**, no prazo que Toffoli classificou como excepcional, único e improrrogável.
 
-Imagem: Cesar Itiberê/Presidência da República (CC BY 2.0), via Wikimedia Commons
