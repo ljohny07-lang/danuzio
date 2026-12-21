@@ -7,7 +7,7 @@ data: 2026-12-19T08:20:00-04:00
 editoria: politica
 editorias: ["brasil"]
 pais: "Brasil"
-local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
+local: { nome: "CGU, Brasília (DF)", lat: -15.8007, lon: -47.8784 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

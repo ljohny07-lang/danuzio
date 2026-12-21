@@ -8,6 +8,7 @@ editoria: brasil
 editorias: ["desastres", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "Campo Grande (MS)", lat: -20.4435, lon: -54.6478 }
 status: confirmado
 breaking: true
 imagem: "/imagens/ms-40-cidades-emergencia.webp"

@@ -8,6 +8,7 @@ editoria: economia
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "São Caetano do Sul (SP)", lat: -23.6227, lon: -46.5489 }
 status: confirmado
 breaking: true
 imagem: "/imagens/casas-bahia-loja-nova-friburgo.svg"

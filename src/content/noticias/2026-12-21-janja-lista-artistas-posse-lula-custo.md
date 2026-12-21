@@ -8,6 +8,7 @@ editoria: brasil
 editorias: ["politica", "atualidades", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: confirmado
 breaking: true
 imagem: "/imagens/janja-artistas-posse-lula.svg"

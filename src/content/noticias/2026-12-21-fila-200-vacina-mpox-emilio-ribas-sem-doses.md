@@ -8,6 +8,7 @@ editoria: saude
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "Instituto Emílio Ribas, São Paulo (SP)", lat: -23.5558, lon: -46.6675 }
 status: confirmado
 breaking: true
 imagem: "/imagens/vacina-mpox-frasco-mva-bn.svg"

@@ -8,6 +8,7 @@ editoria: economia
 editorias: ["brasil", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 status: confirmado
 breaking: true
 imagem: "/imagens/haddad-imposto-dividendos.svg"

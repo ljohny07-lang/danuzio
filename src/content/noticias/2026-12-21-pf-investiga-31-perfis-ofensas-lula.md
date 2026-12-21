@@ -8,6 +8,7 @@ editoria: politica
 editorias: ["brasil", "justica", "seguranca", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/lula-pf-31-perfis-ofensas.svg"

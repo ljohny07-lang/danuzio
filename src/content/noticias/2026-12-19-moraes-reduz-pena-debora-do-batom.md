@@ -7,7 +7,7 @@ data: 2026-12-19T09:34:00-03:00
 editoria: politica
 editorias: ["brasil", "justica"]
 pais: "Brasil"
-local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
+local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false
