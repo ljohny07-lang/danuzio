@@ -217,7 +217,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
     for (const nome of partes) {
-      if (buscas >= 15) break;
+      if (buscas >= 12) break;
       buscas++;
       const p = await geo(nome, env, origem).catch(() => null);
       if (p) locais.push({ nome, ...p });
@@ -245,40 +245,52 @@ function categoria(t = '') {
 async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev') {
   const cache = caches.default;
   const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
-  const falhou = new Request(`https://danuzio.pages.dev/api/geo-falhou/${encodeURIComponent(lugar.toLowerCase())}`);
+  const falhou = new Request(`https://danuzio.pages.dev/api/geo-falhou2/${encodeURIComponent(lugar.toLowerCase())}`);
   const salvo = await cache.match(chave);
   if (salvo) return salvo.json();
   if (await cache.match(falhou)) return null;
+  // cada serviço responde o ponto, "nada" (não achou) ou dá erro (fora do ar ou limite de pedidos).
+  // Photon e Nominatim pedem no máximo 1 busca por segundo: espera entre uma e outra.
+  const ok = (r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   const tenta = [
     async () => {
-      if (!env.ESRI_KEY) return null;
+      if (!env.ESRI_KEY) return 'nada';
       const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
-        { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+        { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then(ok);
+      if (j.error) throw new Error('esri');
       const c = (j.candidates || [])[0];
-      return c && c.score >= 80 ? { lat: c.location.y, lon: c.location.x } : null;
+      return c && c.score >= 80 ? { lat: c.location.y, lon: c.location.x } : 'nada';
     },
     async () => {
-      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+      await espera();
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const c = j.features?.[0]?.geometry?.coordinates;
-      return c ? { lat: c[1], lon: c[0] } : null;
+      return c ? { lat: c[1], lon: c[0] } : 'nada';
     },
     async () => {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) });
-      if (!r.ok) return null;
-      const [a] = await r.json();
-      return a ? { lat: +a.lat, lon: +a.lon } : null;
+      await espera();
+      const [a] = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      return a ? { lat: +a.lat, lon: +a.lon } : 'nada';
     },
   ];
+  let erro = false;
   for (const f of tenta) {
-    const q = await f().catch(() => null);
-    if (q && Number.isFinite(q.lat) && Number.isFinite(q.lon)) {
+    const q = await f().catch(() => { erro = true; return null; });
+    if (q && q !== 'nada' && Number.isFinite(q.lat) && Number.isFinite(q.lon)) {
       const p = { lat: +q.lat.toFixed(4), lon: +q.lon.toFixed(4) };
       await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
       return p;
     }
   }
-  await cache.put(falhou, new Response('1', { headers: { 'Cache-Control': 'public, max-age=3600' } }));
+  // só marca "não achado" quando os serviços responderam e não acharam; se algum deu erro, tenta de novo na próxima rodada
+  if (!erro) await cache.put(falhou, new Response('1', { headers: { 'Cache-Control': 'public, max-age=3600' } }));
   return null;
+}
+let ultimaBusca = 0;
+async function espera() {
+  const falta = ultimaBusca + 1100 - Date.now();
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  ultimaBusca = Date.now();
 }
 export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
