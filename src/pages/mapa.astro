@@ -24,6 +24,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
+          <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
         </div>
         <div class="seg" role="radiogroup" aria-label="Período">
           <button type="button" data-per="1" aria-pressed="false">24 horas</button>
@@ -32,7 +33,15 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
     </div>
-    <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+    <div class="mapa-caixa">
+      <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+      <form class="mapa-busca" id="busca" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
+        <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
+        <ul id="busca-lista" role="listbox" hidden></ul>
+      </form>
+    </div>
     <div class="mapa-legenda" aria-label="Legenda">
       <span><i style="background:#FFC400"></i>Perigo potencial</span>
       <span><i style="background:#F28C28"></i>Perigo</span>
@@ -111,12 +120,13 @@ import Base from '../layouts/Base.astro';
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
 
   let proj: 'globe' | 'mercator' = 'globe';
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
   let sismos: any[] = [];
   let guerra: any[] = [];
+  let tiros: any[] = [];
   let itensNoticias: any[] = [];
   const vazio = { type: 'FeatureCollection', features: [] as any[] };
   let emerg: any = { type: 'FeatureCollection', features: [] };
@@ -170,7 +180,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
       layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
-    for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio]] as const)
+    for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio], ['tiros', vazio]] as const)
       if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: dado as any });
     const corC = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
     if (!map.getLayer('cic-area')) map.addLayer({ id: 'cic-area', type: 'fill', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'fill-color': corC as any, 'fill-opacity': 0.18 } });
@@ -186,6 +196,9 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('tiros')) map.addLayer({ id: 'tiros', type: 'circle', source: 'tiros',
+      paint: { 'circle-color': ['case', ['>', ['get', 'mortos'], 0], '#E31B23', '#FF8A00'], 'circle-opacity': 0.85,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
@@ -200,6 +213,7 @@ import Base from '../layouts/Base.astro';
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
+    ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
@@ -222,6 +236,8 @@ import Base from '../layouts/Base.astro';
     const ultimo = guerra.reduce((m, g) => Math.max(m, Date.parse(g.t) || 0), 0);
     (map.getSource('guerra') as any)?.setData({ type: 'FeatureCollection', features: guerra
       .filter((g) => Date.parse(g.t) >= ultimo - periodo * 864e5).map((g) => ponto(g.lon, g.lat, g)) });
+    (map.getSource('tiros') as any)?.setData({ type: 'FeatureCollection', features: tiros
+      .filter((x) => Date.parse(x.t) >= desde).map((x) => ponto(x.lon, x.lat, x)) });
   };
 
   // notícias
@@ -298,13 +314,19 @@ import Base from '../layouts/Base.astro';
     new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a"><small>Terremoto · USGS</small><b>Magnitude ${(+p.mag).toFixed(1)}</b><span>${hora(p.t)}</span><p>${esc(p.lugar)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
   });
+  map.on('click', 'tiros', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag ${+p.mortos > 0 ? 'extremo' : 'alerta'}">TIROTEIO</small><b>${esc(p.lugar)}</b><span>${hora(p.t)}</span>
+       <p>${+p.mortos} morto(s), ${+p.feridos} ferido(s)${p.policia === true || p.policia === 'true' ? ' · com presença policial' : ''}</p><p>Fonte: Instituto Fogo Cruzado</p></div>`).addTo(map);
+  });
   map.on('click', 'guerra', (e) => {
     const p: any = e.features![0].properties;
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a"><small class="tag extremo">CONFLITO ARMADO</small><b>${esc(p.lugar)}</b><span>${new Date(p.t + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${esc(p.tipo)}${p.lado ? ': ' + esc(p.lado) : ''}. Mortes estimadas: ${esc(String(p.mortos))}.</p><p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0)</p></div>`).addTo(map);
   });
-  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra'].forEach((l) => {
+  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra', 'tiros'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -339,7 +361,8 @@ import Base from '../layouts/Base.astro';
   // alertas: marcadores com o mesmo ícone do Agora
   const poeAlertas = () => {
     marcas.splice(0).forEach((m) => m.remove());
-    for (const a of pontos) {
+    // o mais novo por último, para ficar por cima
+    for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
       el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
@@ -349,8 +372,25 @@ import Base from '../layouts/Base.astro';
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       marcas.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
     }
+    afasta();
     visivel();
   };
+  // alertas muito perto (ex.: Rio e Juiz de Fora no mapa do mundo) se abrem em leque para um não esconder o outro
+  const afasta = () => {
+    const xy = marcas.map((m) => map.project(m.getLngLat()));
+    const grupo: number[] = marcas.map((_, i) => i);
+    for (let i = 0; i < xy.length; i++) for (let j = 0; j < i; j++)
+      if (Math.hypot(xy[i].x - xy[j].x, xy[i].y - xy[j].y) < 26) { grupo[i] = grupo[j]; break; }
+    const membros = new Map<number, number[]>();
+    grupo.forEach((g, i) => { if (!membros.has(g)) membros.set(g, []); membros.get(g)!.push(i); });
+    for (const lista of membros.values()) lista.forEach((i, k) => {
+      if (lista.length < 2) { marcas[i].setOffset([0, 0]); return; }
+      const ang = (2 * Math.PI * k) / lista.length - Math.PI / 2, r = 15 + lista.length * 2;
+      marcas[i].setOffset([Math.round(r * Math.cos(ang)), Math.round(r * Math.sin(ang))]);
+    });
+  };
+  map.on('zoomend', afasta);
+  map.on('moveend', afasta);
 
   const carrega = async () => {
     try {
@@ -368,6 +408,10 @@ import Base from '../layouts/Base.astro';
     try {
       const g = await fetch('/api/conflitos').then((r) => r.json());
       if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
+    } catch {}
+    try {
+      const ft = await fetch('/api/tiroteios').then((r) => r.json());
+      if (ft.ativo) { tiros = ft.pontos || []; document.querySelector<HTMLElement>('[data-cam="tiroteios"]')!.hidden = false; filtra(); }
     } catch {}
     try {
       const em = await fetch('/emergencias.json').then((r) => r.json());
@@ -399,6 +443,64 @@ import Base from '../layouts/Base.astro';
     if (b) { b.disabled = false; b.removeAttribute('title'); }
   }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
+
+  // busca de lugares, como no Google Maps: sugestões enquanto digita e o mapa vai até o lugar (busca pelo /api/busca)
+  const bTxt = document.getElementById('busca-txt') as HTMLInputElement;
+  const bLista = document.getElementById('busca-lista') as HTMLUListElement;
+  const bLimpa = document.getElementById('busca-limpa') as HTMLButtonElement;
+  type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
+  let sugestoes: Lugar[] = [];
+  let marcaBusca: maplibregl.Marker | null = null;
+  let tBusca = 0, nBusca = 0;
+  const mostra = (lista: Lugar[]) => {
+    sugestoes = lista;
+    bLista.innerHTML = lista.map((x, i) => `<li role="option" data-i="${i}">${esc(x.text)}</li>`).join('')
+      + (lista.length && lista.some((x) => x.k) ? '<li class="por" aria-hidden="true">Powered by Esri</li>' : '');
+    bLista.hidden = !lista.length;
+  };
+  const vaiPara = (x: Lugar) => {
+    marcaBusca?.remove();
+    marcaBusca = new maplibregl.Marker({ color: '#3C618D', opacityWhenCovered: 0 }).setLngLat([x.lon!, x.lat!])
+      .setPopup(new maplibregl.Popup({ className: 'pop', offset: 28 }).setHTML(`<div class="pop-a"><b>${esc(x.text)}</b></div>`)).addTo(map);
+    const e = x.ext;
+    if (e && Number.isFinite(e.xmin) && e.xmax > e.xmin) map.fitBounds([[e.xmin, e.ymin], [e.xmax, e.ymax]], { padding: 40, maxZoom: 17, duration: 1600 });
+    else map.flyTo({ center: [x.lon!, x.lat!], zoom: 15, duration: 1600 });
+    mostra([]); bTxt.blur();
+  };
+  const acha = async (q: string, k = '') => {
+    const r: Lugar[] = await fetch(`/api/busca?acha&q=${encodeURIComponent(q)}${k ? '&k=' + encodeURIComponent(k) : ''}`).then((r) => r.json()).catch(() => []);
+    if (r[0]) vaiPara(r[0]); else mostra([{ text: 'Nada encontrado' }]);
+  };
+  const escolhe = (x: Lugar) => {
+    if (x.text === 'Nada encontrado') return;
+    bTxt.value = x.text;
+    if (x.lon != null && x.lat != null) return vaiPara(x);
+    acha(x.text, x.k);
+  };
+  const sugere = async (q: string) => {
+    const n = ++nBusca;
+    const par = q.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/);
+    if (par) return mostra([{ text: `Coordenadas ${par[1]}, ${par[2]}`, lat: parseFloat(par[1].replace(',', '.')), lon: parseFloat(par[2].replace(',', '.')) }]);
+    if (q.length < 3) return mostra([]);
+    const c = map.getCenter();
+    const r = await fetch(`/api/busca?q=${encodeURIComponent(q)}&lon=${c.lng.toFixed(1)}&lat=${c.lat.toFixed(1)}`).then((r) => r.json()).catch(() => []);
+    if (n === nBusca && document.activeElement === bTxt) mostra(r);
+  };
+  bTxt.addEventListener('input', () => {
+    bLimpa.hidden = !bTxt.value;
+    clearTimeout(tBusca); tBusca = window.setTimeout(() => sugere(bTxt.value.trim()), 300);
+  });
+  bLista.addEventListener('mousedown', (e) => e.preventDefault());
+  bLista.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]'); if (li) escolhe(sugestoes[+li.dataset.i!]); });
+  bTxt.addEventListener('blur', () => setTimeout(() => (bLista.hidden = true), 150));
+  bTxt.addEventListener('focus', () => { if (sugestoes.length) bLista.hidden = false; });
+  bLimpa.addEventListener('click', () => { bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null; bTxt.focus(); });
+  document.getElementById('busca')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = bTxt.value.trim(); if (!q) return;
+    clearTimeout(tBusca); nBusca++;
+    if (sugestoes[0] && sugestoes[0].text !== 'Nada encontrado') escolhe(sugestoes[0]); else acha(q);
+  });
 
   // botões
   document.querySelectorAll<HTMLButtonElement>('[data-proj]').forEach((b) => b.addEventListener('click', () => {
