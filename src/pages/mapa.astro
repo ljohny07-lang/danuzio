@@ -310,11 +310,11 @@ import Base from '../layouts/Base.astro';
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.4 } });
     noHorario();
     if (!map.getLayer('grupos')) map.addLayer({ id: 'grupos', type: 'circle', source: 'noticias', filter: ['has', 'point_count'],
-      paint: { 'circle-color': '#2f6fb5', 'circle-radius': ['step', ['get', 'total'], 15, 10, 19, 30, 24], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': '#2f6fb5', 'circle-radius': ['step', ['get', 'total'], 11, 10, 14, 30, 17], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('grupos-n')) map.addLayer({ id: 'grupos-n', type: 'symbol', source: 'noticias', filter: ['has', 'point_count'],
-      layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     if (!map.getLayer('noticia')) map.addLayer({ id: 'noticia', type: 'circle', source: 'noticias', filter: ['!', ['has', 'point_count']],
-      paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 8, 2, 13, 10, 17], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 6, 2, 10, 10, 13], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getSource('fogo')) map.addSource('fogo', { type: 'geojson', data: fogo });
     if (!map.getLayer('fogo-calor')) map.addLayer({ id: 'fogo-calor', type: 'heatmap', source: 'fogo', maxzoom: 8,
       paint: { 'heatmap-weight': 0.35, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 2, 4, 6, 7, 12], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.25, 4, 0.6, 7, 1.2],
@@ -350,7 +350,7 @@ import Base from '../layouts/Base.astro';
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
-      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     visivel();
   };
   const visivel = () => {
@@ -404,8 +404,12 @@ import Base from '../layouts/Base.astro';
   });
   map.on('click', 'grupos', async (e) => {
     const f: any = e.features![0];
-    const z = await (map.getSource('noticias') as any).getClusterExpansionZoom(f.properties.cluster_id);
-    map.easeTo({ center: f.geometry.coordinates, zoom: z + 0.5 });
+    // vai direto, num movimento só, até onde as notícias do grupo se separam (antes pulava de grupo em grupo)
+    const fonte: any = map.getSource('noticias');
+    const folhas: any[] = await fonte.getClusterLeaves(f.properties.cluster_id, 200, 0);
+    const b = new maplibregl.LngLatBounds();
+    folhas.forEach((x) => b.extend(x.geometry.coordinates));
+    map.fitBounds(b, { padding: 70, maxZoom: 13, duration: 900 });
   });
   map.on('click', 'areas-fill', (e) => {
     if (map.queryRenderedFeatures(e.point, { layers: ['noticia', 'grupos'] }).length) return;
@@ -535,15 +539,18 @@ import Base from '../layouts/Base.astro';
     afasta();
     visivel();
   };
-  // como no Google Maps (pedido da equipe, 21/12): nenhum alfinete sai do lugar. Quando dois se encostam na tela,
-  // fica o ícone do mais importante (urgente primeiro, depois o mais novo) e os outros viram um pontinho no lugar real.
+  // padrão de mapas como Google Maps e Mapbox (colisão de ícones): nenhum ícone sai do lugar. Quando dois se encostam na tela,
+  // fica o do mais importante (urgente primeiro, depois o mais novo) e os outros se escondem até o mapa ser aproximado.
   const afasta = () => {
     const ordem = marcas.map((m, i) => ({ m, i, p: (m as any)._prio || 0 })).sort((a, b) => b.p - a.p);
     const cheios: { x: number; y: number }[] = [];
+    // tamanho cresce com o zoom: pequeno com o mapa longe, normal de perto
+    const z = map.getZoom(), lado = z < 3 ? 18 : z < 5 ? 21 : 24;
+    document.getElementById('mapa')?.style.setProperty('--pin', `${lado}px`);
     for (const { m } of ordem) {
       const q = map.project(m.getLngLat());
-      const perto = cheios.some((c) => Math.abs(c.x - q.x) < 26 && Math.abs(c.y - q.y) < 26);
-      m.getElement().classList.toggle('ponto', perto);
+      const perto = cheios.some((c) => Math.abs(c.x - q.x) < lado && Math.abs(c.y - q.y) < lado);
+      m.getElement().classList.toggle('oculto', perto);
       if (!perto) cheios.push(q);
     }
   };
