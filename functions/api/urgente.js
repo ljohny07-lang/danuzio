@@ -136,7 +136,7 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
-// Planilha do Gemini. Colunas: Status | Quando (Manaus) | Nível | Texto | Fonte | Link da fonte | Horas no ar
+// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const csv = (t) => {
   const linhas = []; let campo = '', linha = [], aspas = false;
@@ -151,12 +151,12 @@ const csv = (t) => {
   if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
   return linhas;
 };
-// "21/12/2026 14:05" ou "21/12/2026 14:05:00", hora de Manaus (UTC-4, sem horário de verão)
+// "21/12/2026 14:05" ou "21/12/2026 14:05:00", hora de Brasília (UTC-3, sem horário de verão; pedido da equipe, 21/12)
 const quando = (s = '') => {
   const m = s.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T]+(\d{1,2}):(\d{2})/);
   if (!m) return NaN;
   const [, d, mes, a, h, min] = m;
-  return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-04:00`);
+  return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
 async function planilha() {
   const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
