@@ -155,16 +155,16 @@ import Base from '../layouts/Base.astro';
     el.querySelector<HTMLButtonElement>('[data-eu="tenta"]')?.addEventListener('click', () => { painel(''); pede(); });
     el.querySelector<HTMLElement>('[data-eu="sim"],[data-eu="tenta"]')?.focus();
   };
-  const explica = () => painel(`<b>Ver onde você está no mapa</b>
+  const explica = () => painel(`<strong class="eu-tit">Ver onde você está no mapa</strong>
     <p>O mapa mostra um ponto azul onde você está e acompanha enquanto a página estiver aberta. Sua localização fica só no seu celular: o site não envia nem guarda.</p>
     <p class="eu-dica">Na próxima tela, o Chrome vai perguntar. Toque em <b>Permitir</b>.</p>
     <div class="eu-acoes"><button type="button" data-eu="sim" class="eu-prim">Continuar</button><button type="button" data-eu="nao">Agora não</button></div>`);
   const bloqueada = () => painel(emApp
-    ? `<b>Abra o mapa no Chrome</b>
+    ? `<strong class="eu-tit">Abra o mapa no Chrome</strong>
       <p>Você abriu o link dentro de outro aplicativo, que não deixa o site ver a localização.</p>
       <ol><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>Abrir no Chrome</b> (ou Abrir no navegador).</li><li>No Chrome, toque no botão de localização de novo.</li></ol>
       <div class="eu-acoes"><button type="button" data-eu="nao" class="eu-prim">Entendi</button></div>`
-    : `<b>A localização está bloqueada para este site</b>
+    : `<strong class="eu-tit">A localização está bloqueada para este site</strong>
       <ol><li>Toque no <span class="eu-cad">${CADEADO}</span> ao lado do endereço do site, lá em cima.</li>
       <li>Toque em <b>Permissões</b> (ou Configurações do site).</li>
       <li>Em <b>Localização</b>, escolha <b>Permitir</b>.</li>
