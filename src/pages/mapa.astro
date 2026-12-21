@@ -305,14 +305,14 @@ import Base from '../layouts/Base.astro';
   const sigla: any = ['match', ['to-string', ['get', 'codarea']], ...Object.entries(SIGLAS).flat(), ''];
   const divisas = () => {
     const sat = fundo !== 'mapa';
-    const traco = sat ? 'rgba(255,255,255,.85)' : 'rgba(150,160,172,.9)';
+    const traco = sat ? 'rgba(255,255,255,.6)' : 'rgba(150,160,172,.65)';
     if (!map.getSource('ufs')) map.addSource('ufs', { type: 'geojson', data: '/api/divisas' });
     if (!map.getSource('municipios')) map.addSource('municipios', { type: 'geojson', data: semMunis as any });
     if (!map.getLayer('ufs-area')) map.addLayer({ id: 'ufs-area', type: 'fill', source: 'ufs', paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
     if (!map.getLayer('munis-linha')) map.addLayer({ id: 'munis-linha', type: 'line', source: 'municipios', minzoom: 6,
-      paint: { 'line-color': sat ? 'rgba(255,255,255,.55)' : 'rgba(150,160,172,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 10, 1], 'line-dasharray': [3, 2] } });
+      paint: { 'line-color': sat ? 'rgba(255,255,255,.35)' : 'rgba(150,160,172,.4)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 10, 0.8], 'line-dasharray': [3, 2] } });
     if (!map.getLayer('ufs-linha')) map.addLayer({ id: 'ufs-linha', type: 'line', source: 'ufs',
-      paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 8, 1.8], 'line-dasharray': [4, 3] } });
+      paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 8, 1.2], 'line-dasharray': [2, 2] } });
     if (!map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
       layout: { 'text-field': sigla, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
       paint: { 'text-color': sat ? '#fff' : '#aeb6bf', 'text-halo-color': 'rgba(0,0,0,.6)', 'text-halo-width': 1.2 } });
