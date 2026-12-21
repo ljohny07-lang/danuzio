@@ -172,7 +172,7 @@ const quando = (s = '') => {
   const [, d, mes, a, h, min] = m;
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
-async function planilha() {
+async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
     { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
   // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
@@ -201,7 +201,8 @@ async function planilha() {
     if (t > agora + H || t + h * H < agora) return null;
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
-      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) ? 'extremo' : 'alerta',
+      // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
+      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) && !/retomad|reabert|normaliz|restabelec|volta(m|ram)? a funcionar|liberad[ao]|encerrad|suspens[ao] (do|da) alerta/i.test(texto) ? 'extremo' : 'alerta',
       data: new Date(t).toISOString(), horas: h,
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
@@ -210,20 +211,42 @@ async function planilha() {
       ...(cat ? { cat } : {}),
     };
   }).filter(Boolean);
-  // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
-  // vários lugares no mesmo alerta (ex.: dois desabamentos em ruas diferentes) vêm separados por ";" e viram um ponto cada
-  let buscas = 0;
-  for (const i of itens.filter((x) => x.local && x.lat == null)) {
+  // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
+  // Todos os lugares já buscados ficam numa só lista guardada (1 leitura e 1 gravação por rodada), porque o Cloudflare
+  // limita os pedidos de cada rodada e, passando do limite, a planilha toda falhava e os alertas novos ficavam sem ponto (21/12).
+  // nada aqui pode derrubar a planilha: se a busca de lugar falhar, o alerta entra no Agora sem ponto e tenta de novo na rodada seguinte
+  try {
+  const lista = await lugaresGuardados();
+  const agora2 = Date.now();
+  // os lugares novos são buscados depois da resposta (o site não fica esperando) e entram no mapa na rodada seguinte, uns 3 minutos depois
+  const faltam = [];
+  for (const i of itens.filter((x) => x.local && x.lat == null).sort((x, y) => Date.parse(y.data) - Date.parse(x.data))) {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
     for (const nome of partes) {
-      if (buscas >= 8) break;
-      buscas++;
-      const p = await geo(nome).catch(() => null);
-      if (p) locais.push({ nome, ...p });
+      const k = nome.toLowerCase();
+      let g = lista[k];
+      const valido = g && (g.p ? agora2 - g.t < 30 * 864e5 : agora2 - g.t < H);
+      if (!valido) {
+        if (!faltam.includes(nome)) faltam.push(nome);
+        g = null;
+      }
+      if (g?.p) locais.push({ nome, lat: g.p[0], lon: g.p[1] });
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
+  if (faltam.length) {
+    const busca = (async () => {
+      let mudou = false;
+      for (const nome of faltam.slice(0, 5)) {
+        const r = await geo(nome, env, origem).catch(() => ({ p: null, erro: true }));
+        if (r.p || !r.erro) { lista[nome.toLowerCase()] = { p: r.p, t: Date.now() }; mudou = true; }
+      }
+      if (mudou) await guardaLugares({ ...(await lugaresGuardados()), ...lista });
+    })();
+    if (depois) depois(busca); else await busca;
+  }
+  } catch {}
   return itens;
 }
 // coluna I "Categoria" (pedido da equipe, 21/12): cada tipo de fato tem um ícone no mapa
@@ -233,32 +256,116 @@ function categoria(t = '') {
   if (/atentad|ataque|explos|terror/.test(s)) return 'atentado';
   if (/tiro|disparo|baleado|violencia|crime/.test(s)) return 'tiroteio';
   if (/guerra|bombard|missil|drone|conflito|militar/.test(s)) return 'guerra';
-  if (/acident|queda|colis|naufrag|aviao|trem/.test(s)) return 'acidente';
+  if (/acident|queda|colis|naufrag/.test(s)) return 'acidente';
+  // ponte, estrada, trem, porto, aeroporto, transporte (pedido da equipe, 21/12: ponte da Crimeia não é ataque)
+  if (/infra|transport|ponte|rodovi|estrada|ferrovi|trem|metro|porto|aeroport|onibus/.test(s)) return 'infra';
   if (/desastr|desab|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
   if (/fora do ar|servic|pane|apagao|pix|internet|app/.test(s)) return 'servico';
   if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
   return '';
 }
-async function geo(lugar) {
-  const cache = caches.default;
-  const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
-  const salvo = await cache.match(chave);
-  if (salvo) return salvo.json();
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`,
-    { headers: UA, signal: AbortSignal.timeout(6000) });
-  if (!r.ok) return null;
-  const [a] = await r.json();
-  const p = a ? { lat: +(+a.lat).toFixed(4), lon: +(+a.lon).toFixed(4) } : null;
-  if (p) await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
-  return p;
+// acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon (OpenStreetMap).
+// Responde { p: [lat, lon] } ou { p: null } quando não achou; erro: true quando algum serviço falhou (tenta de novo depois).
+async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro = null) {
+  const ok = (r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+  const tenta = [
+    async () => {
+      if (!env.ESRI_KEY) return 'nada';
+      const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&outFields=CntryName,Region,Country&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
+        { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then(ok);
+      if (j.error) throw new Error('esri ' + (j.error.code || ''));
+      const c = (j.candidates || [])[0];
+      return c && c.score >= 80 ? [c.location.y, c.location.x, `${c.attributes?.CntryName || ''} ${c.attributes?.Region || ''} ${c.attributes?.Country || ''}`] : 'nada';
+    },
+    async () => {
+      await espera();
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+    },
+    // não achou o lugar exato (rodovia, rio, bairro): fica pelo menos na cidade, com os dois últimos pedaços (ex.: "Dourados, MS")
+    async () => {
+      const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
+      if (partes.length < 3) return 'nada';
+      const curto = partes.slice(-2).join(', ');
+      await espera();
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(curto)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+    },
+    // nome estrangeiro que o Photon só acha sozinho (ex.: "Zaporizhzhia, Ucrânia"): busca o primeiro pedaço e confere o país
+    async () => {
+      const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
+      if (partes.length < 2) return 'nada';
+      await espera();
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(partes[0])}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
+    },
+  ];
+  let erro = false;
+  for (const f of tenta) {
+    const q = await f().catch((e) => { erro = true; rastro?.push('erro ' + String(e?.message || e).slice(0, 80)); return null; });
+    rastro?.push(JSON.stringify(q));
+    // confere se o ponto caiu no país ou região escrito no fim do Local (a Ponte da Crimeia caiu na Espanha, 21/12)
+    if (Array.isArray(q) && q.length === 3 && q.slice(0, 2).every(Number.isFinite)) {
+      if (confere(lugar, q[2])) return { p: q.slice(0, 2).map((n) => +n.toFixed(4)) };
+      rastro?.push('outro país: ' + q[2]);
+    }
+  }
+  return { p: null, erro };
 }
-
-export async function onRequestGet({ request, waitUntil }) {
+// o Photon recusa buscas seguidas: espera 1,1 segundo entre uma e outra (roda depois da resposta, o site não espera)
+let ultimaBusca = 0;
+async function espera() {
+  const falta = ultimaBusca + 1100 - Date.now();
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  ultimaBusca = Date.now();
+}
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v5');
+// nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
+const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ucrania', 'ukrain', 'ukr', 'russia', 'russ', 'rus', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
+  ['estados unidos', 'united states', 'eua', 'usa', 'us'], ['alemanha', 'german', 'deutsch', 'de'], ['franca', 'france', 'fr'], ['italia', 'ital', 'it'],
+  ['reino unido', 'united kingdom', 'england', 'inglaterra', 'gb'], ['ira', 'iran', 'ir'], ['iraque', 'iraq', 'iq'], ['israel', 'il'], ['siria', 'syria', 'sy'],
+  ['libano', 'leban', 'lb'], ['palestina', 'palestin', 'gaza', 'ps'], ['iemen', 'yemen', 'ye'], ['egito', 'egypt', 'eg'], ['turquia', 'turk', 'tr'],
+  ['japao', 'japan', 'jp'], ['coreia', 'korea', 'kr', 'kp'], ['china', 'cn'], ['taiwan', 'tw'], ['india', 'in'], ['paquistao', 'pakistan', 'pk'],
+  ['afeganistao', 'afghan', 'af'], ['servia', 'serbia', 'srbija', 'rs'], ['romenia', 'romania', 'ro'], ['polonia', 'poland', 'polska', 'pl'],
+  ['congo', 'cd', 'cg'], ['africa do sul', 'south africa', 'za'], ['equador', 'ecuador', 'ec'], ['colombia', 'co'], ['venezuela', 've'], ['mexico', 'mx'],
+  ['argentina', 'ar'], ['chile', 'cl'], ['peru', 'pe'], ['bolivia', 'bo'], ['paraguai', 'paraguay', 'py'], ['uruguai', 'uruguay', 'uy'], ['cuba', 'cu'],
+  ['haiti', 'ht'], ['filipinas', 'philippin', 'ph'], ['indonesia', 'id'], ['australia', 'au'], ['canada', 'ca'], ['portugal', 'pt'], ['grecia', 'greece', 'gr'],
+  ['brasil', 'brazil', 'br']];
+const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const tira = (t = '') => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// o fim do Local ("..., Crimeia", "..., MS", "..., Itália") tem que bater com o país ou a região do ponto achado
+function confere(lugar, achado) {
+  const fim = String(lugar).split(',').map((x) => x.trim()).filter(Boolean).pop() || '';
+  const a = ` ${tira(achado)} `;
+  const noBrasil = /brasil|brazil| br | bra /.test(a);
+  if (UFS.includes(fim)) return noBrasil;
+  const f = tira(fim);
+  // um nome só (ex.: "Mar do Caribe"): não tem país para conferir
+  if (!f || !String(lugar).includes(',')) return true;
+  // lugar fora do Brasil não pode cair no Brasil (ex.: "Crimeia" achou o bairro Criméia, em São Paulo)
+  if (noBrasil && !/^bras/.test(f)) return false;
+  const grupo = NOMES.find((g) => g.some((n) => n.length > 2 && f.startsWith(n)));
+  const nomes = grupo ? grupo : [f.slice(0, 5)];
+  return nomes.some((n) => (n.length <= 2 ? a.includes(` ${n} `) : a.includes(n)));
+}
+async function lugaresGuardados() {
+  const r = await caches.default.match(CHAVE_LUGARES).catch(() => null);
+  return r ? r.json().catch(() => ({})) : {};
+}
+async function guardaLugares(lista) {
+  const agora = Date.now();
+  const limpa = Object.fromEntries(Object.entries(lista).filter(([, g]) => agora - g.t < 30 * 864e5).slice(-400));
+  await caches.default.put(CHAVE_LUGARES, new Response(JSON.stringify(limpa), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
+}
+export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
@@ -276,7 +383,9 @@ export async function onRequestGet({ request, waitUntil }) {
   const itens = [], falhas = [];
   res.forEach((r, i) => (r.status === 'fulfilled' ? itens.push(...r.value) : falhas.push(nomes[i])));
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
-  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas }), {
+  // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
+  const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
   });
   waitUntil(cache.put(chave, resp.clone()));
