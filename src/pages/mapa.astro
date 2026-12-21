@@ -138,14 +138,51 @@ import Base from '../layouts/Base.astro';
   const euErro = (e: GeolocationPositionError) => {
     euBtn.dataset.estado = 'erro';
     if (vigia != null) { navigator.geolocation.clearWatch(vigia); vigia = null; }
-    aviso(e.code === 1
-      ? 'O site não tem permissão para ver sua localização. No Chrome, toque no cadeado ao lado do endereço, abra Permissões, ligue Localização e toque no botão de novo.'
-      : e.code === 2
+    if (e.code === 1) return bloqueada();
+    aviso(e.code === 2
         ? 'Não deu para achar sua localização. Ligue a Localização do celular (nas configurações rápidas) e toque no botão de novo.'
         : 'A localização demorou para responder. Toque no botão de novo.');
   };
-  euBtn.addEventListener('click', () => {
+  // telinha do site antes da janela do Chrome, e passo a passo quando a localização estiver bloqueada
+  const emApp = /; wv\)|FBAN|FBAV|Instagram|Line\/|Telegram|WhatsApp/i.test(navigator.userAgent);
+  const CADEADO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const painel = (html: string) => {
+    let el = document.getElementById('eu-painel');
+    if (!el) { el = document.createElement('div'); el.id = 'eu-painel'; el.className = 'eu-painel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sua localização'); map.getContainer().appendChild(el); }
+    el.innerHTML = html; el.hidden = !html;
+    el.querySelector<HTMLButtonElement>('[data-eu="sim"]')?.addEventListener('click', () => { painel(''); comeca(); });
+    el.querySelector<HTMLButtonElement>('[data-eu="nao"]')?.addEventListener('click', () => painel(''));
+    el.querySelector<HTMLButtonElement>('[data-eu="tenta"]')?.addEventListener('click', () => { painel(''); pede(); });
+    el.querySelector<HTMLElement>('[data-eu="sim"],[data-eu="tenta"]')?.focus();
+  };
+  const explica = () => painel(`<b>Ver onde você está no mapa</b>
+    <p>O mapa mostra um ponto azul onde você está e acompanha enquanto a página estiver aberta. Sua localização fica só no seu celular: o site não envia nem guarda.</p>
+    <p class="eu-dica">Na próxima tela, o Chrome vai perguntar. Toque em <b>Permitir</b>.</p>
+    <div class="eu-acoes"><button type="button" data-eu="sim" class="eu-prim">Continuar</button><button type="button" data-eu="nao">Agora não</button></div>`);
+  const bloqueada = () => painel(emApp
+    ? `<b>Abra o mapa no Chrome</b>
+      <p>Você abriu o link dentro de outro aplicativo, que não deixa o site ver a localização.</p>
+      <ol><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>Abrir no Chrome</b> (ou Abrir no navegador).</li><li>No Chrome, toque no botão de localização de novo.</li></ol>
+      <div class="eu-acoes"><button type="button" data-eu="nao" class="eu-prim">Entendi</button></div>`
+    : `<b>A localização está bloqueada para este site</b>
+      <ol><li>Toque no <span class="eu-cad">${CADEADO}</span> ao lado do endereço do site, lá em cima.</li>
+      <li>Toque em <b>Permissões</b> (ou Configurações do site).</li>
+      <li>Em <b>Localização</b>, escolha <b>Permitir</b>.</li>
+      <li>Volte aqui e toque em <b>Tentar de novo</b>.</li></ol>
+      <p class="eu-dica">Se não aparecer o cadeado: Configurações do Chrome › Configurações do site › Localização › danuzio.pages.dev › Permitir.</p>
+      <div class="eu-acoes"><button type="button" data-eu="tenta" class="eu-prim">Tentar de novo</button><button type="button" data-eu="nao">Fechar</button></div>`);
+  const estadoPermissao = async (): Promise<string> => {
+    try { return (await navigator.permissions.query({ name: 'geolocation' as PermissionName })).state; } catch { return 'prompt'; }
+  };
+  const pede = async () => {
     if (!('geolocation' in navigator)) return aviso('Este navegador não mostra a localização.');
+    const st = await estadoPermissao();
+    if (st === 'granted') return comeca();
+    if (st === 'denied') return bloqueada();
+    explica();
+  };
+  euBtn.addEventListener('click', () => { if (vigia != null && euMarca) { seguir = true; euBtn.dataset.estado = 'seguindo'; map.flyTo({ center: euMarca.getLngLat(), zoom: Math.max(map.getZoom(), 15) }); } else pede(); });
+  const comeca = () => {
     if (vigia != null) navigator.geolocation.clearWatch(vigia);
     seguir = true; primeira = true; euBtn.dataset.estado = 'buscando'; aviso('');
     // a posição fica só no aparelho: o site não envia nem guarda
@@ -159,7 +196,7 @@ import Base from '../layouts/Base.astro';
       if (primeira) { map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 15), duration: 1500 }); primeira = false; }
       else if (seguir) map.easeTo({ center: lngLat, duration: 600 });
     }, euErro, { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
-  });
+  };
   // a pessoa arrastou o mapa: o ponto continua andando, mas o mapa para de segui-la até tocar no botão de novo
   map.on('dragstart', () => { if (seguir) { seguir = false; if (euBtn.dataset.estado === 'seguindo') euBtn.dataset.estado = 'ligado'; } });
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.appendChild(euBtn); return d; }, onRemove: () => {} }, 'bottom-right');

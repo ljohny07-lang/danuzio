@@ -591,3 +591,13 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 @keyframes eu-pisca{50%{opacity:.35}}
 .eu-ponto{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25),0 1px 4px rgba(0,0,0,.4)}
 .mapa-aviso{position:absolute;left:10px;right:60px;bottom:40px;z-index:4;background:var(--card);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.eu-painel{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(380px,calc(100% - 24px));background:var(--card);color:var(--texto);border:1px solid var(--linha);border-radius:14px;padding:16px 16px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px;line-height:1.4}
+.eu-painel b:first-child{display:block;font-size:16px;margin-bottom:6px}
+.eu-painel p{margin:0 0 8px}
+.eu-painel ol{margin:0 0 8px;padding-left:20px}
+.eu-painel li{margin:4px 0}
+.eu-painel .eu-dica{font-size:13px;color:var(--suave)}
+.eu-cad{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card2);vertical-align:-6px;color:var(--texto)}
+.eu-acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.eu-acoes button{border:1px solid var(--linha);background:none;color:var(--texto);border-radius:20px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.eu-acoes .eu-prim{background:#3C618D;border-color:#3C618D;color:#fff}
