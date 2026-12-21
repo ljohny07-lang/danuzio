@@ -527,25 +527,25 @@ import Base from '../layouts/Base.astro';
         `<div class="pop-a"><small class="tag ${a.nivel}">${CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : ''}${a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'}</small><b>${esc(a.texto)}</b>
          <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
-      // o alerta fica em pé, como um alfinete, com a ponta no lugar: a bolinha da notícia no mesmo lugar continua aparecendo embaixo (pedido da equipe, 21/12)
-      marcas.push(new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4], opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
+      // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
+      const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
+      (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
+      marcas.push(mk);
     }
     afasta();
     visivel();
   };
-  // alertas muito perto (ex.: Rio e Juiz de Fora no mapa do mundo) se abrem em leque para um não esconder o outro
+  // como no Google Maps (pedido da equipe, 21/12): nenhum alfinete sai do lugar. Quando dois se encostam na tela,
+  // fica o ícone do mais importante (urgente primeiro, depois o mais novo) e os outros viram um pontinho no lugar real.
   const afasta = () => {
-    const xy = marcas.map((m) => map.project(m.getLngLat()));
-    const grupo: number[] = marcas.map((_, i) => i);
-    for (let i = 0; i < xy.length; i++) for (let j = 0; j < i; j++)
-      if (Math.hypot(xy[i].x - xy[j].x, xy[i].y - xy[j].y) < 26) { grupo[i] = grupo[j]; break; }
-    const membros = new Map<number, number[]>();
-    grupo.forEach((g, i) => { if (!membros.has(g)) membros.set(g, []); membros.get(g)!.push(i); });
-    for (const lista of membros.values()) lista.forEach((i, k) => {
-      if (lista.length < 2) { marcas[i].setOffset([0, -4]); return; }
-      const ang = (2 * Math.PI * k) / lista.length - Math.PI / 2, r = 15 + lista.length * 2;
-      marcas[i].setOffset([Math.round(r * Math.cos(ang)), Math.round(r * Math.sin(ang)) - 4]);
-    });
+    const ordem = marcas.map((m, i) => ({ m, i, p: (m as any)._prio || 0 })).sort((a, b) => b.p - a.p);
+    const cheios: { x: number; y: number }[] = [];
+    for (const { m } of ordem) {
+      const q = map.project(m.getLngLat());
+      const perto = cheios.some((c) => Math.abs(c.x - q.x) < 26 && Math.abs(c.y - q.y) < 26);
+      m.getElement().classList.toggle('ponto', perto);
+      if (!perto) cheios.push(q);
+    }
   };
   map.on('zoomend', afasta);
   map.on('moveend', afasta);

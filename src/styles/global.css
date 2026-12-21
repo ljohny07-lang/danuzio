@@ -502,9 +502,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-n{background:#2f6fb5}.pt-a{background:#E31B23}.pt-r{background:#F28C28;border-radius:2px}
 .mapa{height:calc(100dvh - 250px);min-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--linha);background:#0b1a2b}
 .mapa-nota{font-size:13px;color:var(--suave);margin:10px 2px 0}
-.alerta-pin{background:none;border:0;padding:0 0 9px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));display:flex;flex-direction:column;align-items:center}
+.alerta-pin{background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));display:flex;flex-direction:column;align-items:center}
 /* haste do alfinete: a ponta marca o lugar e deixa a bolinha da notícia à vista */
-.alerta-pin::after{content:'';position:absolute;bottom:0;left:50%;width:2px;height:11px;margin-left:-1px;background:#fff;border-radius:1px}
+.alerta-pin .cat-pin{width:24px;height:24px}.alerta-pin .cat-pin svg{width:14px;height:14px}
+.alerta-pin.ponto .cat-pin,.alerta-pin.ponto>svg{width:11px;height:11px;border-width:1.5px}
+.alerta-pin.ponto svg svg,.alerta-pin.ponto .cat-pin svg{display:none}
 .alerta-pin.extremo svg{animation:pisca 1.6s ease-in-out infinite}
 @keyframes pisca{50%{transform:scale(1.18)}}
 .pop .maplibregl-popup-content{background:var(--card);color:var(--texto);border-radius:10px;padding:0;overflow:hidden;font-family:"DM Sans";box-shadow:0 6px 24px rgba(0,0,0,.45)}
