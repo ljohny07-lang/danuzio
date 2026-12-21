@@ -115,11 +115,31 @@ import Base from '../layouts/Base.astro';
   const map = new maplibregl.Map({
     container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
     attributionControl: { compact: true }, maxPitch: 60,
+    locale: {
+      'GeolocateControl.FindMyLocation': 'Mostrar minha localização', 'GeolocateControl.LocationNotAvailable': 'Localização indisponível',
+      'NavigationControl.ResetBearing': 'Voltar o norte para cima', 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar',
+      'FullscreenControl.Enter': 'Tela cheia', 'FullscreenControl.Exit': 'Sair da tela cheia',
+    },
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+  // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
+  // A posição fica só no aparelho: o site não envia nem guarda.
+  map.addControl(new maplibregl.GeolocateControl({
+    positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 15 },
+  }), 'bottom-right');
 
   let proj: 'globe' | 'mercator' = 'globe';
+  // limite de afastar, como no Google Maps: o mapa plano sempre enche a altura da tela e o globo nunca fica pequeno no meio
+  const limites = () => {
+    const c = map.getContainer(), w = c.clientWidth, h = c.clientHeight;
+    const min = proj === 'globe'
+      ? Math.log2((Math.min(w, h) * 0.92 * Math.PI) / 512)
+      : Math.log2(h / 512);
+    map.setMinZoom(Math.max(0, +min.toFixed(2)));
+  };
+  map.on('resize', limites);
+  limites();
   const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -504,7 +524,7 @@ import Base from '../layouts/Base.astro';
 
   // botões
   document.querySelectorAll<HTMLButtonElement>('[data-proj]').forEach((b) => b.addEventListener('click', () => {
-    proj = b.dataset.proj as any; map.setProjection({ type: proj });
+    proj = b.dataset.proj as any; map.setProjection({ type: proj }); limites();
     document.querySelectorAll('[data-proj]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-fundo]').forEach((b) => b.addEventListener('click', () => {
