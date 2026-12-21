@@ -298,6 +298,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   const pede = new URL(request.url);
   if (pede.searchParams.has('geo')) { const rastro = []; await geo(pede.searchParams.get('geo'), env, pede.origin, rastro); return new Response(JSON.stringify(rastro)); }
+  if (pede.searchParams.has('plan')) { const t0 = Date.now(); try { const v = await planilha(env, pede.origin); return new Response(JSON.stringify({ ms: Date.now() - t0, sem: v.filter((x) => x.local && x.lat == null).map((x) => x.local) })); } catch (e) { return new Response(JSON.stringify({ ms: Date.now() - t0, erro: String(e?.stack || e).slice(0, 400) })); } }
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin) };
