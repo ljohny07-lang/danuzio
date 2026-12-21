@@ -22,7 +22,7 @@ async function inmet() {
         return [{ type: 'Feature', geometry: enxuga(JSON.parse(a.poligono)), properties: {
           fonte: 'INMET', nivel: NIVEL[a.severidade] || 1, titulo: `${a.descricao} (${a.severidade})`,
           fenomeno: String(a.descricao || 'Aviso de tempo'), grau: String(a.severidade || ''),
-          estados: String(a.estados || '').replace(/,\s*/g, ', ').slice(0, 160),
+          estados: ((l) => (l.length > 6 ? `${l.slice(0, 6).join(', ')} e mais ${l.length - 6}` : l.join(', ')))(String(a.estados || '').split(',').map((x) => x.trim()).filter(Boolean)),
           // início e fim em milissegundos: o mapa só mostra o aviso entre esses dois horários (pedido da equipe, 21/12)
           ini: hora(a.inicio), fim: hora(a.fim),
           texto: String(a.riscos || '').slice(0, 220), quando: `${String(a.inicio).slice(8, 10)}/${String(a.inicio).slice(5, 7)} às ${String(a.inicio).slice(11, 16)} até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} às ${String(a.fim).slice(11, 16)}`,
