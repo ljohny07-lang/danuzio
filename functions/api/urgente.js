@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: /api/urgente
 // Alertas curtos em tempo real para o Agora (pedido da equipe, 20/12). Sem IA e sem custo:
 // só fontes oficiais e gratuitas, com limites altos para não dar alarme falso. Guarda 3 minutos no cache.
-//   Terremotos: USGS (M5.0+ nas últimas 12 h)
+//   Terremotos: USGS (M5.0+ nas últimas 36 h)
 //   Ciclones, enchentes e vulcões: GDACS (ONU e Comissão Europeia), só alerta laranja ou vermelho
 //   Tsunami: centros de alerta dos EUA (PTWC e NTWC), só aviso, ameaça ou vigilância
 //   Alerta vermelho do INMET (Grande Perigo)
@@ -39,9 +39,9 @@ const traduz = (s = '') => {
 };
 
 async function terremotos() {
-  const j = await pega('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson');
+  const j = await pega('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson');
   return j.features
-    .filter((f) => f.properties.mag >= 5 && Date.now() - f.properties.time < 12 * H && f.properties.type === 'earthquake')
+    .filter((f) => f.properties.mag >= 5 && Date.now() - f.properties.time < 36 * H && f.properties.type === 'earthquake')
     .map((f) => {
       const p = f.properties, m = p.mag.toFixed(1).replace('.', ',');
       const forte = p.mag >= 7 || ['orange', 'red'].includes(p.alert);
