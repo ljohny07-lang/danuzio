@@ -63,7 +63,7 @@ import Base from '../layouts/Base.astro';
         attribution: 'Imagem: NASA Blue Marble (GIBS)' },
       // foto do dia anterior (satélite VIIRS da NASA); onde o satélite não passou, aparece o Blue Marble por baixo
       hoje: { type: 'raster', tileSize: 256, maxzoom: 9,
-        tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${new Date(Date.now() - 864e5).toISOString().slice(0, 10)}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
+        tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${new Date(Date.now() - 864e5).toISOString().slice(0, 10)}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
         attribution: 'Imagem do dia: NASA VIIRS (GIBS)' },
       omt: { type: 'vector', url: `${OFM}/planet` },
     },

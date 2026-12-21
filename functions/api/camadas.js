@@ -58,6 +58,7 @@ async function nhc() {
 async function avioes() {
   const QUE = { '7500': 'sequestro ou interferência ilícita', '7600': 'falha de rádio', '7700': 'emergência geral' };
   const res = await Promise.allSettled(Object.keys(QUE).map((c) => pega(`https://api.adsb.lol/v2/sqk/${c}`)));
+  if (res.every((r) => r.status === 'rejected')) throw res[0].reason;
   const out = [], vistos = new Set();
   res.forEach((r) => {
     if (r.status !== 'fulfilled') return;
@@ -90,7 +91,7 @@ export async function onRequestGet({ request, waitUntil }) {
     atualizado: new Date().toISOString(),
     ciclones: { type: 'FeatureCollection', features: [...ok(a), ...ok(b)] },
     avioes: ok(c), terremotos: ok(d),
-    falhas: [['gdacs', a], ['nhc', b], ['avioes', c], ['terremotos', d]].filter(([, r]) => r.status === 'rejected').map(([n]) => n),
+    falhas: [['gdacs', a], ['nhc', b], ['avioes', c], ['terremotos', d]].filter(([, r]) => r.status === 'rejected').map(([n, r]) => `${n}: ${String(r.reason?.message || r.reason).slice(0, 120)}`),
   };
   const resp = new Response(JSON.stringify(corpo), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });
   waitUntil(cache.put(chave, resp.clone()));
