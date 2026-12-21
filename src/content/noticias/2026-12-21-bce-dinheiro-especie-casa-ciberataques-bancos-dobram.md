@@ -16,8 +16,12 @@ imagemCredito: "Imagem: Angela Morant/Banco Central Europeu"
 fontes:
   - nome: "Reuters: supervisora do BCE recomenda dinheiro em espécie em casa"
     url: "https://www.reuters.com/pt/economia/TPAAJC7JORKPNIBHM72Q4JYNWQ-2026-12-21/"
+  - nome: "BCE: entrevista de Anneli Tuominen ao Handelsblatt"
+    url: "https://www.bankingsupervision.europa.eu/press/interviews/date/2026/html/ssm.in261221~7ac61f793e.en.html"
   - nome: "Hoje no Mundo Militar no Telegram"
     url: "https://t.me/hojeno_mundomilitar"
+  - nome: "Prof. Danuzio Neto no Telegram"
+    url: "https://t.me/profdanuzioneto"
 assuntos: ["europa", "alemanha", "bancos", "ciberataques-ia"]
 tags: ["Banco Central Europeu", "ciberataques", "bancos", "inteligência artificial", "zona do euro"]
 ---
@@ -37,6 +41,16 @@ A recomendação é de Anneli Tuominen, supervisora do BCE, em entrevista ao jor
 - Bancos maiores estão, em geral, mais avançados na proteção dos sistemas do que os menores, segundo Tuominen.
 
 A supervisora também pediu que os bancos adotem **o mais rápido possível** uma criptografia que não possa ser quebrada por computadores quânticos.
+
+## Ataques com IA em escala totalmente nova
+
+Na entrevista, publicada pelo próprio BCE, Tuominen afirmou que a situação **piorou significativamente desde abril**, quando a Anthropic apresentou o modelo de inteligência artificial **Claude Mythos**, capaz de identificar e explorar vulnerabilidades de segurança em escala antes inimaginável.
+
+> "Temos de estar preparados para ataques em uma velocidade completamente diferente e em volume muito maior."
+>
+> Anneli Tuominen, supervisora do Banco Central Europeu, ao Handelsblatt
+
+Segundo ela, alguns bancos europeus já usam o Mythos de forma defensiva, para encontrar as próprias vulnerabilidades, e o setor terá de **investir ainda mais** em cibersegurança e corrigir falhas mais rápido.
 
 ## Banco português atingido no mesmo dia
 
