@@ -303,7 +303,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
   }
   return { p: null, erro };
 }
-const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v3');
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v4');
 // nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
 const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
   ['estados unidos', 'united states', 'eua', 'usa', 'us'], ['alemanha', 'german', 'deutsch', 'de'], ['franca', 'france', 'fr'], ['italia', 'ital', 'it'],
