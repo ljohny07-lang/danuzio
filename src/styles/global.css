@@ -467,3 +467,15 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .aba-agora i{width:6px;height:6px}
 }
 .painel li.urg b{display:block}
+
+/* Agora no celular: topo curto para caber mais notícias na tela (pedido da equipe, 21/12) */
+@media(max-width:560px){
+  .pg-agora{padding-top:12px!important}
+  .pg-agora .tit{font-size:22px;margin:0 0 8px!important;align-items:center}
+  .pg-agora .agora-intro{display:none}
+  .pg-agora .filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
+  .pg-agora .filtros select{min-height:36px;padding:6px 8px;font-size:16px;width:100%;text-overflow:ellipsis}
+  .pg-agora .dia-t{font-size:13px;margin:12px 0 2px}
+  .pg-agora .feed li a,.pg-agora .feed li > div{grid-template-columns:44px 26px minmax(0,1fr);gap:8px;padding:10px 0}
+  .pg-agora .feed li.urg > a,.pg-agora .feed li.urg > div{grid-template-columns:44px 26px minmax(0,1fr);gap:8px;padding:10px}
+}

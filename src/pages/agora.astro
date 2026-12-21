@@ -10,9 +10,9 @@ const paises = [...new Set(lista.map((n) => n.data.pais))].sort();
 const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
 ---
 <Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
-  <div class="wrap" style="max-width:860px;padding-top:24px">
+  <div class="wrap pg-agora" style="max-width:860px;padding-top:24px">
     <h1 class="tit" style="margin-bottom:8px">Agora <span class="vivo" id="vivo"><i></i>Ao vivo</span></h1>
-    <p class="hora" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais.</p>
+    <p class="hora agora-intro" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais.</p>
     <div class="filtros">
       <label class="sr" for="f-pais">País</label>
       <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
@@ -51,6 +51,8 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       document.querySelectorAll('#feed .dia').forEach((d) => { d.hidden = !d.querySelector('li:not([hidden])'); });
     };
     Object.values(f).forEach((s) => s.addEventListener('change', aplica));
+    // no celular os filtros ficam numa linha só, com nomes curtos
+    if (matchMedia('(max-width:560px)').matches) { f.pais.options[0].text = 'País'; f.ed.options[0].text = 'Editoria'; f.st.options[0].text = 'Status'; }
     // novas notícias: no topo entram sozinhas; lendo mais abaixo, aparece o botão
     const vivo = document.getElementById('vivo'), novas = document.getElementById('novas');
     const vistos = new Set([...document.querySelectorAll('#feed a')].map((a) => a.getAttribute('href')));
