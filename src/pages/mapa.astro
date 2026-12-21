@@ -146,9 +146,9 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 8, 2, 13, 10, 17], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
     if (!map.getSource('fogo')) map.addSource('fogo', { type: 'geojson', data: fogo });
     if (!map.getLayer('fogo-calor')) map.addLayer({ id: 'fogo-calor', type: 'heatmap', source: 'fogo', maxzoom: 8,
-      paint: { 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 4, 6, 14], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 7, 1.4],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,120,0,0)', 0.25, 'rgba(255,170,0,.55)', 0.6, 'rgba(255,90,0,.8)', 1, 'rgba(200,0,0,.95)'],
-        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 1, 8, 0] } });
+      paint: { 'heatmap-weight': 0.35, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 2, 4, 6, 7, 12], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.25, 4, 0.6, 7, 1.2],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,140,0,0)', 0.2, 'rgba(255,190,0,.45)', 0.5, 'rgba(255,110,0,.7)', 0.85, 'rgba(230,30,0,.85)', 1, 'rgba(170,0,0,.95)'],
+        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.8, 6, 0.9, 8, 0] } });
     if (!map.getLayer('fogo')) map.addLayer({ id: 'fogo', type: 'circle', source: 'fogo', minzoom: 6,
       paint: { 'circle-color': '#FF5A00', 'circle-radius': 4, 'circle-stroke-width': 1, 'circle-stroke-color': '#FFE08A' } });
     if (!map.getSource('emerg')) map.addSource('emerg', { type: 'geojson', data: emerg });
