@@ -242,13 +242,13 @@ function categoria(t = '') {
 // acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon e Nominatim.
 // O Nominatim sozinho falhava muito vindo do Cloudflare (21/12: alerta de Florianópolis e outros 11 ficaram sem ponto).
 // Lugar achado fica guardado 30 dias; lugar não achado espera 1 hora para tentar de novo, sem gastar as buscas de cada rodada.
-async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev') {
+async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro = null) {
   const cache = caches.default;
   const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
   const falhou = new Request(`https://danuzio.pages.dev/api/geo-falhou2/${encodeURIComponent(lugar.toLowerCase())}`);
   const salvo = await cache.match(chave);
-  if (salvo) return salvo.json();
-  if (await cache.match(falhou)) return null;
+  if (salvo && !rastro) return salvo.json();
+  if (!rastro && await cache.match(falhou)) return null;
   // cada serviço responde o ponto, "nada" (não achou) ou dá erro (fora do ar ou limite de pedidos).
   // Photon e Nominatim pedem no máximo 1 busca por segundo: espera entre uma e outra.
   const ok = (r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); };
@@ -275,7 +275,8 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev') {
   ];
   let erro = false;
   for (const f of tenta) {
-    const q = await f().catch(() => { erro = true; return null; });
+    const q = await f().catch((e) => { erro = true; rastro?.push('erro ' + String(e?.message || e).slice(0, 80)); return null; });
+    rastro?.push(JSON.stringify(q));
     if (q && q !== 'nada' && Number.isFinite(q.lat) && Number.isFinite(q.lon)) {
       const p = { lat: +q.lat.toFixed(4), lon: +q.lon.toFixed(4) };
       await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
@@ -295,6 +296,8 @@ async function espera() {
 export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
+  const pede = new URL(request.url);
+  if (pede.searchParams.has('geo')) { const rastro = []; await geo(pede.searchParams.get('geo'), env, pede.origin, rastro); return new Response(JSON.stringify(rastro)); }
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin) };
