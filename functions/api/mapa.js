@@ -43,7 +43,7 @@ async function gdacs(alertas) {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/mapa', request.url).toString());
+  const chave = new Request(new URL('/api/mapa?v=2', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
