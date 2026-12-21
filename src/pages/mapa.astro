@@ -126,7 +126,7 @@ import Base from '../layouts/Base.astro';
   document.getElementById('gaveta-fecha')!.addEventListener('click', () => { abreGaveta(false); camBtn.focus(); });
   const mqCel = matchMedia('(max-width:700px)');
   const arruma = () => {
-    if (mqCel.matches) { if (ops.parentElement !== corpo) corpo.appendChild(ops); ops.classList.add('em-gaveta'); }
+    if (true) { if (ops.parentElement !== corpo) corpo.appendChild(ops); ops.classList.add('em-gaveta'); } // pedido da equipe (21/12): computador igual ao celular
     else { abreGaveta(false); if (ops.parentElement !== barra) barra.appendChild(ops); ops.classList.remove('em-gaveta'); }
   };
   mqCel.addEventListener('change', arruma); arruma();
@@ -136,7 +136,7 @@ import Base from '../layouts/Base.astro';
     container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
     attributionControl: { compact: true }, maxPitch: 60,
     // celular: um dedo rola a página, dois dedos mexem o mapa (como o Google Maps dentro de sites); na tela cheia, um dedo volta a mexer
-    cooperativeGestures: mqCel.matches,
+    // um dedo mexe o mapa (equipe, 21/12: dois dedos atrapalhou); o mapa mais baixo deixa espaço para rolar a página
     locale: {
       'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa',
       'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para aproximar o mapa',
@@ -574,7 +574,7 @@ import Base from '../layouts/Base.astro';
   const bForm = document.getElementById('busca') as HTMLFormElement;
   // celular: só a lupa; ao tocar abre a barra, e fecha no X ou ao sair dela vazia
   const abreBusca = (sim: boolean) => { bForm.classList.toggle('aberta', sim); if (sim) setTimeout(() => bTxt.focus(), 30); };
-  bForm.addEventListener('click', () => { if (mqCel.matches && !bForm.classList.contains('aberta')) abreBusca(true); });
+  bForm.addEventListener('click', () => { if (!bForm.classList.contains('aberta')) abreBusca(true); });
   type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
   let sugestoes: Lugar[] = [];
   let marcaBusca: maplibregl.Marker | null = null;
@@ -619,12 +619,12 @@ import Base from '../layouts/Base.astro';
   });
   bLista.addEventListener('mousedown', (e) => e.preventDefault());
   bLista.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]'); if (li) escolhe(sugestoes[+li.dataset.i!]); });
-  bTxt.addEventListener('blur', () => setTimeout(() => { bLista.hidden = true; if (mqCel.matches && !bTxt.value) abreBusca(false); }, 150));
+  bTxt.addEventListener('blur', () => setTimeout(() => { bLista.hidden = true; if (!bTxt.value) abreBusca(false); }, 150));
   bTxt.addEventListener('focus', () => { if (sugestoes.length) bLista.hidden = false; });
   bLimpa.addEventListener('click', (e) => {
     e.stopPropagation();
     bTxt.value = ''; bLimpa.hidden = true; mostra([]); marcaBusca?.remove(); marcaBusca = null;
-    if (mqCel.matches) abreBusca(false); else bTxt.focus();
+    abreBusca(false);
   });
   document.getElementById('busca')!.addEventListener('submit', (e) => {
     e.preventDefault();

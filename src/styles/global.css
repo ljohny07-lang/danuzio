@@ -602,7 +602,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .eu-acoes button{border:1px solid var(--linha);background:none;color:var(--texto);border-radius:20px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .eu-acoes .eu-prim{background:#3C618D;border-color:#3C618D;color:#fff}
 /* gaveta de opções do mapa (celular) */
-.cam-ctrl{display:none}
+.cam-ctrl{display:block}
 .cam-btn{display:grid;place-items:center;color:#333}
 .cam-btn svg{width:20px;height:20px}
 .mapa-gaveta{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:78%;overflow-y:auto;background:var(--card);color:var(--texto);border-top:1px solid var(--linha);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.45);padding:6px 14px 16px}
@@ -632,12 +632,18 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .em-gaveta .seg-periodo button[aria-pressed=true]{background:#3C618D;border-color:#3C618D;color:#fff}
 .em-gaveta .seg button:disabled{opacity:.4}
 /* celular: mapa mais baixo (sobra espaço para rolar a página) e busca só na lupa */
+/* busca só na lupa (celular e computador) */
+.mapa-busca{width:44px;height:44px;padding:0;justify-content:center;cursor:pointer}
+.mapa-busca>svg{width:20px;height:20px;stroke:var(--texto)}
+.mapa-busca input,.mapa-busca #busca-limpa{display:none}
+.mapa-busca.aberta{width:min(360px,calc(100% - 70px));padding:0 10px 0 14px;justify-content:flex-start;cursor:auto}
+.mapa-busca.aberta input{display:block}
+.mapa-busca.aberta #busca-limpa{display:block}
+.cam-ctrl{display:block}
+/* computador: a gaveta abre ao lado dos botões, como um painel */
+@media(min-width:701px){
+  .mapa-gaveta{left:auto;right:54px;top:10px;bottom:auto;width:380px;max-height:calc(100% - 20px);border:1px solid var(--linha);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+}
 @media(max-width:700px){
   .mapa{height:62dvh;min-height:340px}
-  .mapa-busca{width:44px;height:44px;padding:0;justify-content:center;cursor:pointer}
-  .mapa-busca>svg{width:20px;height:20px;stroke:var(--texto)}
-  .mapa-busca input,.mapa-busca #busca-limpa{display:none}
-  .mapa-busca.aberta{width:calc(100% - 70px);padding:0 10px 0 14px;justify-content:flex-start;cursor:auto}
-  .mapa-busca.aberta input{display:block}
-  .mapa-busca.aberta #busca-limpa{display:block}
 }
