@@ -278,6 +278,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       return c && c.score >= 80 ? [c.location.y, c.location.x, `${c.attributes?.CntryName || ''} ${c.attributes?.Region || ''} ${c.attributes?.Country || ''}`] : 'nada';
     },
     async () => {
+      await espera();
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
       return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
@@ -287,6 +288,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
       if (partes.length < 3) return 'nada';
       const curto = partes.slice(-2).join(', ');
+      await espera();
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(curto)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
       return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
@@ -295,6 +297,7 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
     async () => {
       const partes = lugar.split(',').map((x) => x.trim()).filter(Boolean);
       if (partes.length < 2) return 'nada';
+      await espera();
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(partes[0])}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
       const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
       return c ? [c[1], c[0], [pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
@@ -311,6 +314,13 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
     }
   }
   return { p: null, erro };
+}
+// o Photon recusa buscas seguidas: espera 1,1 segundo entre uma e outra (roda depois da resposta, o site não espera)
+let ultimaBusca = 0;
+async function espera() {
+  const falta = ultimaBusca + 1100 - Date.now();
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  ultimaBusca = Date.now();
 }
 const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v5');
 // nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
