@@ -81,7 +81,17 @@ import Base from '../layouts/Base.astro';
   let pontos: any[] = [];
   const marcas: maplibregl.Marker[] = [];
 
+  // nomes de países e cidades em português quando o mapa tiver
+  const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
+  const portugues = () => {
+    for (const l of map.getStyle().layers || []) {
+      if (l.type !== 'symbol' || (l as any).source === 'noticias') continue;
+      const t = JSON.stringify(map.getLayoutProperty(l.id, 'text-field') || '');
+      if (/name/.test(t) && !/ref|housenumber/.test(t)) map.setLayoutProperty(l.id, 'text-field', NOME_PT as any);
+    }
+  };
   const camadas = () => {
+    portugues();
     map.setProjection({ type: proj });
     if (!map.getSource('areas')) map.addSource('areas', { type: 'geojson', data: areas });
     if (!map.getSource('noticias')) map.addSource('noticias', { type: 'geojson', data: noticias, cluster: true, clusterRadius: 38, clusterMaxZoom: 7 });
