@@ -72,7 +72,13 @@ import Base from '../layouts/Base.astro';
   const OFM = 'https://tiles.openfreemap.org';
   // mapa normal: claro no tema azul e no claro; escuro (estilo "dark" do OpenFreeMap) no tema preto
   const preto = () => document.documentElement.dataset.tema === 'preto';
-  const estiloMapa = () => `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
+  // mapa normal: Esri (parecido com o Google, em português) quando a chave estiver disponível; senão OpenFreeMap
+  let chaveEsri = '';
+  let esriFalhou = false;
+  const usaEsri = () => !!chaveEsri && !esriFalhou;
+  const estiloMapa = () => usaEsri()
+    ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/${preto() ? 'navigation-night' : 'navigation'}?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
+    : `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
   const estiloSat = (_?: string): any => ({
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
@@ -279,9 +285,8 @@ import Base from '../layouts/Base.astro';
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
   let fundo = 'mapa';
-  let chaveEsri = '';
   const portugues = () => {
-    if (fundo === 'nitido') return; // o estilo da Esri já vem em português
+    if (fundo === 'nitido' || (fundo === 'mapa' && usaEsri())) return; // os estilos da Esri já vêm em português
     for (const l of map.getStyle().layers || []) {
       if (l.type !== 'symbol' || (l as any).source === 'noticias') continue;
       // o mapa-base desenha um avião em cada aeroporto grande, que se confunde com a camada de aviões em emergência
@@ -316,7 +321,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mundo-ufs')) map.addSource('mundo-ufs', { type: 'geojson', data: '/api/divisas?mundo=1' });
     if (!map.getLayer('mundo-linha')) map.addLayer({ id: 'mundo-linha', type: 'line', source: 'mundo-ufs',
       paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 8, 1.2], 'line-dasharray': [2, 2] } });
-    if (!map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
+    if (fundo !== 'nitido' && !(fundo === 'mapa' && usaEsri()) && !map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
       layout: { 'text-field': sigla, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
       paint: { 'text-color': sat ? '#fff' : '#aeb6bf', 'text-halo-color': 'rgba(0,0,0,.6)', 'text-halo-width': 1.2 } });
     juntaMunis();
@@ -402,6 +407,10 @@ import Base from '../layouts/Base.astro';
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
+  map.on('error', (e: any) => {
+    const st = e?.error?.status;
+    if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
+  });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
   const ponto = (lon: number, lat: number, props: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: props });
@@ -653,6 +662,7 @@ import Base from '../layouts/Base.astro';
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
     if (b) { b.disabled = false; b.removeAttribute('title'); }
     window.dispatchEvent(new Event('esri-pronta'));
+    if (fundo === 'mapa') map.setStyle(estiloMapa());
   }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
 
