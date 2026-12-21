@@ -207,7 +207,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
       ...(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
-      ...(nomeLocal ? { local: nomeLocal } : {}),
+      ...(nomeLocal ? { local: nomeLocal.replace(COORD_G, '').replace(/\s+;/g, ';').trim(), localBruto: nomeLocal } : {}),
       ...(cat ? { cat } : {}),
     };
   }).filter(Boolean);
@@ -221,9 +221,16 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   // os lugares novos são buscados depois da resposta (o site não fica esperando) e entram no mapa na rodada seguinte, uns 3 minutos depois
   const faltam = [];
   for (const i of itens.filter((x) => x.local && x.lat == null).sort((x, y) => Date.parse(y.data) - Date.parse(x.data))) {
-    const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
+    const partes = (i.localBruto || i.local).split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
-    for (const nome of partes) {
+    for (const bruto of partes) {
+      // coordenada exata no fim do lugar (pedido da equipe, 21/12): "Ponte sobre o Rio Dourados, BR-163, Caarapó, MS @ -22.3981, -54.8123"
+      const m = bruto.match(COORD);
+      const nome = bruto.replace(COORD, '').trim();
+      if (m) {
+        const la = +m[1], lo = +m[2];
+        if (Math.abs(la) <= 90 && Math.abs(lo) <= 180 && coordConfere(nome, la, lo)) { locais.push({ nome, lat: la, lon: lo }); continue; }
+      }
       const k = nome.toLowerCase();
       let g = lista[k];
       const valido = g && (g.p ? agora2 - g.t < 30 * 864e5 : agora2 - g.t < H);
@@ -352,6 +359,16 @@ async function espera() {
   if (falta > 0) await new Promise((r) => setTimeout(r, falta));
   ultimaBusca = Date.now();
 }
+const COORD = /@\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
+const COORD_G = /\s*@\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?/g;
+// trava do @: lugar no Brasil (termina com sigla de estado ou "Brasil") tem que cair dentro do Brasil; lugar de fora não pode cair no Brasil
+function coordConfere(nome, la, lo) {
+  const fim = String(nome).split(',').map((x) => x.trim()).filter(Boolean).pop() || '';
+  const noBrasil = la >= -34 && la <= 5.5 && lo >= -74.1 && lo <= -34.7;
+  if (UFS.includes(fim) || /^brasil$/i.test(fim)) return noBrasil;
+  if (!String(nome).includes(',')) return true;
+  return !noBrasil;
+}
 const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v5');
 // nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
 const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ucrania', 'ukrain', 'ukr', 'russia', 'russ', 'rus', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
@@ -415,6 +432,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
+  itens.forEach((x) => delete x.localBruto);
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
   });
