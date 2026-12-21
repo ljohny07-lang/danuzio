@@ -628,3 +628,6 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .mapa{height:calc(100dvh - 200px);min-height:420px}
 }
 .seg button[hidden]{display:none!important}
+.em-gaveta .seg button[aria-pressed=true]{border-color:#93bce8;background:rgba(60,97,141,.5)}
+.em-gaveta .seg-periodo button[aria-pressed=true]{background:#3C618D;border-color:#3C618D;color:#fff}
+.em-gaveta .seg button:disabled{opacity:.4}
