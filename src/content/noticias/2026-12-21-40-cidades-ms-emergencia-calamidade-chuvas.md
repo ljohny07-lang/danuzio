@@ -10,7 +10,7 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Campo Grande (MS)", lat: -20.4697, lon: -54.6201 }
 atualizado: 2026-12-21T12:29:00-03:00
-atualizacoes: [{hora: "12:29", texto: "Brasilândia (MS) vira a 41ª cidade em emergência ou calamidade; são 1.617 pessoas fora de casa e Bela Vista (MS) teve o reconhecimento federal publicado"}]
+atualizacoes: [{hora: 2026-12-21T12:29:00-03:00, texto: "Brasilândia (MS) vira a 41ª cidade em emergência ou calamidade; são 1.617 pessoas fora de casa e Bela Vista (MS) teve o reconhecimento federal publicado"}]
 status: confirmado
 breaking: true
 imagem: "/imagens/ms-40-cidades-emergencia.webp"
