@@ -134,7 +134,7 @@ import Base from '../layouts/Base.astro';
   const limites = () => {
     const c = map.getContainer(), w = c.clientWidth, h = c.clientHeight;
     const min = proj === 'globe'
-      ? Math.log2((Math.min(w, h) * 0.92 * Math.PI) / 512)
+      ? Math.log2((Math.min(w, h) * Math.PI) / 512) + 0.36 // o globo do MapLibre sai cerca de 22% menor que a conta; medido na tela
       : Math.log2(h / 512);
     map.setMinZoom(Math.max(0, +min.toFixed(2)));
   };
