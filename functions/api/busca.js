@@ -16,7 +16,7 @@ async function photon(q) {
     const e = p.extent; // [oeste, norte, leste, sul]
     return { text: partes.join(', '), lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
       ...(e ? { ext: { xmin: e[0], ymax: e[1], xmax: e[2], ymin: e[3] } } : {}) };
-  });
+  }).filter((x, i, a) => a.findIndex((y) => y.text === x.text) === i); // mesmo nome repetido (trechos da mesma avenida) vira um só
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {
@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const acha = u.searchParams.has('acha');
   const k = (u.searchParams.get('k') || '').slice(0, 400);
   if (q.length < 2) return json([]);
-  const chave = new Request(`https://cache.danuzio/api/busca?v=1&a=${acha ? 1 : 0}&q=${encodeURIComponent(q.toLowerCase())}&k=${encodeURIComponent(k)}`);
+  const chave = new Request(`https://cache.danuzio/api/busca?v=2&a=${acha ? 1 : 0}&q=${encodeURIComponent(q.toLowerCase())}&k=${encodeURIComponent(k)}`);
   const c = await caches.default.match(chave);
   if (c) return c;
   let out = [];
