@@ -12,7 +12,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="seg" role="radiogroup" aria-label="Fundo">
           <button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button>
-          <button type="button" data-fundo="satelite" aria-pressed="false">Satélite do dia</button>
+          <button type="button" data-fundo="satelite" aria-pressed="false">Satélite</button>
           <button type="button" data-fundo="nitido" aria-pressed="false" disabled title="Aguardando a chave da Esri">Satélite nítido</button>
         </div>
         <div class="seg camadas" aria-label="Mostrar">
@@ -44,7 +44,8 @@ import Base from '../layouts/Base.astro';
       <span><i class="v"></i>Avião em emergência</span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET e alertas da ONU (GDACS), em amarelo, laranja ou vermelho conforme a gravidade, enquanto a fonte mantiver o aviso. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite do dia: foto da NASA do dia mais recente que ela já montou (ontem ou anteontem), boa para ver fumaça, enchente grande e nuvem de furacão. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos.</p>
+    <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Áreas de risco: avisos do INMET e alertas da ONU (GDACS), em amarelo, laranja ou vermelho conforme a gravidade, enquanto a fonte mantiver o aviso. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos.</p>
   </div>
 </Base>
 
@@ -54,25 +55,18 @@ import Base from '../layouts/Base.astro';
 
   const OFM = 'https://tiles.openfreemap.org';
   const ESTILO_MAPA = `${OFM}/styles/liberty`;
-  const DIA = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-  const GIBS_DIA = (d: string) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
-  const estiloSat = (dia: string): any => ({
+  const estiloSat = (_?: string): any => ({
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
     sources: {
       sat: { type: 'raster', tileSize: 256, maxzoom: 8,
         tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
         attribution: 'Imagem: NASA Blue Marble (GIBS)' },
-      // foto do dia anterior (satélite VIIRS da NASA); onde o satélite não passou, aparece o Blue Marble por baixo
-      hoje: { type: 'raster', tileSize: 256, maxzoom: 9,
-        tiles: [GIBS_DIA(dia)],
-        attribution: `Imagem do dia ${dia.split('-').reverse().join('/')}: NASA VIIRS (GIBS)` },
       omt: { type: 'vector', url: `${OFM}/planet` },
     },
     layers: [
       { id: 'fundo', type: 'background', paint: { 'background-color': '#0b1a2b' } },
       { id: 'sat', type: 'raster', source: 'sat' },
-      { id: 'hoje', type: 'raster', source: 'hoje' },
       { id: 'estados', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 3,
         filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
         paint: { 'line-color': 'rgba(255,255,255,.45)', 'line-width': 0.7, 'line-dasharray': [2, 2] } },
@@ -88,19 +82,17 @@ import Base from '../layouts/Base.astro';
         paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.2 } },
     ],
   });
-  // a NASA leva algumas horas para montar a foto de um dia: usa a de ontem se já estiver pronta, senão a de anteontem
-  let diaSat = DIA(2);
-  (async () => {
-    try {
-      const r = await fetch(GIBS_DIA(DIA(1)).replace('{z}/{y}/{x}', '2/2/1'));
-      if (!r.ok) return;
-      const b = await createImageBitmap(await r.blob());
-      const c = new OffscreenCanvas(32, 32); const x = c.getContext('2d')!; x.drawImage(b, 0, 0, 32, 32);
-      const d = x.getImageData(0, 0, 32, 32).data; let soma = 0;
-      for (let i = 0; i < d.length; i += 4) soma += d[i] + d[i + 1] + d[i + 2];
-      if (soma / 1024 > 30) diaSat = DIA(1);
-    } catch {}
-  })();
+  // ícone por tipo de fato (coluna Categoria da planilha); a cor diz a gravidade: amarelo alerta, vermelho urgente
+  const CAT: Record<string, [string, string]> = {
+    atentado: ['Atentado', '<path d="M12 2.5l1.9 4.6 4.6-1.9-1.9 4.6 4.6 1.9-4.6 1.9 1.9 4.6-4.6-1.9-1.9 4.6-1.9-4.6-4.6 1.9 1.9-4.6-4.6-1.9 4.6-1.9-1.9-4.6 4.6 1.9z" fill="currentColor"/>'],
+    tiroteio: ['Tiroteio', '<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>'],
+    guerra: ['Guerra', '<path d="M12 2c3 2.6 4.2 6.6 3.2 10.6l2.3 3.2v3.4l-3.3-2.1H9.8l-3.3 2.1v-3.4l2.3-3.2C7.8 8.6 9 4.6 12 2z" fill="currentColor"/><circle cx="12" cy="9" r="1.7" fill="#000" opacity=".35"/>'],
+    acidente: ['Acidente', '<path d="M4.5 12.5 6.6 7h10.8l2.1 5.5V18h-2v2h-2.2v-2H8.7v2H6.5v-2h-2z" fill="currentColor"/><circle cx="7.6" cy="14.6" r="1.3" fill="#000" opacity=".35"/><circle cx="16.4" cy="14.6" r="1.3" fill="#000" opacity=".35"/>'],
+    desastre: ['Desastre', '<path d="M7 11a4 4 0 0 1 7.6-1.7A3.3 3.3 0 1 1 17 15H7.5A2.5 2.5 0 0 1 7 11z" fill="currentColor"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
+    servico: ['Serviço fora do ar', '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],
+    saude: ['Saúde', '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'],
+  };
+  const pinCat = (cat: string, nivel: string) => `<span class="cat-pin ${nivel}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${CAT[cat][1]}</svg></span>`;
   const ICONE = {
     alerta: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
     extremo: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
@@ -344,10 +336,10 @@ import Base from '../layouts/Base.astro';
     marcas.splice(0).forEach((m) => m.remove());
     for (const a of pontos) {
       const el = document.createElement('button');
-      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
+      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small class="tag ${a.nivel}">${a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'}</small><b>${esc(a.texto)}</b>
+        `<div class="pop-a"><small class="tag ${a.nivel}">${CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : ''}${a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'}</small><b>${esc(a.texto)}</b>
          <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       marcas.push(new maplibregl.Marker({ element: el }).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map));
@@ -388,6 +380,8 @@ import Base from '../layouts/Base.astro';
     } catch {}
   };
   map.on('load', carrega);
+  const lt = document.getElementById('legenda-tipos');
+  if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`;
   // satélite nítido: só liga depois que a chave da Esri estiver no Cloudflare
   fetch('/api/config').then((r) => r.json()).then((c) => {
     if (!c.esri) return;
@@ -405,7 +399,7 @@ import Base from '../layouts/Base.astro';
   document.querySelectorAll<HTMLButtonElement>('[data-fundo]').forEach((b) => b.addEventListener('click', () => {
     if (b.getAttribute('aria-pressed') === 'true') return;
     fundo = b.dataset.fundo!;
-    map.setStyle(fundo === 'satelite' ? estiloSat(diaSat) : fundo === 'nitido'
+    map.setStyle(fundo === 'satelite' ? estiloSat('') : fundo === 'nitido'
       ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
       : ESTILO_MAPA);
     document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

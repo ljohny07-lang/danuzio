@@ -148,7 +148,7 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
-// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local
+// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local | Categoria
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const csv = (t) => {
   const linhas = []; let campo = '', linha = [], aspas = false;
@@ -180,10 +180,11 @@ async function planilha() {
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
     const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = ''] = c.map((x) => (x || '').trim());
+    const cat = categoria(lo);
     let lat = NaN, lon = NaN, nomeLocal = '';
     const par = local.match(/^(-?\d+(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
     if (par) { lat = parseFloat(par[1].replace(',', '.')); lon = parseFloat(par[2].replace(',', '.')); }
-    else if (/^-?\d+([.,]\d+)?$/.test(local) && lo) { lat = parseFloat(local.replace(',', '.')); lon = parseFloat(lo.replace(',', '.')); }
+    else if (/^-?\d+([.,]\d+)?$/.test(local) && /^-?\d+([.,]\d+)?$/.test(lo)) { lat = parseFloat(local.replace(',', '.')); lon = parseFloat(lo.replace(',', '.')); }
     else nomeLocal = local.slice(0, 80);
     const t = quando(hora);
     // horas no ar (regra da equipe, 21/12): 6 serviço fora do ar, 12 a 24 a maioria, até 72 desastre ou guerra; vazio = 12
@@ -199,6 +200,7 @@ async function planilha() {
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
       ...(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
       ...(nomeLocal ? { local: nomeLocal } : {}),
+      ...(cat ? { cat } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
@@ -207,6 +209,19 @@ async function planilha() {
     if (p) Object.assign(i, p);
   }
   return itens;
+}
+// coluna I "Categoria" (pedido da equipe, 21/12): cada tipo de fato tem um ícone no mapa
+function categoria(t = '') {
+  const s = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!s) return '';
+  if (/atentad|ataque|explos|terror/.test(s)) return 'atentado';
+  if (/tiro|disparo|baleado|violencia|crime/.test(s)) return 'tiroteio';
+  if (/guerra|bombard|missil|drone|conflito|militar/.test(s)) return 'guerra';
+  if (/acident|queda|colis|naufrag|aviao|trem/.test(s)) return 'acidente';
+  if (/desastr|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
+  if (/fora do ar|servic|pane|apagao|pix|internet|app/.test(s)) return 'servico';
+  if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
+  return '';
 }
 async function geo(lugar) {
   const cache = caches.default;

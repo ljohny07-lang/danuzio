@@ -87,7 +87,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
           box.append(el('span', 'hora num', fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
-          const txt = el('span'); const tag = el('i', 'urg-tag', a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA');
+          const txt = el('span'); const CATN: Record<string, string> = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', saude: 'SAÚDE' }; const tag = el('i', 'urg-tag', (CATN[a.cat] ? CATN[a.cat] + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
           txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
           const k = fmtK(a.data);
