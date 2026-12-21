@@ -24,6 +24,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
+          <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
         </div>
         <div class="seg" role="radiogroup" aria-label="Período">
           <button type="button" data-per="1" aria-pressed="false">24 horas</button>
@@ -119,12 +120,13 @@ import Base from '../layouts/Base.astro';
   map.addControl(new maplibregl.FullscreenControl(), 'top-right');
 
   let proj: 'globe' | 'mercator' = 'globe';
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
   let sismos: any[] = [];
   let guerra: any[] = [];
+  let tiros: any[] = [];
   let itensNoticias: any[] = [];
   const vazio = { type: 'FeatureCollection', features: [] as any[] };
   let emerg: any = { type: 'FeatureCollection', features: [] };
@@ -178,7 +180,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
       layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
-    for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio]] as const)
+    for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio], ['tiros', vazio]] as const)
       if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: dado as any });
     const corC = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
     if (!map.getLayer('cic-area')) map.addLayer({ id: 'cic-area', type: 'fill', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'fill-color': corC as any, 'fill-opacity': 0.18 } });
@@ -194,6 +196,9 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('tiros')) map.addLayer({ id: 'tiros', type: 'circle', source: 'tiros',
+      paint: { 'circle-color': ['case', ['>', ['get', 'mortos'], 0], '#E31B23', '#FF8A00'], 'circle-opacity': 0.85,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
@@ -208,6 +213,7 @@ import Base from '../layouts/Base.astro';
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
+    ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
@@ -230,6 +236,8 @@ import Base from '../layouts/Base.astro';
     const ultimo = guerra.reduce((m, g) => Math.max(m, Date.parse(g.t) || 0), 0);
     (map.getSource('guerra') as any)?.setData({ type: 'FeatureCollection', features: guerra
       .filter((g) => Date.parse(g.t) >= ultimo - periodo * 864e5).map((g) => ponto(g.lon, g.lat, g)) });
+    (map.getSource('tiros') as any)?.setData({ type: 'FeatureCollection', features: tiros
+      .filter((x) => Date.parse(x.t) >= desde).map((x) => ponto(x.lon, x.lat, x)) });
   };
 
   // notícias
@@ -306,13 +314,19 @@ import Base from '../layouts/Base.astro';
     new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a"><small>Terremoto · USGS</small><b>Magnitude ${(+p.mag).toFixed(1)}</b><span>${hora(p.t)}</span><p>${esc(p.lugar)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
   });
+  map.on('click', 'tiros', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag ${+p.mortos > 0 ? 'extremo' : 'alerta'}">TIROTEIO</small><b>${esc(p.lugar)}</b><span>${hora(p.t)}</span>
+       <p>${+p.mortos} morto(s), ${+p.feridos} ferido(s)${p.policia === true || p.policia === 'true' ? ' · com presença policial' : ''}</p><p>Fonte: Instituto Fogo Cruzado</p></div>`).addTo(map);
+  });
   map.on('click', 'guerra', (e) => {
     const p: any = e.features![0].properties;
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a"><small class="tag extremo">CONFLITO ARMADO</small><b>${esc(p.lugar)}</b><span>${new Date(p.t + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${esc(p.tipo)}${p.lado ? ': ' + esc(p.lado) : ''}. Mortes estimadas: ${esc(String(p.mortos))}.</p><p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0)</p></div>`).addTo(map);
   });
-  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra'].forEach((l) => {
+  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra', 'tiros'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -394,6 +408,10 @@ import Base from '../layouts/Base.astro';
     try {
       const g = await fetch('/api/conflitos').then((r) => r.json());
       if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
+    } catch {}
+    try {
+      const ft = await fetch('/api/tiroteios').then((r) => r.json());
+      if (ft.ativo) { tiros = ft.pontos || []; document.querySelector<HTMLElement>('[data-cam="tiroteios"]')!.hidden = false; filtra(); }
     } catch {}
     try {
       const em = await fetch('/emergencias.json').then((r) => r.json());
