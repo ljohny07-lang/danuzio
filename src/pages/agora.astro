@@ -79,8 +79,6 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       try {
         const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
         const { itens } = await r.json();
-        // TEMPORÁRIO (só prévia): ?exemplo mostra um alerta urgente de mentira para o print; tirar antes de publicar
-        if (location.search.includes('exemplo')) itens.unshift({ nivel: 'extremo', tipo: 'equipe', data: new Date().toISOString(), texto: 'EXEMPLO: alerta vermelho de chuva forte e vendaval no litoral de SP', fonte: 'INMET', nota: 'exemplo da prévia', url: '' });
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         for (const a of itens) {
           const li = el('li', 'urg urg-' + a.nivel); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
