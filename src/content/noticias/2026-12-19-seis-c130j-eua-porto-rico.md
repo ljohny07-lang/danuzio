@@ -7,6 +7,7 @@ data: 2026-12-19T16:03:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "osint", "defesa", "aviacao"]
 pais: "Porto Rico"
+local: { nome: "San Juan (Porto Rico)", lat: 18.4655, lon: -66.1057 }
 bandeira: "🇵🇷"
 status: desenvolvimento
 breaking: false

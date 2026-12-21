@@ -7,6 +7,7 @@ data: 2026-12-18T10:56:00-03:00
 editoria: brasil
 editorias: ["politica", "saude"]
 pais: "Brasil"
+local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

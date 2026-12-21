@@ -7,6 +7,7 @@ data: 2026-12-18T21:23:00-03:00
 editoria: mundo
 editorias: ["politica"]
 pais: "EUA"
+local: { nome: "Saint Paul, Minnesota (EUA)", lat: 44.9537, lon: -93.09 }
 bandeira: "🇺🇸"
 status: confirmado
 breaking: false

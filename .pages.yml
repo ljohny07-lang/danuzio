@@ -73,6 +73,13 @@ content:
           - { value: aviacao, label: "Aviação" }
       - { name: pais, label: "País", type: string, default: "Brasil" }
       - { name: bandeira, label: "Bandeira (emoji)", type: string, default: "🇧🇷" }
+      - name: local
+        label: "Local no mapa (cidade e coordenadas; vazio = capital do país)"
+        type: object
+        fields:
+          - { name: nome, label: "Nome do lugar (ex.: Cascavel (PR))", type: string }
+          - { name: lat, label: "Latitude (ex.: -24.9555)", type: number }
+          - { name: lon, label: "Longitude (ex.: -53.4552)", type: number }
       - name: status
         label: "Status"
         type: select

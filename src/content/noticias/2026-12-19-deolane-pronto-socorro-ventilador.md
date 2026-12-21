@@ -7,6 +7,7 @@ data: 2026-12-19T11:35:00-03:00
 editoria: brasil
 editorias: ["justica"]
 pais: "Brasil"
+local: { nome: "Tupi Paulista (SP)", lat: -21.3806, lon: -51.5706 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

@@ -7,6 +7,7 @@ data: 2026-12-20T15:50:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Cuba"
+local: { nome: "Sede da ONU, Nova York", lat: 40.7489, lon: -73.968 }
 bandeira: "🇨🇺"
 status: confirmado
 breaking: true

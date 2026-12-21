@@ -7,6 +7,7 @@ data: 2026-12-19T22:20:00-03:00
 editoria: esportes
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
+local: { nome: "Pipeline, Havaí (EUA)", lat: 21.665, lon: -158.053 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true

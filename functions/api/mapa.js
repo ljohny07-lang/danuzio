@@ -1,0 +1,61 @@
+// Cloudflare Pages Function: /api/mapa
+// Alertas com local (os mesmos de /api/urgente) e as áreas de risco para a página Mapa:
+//   avisos do INMET em vigor (amarelo, laranja e vermelho, com o polígono oficial)
+//   áreas dos eventos laranja e vermelho do GDACS (ciclones, enchentes, vulcões)
+// Tudo grátis e sem chave. Guarda 10 minutos no cache.
+const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
+const H = 3600e3;
+const pega = (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300 } })
+  .then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); });
+// arredonda coordenadas (3 casas, ~100 m) para a resposta ficar leve
+const enxuga = (g) => JSON.parse(JSON.stringify(g, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)));
+
+async function inmet() {
+  const j = await pega('https://apiprevmet3.inmet.gov.br/avisos/ativos');
+  const agora = Date.now();
+  const hora = (s) => Date.parse(String(s).replace(' ', 'T') + ':00-03:00');
+  const NIVEL = { 'Perigo Potencial': 1, Perigo: 2, 'Grande Perigo': 3 };
+  return [...(j.hoje || []), ...(j.futuro || [])]
+    .filter((a) => !a.encerrado && hora(a.fim) >= agora && hora(a.inicio) <= agora + 24 * H && a.poligono)
+    .flatMap((a) => {
+      try {
+        return [{ type: 'Feature', geometry: enxuga(JSON.parse(a.poligono)), properties: {
+          fonte: 'INMET', nivel: NIVEL[a.severidade] || 1, titulo: `${a.descricao} (${a.severidade})`,
+          texto: String(a.riscos || '').slice(0, 220), quando: `${String(a.inicio).slice(8, 10)}/${String(a.inicio).slice(5, 7)} ${String(a.inicio).slice(11, 16)} até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} ${String(a.fim).slice(11, 16)}`,
+          url: 'https://avisos.inmet.gov.br/',
+        } }];
+      } catch { return []; }
+    })
+    .sort((x, y) => x.properties.nivel - y.properties.nivel);
+}
+
+async function gdacs(alertas) {
+  const com = alertas.filter((a) => a.area && /^https:\/\/www\.gdacs\.org\//.test(a.area)).slice(0, 6);
+  const res = await Promise.allSettled(com.map(async (a) => {
+    const g = await pega(a.area);
+    return (g.features || []).filter((f) => /Polygon/.test(f.geometry?.type || '')).map((f) => ({
+      type: 'Feature', geometry: enxuga(f.geometry),
+      properties: { fonte: 'GDACS', nivel: a.nivel === 'extremo' ? 3 : 2, titulo: a.texto, texto: '', quando: '', url: a.url },
+    }));
+  }));
+  return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+}
+
+export async function onRequestGet({ request, waitUntil }) {
+  const cache = caches.default;
+  const chave = new Request(new URL('/api/mapa', request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo;
+  const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
+  const alertas = urg.itens || [];
+  const [a, b] = await Promise.allSettled([inmet(), gdacs(alertas)]);
+  const areas = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])];
+  const pontos = alertas.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon))
+    .map(({ area, ...x }) => x);
+  const resp = new Response(JSON.stringify({
+    atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },
+    falhas: [a.status === 'rejected' && 'inmet', b.status === 'rejected' && 'gdacs'].filter(Boolean),
+  }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });
+  waitUntil(cache.put(chave, resp.clone()));
+  return resp;
+}

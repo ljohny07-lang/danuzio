@@ -8,6 +8,7 @@ atualizado: 2026-12-19T12:40:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "defesa", "osint", "aviacao"]
 pais: "Cuba"
+local: { nome: "Base de Guantánamo (Cuba)", lat: 19.9031, lon: -75.097 }
 bandeira: "🇨🇺"
 status: confirmado
 breaking: false

@@ -7,6 +7,7 @@ data: 2026-12-19T23:38:00-03:00
 editoria: brasil
 editorias: ["desastres", "atualidades", "videos"]
 pais: "Brasil"
+local: { nome: "Cascavel (PR)", lat: -24.9555, lon: -53.4552 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

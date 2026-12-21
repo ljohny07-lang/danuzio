@@ -9,6 +9,7 @@ atualizacoes: [{hora: "2026-12-20T09:26:00-03:00", texto: "Matéria detalhada co
 editoria: economia
 editorias: ["brasil", "seguranca", "tecnologia"]
 pais: "Brasil"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

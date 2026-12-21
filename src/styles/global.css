@@ -479,3 +479,50 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .pg-agora .feed li a,.pg-agora .feed li > div{grid-template-columns:44px 26px minmax(0,1fr);gap:8px;padding:10px 0}
   .pg-agora .feed li.urg > a,.pg-agora .feed li.urg > div{grid-template-columns:44px 26px minmax(0,1fr);gap:8px;padding:10px}
 }
+
+/* Página Mapa (pedido da equipe, 21/12) */
+.mapa-pg{max-width:1400px;margin:0 auto;padding:14px 16px 24px}
+.mapa-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mapa-barra h1{font-size:26px;font-weight:900;margin:0;display:flex;align-items:center;gap:12px}
+.mapa-ops{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--linha);border-radius:999px;padding:3px}
+.seg button{font:700 13px "DM Sans";color:var(--suave);background:none;border:0;border-radius:999px;padding:7px 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--texto);color:var(--fundo)}
+.seg.camadas button[aria-pressed=true]{background:var(--fundo2);color:var(--texto);box-shadow:inset 0 0 0 1px var(--azul-claro)}
+.seg.camadas button[aria-pressed=false]{opacity:.55}
+.pt{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
+.pt-n{background:#2f6fb5}.pt-a{background:#E31B23}.pt-r{background:#F28C28;border-radius:2px}
+.mapa{height:calc(100dvh - 250px);min-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--linha);background:#0b1a2b}
+.mapa-nota{font-size:13px;color:var(--suave);margin:10px 2px 0}
+.alerta-pin{background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.alerta-pin.extremo svg{animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{transform:scale(1.18)}}
+.pop .maplibregl-popup-content{background:var(--card);color:var(--texto);border-radius:10px;padding:0;overflow:hidden;font-family:"DM Sans";box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.pop .maplibregl-popup-tip{border-top-color:var(--card);border-bottom-color:var(--card)}
+.pop .maplibregl-popup-close-button{color:#fff;font-size:20px;right:4px;top:2px;text-shadow:0 0 4px #000}
+.pop-n{display:block;color:inherit;text-decoration:none}
+.pop-n > img{width:100%;height:150px;object-fit:cover;display:block}
+.pop-n small,.pop-a small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--suave);padding:10px 12px 0}
+.pop-n .bd{width:18px;height:13px;border-radius:2px}
+.pop-n b,.pop-a b{display:block;font-size:15px;line-height:1.3;padding:4px 12px 0}
+.pop-n span{display:block;padding:8px 12px 12px;color:var(--azul-claro);font-weight:700;font-size:13px}
+.pop-a span{display:block;padding:4px 12px 0;font-size:12px;color:var(--suave)}
+.pop-a p{margin:6px 12px 0;font-size:13px;color:var(--suave)}
+.pop-a a{display:block;padding:8px 12px 12px;color:var(--azul-claro);font-weight:700;font-size:13px}
+.pop-a .tag{display:inline-block;width:fit-content;margin:10px 12px 0;padding:2px 7px;border-radius:4px;color:#fff;font-weight:800;font-size:11px;background:#d9480f}
+.pop-a .tag.extremo{background:var(--breaking)}
+@media(max-width:700px){
+  .mapa-pg{padding:8px 10px 16px}
+  .mapa-barra h1{font-size:22px}
+  .mapa-ops{gap:6px}
+  .seg button{padding:6px 9px;font-size:12px}
+  .mapa{height:calc(100dvh - 300px);min-height:380px}
+}
+.pop-l small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--suave);padding:10px 12px 6px;font-weight:700}
+.pop-l .bd{width:18px;height:13px;border-radius:2px}
+.pop-l ol{list-style:none;margin:0;padding:0 0 6px;max-height:320px;overflow:auto}
+.pop-l li a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:9px;padding:8px 12px;color:inherit;text-decoration:none;border-top:1px solid var(--linha);align-items:start}
+.pop-l li a:hover{background:var(--fundo2)}
+.pop-l li img,.pop-l li i{width:56px;height:40px;object-fit:cover;border-radius:5px;background:var(--fundo2);display:block}
+.pop-l li span{font-size:13px;font-weight:700;line-height:1.3}
+.pop-l li em{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--suave)}

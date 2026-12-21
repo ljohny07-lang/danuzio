@@ -7,6 +7,7 @@ data: 2026-12-20T21:11:00-03:00
 editoria: brasil
 editorias: ["desastres", "atualidades", "videos"]
 pais: "Brasil"
+local: { nome: "Antônio João (MS)", lat: -22.1928, lon: -55.9497 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true

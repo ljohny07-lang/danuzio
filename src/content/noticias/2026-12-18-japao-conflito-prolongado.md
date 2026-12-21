@@ -7,6 +7,7 @@ data: 2026-12-18T11:09:00-03:00
 editoria: defesa
 editorias: ["mundo", "geopolitica"]
 pais: "Japão"
+local: { nome: "Tóquio (Japão)", lat: 35.6762, lon: 139.6503 }
 bandeira: "🇯🇵"
 status: confirmado
 breaking: false

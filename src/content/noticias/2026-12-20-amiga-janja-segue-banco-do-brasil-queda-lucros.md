@@ -8,6 +8,7 @@ atualizado: 2026-12-20T12:55:00-03:00
 editoria: brasil
 editorias: ["economia", "politica"]
 pais: "Brasil"
+local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: desenvolvimento
 breaking: false

@@ -7,6 +7,7 @@ data: 2026-12-20T07:20:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa", "politica", "economia"]
 pais: "Estados Unidos"
+local: { nome: "Washington (EUA)", lat: 38.8977, lon: -77.0365 }
 bandeira: "🇺🇸"
 status: confirmado
 breaking: true

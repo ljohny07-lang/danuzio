@@ -7,6 +7,7 @@ data: 2026-12-19T12:03:00-03:00
 editoria: politica
 editorias: ["brasil", "justica"]
 pais: "Brasil"
+local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: false

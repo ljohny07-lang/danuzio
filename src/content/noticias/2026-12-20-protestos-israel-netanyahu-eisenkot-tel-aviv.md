@@ -7,6 +7,7 @@ data: 2026-12-20T09:23:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "politica", "seguranca", "osint"]
 pais: "Israel"
+local: { nome: "Tel Aviv (Israel)", lat: 32.0853, lon: 34.7818 }
 bandeira: "🇮🇱"
 status: desenvolvimento
 breaking: true
