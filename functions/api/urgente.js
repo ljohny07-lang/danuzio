@@ -35,6 +35,9 @@ const RUMO = { N: 'norte', S: 'sul', E: 'leste', W: 'oeste', NE: 'nordeste', NW:
 const traduz = (s = '') => {
   let t = s.trim();
   for (const [en, pt] of Object.entries(PAISES)) t = t.replace(new RegExp(`\\b${en}\\b`, 'g'), pt);
+  const PARTE = { northern: 'no norte', southern: 'no sul', central: 'no centro', eastern: 'no leste', western: 'no oeste' };
+  t = t.replace(/^(northern|southern|central|eastern|western) (.+)$/i, (_, p, l) => `${PARTE[p.toLowerCase()]} de ${l}`)
+    .replace(/ de Dorsal/, ' da Dorsal').replace(/^off the coast of (.+)$/i, 'na costa de $1').replace(/^near the coast of (.+)$/i, 'perto da costa de $1');
   return t.replace(/^(\d+) km ([NSEW]{1,3}) of (.+)$/, (_, km, r, l) => `a ${km} km a ${RUMO[r] || r} de ${l}`);
 };
 
@@ -47,7 +50,7 @@ async function terremotos() {
       const forte = p.mag >= 7 || ['orange', 'red'].includes(p.alert);
       return {
         id: 'usgs-' + f.id, tipo: 'terremoto', nivel: forte ? 'extremo' : 'alerta', data: new Date(p.time).toISOString(),
-        texto: `Terremoto de magnitude ${m} ${/^a \d/.test(traduz(p.place)) ? traduz(p.place) : 'em ' + traduz(p.place)}`,
+        texto: `Terremoto de magnitude ${m} ${((l) => /^(a \d|no |na |perto )/.test(l) ? l : /^região/.test(l) ? 'na ' + l : 'em ' + l)(traduz(p.place))}`,
         nota: p.status === 'reviewed' ? '' : 'estimativa preliminar',
         fonte: 'USGS', url: p.url,
       };
