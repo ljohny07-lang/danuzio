@@ -61,7 +61,7 @@ import Base from '../layouts/Base.astro';
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos dois satélites, as divisas dos estados e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -297,24 +297,30 @@ import Base from '../layouts/Base.astro';
     ['areas-fill', 'areas-linha'].forEach((l) => map.getLayer(l) && map.setFilter(l, f));
     if (map.getLayer('areas-nome')) map.setFilter('areas-nome', ['all', ['==', ['get', 'fonte'], 'INMET'], ...f.slice(1)]);
   }
-  // divisas de estados e municípios (IBGE) por cima do satélite, como o modo híbrido do Google Maps
+  // divisas de estados e municípios (IBGE) nos três mapas, como no Google Maps
   const munis: Record<string, any> = {};
   const semMunis = { type: 'FeatureCollection', features: [] as any[] };
   const juntaMunis = () => { const s = map.getSource('municipios') as any; if (s) s.setData({ type: 'FeatureCollection', features: Object.values(munis).flatMap((g: any) => g.features || []) }); };
+  const SIGLAS: Record<string, string> = { '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO', '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA', '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP', '41': 'PR', '42': 'SC', '43': 'RS', '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF' };
+  const sigla: any = ['match', ['to-string', ['get', 'codarea']], ...Object.entries(SIGLAS).flat(), ''];
   const divisas = () => {
-    if (fundo === 'mapa') return;
+    const sat = fundo !== 'mapa';
+    const traco = sat ? 'rgba(255,255,255,.85)' : 'rgba(150,160,172,.9)';
     if (!map.getSource('ufs')) map.addSource('ufs', { type: 'geojson', data: '/api/divisas' });
     if (!map.getSource('municipios')) map.addSource('municipios', { type: 'geojson', data: semMunis as any });
     if (!map.getLayer('ufs-area')) map.addLayer({ id: 'ufs-area', type: 'fill', source: 'ufs', paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
     if (!map.getLayer('munis-linha')) map.addLayer({ id: 'munis-linha', type: 'line', source: 'municipios', minzoom: 6,
-      paint: { 'line-color': 'rgba(255,255,255,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 10, 1], 'line-dasharray': [3, 2] } });
+      paint: { 'line-color': sat ? 'rgba(255,255,255,.55)' : 'rgba(150,160,172,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 10, 1], 'line-dasharray': [3, 2] } });
     if (!map.getLayer('ufs-linha')) map.addLayer({ id: 'ufs-linha', type: 'line', source: 'ufs',
-      paint: { 'line-color': 'rgba(255,255,255,.85)', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 8, 1.8] } });
+      paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 8, 1.8], 'line-dasharray': [4, 3] } });
+    if (!map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
+      layout: { 'text-field': sigla, 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
+      paint: { 'text-color': sat ? '#fff' : '#aeb6bf', 'text-halo-color': 'rgba(0,0,0,.6)', 'text-halo-width': 1.2 } });
     juntaMunis();
   };
   // municípios só dos estados na tela, ao aproximar
   const pedeMunis = () => {
-    if (fundo === 'mapa' || map.getZoom() < 6 || !map.getLayer('ufs-area')) return;
+    if (map.getZoom() < 6 || !map.getLayer('ufs-area')) return;
     const codigos = new Set(map.queryRenderedFeatures({ layers: ['ufs-area'] }).map((f: any) => String(f.properties?.codarea || '')).filter((c) => /^\d{2}$/.test(c)));
     codigos.forEach((c) => {
       if (munis[c]) return;
