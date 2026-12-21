@@ -145,7 +145,8 @@ import Base from '../layouts/Base.astro';
   };
   // telinha do site antes da janela do Chrome, e passo a passo quando a localização estiver bloqueada
   const emApp = /; wv\)|FBAN|FBAV|Instagram|Line\/|Telegram|WhatsApp/i.test(navigator.userAgent);
-  const CADEADO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  // o Chrome novo mostra um ícone de ajustes (dois controles deslizantes) no lugar do cadeado
+  const CADEADO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h9M16 7h5M3 17h5M12 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   const painel = (html: string) => {
     let el = document.getElementById('eu-painel');
     if (!el) { el = document.createElement('div'); el.id = 'eu-painel'; el.className = 'eu-painel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sua localização'); map.getContainer().appendChild(el); }
@@ -165,11 +166,11 @@ import Base from '../layouts/Base.astro';
       <ol><li>Toque nos <b>três pontinhos</b> no canto de cima.</li><li>Escolha <b>Abrir no Chrome</b> (ou Abrir no navegador).</li><li>No Chrome, toque no botão de localização de novo.</li></ol>
       <div class="eu-acoes"><button type="button" data-eu="nao" class="eu-prim">Entendi</button></div>`
     : `<strong class="eu-tit">A localização está bloqueada para este site</strong>
-      <ol><li>Toque no <span class="eu-cad">${CADEADO}</span> ao lado do endereço do site, lá em cima.</li>
+      <ol><li>Toque no <span class="eu-cad">${CADEADO}</span> ao lado do endereço do site, lá em cima (em alguns celulares é um cadeado).</li>
       <li>Toque em <b>Permissões</b> (ou Configurações do site).</li>
       <li>Em <b>Localização</b>, escolha <b>Permitir</b>.</li>
       <li>Volte aqui e toque em <b>Tentar de novo</b>.</li></ol>
-      <p class="eu-dica">Se não aparecer o cadeado: Configurações do Chrome › Configurações do site › Localização › danuzio.pages.dev › Permitir.</p>
+      <p class="eu-dica">Se não achar o ícone: Configurações do Chrome › Configurações do site › Localização › danuzio.pages.dev › Permitir.</p>
       <div class="eu-acoes"><button type="button" data-eu="tenta" class="eu-prim">Tentar de novo</button><button type="button" data-eu="nao">Fechar</button></div>`);
   const estadoPermissao = async (): Promise<string> => {
     try { return (await navigator.permissions.query({ name: 'geolocation' as PermissionName })).state; } catch { return 'prompt'; }
