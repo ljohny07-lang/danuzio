@@ -7,6 +7,8 @@
 //   Alerta vermelho do INMET (Grande Perigo)
 //   Dólar (variação de 2% ou mais no dia) e Ibovespa (queda de 3% ou mais), de /api/cotacoes
 //   Alertas escritos pela equipe: /urgentes.json (pasta src/content/urgentes)
+//   Alertas que o Gemini escreve na planilha "Alertas do site Danuzio (Gemini)" do Drive da equipe (21/12).
+//   A planilha só é lida depois de aberta para leitura por link; antes disso esta fonte fica vazia.
 
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
@@ -134,12 +136,58 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
+// Planilha do Gemini. Colunas: Status | Quando (Manaus) | Nível | Texto | Fonte | Link da fonte | Horas no ar
+const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
+const csv = (t) => {
+  const linhas = []; let campo = '', linha = [], aspas = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (aspas) { if (c === '"' && t[i + 1] === '"') { campo += '"'; i++; } else if (c === '"') aspas = false; else campo += c; }
+    else if (c === '"') aspas = true;
+    else if (c === ',') { linha.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; linha.push(campo); linhas.push(linha); linha = []; campo = ''; }
+    else campo += c;
+  }
+  if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas;
+};
+// "21/12/2026 14:05" ou "21/12/2026 14:05:00", hora de Manaus (UTC-4, sem horário de verão)
+const quando = (s = '') => {
+  const m = s.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T]+(\d{1,2}):(\d{2})/);
+  if (!m) return NaN;
+  const [, d, mes, a, h, min] = m;
+  return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-04:00`);
+};
+async function planilha() {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
+    { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
+  // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
+  if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv')) return [];
+  const [, ...linhas] = csv(await r.text());
+  const agora = Date.now();
+  return linhas.map((c) => {
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = ''] = c.map((x) => (x || '').trim());
+    const t = quando(hora);
+    const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
+    const st = status.toUpperCase();
+    if (!(st === 'ATIVO' || st === '') || !texto || !fonte || Number.isNaN(t)) return null;
+    if (t > agora + H || t + h * H < agora) return null;
+    return {
+      id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
+      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) ? 'extremo' : 'alerta',
+      data: new Date(t).toISOString(), horas: h,
+      texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
+      nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
+    };
+  }).filter(Boolean);
+}
+
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url) };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
