@@ -12,7 +12,7 @@ const curto = (t: string, max = 52) => {
   const corte = c.lastIndexOf(' ');
   return (corte > 25 ? c.slice(0, corte) : c).replace(/[\s,;:.–-]+$/, '') + '…';
 };
-const dados = itens.map((n) => ({ b: n.data.bandeira, p: n.data.pais, t: curto(n.data.chamada || n.data.titulo), cheio: n.data.chamada || n.data.titulo, u: link(n.id) }));
+const dados = itens.map((n) => ({ id: n.id, b: n.data.bandeira, p: n.data.pais, t: curto(n.data.chamada || n.data.titulo), cheio: n.data.chamada || n.data.titulo, u: link(n.id) }));
 // sequência de uma volta: selo, 2 manchetes, selo, 2 manchetes...
 type Peca = { selo: true } | { selo: false; i: number };
 const volta: Peca[] = [];
@@ -27,7 +27,7 @@ dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.pus
           <span class="dn">DN</span>{!junta && <span class="sp"></span>}<span class="bk">BREAKING</span>{!junta && <span class="sp"></span>}<span class="nw">NEWS</span>
         </a>
       ) : (
-        <a class="item" href={dados[p.i].u} title={dados[p.i].cheio} tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false" data-i={copia ? undefined : p.i}>
+        <a class="item" href={dados[p.i].u} title={dados[p.i].cheio} tabindex={copia ? -1 : undefined} aria-hidden={copia ? 'true' : undefined} draggable="false" data-i={copia ? undefined : p.i} data-id={copia ? undefined : dados[p.i].id}>
           <span class="bd"><Bandeira emoji={dados[p.i].b} pais={dados[p.i].p} /></span><span class="t">{dados[p.i].t}</span><span class="t2">{dados[p.i].cheio}</span>
         </a>
       )))}
@@ -94,12 +94,35 @@ dados.forEach((_, i) => { if (i % 2 === 0) volta.push({ selo: true }); volta.pus
     // depois de arrastar, o toque não abre a matéria
     pista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); moveu = false; } }, true);
     // anterior e próximo pulam de manchete em manchete
-    const itens = [...est.querySelectorAll('.item[data-i]')];
+    let itens = [...est.querySelectorAll('.item[data-i]')];
     const passo = (s) => {
       const atual = itens.findIndex((el) => el.offsetLeft > pos + 2);
       const alvo = itens[((atual < 0 ? 0 : atual) + (s > 0 ? 0 : -2) + itens.length) % itens.length];
       if (alvo) { pos = alvo.offsetLeft; poe(); espera = performance.now() + 2500; }
     };
+    // a faixa se atualiza sozinha com a página aberta: a cada 2 minutos confere as urgentes novas
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const curto = (t, max = 52) => { if (t.length <= max) return t; const c = t.slice(0, max); const k = c.lastIndexOf(' '); return (k > 25 ? c.slice(0, k) : c).replace(/[\s,;:.–-]+$/, '') + '…'; };
+    const selo = est.querySelector('.marca');
+    const atualiza = async () => {
+      try {
+        const j = await fetch('/agora.json', { cache: 'no-store' }).then((r) => r.json());
+        const marcadas = (j.itens || []).filter((x) => x.k);
+        const limite = Date.now() - 24 * 3600 * 1000;
+        const recentes = marcadas.filter((x) => Date.parse(x.dt) >= limite);
+        const lista = (recentes.length ? recentes : marcadas.slice(0, 3)).slice(0, 12);
+        if (!lista.length || lista.map((x) => x.id).join() === itens.map((el) => el.dataset.id).join()) return;
+        const item = (x, i, copia) => `<a class="item" href="${esc(x.u)}" title="${esc(x.t)}"${copia ? ' tabindex="-1" aria-hidden="true"' : ` data-i="${i}" data-id="${esc(x.id)}"`} draggable="false"><span class="bd">${x.f ? `<img class="flag" src="/bandeiras/${esc(x.f)}.svg" alt="${esc(x.p || '')}" width="22" height="16">` : ''}</span><span class="t">${esc(curto(x.t))}</span><span class="t2">${esc(x.t)}</span></a>`;
+        const marca = (copia) => { const m = selo.cloneNode(true); if (copia) { m.setAttribute('tabindex', '-1'); m.setAttribute('aria-hidden', 'true'); } else { m.removeAttribute('tabindex'); m.removeAttribute('aria-hidden'); } return m.outerHTML; };
+        let html = '';
+        for (const copia of [0, 1]) lista.forEach((x, i) => { if (i % 2 === 0) html += marca(copia); html += item(x, i, copia); });
+        est.innerHTML = html; pos = 0; poe();
+        itens = [...est.querySelectorAll('.item[data-i]')];
+        aperta();
+      } catch (_) {}
+    };
+    setInterval(atualiza, 120000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualiza(); });
     document.getElementById('bn-ant').addEventListener('click', () => passo(-1));
     document.getElementById('bn-prox').addEventListener('click', () => passo(1));
   }
