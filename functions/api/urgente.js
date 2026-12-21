@@ -213,12 +213,14 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
   // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
   // vários lugares no mesmo alerta (ex.: dois desabamentos em ruas diferentes) vêm separados por ";" e viram um ponto cada
   let buscas = 0;
-  for (const i of itens.filter((x) => x.local && x.lat == null)) {
+  // o mais novo primeiro; lugar já guardado (achado ou não) não conta no limite de buscas da rodada
+  for (const i of itens.filter((x) => x.local && x.lat == null).sort((x, y) => Date.parse(y.data) - Date.parse(x.data))) {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
     for (const nome of partes) {
-      if (buscas >= 12) break;
-      buscas++;
+      const guardado = await jaBuscado(nome);
+      if (!guardado && buscas >= 12) break;
+      if (!guardado) buscas++;
       const p = await geo(nome, env, origem).catch(() => null);
       if (p) locais.push({ nome, ...p });
     }
@@ -286,6 +288,10 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
   // só marca "não achado" quando os serviços responderam e não acharam; se algum deu erro, tenta de novo na próxima rodada
   if (!erro) await cache.put(falhou, new Response('1', { headers: { 'Cache-Control': 'public, max-age=3600' } }));
   return null;
+}
+async function jaBuscado(lugar) {
+  const k = encodeURIComponent(lugar.toLowerCase());
+  return !!((await caches.default.match(new Request(`https://danuzio.pages.dev/api/geo/${k}`))) || (await caches.default.match(new Request(`https://danuzio.pages.dev/api/geo-falhou2/${k}`))));
 }
 let ultimaBusca = 0;
 async function espera() {
