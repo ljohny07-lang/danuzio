@@ -667,7 +667,7 @@ import Base from '../layouts/Base.astro';
   let salvo: any = null;
   try { salvo = JSON.parse(localStorage.getItem(GUARDA) || 'null'); } catch {}
   const aperta = (sel: string) => { const b = document.querySelector<HTMLButtonElement>(sel); if (b && !b.disabled && b.getAttribute('aria-pressed') !== 'true') b.click(); };
-  if (salvo) map.once('load', () => {
+  if (salvo) map.once('style.load', () => setTimeout(() => {
     if (salvo.proj) aperta(`[data-proj="${salvo.proj}"]`);
     if (salvo.periodo) aperta(`[data-per="${salvo.periodo}"]`);
     if (salvo.fundo && salvo.fundo !== 'nitido') aperta(`[data-fundo="${salvo.fundo}"]`);
@@ -675,7 +675,7 @@ import Base from '../layouts/Base.astro';
       const b = document.querySelector<HTMLButtonElement>(`[data-cam="${k}"]`);
       if (b && !b.hidden && (b.getAttribute('aria-pressed') === 'true') !== v) b.click();
     }
-  });
+  }, 0));
   // o satélite nítido só fica disponível depois que a chave chega
-  window.addEventListener('esri-pronta', () => { if (salvo?.fundo === 'nitido') map.loaded() ? aperta('[data-fundo="nitido"]') : map.once('load', () => aperta('[data-fundo="nitido"]')); });
+  window.addEventListener('esri-pronta', () => { if (salvo?.fundo === 'nitido') map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
 </script>
