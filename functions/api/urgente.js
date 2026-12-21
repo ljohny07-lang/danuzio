@@ -201,7 +201,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
     if (t > agora + H || t + h * H < agora) return null;
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
-      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) ? 'extremo' : 'alerta',
+      // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
+      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) && !/retomad|reabert|normaliz|restabelec|volta(m|ram)? a funcionar|liberad[ao]|encerrad|suspens[ao] (do|da) alerta/i.test(texto) ? 'extremo' : 'alerta',
       data: new Date(t).toISOString(), horas: h,
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
@@ -246,7 +247,9 @@ function categoria(t = '') {
   if (/atentad|ataque|explos|terror/.test(s)) return 'atentado';
   if (/tiro|disparo|baleado|violencia|crime/.test(s)) return 'tiroteio';
   if (/guerra|bombard|missil|drone|conflito|militar/.test(s)) return 'guerra';
-  if (/acident|queda|colis|naufrag|aviao|trem/.test(s)) return 'acidente';
+  if (/acident|queda|colis|naufrag/.test(s)) return 'acidente';
+  // ponte, estrada, trem, porto, aeroporto, transporte (pedido da equipe, 21/12: ponte da Crimeia não é ataque)
+  if (/infra|transport|ponte|rodovi|estrada|ferrovi|trem|metro|porto|aeroport|onibus/.test(s)) return 'infra';
   if (/desastr|desab|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
   if (/fora do ar|servic|pane|apagao|pix|internet|app/.test(s)) return 'servico';
   if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
@@ -259,16 +262,16 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
   const tenta = [
     async () => {
       if (!env.ESRI_KEY) return 'nada';
-      const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
+      const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&outFields=CntryName,Region,Country&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
         { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then(ok);
       if (j.error) throw new Error('esri ' + (j.error.code || ''));
       const c = (j.candidates || [])[0];
-      return c && c.score >= 80 ? [c.location.y, c.location.x] : 'nada';
+      return c && c.score >= 80 ? [c.location.y, c.location.x, `${c.address} ${c.attributes?.CntryName || ''} ${c.attributes?.Region || ''} ${c.attributes?.Country || ''}`] : 'nada';
     },
     async () => {
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
-      const c = j.features?.[0]?.geometry?.coordinates;
-      return c ? [c[1], c[0]] : 'nada';
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
     // não achou o lugar exato (rodovia, rio, bairro): fica pelo menos na cidade, com os dois últimos pedaços (ex.: "Dourados, MS")
     async () => {
@@ -276,19 +279,47 @@ async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev', rastro
       if (partes.length < 3) return 'nada';
       const curto = partes.slice(-2).join(', ');
       const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(curto)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then(ok);
-      const c = j.features?.[0]?.geometry?.coordinates;
-      return c ? [c[1], c[0]] : 'nada';
+      const f0 = j.features?.[0], c = f0?.geometry?.coordinates, pr = f0?.properties || {};
+      return c ? [c[1], c[0], [pr.name, pr.city, pr.county, pr.state, pr.country, pr.countrycode].filter(Boolean).join(' ')] : 'nada';
     },
   ];
   let erro = false;
   for (const f of tenta) {
     const q = await f().catch((e) => { erro = true; rastro?.push('erro ' + String(e?.message || e).slice(0, 80)); return null; });
     rastro?.push(JSON.stringify(q));
-    if (Array.isArray(q) && q.every(Number.isFinite)) return { p: q.map((n) => +n.toFixed(4)) };
+    // confere se o ponto caiu no país ou região escrito no fim do Local (a Ponte da Crimeia caiu na Espanha, 21/12)
+    if (Array.isArray(q) && q.length === 3 && q.slice(0, 2).every(Number.isFinite)) {
+      if (confere(lugar, q[2])) return { p: q.slice(0, 2).map((n) => +n.toFixed(4)) };
+      rastro?.push('outro país: ' + q[2]);
+    }
   }
   return { p: null, erro };
 }
-const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v2');
+const CHAVE_LUGARES = new Request('https://danuzio.pages.dev/api/geo-lugares-v3');
+// nomes em português e em inglês (o Photon responde em inglês) dos países e regiões que mais aparecem nos alertas
+const NOMES = [['ucrania', 'ukrain', 'ua'], ['russia', 'russ', 'ru'], ['crimeia', 'crime', 'krym', 'kerch', 'ua', 'ru'], ['espanha', 'spain', 'espa', 'es'],
+  ['estados unidos', 'united states', 'eua', 'usa', 'us'], ['alemanha', 'german', 'deutsch', 'de'], ['franca', 'france', 'fr'], ['italia', 'ital', 'it'],
+  ['reino unido', 'united kingdom', 'england', 'inglaterra', 'gb'], ['ira', 'iran', 'ir'], ['iraque', 'iraq', 'iq'], ['israel', 'il'], ['siria', 'syria', 'sy'],
+  ['libano', 'leban', 'lb'], ['palestina', 'palestin', 'gaza', 'ps'], ['iemen', 'yemen', 'ye'], ['egito', 'egypt', 'eg'], ['turquia', 'turk', 'tr'],
+  ['japao', 'japan', 'jp'], ['coreia', 'korea', 'kr', 'kp'], ['china', 'cn'], ['taiwan', 'tw'], ['india', 'in'], ['paquistao', 'pakistan', 'pk'],
+  ['afeganistao', 'afghan', 'af'], ['servia', 'serbia', 'srbija', 'rs'], ['romenia', 'romania', 'ro'], ['polonia', 'poland', 'polska', 'pl'],
+  ['congo', 'cd', 'cg'], ['africa do sul', 'south africa', 'za'], ['equador', 'ecuador', 'ec'], ['colombia', 'co'], ['venezuela', 've'], ['mexico', 'mx'],
+  ['argentina', 'ar'], ['chile', 'cl'], ['peru', 'pe'], ['bolivia', 'bo'], ['paraguai', 'paraguay', 'py'], ['uruguai', 'uruguay', 'uy'], ['cuba', 'cu'],
+  ['haiti', 'ht'], ['filipinas', 'philippin', 'ph'], ['indonesia', 'id'], ['australia', 'au'], ['canada', 'ca'], ['portugal', 'pt'], ['grecia', 'greece', 'gr'],
+  ['brasil', 'brazil', 'br']];
+const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const tira = (t = '') => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// o fim do Local ("..., Crimeia", "..., MS", "..., Itália") tem que bater com o país ou a região do ponto achado
+function confere(lugar, achado) {
+  const fim = String(lugar).split(',').map((x) => x.trim()).filter(Boolean).pop() || '';
+  const a = ` ${tira(achado)} `;
+  if (UFS.includes(fim)) return /brasil|brazil| br /.test(a);
+  const f = tira(fim);
+  if (!f) return true;
+  const grupo = NOMES.find((g) => g.some((n) => n.length > 2 && f.startsWith(n)));
+  const nomes = grupo ? grupo : [f.slice(0, 5)];
+  return nomes.some((n) => (n.length <= 2 ? a.includes(` ${n} `) : a.includes(n)));
+}
 async function lugaresGuardados() {
   const r = await caches.default.match(CHAVE_LUGARES).catch(() => null);
   return r ? r.json().catch(() => ({})) : {};
