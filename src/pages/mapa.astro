@@ -563,6 +563,7 @@ import Base from '../layouts/Base.astro';
     chaveEsri = c.esri;
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
     if (b) { b.disabled = false; b.removeAttribute('title'); }
+    window.dispatchEvent(new Event('esri-pronta'));
   }).catch(() => {});
   setInterval(carrega, 5 * 60e3);
 
@@ -654,4 +655,27 @@ import Base from '../layouts/Base.astro';
     periodo = +b.dataset.per!; filtra();
     document.querySelectorAll('[data-per]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
+
+  // o mapa volta como a pessoa deixou (formato, tipo, camadas e período), guardado só neste aparelho
+  const GUARDA = 'mapa-escolhas';
+  const guarda = () => setTimeout(() => {
+    const cam: Record<string, boolean> = {};
+    document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((x) => { if (!x.hidden) cam[x.dataset.cam!] = x.getAttribute('aria-pressed') === 'true'; });
+    try { localStorage.setItem(GUARDA, JSON.stringify({ proj, fundo, periodo, cam })); } catch {}
+  }, 0);
+  document.querySelectorAll('[data-proj],[data-fundo],[data-cam],[data-per]').forEach((b) => b.addEventListener('click', guarda));
+  let salvo: any = null;
+  try { salvo = JSON.parse(localStorage.getItem(GUARDA) || 'null'); } catch {}
+  const aperta = (sel: string) => { const b = document.querySelector<HTMLButtonElement>(sel); if (b && !b.disabled && b.getAttribute('aria-pressed') !== 'true') b.click(); };
+  if (salvo) map.once('load', () => {
+    if (salvo.proj) aperta(`[data-proj="${salvo.proj}"]`);
+    if (salvo.periodo) aperta(`[data-per="${salvo.periodo}"]`);
+    if (salvo.fundo && salvo.fundo !== 'nitido') aperta(`[data-fundo="${salvo.fundo}"]`);
+    for (const [k, v] of Object.entries(salvo.cam || {})) {
+      const b = document.querySelector<HTMLButtonElement>(`[data-cam="${k}"]`);
+      if (b && !b.hidden && (b.getAttribute('aria-pressed') === 'true') !== v) b.click();
+    }
+  });
+  // o satélite nítido só fica disponível depois que a chave chega
+  window.addEventListener('esri-pronta', () => { if (salvo?.fundo === 'nitido') map.loaded() ? aperta('[data-fundo="nitido"]') : map.once('load', () => aperta('[data-fundo="nitido"]')); });
 </script>
