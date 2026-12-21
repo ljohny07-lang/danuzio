@@ -43,7 +43,7 @@ async function gdacs(alertas) {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/mapa?v=2', request.url).toString());
+  const chave = new Request(new URL('/api/mapa?v=3', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
@@ -55,7 +55,9 @@ export async function onRequestGet({ request, waitUntil }) {
   const VIVOS = ['inmet', 'TC', 'FL', 'VO', 'tsunami'];
   const pontos = alertas.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon))
     .filter((x) => VIVOS.includes(x.tipo) || Date.now() - Date.parse(x.data) <= (x.horas || 24) * H)
-    .map(({ area, ...x }) => x);
+    .map(({ area, ...x }) => x)
+    // alerta com mais de um lugar: um ponto em cada lugar, com o nome daquele lugar
+    .flatMap(({ locais, ...x }) => (locais || []).length > 1 ? locais.map((l, n) => ({ ...x, id: `${x.id}-${n}`, local: l.nome, lat: l.lat, lon: l.lon })) : [x]);
   const resp = new Response(JSON.stringify({
     atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },
     falhas: [a.status === 'rejected' && 'inmet', b.status === 'rejected' && 'gdacs'].filter(Boolean),

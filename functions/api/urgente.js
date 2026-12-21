@@ -187,7 +187,7 @@ async function planilha() {
     const par = local.match(/^(-?\d+(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
     if (par) { lat = parseFloat(par[1].replace(',', '.')); lon = parseFloat(par[2].replace(',', '.')); }
     else if (/^-?\d+([.,]\d+)?$/.test(local) && /^-?\d+([.,]\d+)?$/.test(lo)) { lat = parseFloat(local.replace(',', '.')); lon = parseFloat(lo.replace(',', '.')); }
-    else nomeLocal = local.slice(0, 80);
+    else nomeLocal = local.slice(0, 240);
     // sem Local: tenta achar o lugar no próprio texto, ex.: "em Juiz de Fora (MG)"
     if (!nomeLocal && Number.isNaN(lat)) {
       const m = texto.match(/\b(?:em|no|na|de)\s+([A-ZÀ-Ú][\wÀ-ú'.-]*(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'.-]*)*)\s*\(([A-Z]{2})\)/);
@@ -211,9 +211,18 @@ async function planilha() {
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito (OpenStreetMap/Nominatim, grátis; cada lugar fica guardado 30 dias para não repetir a busca)
-  for (const i of itens.filter((x) => x.local && x.lat == null).slice(0, 5)) {
-    const p = await geo(i.local).catch(() => null);
-    if (p) Object.assign(i, p);
+  // vários lugares no mesmo alerta (ex.: dois desabamentos em ruas diferentes) vêm separados por ";" e viram um ponto cada
+  let buscas = 0;
+  for (const i of itens.filter((x) => x.local && x.lat == null)) {
+    const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
+    const locais = [];
+    for (const nome of partes) {
+      if (buscas >= 8) break;
+      buscas++;
+      const p = await geo(nome).catch(() => null);
+      if (p) locais.push({ nome, ...p });
+    }
+    if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
   return itens;
 }
@@ -225,7 +234,7 @@ function categoria(t = '') {
   if (/tiro|disparo|baleado|violencia|crime/.test(s)) return 'tiroteio';
   if (/guerra|bombard|missil|drone|conflito|militar/.test(s)) return 'guerra';
   if (/acident|queda|colis|naufrag|aviao|trem/.test(s)) return 'acidente';
-  if (/desastr|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
+  if (/desastr|desab|chuva|enchente|clima|tempest|terremot|incendio|furacao|ciclone|deslizamento/.test(s)) return 'desastre';
   if (/fora do ar|servic|pane|apagao|pix|internet|app/.test(s)) return 'servico';
   if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
   return '';
