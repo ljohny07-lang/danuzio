@@ -172,7 +172,7 @@ const quando = (s = '') => {
   const [, d, mes, a, h, min] = m;
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
-async function planilha() {
+async function planilha(env = {}, origem = 'https://danuzio.pages.dev') {
   const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
     { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
   // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
@@ -217,9 +217,9 @@ async function planilha() {
     const partes = i.local.split(';').map((x) => x.trim()).filter(Boolean).slice(0, 3);
     const locais = [];
     for (const nome of partes) {
-      if (buscas >= 8) break;
+      if (buscas >= 15) break;
       buscas++;
-      const p = await geo(nome).catch(() => null);
+      const p = await geo(nome, env, origem).catch(() => null);
       if (p) locais.push({ nome, ...p });
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
@@ -239,26 +239,53 @@ function categoria(t = '') {
   if (/saude|surto|epidem|virus|doenca|hospital/.test(s)) return 'saude';
   return '';
 }
-async function geo(lugar) {
+// acha o ponto de um lugar: Esri primeiro (com a chave da equipe, a mesma da busca do mapa), depois Photon e Nominatim.
+// O Nominatim sozinho falhava muito vindo do Cloudflare (21/12: alerta de Florianópolis e outros 11 ficaram sem ponto).
+// Lugar achado fica guardado 30 dias; lugar não achado espera 1 hora para tentar de novo, sem gastar as buscas de cada rodada.
+async function geo(lugar, env = {}, origem = 'https://danuzio.pages.dev') {
   const cache = caches.default;
   const chave = new Request(`https://danuzio.pages.dev/api/geo/${encodeURIComponent(lugar.toLowerCase())}`);
+  const falhou = new Request(`https://danuzio.pages.dev/api/geo-falhou/${encodeURIComponent(lugar.toLowerCase())}`);
   const salvo = await cache.match(chave);
   if (salvo) return salvo.json();
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`,
-    { headers: UA, signal: AbortSignal.timeout(6000) });
-  if (!r.ok) return null;
-  const [a] = await r.json();
-  const p = a ? { lat: +(+a.lat).toFixed(4), lon: +(+a.lon).toFixed(4) } : null;
-  if (p) await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
-  return p;
+  if (await cache.match(falhou)) return null;
+  const tenta = [
+    async () => {
+      if (!env.ESRI_KEY) return null;
+      const j = await fetch(`https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&langCode=pt&SingleLine=${encodeURIComponent(lugar)}&token=${encodeURIComponent(env.ESRI_KEY)}`,
+        { headers: { Referer: `${origem}/`, Origin: origem }, signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+      const c = (j.candidates || [])[0];
+      return c && c.score >= 80 ? { lat: c.location.y, lon: c.location.x } : null;
+    },
+    async () => {
+      const j = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+      const c = j.features?.[0]?.geometry?.coordinates;
+      return c ? { lat: c[1], lon: c[0] } : null;
+    },
+    async () => {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=${encodeURIComponent(lugar)}`, { headers: UA, signal: AbortSignal.timeout(6000) });
+      if (!r.ok) return null;
+      const [a] = await r.json();
+      return a ? { lat: +a.lat, lon: +a.lon } : null;
+    },
+  ];
+  for (const f of tenta) {
+    const q = await f().catch(() => null);
+    if (q && Number.isFinite(q.lat) && Number.isFinite(q.lon)) {
+      const p = { lat: +q.lat.toFixed(4), lon: +q.lon.toFixed(4) };
+      await cache.put(chave, new Response(JSON.stringify(p), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
+      return p;
+    }
+  }
+  await cache.put(falhou, new Response('1', { headers: { 'Cache-Control': 'public, max-age=3600' } }));
+  return null;
 }
-
-export async function onRequestGet({ request, waitUntil }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
