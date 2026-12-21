@@ -9,12 +9,13 @@ editorias: ["desastres", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Campo Grande (MS)", lat: -20.4697, lon: -54.6201 }
-atualizado: 2026-12-21T12:29:00-03:00
-atualizacoes: [{hora: 2026-12-21T12:29:00-03:00, texto: "Brasilândia (MS) vira a 41ª cidade em emergência ou calamidade; são 1.617 pessoas fora de casa e Bela Vista (MS) teve o reconhecimento federal publicado"}]
+atualizado: 2026-12-21T13:36:00-03:00
+atualizacoes: [{hora: 2026-12-21T12:29:00-03:00, texto: "Brasilândia (MS) vira a 41ª cidade em emergência ou calamidade; são 1.617 pessoas fora de casa e Bela Vista (MS) teve o reconhecimento federal publicado"}, {hora: 2026-12-21T13:36:00-03:00, texto: "Mapa ao vivo reúne as estradas fechadas, as cidades sem energia e as localidades com enchentes no Mato Grosso do Sul"}]
 status: confirmado
 breaking: true
 imagem: "/imagens/ms-40-cidades-emergencia.webp"
 imagemCredito: "Imagem: Reprodução/@jacksonberachao"
+telegram: "https://t.me/profdanuzioneto/46225"
 fontes:
   - nome: "Defesa Civil Estadual de Mato Grosso do Sul: balanço atualizado às 14h de domingo (20), com ocorrências desde 3 de novembro"
   - nome: "BPMRv e Agesul: boletins de domingo (20) sobre os pontos de interdição em rodovias estaduais e federais"
@@ -73,3 +74,9 @@ Entre os bloqueios estaduais, o mais grave foi o da **MS-384, no km 8, entre Pon
 O Governo de Mato Grosso do Sul decretou **situação de emergência por 180 dias** nas áreas urbanas e rurais atingidas, por meio do Decreto "E" nº 104/2026, e anunciou um **aporte inicial de R$ 20 milhões** para intervenções emergenciais, principalmente na recuperação de rodovias estaduais.
 
 A Defesa Civil Estadual recomendou que a população **evite viagens não essenciais** durante as festas de fim de ano, não atravesse trechos alagados e evite dirigir à noite ou sob chuva forte. As condições das estradas podem mudar rapidamente com a continuidade das chuvas.
+
+## Mapa ao vivo das estradas fechadas e das enchentes
+
+Para quem precisa se deslocar pelo estado, o **[mapa ao vivo do Danuzio Neto](https://danuzio.pages.dev/mapa/)** reúne, num só lugar, as **estradas fechadas**, as **cidades sem energia** e as **localidades com enchentes** no Mato Grosso do Sul.
+
+Antes de sair, confira no mapa o trecho pretendido e evite atravessar pista alagada. Como alertou a Defesa Civil Estadual, as condições das estradas podem mudar rapidamente enquanto as chuvas continuarem.
