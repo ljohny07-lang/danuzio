@@ -11,8 +11,8 @@ bandeira: "🇧🇴"
 local: { nome: "Palacio de Justicia, Santa Cruz de la Sierra (Bolívia)", lat: -17.7739, lon: -63.1814 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/palacio-justicia-santa-cruz-sky1318.webp"
-imagemCredito: "Imagem: sky1318/Wikimedia Commons (CC BY 3.0), arquivo"
+imagem: "/imagens/carla-lorena-anez-juiza-bolivia.webp"
+imagemCredito: "Imagem: El Deber"
 fontes:
   - nome: "El Deber, com base em certidão oficial da Direção-Geral de Migração da Bolívia"
     url: "https://crimesite.com/bo/jueza-anez-registra-30-viajes-al-exterior-exesposo-vinculado-al-narcotrafico-64062528"
