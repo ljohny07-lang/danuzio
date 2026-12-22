@@ -47,22 +47,34 @@ const itens = (await breaking()).slice(0, 15);
       alerta: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
       extremo: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
     };
+    // estrada liberada, com restrição ou em atenção: cor e ícone iguais aos do mapa (pedido da equipe, 22/12)
+    const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', estrada: 'ESTRADA FECHADA', onibus: 'TRANSPORTE', trem: 'TRANSPORTE', aviao: 'AVIAÇÃO', explosao: 'EXPLOSÃO', enchente: 'ENCHENTE', deslizamento: 'DESLIZAMENTO', incendio: 'INCÊNDIO', vento: 'VENTO FORTE', apagao: 'APAGÃO', agua: 'FALTA DE ÁGUA', saude: 'SAÚDE' };
+    const SITS = {
+      liberada: ['ESTRADA LIBERADA', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16A34A"/><path d="M6.6 12.4l3.6 3.6 7.2-7.4" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'],
+      restricao: ['ESTRADA COM RESTRIÇÃO', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F28C28"/><path d="M6.5 12h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>'],
+      atencao: ['ESTRADA: ATENÇÃO', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2C200"/><path d="M12 6.2v7.6" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.7" fill="#1d1d1d"/></svg>'],
+    };
+    const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
+    const rotulo = (x) => { const s = sitDe(x); if (s === 'liberada') return SITS.liberada[0]; const n = s ? SITS[s][0] : CATN[x.cat]; return (n ? n + ' · ' : '') + (x.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'); };
+    const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
+    // liberadas vão para o fim da lista, abaixo dos alertas de verdade
+    const ordena = (l) => [...l.filter((x) => sitDe(x) !== 'liberada'), ...l.filter((x) => sitDe(x) === 'liberada')];
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     const urg = async () => {
       try {
         const r = await fetch('/api/urgente'); if (!r.ok) return;
-        const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
+        const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         ol.querySelectorAll('li.urg').forEach((x) => x.remove());
         let tem = false;
         const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
         // alertas ativos ficam fixos no topo da lista, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
         for (const u of [...itens].reverse()) {
           const li = document.createElement('li'), a = document.createElement(u.url ? 'a' : 'div');
-          li.className = 'urg urg-' + u.nivel; li.dataset.t = u.data;
+          li.className = 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : ''); li.dataset.t = u.data;
           if (u.url) { a.href = u.url; if (/^https?:/.test(u.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
           const h = document.createElement('span'); h.className = 'hora num'; h.textContent = (new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(u.data);
           const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
-          tag.className = 'urg-tag'; tag.innerHTML = SVG[u.nivel] || SVG.alerta; const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', estrada: 'ESTRADA FECHADA', onibus: 'TRANSPORTE', trem: 'TRANSPORTE', aviao: 'AVIAÇÃO', explosao: 'EXPLOSÃO', enchente: 'ENCHENTE', deslizamento: 'DESLIZAMENTO', incendio: 'INCÊNDIO', vento: 'VENTO FORTE', apagao: 'APAGÃO', agua: 'FALTA DE ÁGUA', saude: 'SAÚDE' }; tag.append((((u.cat === 'estrada' && { liberada: 'ESTRADA LIBERADA', restricao: 'ESTRADA COM RESTRIÇÃO', atencao: 'ESTRADA: ATENÇÃO' }[u.sit]) || CATN[u.cat]) ? ((u.cat === 'estrada' && { liberada: 'ESTRADA LIBERADA', restricao: 'ESTRADA COM RESTRIÇÃO', atencao: 'ESTRADA: ATENÇÃO' }[u.sit]) || CATN[u.cat]) + ' · ' : '') + (u.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
+          tag.className = 'urg-tag'; tag.innerHTML = icone(u); tag.append(rotulo(u));
           b.textContent = u.texto; sm.textContent = 'Fonte: ' + u.fonte;
           s.append(tag, b, sm); a.append(h, s); li.append(a);
           ol.prepend(li); tem = true;
