@@ -1,9 +1,11 @@
 ---
-titulo: "Gilmar vota para proibir ministro do STF de derrubar decisão de colega em outro processo"
-chamada: "Gilmar critica Fux e vota para limitar decisões monocráticas que derrubam atos de colegas no STF"
+titulo: "Fux rebate Gilmar, vota contra proposta sobre liminares e Mendonça suspende julgamento no STF"
+chamada: "Fux diverge de Gilmar, critica o decano e Mendonça pede vista em julgamento sobre decisões monocráticas"
 chapeu: "BRASÍLIA:"
-linhaFina: "Julgamento virtual começou nesta segunda-feira (21) e segue até 8 de janeiro de 2027."
+linhaFina: "Placar parcial ficou em 1 a 1, e o pedido de vista de André Mendonça interrompeu a análise no plenário virtual."
 data: 2026-12-21T22:14:00-03:00
+atualizado: 2026-12-22T02:55:00-03:00
+atualizacoes: [{hora: "02:55", texto: "Fux abriu divergência, criticou Gilmar Mendes e André Mendonça pediu vista, suspendendo o julgamento."}]
 editoria: brasil
 editorias: ["politica", "justica"]
 pais: "Brasil"
@@ -14,17 +16,30 @@ breaking: false
 imagem: "/imagens/gilmar-mendes-stf-2026-12-18.jpg"
 imagemCredito: "Imagem: Alejandro Zambrana/STF"
 fontes:
+  - nome: "STF: voto de Luiz Fux na questão de ordem sobre decisões monocráticas"
   - nome: "ConJur: voto de Gilmar Mendes no RE 1.057.258"
     url: "https://conjur.com.br/2026-dez-21/gilmar-vota-para-impedir-que-ministros-do-stf-derrubem-decisoes-de-seus-pares/"
-tags: ["STF", "Gilmar Mendes", "Luiz Fux", "Deltan Dallagnol"]
+tags: ["STF", "Gilmar Mendes", "Luiz Fux", "André Mendonça", "Deltan Dallagnol"]
 ---
-O ministro Gilmar Mendes votou nesta segunda-feira (21) para **proibir que um ministro do STF suspenda, casse ou neutralize, por decisão individual, uma determinação de outro ministro ou de um colegiado em processo diferente**.
+O ministro Luiz Fux abriu divergência contra a proposta de Gilmar Mendes para limitar decisões monocráticas no Supremo Tribunal Federal (STF). **Fux votou para que a Corte não conheça a questão de ordem apresentada pelo decano.**
 
-O julgamento ocorre em sessão virtual extraordinária convocada pelo presidente Edson Fachin. Os demais ministros têm até **12h de 8 de janeiro de 2027** para votar.
+Na sequência, **André Mendonça pediu vista e interrompeu o julgamento**, que ocorria em sessão virtual extraordinária convocada pelo presidente Edson Fachin. O placar parcial ficou em **1 a 1**.
 
-## Crítica a Fux
+## Fux critica Gilmar
 
-A questão de ordem nasceu depois que Luiz Fux usou um recurso sobre responsabilidade civil de plataformas digitais para suspender decisão de Flávio Dino que impedia a diplomação de Deltan Dallagnol.
+Fux afirmou apoiar regras contra a chamada "guerra de liminares", mas disse que o tema deve ser discutido em sessão presencial, com os ritos do regimento interno, e valer para todos, daqui para a frente.
+
+> "Antiguidade é fato do calendário, decanato é conduta."
+
+> Luiz Fux, no voto em resposta a Gilmar Mendes
+
+Para Fux, do decano se espera a palavra que aproxima e encerra a controvérsia, e não a que a inaugura e inflama os ânimos. O ministro também citou decisões anteriores do próprio Gilmar para apontar o que chamou de contradições.
+
+## O voto de Gilmar
+
+Gilmar Mendes votou na segunda-feira (21) para **proibir que um ministro do STF suspenda, casse ou neutralize, por decisão individual, uma determinação de outro ministro ou de um colegiado em processo diferente**.
+
+A questão de ordem nasceu depois que Fux usou um recurso sobre responsabilidade civil de plataformas digitais para suspender decisão de Flávio Dino que impedia a diplomação de Deltan Dallagnol.
 
 > "Não há, nem nunca houve, hierarquia entre membros do Supremo."
 
@@ -38,4 +53,4 @@ A questão de ordem nasceu depois que Luiz Fux usou um recurso sobre responsabil
 - Análise imediata pelo Plenário de cautelares contra atos da Presidência, das Mesas da Câmara e do Senado ou de ministros do STF.
 - Todas as cautelares cíveis ou penais monocráticas submetidas ao referendo do colegiado.
 
-O voto de Gilmar ainda não é a decisão final da Corte. O resultado dependerá dos votos dos outros dez ministros.
+Antes do pedido de vista, o julgamento virtual seguiria até as **12h de 8 de janeiro de 2027**. Com a suspensão, a definição das regras dependerá da retomada da análise e dos votos dos demais ministros.
