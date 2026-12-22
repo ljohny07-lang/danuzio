@@ -42,6 +42,7 @@ import Base from '../layouts/Base.astro';
     <div class="mapa-agora" id="mapa-agora" hidden>
       <b id="agora-uf">Brasil agora</b>
       <div class="agora-chips" id="agora-chips"></div>
+      <button type="button" class="agora-seta" id="agora-seta" aria-label="Ver mais avisos" hidden>›</button>
       <div class="agora-lista" id="agora-lista" hidden></div>
     </div>
     <div class="mapa-caixa">
@@ -1062,6 +1063,25 @@ import Base from '../layouts/Base.astro';
   const SIT_ORDEM = ['fechada', 'restricao', 'atencao', 'liberada'];
   const SIT_PLURAL: Record<string, [string, string]> = { fechada: ['fechada', 'fechadas'], restricao: ['com restrição', 'com restrição'], atencao: ['atenção', 'atenção'], liberada: ['liberada', 'liberadas'] };
   let agoraAberta = '';
+  const NOME_UF: Record<string, string> = { AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins' };
+  const ICO_AGORA: Record<string, string> = {
+    rios: '<span class="cat-pin" style="background:#1F6FB2;color:#fff"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" fill="currentColor"/></svg></span>',
+    inmet: '<span class="cat-pin" style="background:#7C3AED;color:#fff"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/></svg></span>',
+  };
+  // grupos da barra: rodovias por situação, rios, avisos do INMET e os outros alertas que pesam para o estado
+  const GRUPOS: { k: string; um: string; varios: string; cor: string; de: (a: any) => boolean; ico: (a?: any) => string }[] = [
+    ...SIT_ORDEM.map((k) => ({ k, um: SIT_PLURAL[k][0], varios: SIT_PLURAL[k][1], cor: k, de: (a: any) => a.cat === 'estrada' && a.sit === k, ico: () => PIN_SIT[k] })),
+    { k: 'rios', um: 'rio em alerta', varios: 'rios em alerta', cor: 'rios', de: (a) => a.cat === 'enchente' && /\brios?\b|cota|cheia/i.test(a.texto || ''), ico: () => ICO_AGORA.rios },
+    { k: 'apagao', um: 'falta de energia', varios: 'faltas de energia', cor: 'outro', de: (a) => a.cat === 'apagao', ico: () => pinCat('apagao', 'alerta') },
+    { k: 'agua', um: 'falta de água', varios: 'faltas de água', cor: 'outro', de: (a) => a.cat === 'agua', ico: () => pinCat('agua', 'alerta') },
+    { k: 'deslizamento', um: 'deslizamento', varios: 'deslizamentos', cor: 'outro', de: (a) => a.cat === 'deslizamento', ico: () => pinCat('deslizamento', 'alerta') },
+    { k: 'outros', um: 'outro alerta', varios: 'outros alertas', cor: 'outro', de: (a) => a.cat !== 'estrada' && !['apagao', 'agua', 'deslizamento'].includes(a.cat) && !(a.cat === 'enchente' && /\brios?\b|cota|cheia/i.test(a.texto || '')), ico: (a) => (a && CAT[a.cat] ? pinCat(a.cat, a.nivel) : pinCat('enchente', 'alerta')) },
+  ];
+  const avisosInmet = (uf: string) => {
+    const t = Date.now();
+    return (areas.features || []).filter((f: any) => f.properties?.fonte === 'INMET' && +f.properties.ini <= t && +f.properties.fim > t
+      && (!uf || String(f.properties.estados || '').includes(NOME_UF[uf] || '~')));
+  };
   function barraAgora() {
     const caixa = document.getElementById('mapa-agora'); if (!caixa) return;
     let uf = '';
@@ -1070,25 +1090,51 @@ import Base from '../layouts/Base.astro';
       const f = map.queryRenderedFeatures([c.x, c.y], { layers: ['ufs-area'] })[0];
       uf = f ? SIGLAS[String(f.properties?.codarea)] || '' : '';
     }
-    const vias = pontos.filter((a) => a.cat === 'estrada' && a.sit && (!uf || ufDe(a) === uf));
-    caixa.hidden = !ligado.estradas || !vias.length;
+    // sem estado no centro (mapa afastado): só o Brasil
+    const daqui = pontos.filter((a) => (uf ? ufDe(a) === uf : ufDe(a) !== ''));
+    const contas = GRUPOS.map((g) => ({ g, itens: daqui.filter(g.de) })).filter((x) => x.itens.length);
+    const inm = avisosInmet(uf);
+    caixa.hidden = !contas.length && !inm.length;
     if (caixa.hidden) return;
     document.getElementById('agora-uf')!.textContent = `${uf || 'Brasil'} agora`;
-    document.getElementById('agora-chips')!.innerHTML = SIT_ORDEM.map((k) => {
-      const n = vias.filter((a) => a.sit === k).length;
-      return n ? `<button type="button" class="agora-chip s-${k}" data-sit="${k}" aria-expanded="${agoraAberta === k}">${PIN_SIT[k]}<span>${n} ${SIT_PLURAL[k][n > 1 ? 1 : 0]}</span></button>` : '';
-    }).join('');
+    const chip = (k: string, cor: string, ico: string, n: number, um: string, varios: string) =>
+      `<button type="button" class="agora-chip s-${cor}" data-sit="${k}" aria-expanded="${agoraAberta === k}">${ico}<span>${n} ${n > 1 ? varios : um}</span></button>`;
+    const chips = contas.map(({ g, itens }) => chip(g.k, g.cor, g.ico(itens[0]), itens.length, g.um, g.varios));
+    if (inm.length) chips.splice(contas.filter((x) => SIT_ORDEM.includes(x.g.k) || x.g.k === 'rios').length, 0, chip('inmet', 'inmet', ICO_AGORA.inmet, inm.length, 'aviso do INMET', 'avisos do INMET'));
+    document.getElementById('agora-chips')!.innerHTML = chips.join('');
+    setaAgora();
     const lista = document.getElementById('agora-lista')!;
-    const sel = vias.filter((a) => a.sit === agoraAberta);
-    lista.hidden = !sel.length;
-    lista.innerHTML = sel.map((a) => `<button type="button" data-i="${pontos.indexOf(a)}"><b>${esc(a.rod || 'Estrada')}</b> ${esc(a.trecho || a.local || '')}</button>`).join('')
-      + '<small>Só o que está na planilha do site. Confirme com a PRF (191) ou a polícia rodoviária antes de sair.</small>';
+    let html = '';
+    if (agoraAberta === 'inmet') html = inm.map((f: any, n: number) => `<button type="button" data-inmet="${(areas.features || []).indexOf(f)}"><b>${esc(f.properties.titulo || f.properties.fenomeno)}</b> ${esc(f.properties.quando || '')}</button>`).join('');
+    else {
+      const g = GRUPOS.find((x) => x.k === agoraAberta);
+      const sel = g ? daqui.filter(g.de) : [];
+      html = sel.map((a) => `<button type="button" data-i="${pontos.indexOf(a)}"><b>${esc(a.rod || (CAT[a.cat] ? CAT[a.cat][0] : 'Alerta'))}</b> ${esc(a.trecho || a.texto || a.local || '')}</button>`).join('');
+    }
+    lista.hidden = !html;
+    lista.innerHTML = html ? html + '<small>Só o que está no site agora. Antes de pegar a estrada, confirme com a PRF (191) ou a polícia rodoviária.</small>' : '';
   }
+  // seta para rolar a barra quando os itens não cabem
+  const setaAgora = () => {
+    const ch = document.getElementById('agora-chips'), seta = document.getElementById('agora-seta');
+    if (ch && seta) seta.hidden = ch.scrollWidth <= ch.clientWidth + 4 || ch.scrollLeft + ch.clientWidth >= ch.scrollWidth - 4;
+  };
+  document.getElementById('agora-seta')?.addEventListener('click', () => document.getElementById('agora-chips')?.scrollBy({ left: 180, behavior: 'smooth' }));
+  document.getElementById('agora-chips')?.addEventListener('scroll', setaAgora);
+  window.addEventListener('resize', setaAgora);
   document.getElementById('agora-chips')?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sit]'); if (!b) return;
     agoraAberta = agoraAberta === b.dataset.sit ? '' : b.dataset.sit!; barraAgora();
   });
   document.getElementById('agora-lista')?.addEventListener('click', (e) => {
+    const bi = (e.target as HTMLElement).closest<HTMLElement>('[data-inmet]');
+    if (bi) {
+      const f = (areas.features || [])[+bi.dataset.inmet!]; agoraAberta = ''; barraAgora();
+      const cs = (f?.geometry?.coordinates || []).flat(3).filter((x: any) => typeof x === 'number');
+      if (cs.length > 3) { const xs = cs.filter((_: number, i: number) => i % 2 === 0), ys = cs.filter((_: number, i: number) => i % 2 === 1);
+        map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 40, duration: 1400 }); }
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!b) return;
     const a = pontos[+b.dataset.i!]; if (!a) return;
     agoraAberta = ''; barraAgora();

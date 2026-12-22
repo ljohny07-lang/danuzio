@@ -681,3 +681,9 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .agora-lista[hidden]{display:none}
 .agora-lista button{border:0;background:none;color:var(--texto);text-align:left;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer;border-bottom:1px solid var(--linha)}
 .agora-lista small{color:var(--suave);font-size:11px;padding:6px 4px 2px}
+
+.agora-chips{flex:1;min-width:0}
+.agora-chip.s-rios{background:#1F6FB2}.agora-chip.s-inmet{background:#6D28D9}.agora-chip.s-outro{background:#4B5563}
+.agora-seta{border:0;background:var(--card2);color:var(--texto);width:28px;height:28px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.agora-seta[hidden]{display:none}
+.mapa-agora{flex-wrap:wrap}
