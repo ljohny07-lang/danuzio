@@ -174,8 +174,13 @@ const quando = (s = '') => {
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
 async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
-  const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
-    { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
+  // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
+  // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
+  let r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/export?format=csv&gid=0`,
+    { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'follow', cf: { cacheTtl: 60 } }).catch(() => null);
+  if (!r || r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv'))
+    r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
+      { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
   // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
   if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv')) return [];
   const [, ...linhas] = csv(await r.text());
@@ -196,7 +201,9 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       const m = texto.match(/\b(?:em|no|na|de)\s+([A-ZÀ-Ú][\wÀ-ú'.-]*(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'.-]*)*)\s*\(([A-Z]{2})\)/);
       if (m) nomeLocal = `${m[1]}, ${m[2]}, Brasil`;
     }
-    const t = quando(hora);
+    // hora apagada pela leitura da planilha (a coluna B mistura data e texto e o Google descarta um dos tipos):
+    // alerta ATIVO sem hora fica no ar como recente, até o Gemini marcar ENCERRADO
+    const t = (hora || '').trim() ? quando(hora) : (status.trim().toUpperCase() === 'ATIVO' ? agora - 30 * 6e4 : NaN);
     // horas no ar (regra da equipe, 21/12): 6 serviço fora do ar, 12 a 24 a maioria, até 72 desastre ou guerra; vazio = 12
     const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
     const st = status.toUpperCase();

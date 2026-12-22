@@ -14,6 +14,18 @@ const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO R
 const COORD = /@\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
 const H = 36e5;
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
+// Overpass (dados do OpenStreetMap): tenta dois servidores e duas vezes; se nenhum responder, devolve null (tenta de novo na próxima hora)
+let overpassFalhou = false;
+async function overpass(q) {
+  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter']) {
+    await dorme(2000);
+    const j = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } })
+      .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    if (j) return j;
+  }
+  overpassFalhou = true;
+  return null;
+}
 const csv = (t) => {
   const linhas = []; let campo = '', linha = [], aspas = false;
   for (let i = 0; i < t.length; i++) {
@@ -37,7 +49,8 @@ const salvo = existsSync(ARQ) ? JSON.parse(readFileSync(ARQ, 'utf8')) : { trecho
 salvo.trechos ||= {}; salvo.lugares ||= {};
 const antes = JSON.stringify(salvo.trechos);
 
-const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`, { headers: UA });
+let r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/export?format=csv&gid=0`, { headers: UA }).catch(() => null);
+if (!r || !r.ok || !(r.headers.get('content-type') || '').includes('csv')) r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`, { headers: UA });
 if (!r.ok || !(r.headers.get('content-type') || '').includes('csv')) { console.log('planilha fechada ou fora do ar', r.status); process.exit(0); }
 const [, ...linhas] = csv(await r.text());
 
@@ -69,10 +82,9 @@ async function lugar(nome) {
 }
 // ponto da própria rodovia perto do meio do trecho (OpenStreetMap), para obrigar o caminho a passar por ela
 async function pontoDaRodovia(a, b, rod) {
-  await dorme(1500);
   const [s, w, n, e] = [Math.min(a[1], b[1]) - 0.15, Math.min(a[0], b[0]) - 0.15, Math.max(a[1], b[1]) + 0.15, Math.max(a[0], b[0]) + 0.15];
   const q = `[out:json][timeout:25];way(${s},${w},${n},${e})["ref"~"(^|;) ?${rod}(;|$)"];out geom;`;
-  const j = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } }).then((x) => x.json()).catch(() => null);
+  const j = await overpass(q);
   const pts = (j?.elements || []).flatMap((w) => (w.geometry || []).map((g) => [g.lon, g.lat]));
   if (!pts.length) return null;
   const meio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -96,9 +108,8 @@ async function rota(a, b, rod, via = null) {
   return { l: out };
 }
 async function pedaco(rod, la, lo) {
-  await dorme(1500);
   const q = `[out:json][timeout:25];way(around:3000,${la},${lo})["ref"~"(^|;) ?${rod}(;|$)"];out geom;`;
-  const j = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } }).then((x) => x.json()).catch(() => null);
+  const j = await overpass(q);
   const ways = (j?.elements || []).filter((w) => w.geometry?.length > 1).map((w) => w.geometry.map((g) => [g.lon, g.lat]));
   if (!ways.length) return { l: null, motivo: `não achei a ${rod} perto do ponto` };
   // junta os pedaços da rodovia que se tocam, para ter um caminho contínuo
@@ -137,7 +148,9 @@ for (const p of faltam) {
       // o caminho mais curto foge da rodovia: passa por um ponto dela no meio do trecho e confere de novo
       if (!res.l && pa && pb && p.rod) { const v = await pontoDaRodovia(pa, pb, p.rod); if (v) { const r2 = await rota(pa, pb, p.rod, v); if (r2.l) res = r2; else res.motivo += ' (nem passando por ela)'; } }
     } else res = await pedaco(p.rod, p.la, p.lo);
-    salvo.trechos[p.k] = { ...res, t: Date.now(), v: VERSAO };
+    // falha do servidor do OpenStreetMap não vale como resposta: tenta de novo na próxima rodada
+    salvo.trechos[p.k] = { ...res, t: overpassFalhou && !res.l ? 0 : Date.now(), v: VERSAO };
+    overpassFalhou = false;
     console.log(p.k, res.l ? `ok ${res.l.length} pontos` : res.motivo);
   } catch (e) { console.log(p.k, 'erro', e.message); salvo.trechos[p.k] = { l: null, motivo: 'erro', t: Date.now() }; }
 }
