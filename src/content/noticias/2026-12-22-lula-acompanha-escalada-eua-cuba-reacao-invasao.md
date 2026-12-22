@@ -13,6 +13,7 @@ status: desenvolvimento
 breaking: false
 imagem: "/imagens/lula-diaz-canel-havana-2023.jpg"
 imagemCredito: "Imagem: Ricardo Stuckert/PR, arquivo de setembro de 2023"
+telegram: "https://t.me/profdanuzioneto/46242"
 fontes:
   - nome: "CNN Brasil: Lula acompanha escalada entre Estados Unidos e Cuba e planeja reação política a eventual invasão, apuração exclusiva publicada nesta terça-feira (22)"
     url: "https://www.cnnbrasil.com.br"
