@@ -23,6 +23,20 @@ const FAIXAS = [
   ['E84000', 'E84FFF', 'Peru'], ['E90000', 'E90FFF', 'Uruguai'], ['E88000', 'E88FFF', 'Paraguai'], ['E94000', 'E94FFF', 'Bolívia'],
   ['4D0000', '4D03FF', 'Luxemburgo (aviões da OTAN)'],
 ].map(([a, b, p]) => [parseInt(a, 16), parseInt(b, 16), p]);
+// nomes dos tipos mais comuns (código ICAO do modelo), para o leitor entender o que é
+const TIPOS = {
+  C17: 'Boeing C-17 Globemaster, cargueiro', C30J: 'C-130J Hercules, cargueiro', C130: 'C-130 Hercules, cargueiro', C5M: 'C-5 Galaxy, cargueiro',
+  C27J: 'C-27J Spartan, cargueiro', A400: 'Airbus A400M, cargueiro', E390: 'Embraer KC-390, cargueiro', K35R: 'KC-135, avião de reabastecimento',
+  KC46: 'KC-46 Pegasus, avião de reabastecimento', E3TF: 'E-3 Sentry (AWACS), avião-radar', E3CF: 'E-3 Sentry (AWACS), avião-radar',
+  E2: 'E-2 Hawkeye, avião-radar', E6: 'E-6 Mercury, comando e comunicação', P8: 'P-8 Poseidon, patrulha marítima', R135: 'RC-135, avião de espionagem eletrônica',
+  B52: 'B-52, bombardeiro', B1: 'B-1 Lancer, bombardeiro', B2: 'B-2 Spirit, bombardeiro', F16: 'F-16, caça', F15: 'F-15, caça', F18H: 'F/A-18 Super Hornet, caça',
+  F18S: 'F/A-18 Super Hornet, caça', F35: 'F-35, caça', F22: 'F-22 Raptor, caça', A10: 'A-10, avião de ataque', EUFI: 'Eurofighter Typhoon, caça', RFAL: 'Rafale, caça',
+  GRIF: 'Gripen, caça', Q4: 'RQ-4 Global Hawk, drone de vigilância', Q9: 'MQ-9 Reaper, drone', MQ9: 'MQ-9 Reaper, drone',
+  H60: 'Black Hawk ou Seahawk, helicóptero', H47: 'Chinook, helicóptero', H53S: 'CH-53, helicóptero', H64: 'Apache, helicóptero de ataque', EC45: 'UH-72 Lakota, helicóptero',
+  AS65: 'MH-65 Dolphin, helicóptero da Guarda Costeira', V22: 'V-22 Osprey, convertiplano', BE20: 'King Air, transporte ou vigilância', LJ35: 'Learjet C-21, transporte',
+  C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
+  TUCA: 'Tucano, treinamento',
+};
 const pais = (hex) => {
   if (String(hex || '').startsWith('~')) return ''; // endereço provisório, não diz o país
   const n = parseInt(String(hex), 16);
@@ -39,7 +53,7 @@ function enxuga(j, agoraMs) {
     if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) continue;
     if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
     out.push({
-      lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), voo: (a.flight || '').trim(), reg: a.r || '', tipo: a.t || '', desc: a.desc || '',
+      lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), voo: (a.flight || '').replace(/[^A-Za-z0-9-]/g, ''), reg: a.r || '', tipo: a.t || '', desc: a.desc || TIPOS[a.t] || '',
       dono: a.ownOp || '', pais: pais(a.hex), alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null,
       vel: a.gs ? Math.round(a.gs * 1.852) : null, rumo: Number.isFinite(a.track) ? Math.round(a.track) : null,
       t: new Date(base - (a.seen_pos ?? 0) * 1000).toISOString(),
@@ -54,7 +68,7 @@ const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/militar?v=1', request.url).toString());
+  const chave = new Request(new URL('/api/militar?v=2', request.url).toString());
   const reserva = new Request(new URL('/api/militar?reserva=1', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
