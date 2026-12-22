@@ -57,8 +57,29 @@ const itens = (await breaking()).slice(0, 15);
     const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
     const rotulo = (x) => { const s = sitDe(x); if (s === 'liberada') return SITS.liberada[0]; const n = s ? SITS[s][0] : CATN[x.cat]; return (n ? n + ' · ' : '') + (x.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
-    // liberadas vão para o fim da lista, abaixo dos alertas de verdade
-    const ordena = (l) => [...l.filter((x) => sitDe(x) !== 'liberada'), ...l.filter((x) => sitDe(x) === 'liberada')];
+    // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
+    // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
+    // Em cada grupo, o mais recente primeiro (estrada usa a hora "Desde", quando o Gemini preenche).
+    const URG_TOPO_H = 6;
+    const momento = (x) => Date.parse(x.desde || x.data) || 0;
+    const grupo = (x) => {
+      if (x.nivel === 'extremo' && Date.now() - Date.parse(x.data) < URG_TOPO_H * 3600e3) return 0;
+      if (x.cat !== 'estrada') return 1;
+      const s = x.sit || 'fechada';
+      return s === 'fechada' ? 2 : s === 'liberada' ? 4 : 3;
+    };
+    const ordena = (l) => [...l].sort((a, b) => grupo(a) - grupo(b) || momento(b) - momento(a));
+    // estrada: "Fechada desde 21/12, 15h" com a coluna Desde; sem ela, a hora do boletim (coluna Quando)
+    const SITN = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Em atenção', liberada: 'Liberada' };
+    const hojeSP = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const horaTxt = (d) => { const [h, m] = new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).split(':'); return `${+h}h${m === '00' ? '' : m}`; };
+    const diaTxt = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+    const ehHoje = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hojeSP();
+    const quandoEstrada = (x) => {
+      if (x.cat !== 'estrada') return '';
+      if (x.desde) return `${SITN[x.sit] || 'Fechada'} desde ${ehHoje(x.desde) ? '' : diaTxt(x.desde) + ', '}${horaTxt(x.desde)}`;
+      return ehHoje(x.data) ? `Boletim das ${horaTxt(x.data)}` : `Boletim de ${diaTxt(x.data)}, às ${horaTxt(x.data)}`;
+    };
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     const urg = async () => {
       try {
@@ -72,10 +93,10 @@ const itens = (await breaking()).slice(0, 15);
           const li = document.createElement('li'), a = document.createElement(u.url ? 'a' : 'div');
           li.className = 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : ''); li.dataset.t = u.data;
           if (u.url) { a.href = u.url; if (/^https?:/.test(u.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
-          const h = document.createElement('span'); h.className = 'hora num'; h.textContent = (new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(u.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(u.data);
+          const h = document.createElement('span'); h.className = 'hora num'; const dh = u.desde || u.data; h.textContent = (new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(dh);
           const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
           tag.className = 'urg-tag'; tag.innerHTML = icone(u); tag.append(rotulo(u));
-          b.textContent = u.texto; sm.textContent = 'Fonte: ' + u.fonte;
+          b.textContent = u.texto; sm.textContent = [quandoEstrada(u), 'Fonte: ' + u.fonte].filter(Boolean).join(' · ');
           s.append(tag, b, sm); a.append(h, s); li.append(a);
           ol.prepend(li); tem = true;
         }
