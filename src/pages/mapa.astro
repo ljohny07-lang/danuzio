@@ -23,6 +23,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
+          <button type="button" data-cam="starship" id="cam-starship" aria-pressed="true"><i class="pt" style="background:#00e5ff"></i>Starship voo 16 (temporário)</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
         </div>
@@ -59,9 +60,10 @@ import Base from '../layouts/Base.astro';
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
+      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Trajetória da Starship voo 16</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: trajetória temporária das posições públicas da SpaceX, com altitude e velocidade quando o feed publica; a camada sai do mapa depois do voo e os pontos ficam arquivados no navegador. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -265,7 +267,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
@@ -281,6 +283,84 @@ import Base from '../layouts/Base.astro';
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
   const marcas: maplibregl.Marker[] = [];
+  // Camada temporária Starship voo 16 (21-22/12/2026): posições públicas da SpaceX.
+  // Depois do prazo ela se arquiva sozinha: some do mapa e do menu, sem quebrar as outras camadas.
+  const STARSHIP_FIM = Date.parse('2026-12-23T03:00:00Z');
+  const starshipAtiva = () => Date.now() < STARSHIP_FIM;
+  type PontoStarship = { lon: number; lat: number; altKm?: number; velKmh?: number; t: number };
+  let starshipPontos: PontoStarship[] = [];
+  try { starshipPontos = JSON.parse(localStorage.getItem('starship-voo16-arquivo') || '[]'); } catch {}
+  let starshipGeo: any = { type: 'FeatureCollection', features: [] };
+  let starshipMarca: maplibregl.Marker | null = null;
+  const montaStarship = () => {
+    const segs: number[][][] = []; let atual: number[][] = [];
+    for (const p of starshipPontos) {
+      const ant = atual[atual.length - 1];
+      if (ant && Math.abs(p.lon - ant[0]) > 180) { if (atual.length > 1) segs.push(atual); atual = []; }
+      atual.push([p.lon, p.lat]);
+    }
+    if (atual.length > 1) segs.push(atual);
+    const feats: any[] = segs.map((coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} }));
+    const u = starshipPontos[starshipPontos.length - 1];
+    if (u) feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [u.lon, u.lat] }, properties: { altKm: u.altKm ?? -1, velKmh: u.velKmh ?? -1 } });
+    starshipGeo = { type: 'FeatureCollection', features: feats };
+    (map.getSource('starship') as any)?.setData(starshipGeo);
+    if (u && starshipAtiva()) {
+      if (!starshipMarca) {
+        const el = document.createElement('div');
+        el.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#00e5ff;border:3px solid #fff;box-shadow:0 0 0 5px rgba(0,229,255,.35);cursor:pointer';
+        el.title = 'Starship voo 16';
+        starshipMarca = new maplibregl.Marker({ element: el }).setLngLat([u.lon, u.lat]).addTo(map);
+      } else starshipMarca.setLngLat([u.lon, u.lat]);
+      const alt = u.altKm != null ? `${u.altKm.toFixed(0)} km de altitude` : 'altitude não publicada';
+      const vel = u.velKmh != null ? `${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h` : 'velocidade não publicada';
+      starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 16 }).setHTML(
+        `<div class="pop-a"><small>Starship voo 16 · SpaceX</small><b>${alt} · ${vel}</b><span>Posição pública mais recente do feed da SpaceX. Camada temporária, arquivada depois do voo.</span></div>`));
+      starshipMarca.getElement().style.display = ligado.starship ? '' : 'none';
+    }
+  };
+  const num = (o: any, chaves: string[]) => { for (const k of chaves) { const v = Number(o?.[k]); if (Number.isFinite(v)) return v; } return undefined; };
+  const colheStarship = (o: any, saida: PontoStarship[]) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach((x) => colheStarship(x, saida)); return; }
+    const lat = num(o, ['lat', 'latitude', 'lat_deg']);
+    const lon = num(o, ['lon', 'lng', 'longitude', 'lon_deg']);
+    if (lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+      let alt = num(o, ['alt_km', 'altitude_km', 'alt', 'altitude', 'apogee_km']);
+      if (alt != null && alt > 3000) alt = alt / 1000;
+      let vel = num(o, ['vel_kmh', 'speed_kmh', 'spd_kmh', 'spd', 'speed', 'velocity']);
+      if (vel != null && vel > 0 && vel < 60) vel = vel * 3600; else if (vel != null && vel > 60000) vel = vel / 1000;
+      saida.push({ lon, lat, altKm: alt, velKmh: vel && vel > 0 ? vel : undefined, t: Date.now() });
+    }
+    Object.values(o).forEach((x) => colheStarship(x, saida));
+  };
+  const buscaStarship = async () => {
+    if (!starshipAtiva()) {
+      document.getElementById('cam-starship')?.remove();
+      document.getElementById('legenda-starship')?.remove();
+      starshipMarca?.remove(); starshipMarca = null;
+      return;
+    }
+    try {
+      const r = await fetch(`https://content.spacex.com/starship_tracker_public.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const achados: PontoStarship[] = []; colheStarship(await r.json(), achados);
+      for (const p of achados) {
+        const ant = starshipPontos[starshipPontos.length - 1];
+        if (!ant || Math.abs(p.lat - ant.lat) > 1e-6 || Math.abs(p.lon - ant.lon) > 1e-6) {
+          if (ant && p.velKmh == null && p.t > ant.t) {
+            const rad = Math.PI / 180, dLat = (p.lat - ant.lat) * rad, dLon = (p.lon - ant.lon) * rad;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(ant.lat * rad) * Math.cos(p.lat * rad) * Math.sin(dLon / 2) ** 2;
+            p.velKmh = 12742 * Math.asin(Math.sqrt(a)) / ((p.t - ant.t) / 3600000);
+          }
+          starshipPontos.push(p);
+        } else if (ant) { ant.altKm = p.altKm ?? ant.altKm; ant.velKmh = p.velKmh ?? ant.velKmh; }
+      }
+      starshipPontos = starshipPontos.slice(-5000);
+      try { localStorage.setItem('starship-voo16-arquivo', JSON.stringify(starshipPontos)); } catch {}
+      montaStarship();
+    } catch {}
+  };
 
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
@@ -395,6 +475,14 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('tiros')) map.addLayer({ id: 'tiros', type: 'circle', source: 'tiros',
       paint: { 'circle-color': ['case', ['>', ['get', 'mortos'], 0], '#E31B23', '#FF8A00'], 'circle-opacity': 0.85,
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    if (starshipAtiva()) {
+      if (!map.getSource('starship')) map.addSource('starship', { type: 'geojson', data: starshipGeo });
+      if (!map.getLayer('starship-linha')) map.addLayer({ id: 'starship-linha', type: 'line', source: 'starship', filter: ['==', ['geometry-type'], 'LineString'],
+        paint: { 'line-color': '#00e5ff', 'line-width': 3, 'line-opacity': 0.95 } });
+      if (!map.getLayer('starship-ponto')) map.addLayer({ id: 'starship-ponto', type: 'circle', source: 'starship', filter: ['==', ['geometry-type'], 'Point'],
+        paint: { 'circle-color': '#00e5ff', 'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#fff' } });
+      montaStarship();
+    }
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
@@ -411,6 +499,8 @@ import Base from '../layouts/Base.astro';
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
+    ['starship-linha', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
+    if (starshipMarca) starshipMarca.getElement().style.display = ligado.starship && starshipAtiva() ? '' : 'none';
   };
   map.on('style.load', camadas);
   map.on('error', (e: any) => {
@@ -645,6 +735,7 @@ import Base from '../layouts/Base.astro';
     } catch {}
   };
   map.on('load', carrega);
+  buscaStarship(); setInterval(buscaStarship, 15000);
   // aviso do INMET só aparece entre o início e o fim que o INMET marcou; confere a cada minuto e busca avisos novos a cada 10 minutos
   setInterval(noHorario, 60e3);
   setInterval(async () => {
