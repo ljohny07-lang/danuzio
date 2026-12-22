@@ -126,10 +126,11 @@ async function gps() {
   try {
     const g = await pega('https://api.gpsinterference.com/v1/interference/latest.geojson');
     out.data = g.date || g.properties?.date || g.metadata?.date || '';
+    out.semDados = g.masked_regions || []; // países que a fonte não publica
     for (const f of g.features || []) {
-      const p = f.properties || {}, pct = +p.p;
+      const p = f.properties || {}, pct = +(p.percent ?? p.p);
       if (!(pct >= 10)) continue; // só onde 10% ou mais dos aviões tiveram o sinal afetado
-      out.features.push({ type: 'Feature', geometry: arred(f.geometry, r3), properties: { p: Math.round(pct), b: p.b, g: p.g } });
+      out.features.push({ type: 'Feature', geometry: arred(f.geometry, r3), properties: { p: Math.round(pct), b: p.bad ?? p.b, g: p.good ?? p.g } });
     }
   } catch (e) { out.falhas.push(e.message.slice(0, 160)); }
   return out;

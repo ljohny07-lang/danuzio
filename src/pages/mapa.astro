@@ -948,7 +948,7 @@ import Base from '../layouts/Base.astro';
       } else {
         dadosRisco[cam] = { type: 'FeatureCollection', features: j.features || [] };
         (map.getSource(cam) as any)?.setData(dadosRisco[cam]);
-        if (fonte) fonte.textContent = cam === 'gps' ? `· dados de ${dataBr(j.data || j.atualizado)}, GPSInterference.com com dados do adsb.lol (ODbL)`
+        if (fonte) fonte.textContent = cam === 'gps' ? `· dados de ${dataBr(j.data || j.atualizado)}, GPSInterference.com com dados do adsb.lol (ODbL)${(j.semDados || []).length ? '. A fonte não publica dados de ' + (j.semDados as string[]).map((c) => ({ UA: 'Ucrânia', RU: 'Rússia', IR: 'Irã', IL: 'Israel', BY: 'Belarus', SY: 'Síria' } as any)[c] || c).join(', ') : ''}`
           : cam === 'espaco' ? `· conferido em ${dataBr(j.atualizado)}, EASA` : `· ${(j.features || []).length} bases, lista pública do governo dos EUA (NTAD)`;
         if (!(j.features || []).length && fonte) fonte.textContent = '· dados indisponíveis agora';
       }
