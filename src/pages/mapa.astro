@@ -322,7 +322,7 @@ import Base from '../layouts/Base.astro';
   // camada Militar (22/12): aviões militares no ar (adsb.lol, a cada 5 min) e navios dos EUA (USNI News, semanal). Só baixa quando liga.
   let milAv: any = { type: 'FeatureCollection', features: [] };
   let milNav: any = { type: 'FeatureCollection', features: [] };
-  let milInfo: { atualizado: string | null; navios: string | null; url: string } = { atualizado: null, navios: null, url: '' };
+  let milInfo: { atualizado: string | null; navios: string | null; url: string; falha?: boolean } = { atualizado: null, navios: null, url: '' };
   let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
@@ -1069,12 +1069,15 @@ import Base from '../layouts/Base.astro';
   const contaMilitar = () => {
     const el = document.getElementById('militar-conta'); if (!el) return;
     const n = milAv.features.length;
-    el.textContent = milInfo.atualizado ? `· ${n} ${n === 1 ? 'avião' : 'aviões'} às ${new Date(milInfo.atualizado).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` : '· aviões indisponíveis agora';
+    const h = milInfo.atualizado ? new Date(milInfo.atualizado).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
+    el.textContent = !milInfo.atualizado ? '· aviões indisponíveis agora: a fonte não respondeu; os navios continuam no mapa'
+      : milInfo.falha ? `· ${n} ${n === 1 ? 'avião' : 'aviões'} na última lista, das ${h}; a fonte não respondeu agora`
+      : `· ${n} ${n === 1 ? 'avião' : 'aviões'} às ${h}`;
   };
   const carregaMilitar = async () => {
     try {
       const j = await fetch('/api/militar').then((r) => r.json());
-      milInfo.atualizado = j.atualizado || null;
+      milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;
       milAv = { type: 'FeatureCollection', features: (j.avioes || []).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } })) };
       (map.getSource('mil-av') as any)?.setData(milAv);
     } catch {}

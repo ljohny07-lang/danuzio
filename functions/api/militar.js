@@ -2,7 +2,7 @@
 // Camada "Militar" da página Mapa (pedido da equipe, 22/12): aviões de registro militar que estão no ar
 // e transmitindo posição, pelo adsb.lol (dados abertos ODbL 1.0, com crédito). Avião com o sinal desligado não aparece.
 // O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 5 minutos no máximo,
-// e só quando alguém liga a camada. Se ele recusar (429) ou cair, devolve a última lista boa, com a hora dela.
+// e só quando alguém liga a camada. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
 const CINCO = 300;
 
@@ -131,7 +131,7 @@ export async function onRequestGet({ request, waitUntil }) {
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const corpo = { atualizado: new Date().toISOString(), avioes, fonte: 'adsb.lol (ODbL 1.0)' };
     const resp = responde(corpo, CINCO);
-    waitUntil(Promise.all([cache.put(chave, resp.clone()), cache.put(reserva, responde(corpo, 6 * 3600))]));
+    waitUntil(Promise.all([cache.put(chave, resp.clone()), cache.put(reserva, responde(corpo, 2 * 3600))]));
     return resp;
   } catch (e) {
     const velha = await cache.match(reserva);
