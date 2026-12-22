@@ -788,8 +788,8 @@ import Base from '../layouts/Base.astro';
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
-    montaMilitar();
-    montaRiscos();
+    try { montaMilitar(); } catch (e) { console.error('camada Militar', e); }
+    try { montaRiscos(); } catch (e) { console.error('camadas de risco', e); }
     visivel();
   };
   const visivel = () => {
@@ -1056,10 +1056,14 @@ import Base from '../layouts/Base.astro';
     document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.milg === grupoMil)));
   };
   // a legenda usa os mesmos desenhos do mapa
+  // o nome vem como "forma-grupo"; "navio-porta-avioes" tem hífen no tipo, então corta só no primeiro hífen.
+  // Um desenho que falhe nunca pode parar o resto do mapa.
   document.querySelectorAll<HTMLElement>('[data-milico]').forEach((el) => {
-    const [forma, grupo] = el.dataset.milico!.split('-');
-    const c = forma === 'navio' ? desenhaNavio(grupo) : desenhaAviao(forma, ICONES.cores[grupo]);
-    c.className = forma === 'navio' ? 'mil-ico navio' : 'mil-ico'; el.replaceWith(c);
+    try {
+      const v = el.dataset.milico!, i = v.indexOf('-'), forma = v.slice(0, i), grupo = v.slice(i + 1);
+      const c = forma === 'navio' ? desenhaNavio(grupo) : desenhaAviao(forma, ICONES.cores[grupo]);
+      c.className = forma === 'navio' ? 'mil-ico navio' : 'mil-ico'; el.replaceWith(c);
+    } catch {}
   });
   document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.addEventListener('click', () => { grupoMil = b.dataset.milg!; filtraMil(); }));
   const contaMilitar = () => {
