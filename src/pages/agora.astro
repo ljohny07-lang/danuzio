@@ -80,7 +80,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
     const urg = async () => {
       try {
         const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
-        const { itens } = await r.json();
+        const itens = ((await r.json()).itens || []).filter((u: any) => !u.vencido);
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
         let topo = feed.querySelector('.dia.ativos');

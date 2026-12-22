@@ -69,7 +69,7 @@ export async function onRequestGet({ request, waitUntil }) {
   // ela não retirar; o resto (terremoto, alertas da equipe e da planilha) sai em no máximo 24 horas.
   const VIVOS = ['inmet', 'TC', 'FL', 'VO', 'tsunami'];
   const pontos = alertas.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon))
-    .filter((x) => VIVOS.includes(x.tipo) || Date.now() - Date.parse(x.data) <= (x.horas || 24) * H)
+    .filter((x) => VIVOS.includes(x.tipo) || (x.cat === 'estrada' && x.sit && x.sit !== 'liberada') || Date.now() - Date.parse(x.data) <= (x.horas || 24) * H)
     .map(({ area, ...x }) => x)
     // alerta com mais de um lugar: um ponto em cada lugar, com o nome daquele lugar
     .flatMap(({ locais, ...x }) => (locais || []).length > 1 ? locais.map((l, n) => ({ ...x, id: `${x.id}-${n}`, local: l.nome, lat: l.lat, lon: l.lon })) : [x]);
