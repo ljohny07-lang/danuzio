@@ -28,6 +28,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
+          <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
           <button type="button" data-cam="starship" id="cam-starship" aria-pressed="false"><i class="pt" style="background:#00e5ff"></i>Starship voo 16 (temporário)</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -70,12 +71,13 @@ import Base from '../layouts/Base.astro';
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
+      <span id="legenda-militar" hidden><i class="v mil"></i>Avião militar no ar, com o sinal ligado <i class="r" style="background:#60A5FA;margin-left:6px"></i>Navio dos EUA, posição aproximada da semana <b id="militar-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
       <span id="legenda-starship" hidden><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (desligada no início): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, atualizados a cada 5 minutos; em missão, muitos desligam o sinal e não aparecem. Navios: porta-aviões e navios de assalto anfíbio dos EUA na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Submarinos e tropas não aparecem, porque a posição não é divulgada. Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -289,10 +291,15 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, conflitos: false, tiroteios: false, starship: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
+  // camada Militar (22/12): aviões militares no ar (adsb.lol, a cada 5 min) e navios dos EUA (USNI News, semanal). Só baixa quando liga.
+  let milAv: any = { type: 'FeatureCollection', features: [] };
+  let milNav: any = { type: 'FeatureCollection', features: [] };
+  let milInfo: { atualizado: string | null; navios: string | null; url: string } = { atualizado: null, navios: null, url: '' };
+  let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
   // nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA GIBS, domínio público), a mais recente já publicada (~40 min)
@@ -757,6 +764,7 @@ import Base from '../layouts/Base.astro';
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+    montaMilitar();
     visivel();
   };
   const visivel = () => {
@@ -767,6 +775,8 @@ import Base from '../layouts/Base.astro';
     ['fogo-calor', 'fogo'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.queimadas)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
+    ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     ['rios', 'rios-nivel'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.rios)));
@@ -891,6 +901,76 @@ import Base from '../layouts/Base.astro';
     }
     visivel();
   };
+  // ícones desenhados aqui mesmo (sem imagem de fora): avião visto de cima e navio
+  const icone = (nome: string, caminho: string, cor: string) => {
+    if (map.hasImage(nome)) return;
+    const px = 48, c = document.createElement('canvas'); c.width = c.height = px;
+    const g = c.getContext('2d')!; g.scale(px / 24, px / 24);
+    const p = new Path2D(caminho); g.fillStyle = cor; g.strokeStyle = '#111'; g.lineWidth = 1.1; g.lineJoin = 'round'; g.fill(p); g.stroke(p);
+    map.addImage(nome, g.getImageData(0, 0, px, px), { pixelRatio: 2 });
+  };
+  const montaMilitar = () => {
+    icone('mil-aviao', 'M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z', '#A3E635');
+    icone('mil-navio', 'M2.5 14h19l-2.6 5.5H5.2zM6 10.5h11l1.2 3H4.8zM10 6h3.5l.7 4.5H9.3z', '#60A5FA');
+    if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
+    if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
+    if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
+      layout: { 'icon-image': 'mil-navio', 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.75, 6, 1.1], 'icon-allow-overlap': true } });
+    if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
+      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+    if (!map.getLayer('mil-av')) map.addLayer({ id: 'mil-av', type: 'symbol', source: 'mil-av',
+      layout: { 'icon-image': 'mil-aviao', 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 5, 0.75, 9, 1], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+  };
+  const contaMilitar = () => {
+    const el = document.getElementById('militar-conta'); if (!el) return;
+    const n = milAv.features.length;
+    el.textContent = milInfo.atualizado ? `· ${n} ${n === 1 ? 'avião' : 'aviões'} às ${new Date(milInfo.atualizado).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` : '· aviões indisponíveis agora';
+  };
+  const carregaMilitar = async () => {
+    try {
+      const j = await fetch('/api/militar').then((r) => r.json());
+      milInfo.atualizado = j.atualizado || null;
+      milAv = { type: 'FeatureCollection', features: (j.avioes || []).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: a })) };
+      (map.getSource('mil-av') as any)?.setData(milAv);
+    } catch {}
+    if (!milInfo.navios) try {
+      const n = await fetch('/navios-eua.json').then((r) => r.json());
+      // posição semanal: depois de 14 dias sem edição nova, os navios saem do mapa para não parecer atual
+      if (Date.now() - Date.parse(n.edicao + 'T12:00:00Z') < 14 * 864e5) {
+        milInfo.navios = n.edicao; milInfo.url = n.url;
+        milNav = { type: 'FeatureCollection', features: n.navios.map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x })) };
+        (map.getSource('mil-nav') as any)?.setData(milNav);
+      }
+    } catch {}
+    contaMilitar();
+  };
+  const ligaMilitar = () => {
+    if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && carregaMilitar(), 5 * 6e4); }
+  };
+  map.on('click', 'mil-av', (e) => {
+    const p: any = e.features![0].properties;
+    const nome = [p.voo, p.reg].filter(Boolean).join(' · ') || 'Sem identificação';
+    const quem = [p.desc || p.tipo, p.dono].filter(Boolean).map((x: string) => esc(x)).join(' · ');
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag alerta">AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}
+       <span>Posição de ${hora(p.t)}${p.alt != null && p.alt !== 'null' ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
+       <p>Só aparecem os aviões militares que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
+       <p>Fonte: adsb.lol (dados abertos ODbL)${p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
+  });
+  map.on('click', 'mil-nav', (e) => {
+    const p: any = e.features![0].properties;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
+       <span>${esc(p.onde)} · posição de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
+       <p>${p.porto === true || p.porto === 'true' ? 'Atracado nesta data.' : 'Ponto aproximado na região, não é a posição exata nem ao vivo.'} A Marinha não divulga a posição em tempo real; o USNI News publica um resumo uma vez por semana.</p>
+       <p>Fonte: USNI News Fleet and Marine Tracker</p><a href="${esc(milInfo.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+  });
+  ['mil-av', 'mil-nav'].forEach((l) => {
+    map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
+  });
   map.on('click', 'sismos', (e) => {
     const p: any = e.features![0].properties;
     new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
@@ -1241,6 +1321,7 @@ import Base from '../layouts/Base.astro';
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
     if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
+    if (k === 'militar') ligaMilitar();
     if (k === 'radarfab' && ligado.radarfab && Date.now() - radarFabEm > 5 * 6e4) carregaRadarFab();
     if (k === 'radarrv' && ligado.radarrv) carregaRadarRv();
     if (k === 'nuvens' && ligado.nuvens && nuvensHora !== horaNuvens()) { nuvensHora = horaNuvens(); poeNuvens(); }

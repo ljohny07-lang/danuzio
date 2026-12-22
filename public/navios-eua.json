@@ -1,0 +1,14 @@
+{
+  "edicao": "2026-12-21",
+  "fonte": "USNI News Fleet and Marine Tracker",
+  "url": "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026",
+  "navios": [
+    { "nome": "USS George Washington", "tipo": "porta-avioes", "onde": "No porto de Yokosuka, Japão", "porto": true, "lat": 35.29, "lon": 139.66 },
+    { "nome": "USS George H.W. Bush", "tipo": "porta-avioes", "onde": "Mar da Arábia", "porto": false, "lat": 16.2, "lon": 62.6 },
+    { "nome": "USS Theodore Roosevelt", "tipo": "porta-avioes", "onde": "Mar da Arábia", "porto": false, "lat": 14.6, "lon": 64.6 },
+    { "nome": "USS Makin Island", "tipo": "anfibio", "onde": "Mar da Arábia", "porto": false, "lat": 15.4, "lon": 60.9 },
+    { "nome": "USS Tripoli", "tipo": "anfibio", "onde": "No porto de Sasebo, Japão", "porto": true, "lat": 33.16, "lon": 129.71 },
+    { "nome": "USS Boxer", "tipo": "anfibio", "onde": "No porto de Map Ta Phut, Tailândia", "porto": true, "lat": 12.67, "lon": 101.15 },
+    { "nome": "USS Kearsarge", "tipo": "anfibio", "onde": "No porto de Norfolk, Virgínia (EUA)", "porto": true, "lat": 36.95, "lon": -76.33 }
+  ]
+}
