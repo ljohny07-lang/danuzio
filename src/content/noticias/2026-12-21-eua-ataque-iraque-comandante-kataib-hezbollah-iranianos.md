@@ -5,7 +5,7 @@ chapeu: "AL-BATHA:"
 linhaFina: "Ministério das Relações Exteriores do Irã chama o ataque de terrorista; Washington não assumiu oficialmente a autoria."
 data: 2026-12-21T16:50:00-03:00
 atualizado: 2026-12-22T09:40:00-03:00
-atualizacoes: [{hora: "09:40", texto: "Irã identifica os três iranianos mortos, culpa os EUA e promete vingança dolorosa"}]
+atualizacoes: [{hora: "2026-12-22T09:40:00-03:00", texto: "Irã identifica os três iranianos mortos, culpa os EUA e promete vingança dolorosa"}]
 editoria: geopolitica
 editorias: ["mundo", "defesa", "osint"]
 pais: "Iraque"
