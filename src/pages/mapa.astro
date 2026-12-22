@@ -23,7 +23,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
-          <button type="button" data-cam="starship" id="cam-starship" aria-pressed="true"><i class="pt" style="background:#00e5ff"></i>Starship voo 16 (temporário)</button>
+          <button type="button" data-cam="starship" id="cam-starship" aria-pressed="false"><i class="pt" style="background:#00e5ff"></i>Starship voo 16 (temporário)</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
         </div>
@@ -60,7 +60,7 @@ import Base from '../layouts/Base.astro';
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
-      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
+      <span id="legenda-starship" hidden><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
     <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
@@ -268,7 +268,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
@@ -624,12 +624,13 @@ import Base from '../layouts/Base.astro';
     if (starshipAtiva()) {
       if (!map.getSource('starship')) map.addSource('starship', { type: 'geojson', data: starshipGeo });
       if (!map.getLayer('starship-passado')) map.addLayer({ id: 'starship-passado', type: 'line', source: 'starship', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'trecho'], 'passado']],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.6 } });
       if (!map.getLayer('starship-futuro')) map.addLayer({ id: 'starship-futuro', type: 'line', source: 'starship', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'trecho'], 'futuro']],
-        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        layout: { visibility: 'none', 'line-cap': 'butt', 'line-join': 'round' },
         paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.55, 'line-dasharray': [3, 2] } });
       if (!map.getLayer('starship-ponto')) map.addLayer({ id: 'starship-ponto', type: 'circle', source: 'starship', filter: ['==', ['geometry-type'], 'Point'],
+        layout: { visibility: 'none' },
         paint: { 'circle-color': '#00e5ff', 'circle-radius': 4, 'circle-opacity': 0.9, 'circle-stroke-width': 1.2, 'circle-stroke-color': '#fff' } });
       montaStarship();
     }
@@ -650,6 +651,7 @@ import Base from '../layouts/Base.astro';
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
+    const legStar = document.getElementById('legenda-starship'); if (legStar) legStar.hidden = !(ligado.starship && starshipAtiva());
     ajustaMarcasStarship();
   };
   map.on('style.load', camadas);
@@ -1007,7 +1009,7 @@ import Base from '../layouts/Base.astro';
   const GUARDA = 'mapa-escolhas';
   const guarda = () => setTimeout(() => {
     const cam: Record<string, boolean> = {};
-    document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((x) => { if (!x.hidden) cam[x.dataset.cam!] = x.getAttribute('aria-pressed') === 'true'; });
+    document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((x) => { if (!x.hidden && x.dataset.cam !== 'starship') cam[x.dataset.cam!] = x.getAttribute('aria-pressed') === 'true'; }); // Starship é opção secundária: nunca guarda ligada, sempre entra desligada
     try { localStorage.setItem(GUARDA, JSON.stringify({ proj, fundo, periodo, cam })); } catch {}
   }, 0);
   document.querySelectorAll('[data-proj],[data-fundo],[data-cam],[data-per]').forEach((b) => b.addEventListener('click', guarda));
@@ -1019,6 +1021,7 @@ import Base from '../layouts/Base.astro';
     if (salvo.periodo) aperta(`[data-per="${salvo.periodo}"]`);
     if (salvo.fundo && salvo.fundo !== 'nitido') aperta(`[data-fundo="${salvo.fundo}"]`);
     for (const [k, v] of Object.entries(salvo.cam || {})) {
+      if (k === 'starship') continue; // opção secundária: não restaura ligada
       const b = document.querySelector<HTMLButtonElement>(`[data-cam="${k}"]`);
       if (b && !b.hidden && (b.getAttribute('aria-pressed') === 'true') !== v) b.click();
     }
