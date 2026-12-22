@@ -29,10 +29,8 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
-          <button type="button" data-cam="guerra" aria-pressed="false"><i class="pt" style="background:#E31B23"></i>Áreas de guerra e de risco</button>
           <button type="button" data-cam="espaco" aria-pressed="false"><i class="pt" style="background:#A855F7"></i>Espaço aéreo de risco</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
-          <button type="button" data-cam="bases" aria-pressed="false"><i class="pt" style="background:#1F2937;border:1px solid #fff"></i>Bases militares dos EUA</button>
           <button type="button" data-cam="starship" id="cam-starship" aria-pressed="false"><i class="pt" style="background:#00e5ff"></i>Starship voo 16 (temporário)</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -75,10 +73,8 @@ import Base from '../layouts/Base.astro';
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
-      <span id="legenda-guerra" hidden><i class="r" style="background:#E31B23"></i>Área de guerra (combates entre forças armadas e grupos armados nos últimos 60 dias) <i class="r" style="background:#F28C28;margin-left:6px"></i>Área de risco (alerta máximo de viagem) <b id="guerra-fonte"></b></span>
       <span id="legenda-espaco" hidden><i class="r" style="background:#A855F7"></i>Espaço aéreo de risco para aviões (alerta da EASA) <b id="espaco-fonte"></b></span>
       <span id="legenda-gps" hidden><i class="r" style="background:#FDE047"></i><i class="r" style="background:#F97316"></i><i class="r" style="background:#DC2626"></i>Interferência de GPS (10%, 25% e 50% ou mais dos aviões afetados) <b id="gps-fonte"></b></span>
-      <span id="legenda-bases" hidden><i class="r" style="background:#1F2937;border-radius:50%"></i>Base militar dos EUA <b id="bases-fonte"></b></span>
       <span id="legenda-militar" hidden class="leg-mil">
         <span class="leg-mil-l"><i data-milico="caca-mil"></i>Caça</span><span class="leg-mil-l"><i data-milico="grande-mil"></i>Avião grande</span>
         <span class="leg-mil-l"><i data-milico="heli-mil"></i>Helicóptero</span><span class="leg-mil-l"><i data-milico="drone-espiao"></i>Drone ou U-2</span>
@@ -314,8 +310,8 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, guerra: false, espaco: false, gps: false, bases: false, conflitos: false, tiroteios: false, starship: false };
-  const CAMADAS_RISCO: Record<string, string[]> = { guerra: ['risco-fill', 'risco-linha', 'guerra-fill', 'guerra-linha'], espaco: ['espaco-fill', 'espaco-linha'], gps: ['gps-fill'], bases: ['bases', 'bases-nome'] };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, espaco: false, gps: false, conflitos: false, tiroteios: false, starship: false };
+  const CAMADAS_RISCO: Record<string, string[]> = { espaco: ['espaco-fill', 'espaco-linha'], gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
@@ -728,7 +724,7 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#FF5A00', 'circle-radius': 4, 'circle-stroke-width': 1, 'circle-stroke-color': '#FFE08A' } });
     if (!map.getSource('emerg')) map.addSource('emerg', { type: 'geojson', data: emerg });
     if (!map.getLayer('emerg')) map.addLayer({ id: 'emerg', type: 'circle', source: 'emerg',
-      paint: { 'circle-color': ['match', ['get', 'nivel'], 'calamidade', '#B3001B', '#F28C28'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 7, 9],
+      paint: { 'circle-color': ['match', ['get', 'nivel'], 'calamidade', '#B3001B', '#F28C28'], 'circle-radius': 7,
         'circle-stroke-width': 2, 'circle-stroke-color': '#fff', 'circle-opacity': 0.95 } });
     if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
       layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
@@ -765,7 +761,7 @@ import Base from '../layouts/Base.astro';
       layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': corSit as any, 'line-width': largura as any, 'line-dasharray': [0.1, 1.6] } });
     if (!map.getSource('rios')) map.addSource('rios', { type: 'geojson', data: riosGeo });
     if (!map.getLayer('rios')) map.addLayer({ id: 'rios', type: 'circle', source: 'rios',
-      paint: { 'circle-color': ['match', ['get', 'tend'], 'sobe', '#F28C28', 'desce', '#5AA9E6', '#1F6FB2'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 8, 6], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': ['match', ['get', 'tend'], 'sobe', '#F28C28', 'desce', '#5AA9E6', '#1F6FB2'], 'circle-radius': 5, 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('rios-nivel')) map.addLayer({ id: 'rios-nivel', type: 'symbol', source: 'rios', minzoom: 5,
       layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-allow-overlap': false },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.3 } });
@@ -911,7 +907,7 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a"><small class="tag ${p.nivel >= 3 ? 'extremo' : 'alerta'}">CICLONE</small><b>${esc(p.nome)}</b>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
        <p>Linha cheia: por onde passou. Tracejada: trajeto previsto. Mancha: área que ele pode atingir.</p><p>Fonte: ${esc(p.fonte)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
   });
-  const AVIAO = (cor: string) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z" fill="${cor}" stroke="#1d1d1d" stroke-width="1" stroke-linejoin="round"/></svg>`;
+  const AVIAO = (cor: string) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z" fill="${cor}" stroke="#1d1d1d" stroke-width="1" stroke-linejoin="round"/></svg>`;
   const poeAvioes = (lista: any[]) => {
     marcasAviao.splice(0).forEach((m) => m.remove());
     for (const p of lista) {
@@ -932,61 +928,33 @@ import Base from '../layouts/Base.astro';
   };
   // camadas de risco (22/12): arquivos montados a cada publicação do site (scripts/camadas-risco.mjs). Só baixam quando ligadas.
   const vazioFC = () => ({ type: 'FeatureCollection', features: [] as any[] });
-  const dadosRisco: Record<string, any> = { guerra: vazioFC(), risco: vazioFC(), espaco: vazioFC(), gps: vazioFC(), bases: vazioFC() };
+  const dadosRisco: Record<string, any> = { espaco: vazioFC(), gps: vazioFC() };
   const carregado: Record<string, boolean> = {};
   const dataBr = (iso: string) => (iso ? new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso).toLocaleDateString('pt-BR') : '');
   const carregaRisco = async (cam: string) => {
     if (carregado[cam]) return; carregado[cam] = true;
-    const arq = { guerra: 'guerra-risco', espaco: 'espaco-aereo', gps: 'gps', bases: 'bases-eua' }[cam];
+    const arq = ({ espaco: 'espaco-aereo', gps: 'gps' } as any)[cam];
     try {
       const j = await fetch(`/camadas/${arq}.json`).then((r) => r.json());
       const fonte = document.getElementById(`${cam}-fonte`);
-      if (cam === 'guerra') {
-        dadosRisco.guerra = j.guerra; dadosRisco.risco = j.risco;
-        (map.getSource('guerra') as any)?.setData(j.guerra); (map.getSource('risco') as any)?.setData(j.risco);
-        if (fonte) fonte.textContent = j.guerraFonte ? `· guerra: UCDP, ${dataBr(j.guerraFonte.de)} a ${dataBr(j.guerraFonte.ate)}; risco: Departamento de Estado dos EUA` : '· dados indisponíveis agora';
-      } else {
+      {
         dadosRisco[cam] = { type: 'FeatureCollection', features: j.features || [] };
         (map.getSource(cam) as any)?.setData(dadosRisco[cam]);
         if (fonte) fonte.textContent = cam === 'gps' ? `· dados de ${dataBr(j.data || j.atualizado)}, GPSInterference.com com dados do adsb.lol (ODbL)${(j.semDados || []).length ? '. A fonte não publica dados de ' + (j.semDados as string[]).map((c) => ({ UA: 'Ucrânia', RU: 'Rússia', IR: 'Irã', IL: 'Israel', BY: 'Belarus', SY: 'Síria' } as any)[c] || c).join(', ') : ''}`
-          : cam === 'espaco' ? `· conferido em ${dataBr(j.atualizado)}, EASA` : `· ${(j.features || []).length} bases, lista pública do governo dos EUA (NTAD)`;
+          : `· conferido em ${dataBr(j.atualizado)}, EASA`;
         if (!(j.features || []).length && fonte) fonte.textContent = '· dados indisponíveis agora';
       }
     } catch { carregado[cam] = false; }
   };
   const montaRiscos = () => {
-    for (const nome of ['risco', 'guerra', 'espaco', 'gps', 'bases']) if (!map.getSource(nome)) map.addSource(nome, { type: 'geojson', data: dadosRisco[nome] });
+    for (const nome of ['espaco', 'gps']) if (!map.getSource(nome)) map.addSource(nome, { type: 'geojson', data: dadosRisco[nome] });
     const antes = map.getLayer('grupos') ? 'grupos' : undefined;
-    if (!map.getLayer('risco-fill')) map.addLayer({ id: 'risco-fill', type: 'fill', source: 'risco', paint: { 'fill-color': '#F28C28', 'fill-opacity': 0.18 } }, antes);
-    if (!map.getLayer('risco-linha')) map.addLayer({ id: 'risco-linha', type: 'line', source: 'risco', paint: { 'line-color': '#F28C28', 'line-width': 1.2 } }, antes);
-    if (!map.getLayer('guerra-fill')) map.addLayer({ id: 'guerra-fill', type: 'fill', source: 'guerra',
-      paint: { 'fill-color': '#E31B23', 'fill-opacity': ['interpolate', ['linear'], ['get', 'mortes'], 0, 0.25, 50, 0.45, 300, 0.65] } }, antes);
-    if (!map.getLayer('guerra-linha')) map.addLayer({ id: 'guerra-linha', type: 'line', source: 'guerra', paint: { 'line-color': '#B3001B', 'line-width': 0.6 } }, antes);
     if (!map.getLayer('espaco-fill')) map.addLayer({ id: 'espaco-fill', type: 'fill', source: 'espaco', paint: { 'fill-color': '#A855F7', 'fill-opacity': 0.12 } }, antes);
     if (!map.getLayer('espaco-linha')) map.addLayer({ id: 'espaco-linha', type: 'line', source: 'espaco', paint: { 'line-color': '#A855F7', 'line-width': 1.6, 'line-dasharray': [3, 2] } }, antes);
     if (!map.getLayer('gps-fill')) map.addLayer({ id: 'gps-fill', type: 'fill', source: 'gps',
       paint: { 'fill-color': ['step', ['get', 'p'], '#FDE047', 25, '#F97316', 50, '#DC2626'], 'fill-opacity': 0.45 } }, antes);
-    if (!map.getLayer('bases')) map.addLayer({ id: 'bases', type: 'circle', source: 'bases', minzoom: 1.5,
-      paint: { 'circle-color': '#1F2937', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.5, 7, 5], 'circle-stroke-width': 1, 'circle-stroke-color': '#fff' } });
-    if (!map.getLayer('bases-nome')) map.addLayer({ id: 'bases-nome', type: 'symbol', source: 'bases', minzoom: 6,
-      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' },
-      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
   };
   const popRisco = (e: any, html: string) => new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(`<div class="pop-a">${html}</div>`).addTo(map);
-  map.on('click', 'guerra-fill', (e) => {
-    const p: any = e.features![0].properties;
-    popRisco(e, `<small class="tag extremo">ÁREA DE GUERRA</small><b>${esc(p.pais)}</b><p>${esc(p.conflitos)}</p>
-      <span>${p.eventos} ${+p.eventos === 1 ? 'combate registrado' : 'combates registrados'} · ${p.mortes} mortes estimadas · ${dataBr(p.de)} a ${dataBr(p.ate)}</span>
-      <p>Quadrado aproximado de 1 grau (cerca de 110 km) onde houve combates envolvendo forças de um governo. Não quer dizer que todo o quadrado esteja em guerra.</p>
-      <p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0), edição mensal com cerca de um mês de atraso</p>`);
-  });
-  map.on('click', 'risco-fill', (e) => {
-    const f = map.queryRenderedFeatures(e.point, { layers: ['guerra-fill'] }); if (f.length) return;
-    const p: any = e.features![0].properties;
-    popRisco(e, `<small class="tag alerta">ÁREA DE RISCO</small><b>${esc(p.pais)}</b><span>Alerta de ${dataBr(p.data)}</span>
-      <p>O governo dos EUA pede que ninguém viaje para lá (nível 4 de 4), por guerra, terrorismo, crime ou risco de sequestro. O alerta vale para o país inteiro.</p>
-      <p>Fonte: Departamento de Estado dos EUA</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver o alerta ›</a>`);
-  });
   map.on('click', 'espaco-fill', (e) => {
     const p: any = e.features![0].properties;
     popRisco(e, `<small class="tag alerta">ESPAÇO AÉREO DE RISCO</small><b>${esc(p.pais)}</b><span>Válido até ${dataBr(p.ate)}, se não for revisto antes</span>
@@ -999,12 +967,7 @@ import Base from '../layouts/Base.astro';
       <p>É um sinal forte de bloqueio ou falsificação do GPS, comum perto de zonas de guerra, mas não é prova.</p>
       <p>Fonte: GPSInterference.com, com dados do adsb.lol (ODbL)</p><a href="https://gpsinterference.com/" target="_blank" rel="noopener">Ver na fonte ›</a>`);
   });
-  map.on('click', 'bases', (e) => {
-    const p: any = e.features![0].properties;
-    popRisco(e, `<small class="tag alerta">BASE MILITAR DOS EUA</small><b>${esc(p.nome)}</b><span>${esc([p.forca, p.estado || p.pais].filter(Boolean).join(' · '))}</span>
-      <p>Lista pública de instalações do Departamento de Defesa dos EUA (ano fiscal de 2024). Não inclui todas as instalações.</p><p>Fonte: NTAD, Departamento de Transportes dos EUA</p>`);
-  });
-  ['guerra-fill', 'risco-fill', 'espaco-fill', 'gps-fill', 'bases'].forEach((l) => {
+  ['espaco-fill', 'gps-fill'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -1037,13 +1000,13 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
     if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
-      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.85, 6, 1.25], 'icon-allow-overlap': true } });
+      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': 0.75, 'icon-allow-overlap': true } });
     if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av')) map.addLayer({ id: 'mil-av', type: 'symbol', source: 'mil-av',
       layout: { 'icon-image': ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 9, 1.05], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'icon-size': 0.7, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'symbol-sort-key': ['match', ['get', 'cor'], 'pres', 3, 'juizo', 2, 'mil', 0, 'outro', -1, 1],
         'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
       paint: { 'text-color': '#FACC15', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
@@ -1212,8 +1175,7 @@ import Base from '../layouts/Base.astro';
   const afasta = () => {
     const ordem = marcas.map((m, i) => ({ m, i, p: (m as any)._prio || 0 })).sort((a, b) => b.p - a.p);
     const cheios: { x: number; y: number }[] = [];
-    // tamanho cresce com o zoom: pequeno com o mapa longe, normal de perto
-    const z = map.getZoom(), lado = z < 3 ? 18 : z < 5 ? 21 : 24;
+    const z = map.getZoom(), lado = 22; // tamanho fixo em qualquer zoom (pedido da equipe, 22/12)
     const caixa = document.getElementById('mapa');
     caixa?.style.setProperty('--pin', `${lado}px`);
     caixa?.classList.toggle('perto', z >= 7);

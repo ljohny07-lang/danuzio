@@ -1,10 +1,7 @@
 // Monta, a cada publicação do site, os arquivos das camadas de risco do Mapa (pedido da equipe, 22/12).
 // Roda no GitHub antes do build; se uma fonte falhar, a camada sai vazia com o motivo e o build segue.
-//   public/camadas/guerra-risco.json  áreas de guerra (UCDP, eventos dos últimos 60 dias da edição mais nova, CC BY 4.0)
-//                                     e países com alerta "Level 4: Do Not Travel" do Departamento de Estado dos EUA (domínio público)
 //   public/camadas/espaco-aereo.json  boletins de zona de conflito ativos da EASA (Agência Europeia de Segurança da Aviação)
 //   public/camadas/gps.json           interferência de GPS do dia (GPSInterference.com, dados do adsb.lol, ODbL)
-//   public/camadas/bases-eua.json     bases militares dos EUA (NTAD, Departamento de Transportes dos EUA, uso público irrestrito)
 // Contornos dos países: Natural Earth 1:110m (domínio público).
 import fs from 'node:fs';
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
@@ -165,9 +162,8 @@ async function bases() {
   return out;
 }
 
-const [a, b, c, d] = await Promise.allSettled([guerraRisco(), espacoAereo(), gps(), bases()]);
+// guerra e risco e bases dos EUA saíram do mapa a pedido da equipe (22/12); as funções ficam aqui caso ele queira de volta
+const [b, c] = await Promise.allSettled([espacoAereo(), gps()]);
 const ok = (r, padrao) => (r.status === 'fulfilled' ? r.value : { ...padrao, falhas: [String(r.reason?.message || r.reason)] });
-grava('guerra-risco.json', ok(a, { guerra: { type: 'FeatureCollection', features: [] }, risco: { type: 'FeatureCollection', features: [] } }));
 grava('espaco-aereo.json', ok(b, { features: [] }));
 grava('gps.json', ok(c, { features: [] }));
-grava('bases-eua.json', ok(d, { features: [] }));
