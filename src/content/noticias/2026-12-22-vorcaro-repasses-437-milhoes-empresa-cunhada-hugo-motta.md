@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Supremo Tribunal Federal, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
 breaking: true
-imagem: "/imagens/hugo-motta-camara-marina-ramos.jpg"
-imagemCredito: "Imagem: Marina Ramos/Câmara dos Deputados"
+imagem: "/imagens/hugo-motta-carlos-moura-agencia-senado.jpg"
+imagemCredito: "Imagem: Carlos Moura/Agência Senado"
 fontes:
   - nome: "O Globo, coluna de Malu Gaspar: apuração exclusiva sobre mensagens do celular de Vorcaro"
 tags: ["Hugo Motta", "Daniel Vorcaro", "Banco Master", "STF", "Polícia Federal"]
