@@ -10,9 +10,9 @@ pais: "Portugal"
 bandeira: "🇵🇹"
 local: { nome: "Lisboa (Portugal)", lat: 38.7223, lon: -9.1393 }
 status: confirmado
-breaking: true
-imagem: "/imagens/cgd-sede-lisboa.jpg"
-imagemCredito: "Imagem: Jules Verne Times Two/Wikimedia Commons (CC BY-SA 4.0), sede da Caixa Geral de Depósitos em Lisboa, arquivo de 3 de julho de 2020"
+breaking: false
+imagem: "/imagens/antonio-leitao-amaro-governo-portugal.jpg"
+imagemCredito: "Imagem: Mara Gonçalves/SGGov/Governo de Portugal, ministro António Leitão Amaro em Lisboa, arquivo de 16 de dezembro de 2026"
 fontes:
   - nome: "Governo de Portugal: Gabinete de Crise ativado em Modo de Alerta em 22 de dezembro de 2026"
     url: "https://portugal.gov.pt/gc25/comunicacao/noticias/ciberseguranca-gabinete-de-crise-ativado-em-modo-de-alerta-"
