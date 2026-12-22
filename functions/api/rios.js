@@ -73,6 +73,11 @@ async function monta() {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
+  if (new URL(request.url).searchParams.has('diag')) { // diagnóstico temporário
+    const ini = dmy(new Date(Date.now() - 2 * 864e5)), fim = dmy(new Date(Date.now() + 864e5));
+    try { const r = await fetch(`${ANA}?codEstacao=67100000&dataInicio=${ini}&dataFim=${fim}`, { signal: AbortSignal.timeout(20000) }); const t = await r.text(); return json({ status: r.status, tam: t.length, inicio: t.slice(0, 300), fim: t.slice(-300) }); }
+    catch (e) { return json({ erro: String(e) }); }
+  }
   const chave = new Request(new URL('/api/rios?v=1', request.url).toString());
   const salvo = await caches.default.match(chave);
   const guarda = (d) => caches.default.put(chave, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } }));
