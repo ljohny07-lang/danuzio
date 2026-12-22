@@ -107,7 +107,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
     const quandoEstrada = (x) => {
       if (x.cat !== 'estrada') return '';
       if (x.desde) return `${SITN[x.sit] || 'Fechada'} desde ${ehHoje(x.desde) ? '' : diaTxt(x.desde) + ', '}${horaTxt(x.desde)}`;
-      return ehHoje(x.data) ? `Boletim das ${horaTxt(x.data)}` : `Boletim de ${diaTxt(x.data)}, às ${horaTxt(x.data)}`;
+      const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
     const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const urg = async () => {

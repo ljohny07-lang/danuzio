@@ -78,7 +78,7 @@ const itens = (await breaking()).slice(0, 15);
     const quandoEstrada = (x) => {
       if (x.cat !== 'estrada') return '';
       if (x.desde) return `${SITN[x.sit] || 'Fechada'} desde ${ehHoje(x.desde) ? '' : diaTxt(x.desde) + ', '}${horaTxt(x.desde)}`;
-      return ehHoje(x.data) ? `Boletim das ${horaTxt(x.data)}` : `Boletim de ${diaTxt(x.data)}, às ${horaTxt(x.data)}`;
+      const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     const urg = async () => {
