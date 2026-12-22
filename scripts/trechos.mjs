@@ -51,7 +51,8 @@ for (const c of linhas) {
     for (const parte of local.split(';')) { const m = parte.trim().match(COORD); if (m) pedidos.push({ tipo: 'ponto', rod, la: +m[1], lo: +m[2], k: chavePonto(rod, m[1], m[2]) }); }
   }
 }
-const vale = (g) => g && (g.l || Date.now() - g.t < 6 * H);
+const VERSAO = 2;
+const vale = (g) => g && (g.l || (g.v === VERSAO && Date.now() - g.t < 6 * H));
 const faltam = [...new Map(pedidos.filter((p) => !vale(salvo.trechos[p.k])).map((p) => [p.k, p])).values()];
 console.log(`pedidos ${pedidos.length}, faltam ${faltam.length}`);
 
@@ -66,9 +67,21 @@ async function lugar(nome) {
   salvo.lugares[k] = { p, t: Date.now() };
   return p;
 }
-async function rota(a, b, rod) {
+// ponto da própria rodovia perto do meio do trecho (OpenStreetMap), para obrigar o caminho a passar por ela
+async function pontoDaRodovia(a, b, rod) {
+  await dorme(1500);
+  const [s, w, n, e] = [Math.min(a[1], b[1]) - 0.15, Math.min(a[0], b[0]) - 0.15, Math.max(a[1], b[1]) + 0.15, Math.max(a[0], b[0]) + 0.15];
+  const q = `[out:json][timeout:25];way(${s},${w},${n},${e})["ref"~"(^|;) ?${rod}(;|$)"];out geom;`;
+  const j = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } }).then((x) => x.json()).catch(() => null);
+  const pts = (j?.elements || []).flatMap((w) => (w.geometry || []).map((g) => [g.lon, g.lat]));
+  if (!pts.length) return null;
+  const meio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return pts.reduce((m, p) => (dist(p, meio) < dist(m, meio) ? p : m), pts[0]);
+}
+async function rota(a, b, rod, via = null) {
   await dorme(1100);
-  const j = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.join(',')};${b.join(',')}?overview=full&geometries=geojson&steps=true`, { headers: UA }).then((x) => x.json());
+  const pts = [a, ...(via ? [via] : []), b].map((p) => p.join(',')).join(';');
+  const j = await fetch(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=full&geometries=geojson&steps=true`, { headers: UA }).then((x) => x.json());
   const r0 = j?.routes?.[0];
   if (!r0) return { l: null, motivo: 'sem caminho' };
   if (rod) {
@@ -84,7 +97,7 @@ async function rota(a, b, rod) {
 }
 async function pedaco(rod, la, lo) {
   await dorme(1500);
-  const q = `[out:json][timeout:25];way(around:1500,${la},${lo})["ref"~"(^|;) ?${rod}(;|$)"];out geom;`;
+  const q = `[out:json][timeout:25];way(around:3000,${la},${lo})["ref"~"(^|;) ?${rod}(;|$)"];out geom;`;
   const j = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' } }).then((x) => x.json()).catch(() => null);
   const ways = (j?.elements || []).filter((w) => w.geometry?.length > 1).map((w) => w.geometry.map((g) => [g.lon, g.lat]));
   if (!ways.length) return { l: null, motivo: `não achei a ${rod} perto do ponto` };
@@ -105,7 +118,7 @@ async function pedaco(rod, la, lo) {
   }
   const alvo = [lo, la];
   let iMin = 0; linhaToda.forEach((p, i) => { if (dist(p, alvo) < dist(linhaToda[iMin], alvo)) iMin = i; });
-  if (dist(linhaToda[iMin], alvo) > 1500) return { l: null, motivo: `a ${rod} fica longe do ponto` };
+  if (dist(linhaToda[iMin], alvo) > 3000) return { l: null, motivo: `a ${rod} fica longe do ponto` };
   const out = [linhaToda[iMin]];
   for (let i = iMin - 1, d = 0; i >= 0 && d < 1000; i--) { d += dist(linhaToda[i], linhaToda[i + 1]); out.unshift(linhaToda[i]); }
   for (let i = iMin + 1, d = 0; i < linhaToda.length && d < 1000; i++) { d += dist(linhaToda[i], linhaToda[i - 1]); out.push(linhaToda[i]); }
@@ -121,8 +134,10 @@ for (const p of faltam) {
       const [a, b] = p.trecho.split(/\s+(?:até|ate)\s+|\s*(?:>|→)\s*/i).map((x) => x.trim()).filter(Boolean);
       const pa = a && await lugar(a), pb = b && await lugar(b);
       res = pa && pb ? await rota(pa, pb, p.rod) : { l: null, motivo: 'não achei uma das cidades' };
+      // o caminho mais curto foge da rodovia: passa por um ponto dela no meio do trecho e confere de novo
+      if (!res.l && pa && pb && p.rod) { const v = await pontoDaRodovia(pa, pb, p.rod); if (v) { const r2 = await rota(pa, pb, p.rod, v); if (r2.l) res = r2; else res.motivo += ' (nem passando por ela)'; } }
     } else res = await pedaco(p.rod, p.la, p.lo);
-    salvo.trechos[p.k] = { ...res, t: Date.now() };
+    salvo.trechos[p.k] = { ...res, t: Date.now(), v: VERSAO };
     console.log(p.k, res.l ? `ok ${res.l.length} pontos` : res.motivo);
   } catch (e) { console.log(p.k, 'erro', e.message); salvo.trechos[p.k] = { l: null, motivo: 'erro', t: Date.now() }; }
 }
