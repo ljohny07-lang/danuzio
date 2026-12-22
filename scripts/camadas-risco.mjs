@@ -27,7 +27,13 @@ const contornos = async () => {
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
 const porNome = (lista, nome) => lista.find((f) => [f.properties.NAME, f.properties.ADMIN, f.properties.NAME_LONG, f.properties.NAME_EN].some((n) => norm(n) === norm(nome)));
 const porCodigo = (lista, cod) => lista.find((f) => [f.properties.ISO_A3, f.properties.ADM0_A3, f.properties.SOV_A3].includes(String(cod).toUpperCase()));
-const nomePt = (f) => f.properties.NAME_PT || f.properties.NAME;
+// nomes em português do Brasil (a Natural Earth traz a grafia de Portugal em alguns)
+const BR = { 'Irão': 'Irã', 'Iémen': 'Iêmen', 'Quénia': 'Quênia', 'Arménia': 'Armênia', 'Azerbaijão': 'Azerbaijão', 'Vietname': 'Vietnã', 'Ruanda': 'Ruanda', 'Benim': 'Benin', 'Moçambique': 'Moçambique', 'Polónia': 'Polônia', 'Letónia': 'Letônia', 'Estónia': 'Estônia', 'Eslovénia': 'Eslovênia', 'Macedónia do Norte': 'Macedônia do Norte', 'Bielorrússia': 'Belarus', 'Myanmar': 'Mianmar', 'Barém': 'Bahrein', 'Guiné-Bissau': 'Guiné-Bissau' };
+const nomePt = (f) => { const n = f.properties.NAME_PT || f.properties.NAME; return BR[n] || n; };
+const avisoPt = (n) => String(n).replace(/^Airspace of the /, 'Espaço aéreo de ').replace(/^Airspace of /, 'Espaço aéreo de ')
+  .replace('Persian Gulf and Gulf of Oman', 'Golfo Pérsico e Golfo de Omã').replace('Russian Federation', 'Rússia')
+  .replace(/Pakistan – Baluchistan and Khyber Pakhtunkhwa provinces/, 'Paquistão, só as províncias do Baluchistão e de Khyber Pakhtunkhwa')
+  .replace(/Yemen – Sana.a Flight Information Region/, 'Iêmen, só a região de controle aéreo de Sanaa');
 
 // ---------- CSV simples com aspas ----------
 function* linhasCsv(txt) {
@@ -61,6 +67,7 @@ async function guerraRisco() {
       if (l.length < cab.length - 2) continue;
       const lat = +l[iLat], lon = +l[iLon], prec = +l[iPrec];
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || prec > 4) continue; // descarta os que só têm o país inteiro
+      if (+l[iTipo] !== 1) continue; // só conflito armado com um governo de um dos lados (tipo 1 do UCDP); fica de fora a briga entre facções e o ataque a civis
       ev.push({ lat, lon, d: l[iIni].slice(0, 10), mortes: +l[iBest] || 0, conf: l[iConf], pais: l[iPais], tipo: +l[iTipo] });
     }
     const ultimo = ev.reduce((m, e) => (e.d > m ? e.d : m), '');
@@ -114,7 +121,7 @@ async function espacoAereo() {
       for (const nome of String(z.country || '').split(',').map((x) => x.trim()).filter(Boolean)) {
         const f = porNome(lista, nome === 'Russia' ? 'Russia' : nome);
         if (!f) { out.falhas.push(`sem contorno para ${nome}`); continue; }
-        out.features.push({ type: 'Feature', geometry: arred(f.geometry, r2), properties: { pais: nomePt(f), aviso: z.name, ate, parcial } });
+        out.features.push({ type: 'Feature', geometry: arred(f.geometry, r2), properties: { pais: nomePt(f), aviso: avisoPt(z.name), ate, parcial } });
       }
     }
   } catch (e) { out.falhas.push(e.message.slice(0, 160)); }

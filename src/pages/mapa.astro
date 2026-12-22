@@ -75,7 +75,7 @@ import Base from '../layouts/Base.astro';
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
-      <span id="legenda-guerra" hidden><i class="r" style="background:#E31B23"></i>Área de guerra (combates com mortes nos últimos 60 dias) <i class="r" style="background:#F28C28;margin-left:6px"></i>Área de risco (alerta máximo de viagem) <b id="guerra-fonte"></b></span>
+      <span id="legenda-guerra" hidden><i class="r" style="background:#E31B23"></i>Área de guerra (combates entre forças armadas e grupos armados nos últimos 60 dias) <i class="r" style="background:#F28C28;margin-left:6px"></i>Área de risco (alerta máximo de viagem) <b id="guerra-fonte"></b></span>
       <span id="legenda-espaco" hidden><i class="r" style="background:#A855F7"></i>Espaço aéreo de risco para aviões (alerta da EASA) <b id="espaco-fonte"></b></span>
       <span id="legenda-gps" hidden><i class="r" style="background:#FDE047"></i><i class="r" style="background:#F97316"></i><i class="r" style="background:#DC2626"></i>Interferência de GPS (10%, 25% e 50% ou mais dos aviões afetados) <b id="gps-fonte"></b></span>
       <span id="legenda-bases" hidden><i class="r" style="background:#1F2937;border-radius:50%"></i>Base militar dos EUA <b id="bases-fonte"></b></span>
@@ -977,7 +977,7 @@ import Base from '../layouts/Base.astro';
     const p: any = e.features![0].properties;
     popRisco(e, `<small class="tag extremo">ÁREA DE GUERRA</small><b>${esc(p.pais)}</b><p>${esc(p.conflitos)}</p>
       <span>${p.eventos} ${+p.eventos === 1 ? 'combate registrado' : 'combates registrados'} · ${p.mortes} mortes estimadas · ${dataBr(p.de)} a ${dataBr(p.ate)}</span>
-      <p>Quadrado aproximado de 1 grau (cerca de 110 km) onde houve combates. Não quer dizer que todo o quadrado esteja em guerra.</p>
+      <p>Quadrado aproximado de 1 grau (cerca de 110 km) onde houve combates envolvendo forças de um governo. Não quer dizer que todo o quadrado esteja em guerra.</p>
       <p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0), edição mensal com cerca de um mês de atraso</p>`);
   });
   map.on('click', 'risco-fill', (e) => {
