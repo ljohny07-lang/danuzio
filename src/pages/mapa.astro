@@ -63,12 +63,13 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Trajetória da Starship voo 16</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: trajetória temporária das posições públicas da SpaceX, com altitude e velocidade quando o feed publica; a camada sai do mapa depois do voo e os pontos ficam arquivados no navegador. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: posição estimada em tempo real por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, com trajetória orbital, altitude e velocidade; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
 <script>
   import maplibregl from 'maplibre-gl';
+  import * as satellite from 'satellite.js';
   import 'maplibre-gl/dist/maplibre-gl.css';
 
   const OFM = 'https://tiles.openfreemap.org';
@@ -283,15 +284,36 @@ import Base from '../layouts/Base.astro';
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
   const marcas: maplibregl.Marker[] = [];
-  // Camada temporária Starship voo 16 (21-22/12/2026): posições públicas da SpaceX.
-  // Depois do prazo ela se arquiva sozinha: some do mapa e do menu, sem quebrar as outras camadas.
-  const STARSHIP_FIM = Date.parse('2026-12-23T03:00:00Z');
+  // Camada temporária Starship voo 16 (21-22/12/2026).
+  // O feed público da SpaceX voltou vazio; a posição é propagada no navegador
+  // por SGP4 a partir do TLE CelesTrak/SupGP do objeto NORAD 72001.
+  // Depois do prazo ela se arquiva sozinha: some do mapa e do menu.
+  const STARSHIP_FIM = Date.parse('2026-12-23T03:00:00Z'); // 23/12 00h America/Manaus
   const starshipAtiva = () => Date.now() < STARSHIP_FIM;
-  type PontoStarship = { lon: number; lat: number; altKm?: number; velKmh?: number; t: number };
+  type PontoStarship = { lon: number; lat: number; altKm: number; velKmh: number; t: number };
   let starshipPontos: PontoStarship[] = [];
-  try { starshipPontos = JSON.parse(localStorage.getItem('starship-voo16-arquivo') || '[]'); } catch {}
+  let starshipAtual: PontoStarship | null = null;
   let starshipGeo: any = { type: 'FeatureCollection', features: [] };
   let starshipMarca: maplibregl.Marker | null = null;
+  // TLE de reserva conferido em 22/12/2026; o navegador busca o mais novo no CelesTrak.
+  let starshipRec: any = satellite.twoline2satrec(
+    '1 72001C 26292B   26355.92770613  .00612080  00000+0  10173-2 0    00',
+    '2 72001  30.5016 188.4649 0009833 358.5233 349.3919 16.01427424    19');
+  const propagaStarship = (quando: Date): PontoStarship | null => {
+    try {
+      const pv: any = satellite.propagate(starshipRec, quando);
+      if (!pv?.position || !pv?.velocity) return null;
+      const geo = satellite.eciToGeodetic(pv.position, satellite.gstime(quando));
+      const ponto = {
+        lat: satellite.degreesLat(geo.latitude),
+        lon: satellite.degreesLong(geo.longitude),
+        altKm: geo.height,
+        velKmh: Math.hypot(pv.velocity.x, pv.velocity.y, pv.velocity.z) * 3600,
+        t: quando.getTime(),
+      };
+      return Number.isFinite(ponto.lat) && Number.isFinite(ponto.lon) ? ponto : null;
+    } catch { return null; }
+  };
   const montaStarship = () => {
     const segs: number[][][] = []; let atual: number[][] = [];
     for (const p of starshipPontos) {
@@ -301,67 +323,54 @@ import Base from '../layouts/Base.astro';
     }
     if (atual.length > 1) segs.push(atual);
     const feats: any[] = segs.map((coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} }));
-    const u = starshipPontos[starshipPontos.length - 1];
-    if (u) feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [u.lon, u.lat] }, properties: { altKm: u.altKm ?? -1, velKmh: u.velKmh ?? -1 } });
+    const u = starshipAtual;
+    if (u) feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [u.lon, u.lat] }, properties: { altKm: u.altKm, velKmh: u.velKmh } });
     starshipGeo = { type: 'FeatureCollection', features: feats };
     (map.getSource('starship') as any)?.setData(starshipGeo);
     if (u && starshipAtiva()) {
       if (!starshipMarca) {
         const el = document.createElement('div');
-        el.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#00e5ff;border:3px solid #fff;box-shadow:0 0 0 5px rgba(0,229,255,.35);cursor:pointer';
-        el.title = 'Starship voo 16';
+        el.style.cssText = 'display:flex;align-items:center;gap:5px;padding:4px 8px 4px 5px;border-radius:999px;background:#003b46;color:#fff;border:2px solid #00e5ff;box-shadow:0 0 0 6px rgba(0,229,255,.35),0 2px 10px rgba(0,0,0,.55);cursor:pointer;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap';
+        el.innerHTML = '<span style="display:block;width:12px;height:12px;border-radius:50%;background:#00e5ff;border:2px solid #fff"></span>STARSHIP';
+        el.title = 'Starship voo 16 — posição estimada agora';
         starshipMarca = new maplibregl.Marker({ element: el }).setLngLat([u.lon, u.lat]).addTo(map);
       } else starshipMarca.setLngLat([u.lon, u.lat]);
-      const alt = u.altKm != null ? `${u.altKm.toFixed(0)} km de altitude` : 'altitude não publicada';
-      const vel = u.velKmh != null ? `${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h` : 'velocidade não publicada';
-      starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small>Starship voo 16 · SpaceX</small><b>${alt} · ${vel}</b><span>Posição pública mais recente do feed da SpaceX. Camada temporária, arquivada depois do voo.</span></div>`));
+      const hora = new Date(u.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
+        `<div class="pop-a"><small>Starship voo 16 · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001. Camada temporária, arquivada em 23/12.</span></div>`));
       starshipMarca.getElement().style.display = ligado.starship ? '' : 'none';
     }
   };
-  const num = (o: any, chaves: string[]) => { for (const k of chaves) { const v = Number(o?.[k]); if (Number.isFinite(v)) return v; } return undefined; };
-  const colheStarship = (o: any, saida: PontoStarship[]) => {
-    if (!o || typeof o !== 'object') return;
-    if (Array.isArray(o)) { o.forEach((x) => colheStarship(x, saida)); return; }
-    const lat = num(o, ['lat', 'latitude', 'lat_deg']);
-    const lon = num(o, ['lon', 'lng', 'longitude', 'lon_deg']);
-    if (lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-      let alt = num(o, ['alt_km', 'altitude_km', 'alt', 'altitude', 'apogee_km']);
-      if (alt != null && alt > 3000) alt = alt / 1000;
-      let vel = num(o, ['vel_kmh', 'speed_kmh', 'spd_kmh', 'spd', 'speed', 'velocity']);
-      if (vel != null && vel > 0 && vel < 60) vel = vel * 3600; else if (vel != null && vel > 60000) vel = vel / 1000;
-      saida.push({ lon, lat, altKm: alt, velKmh: vel && vel > 0 ? vel : undefined, t: Date.now() });
-    }
-    Object.values(o).forEach((x) => colheStarship(x, saida));
-  };
-  const buscaStarship = async () => {
+  const atualizaStarship = () => {
     if (!starshipAtiva()) {
       document.getElementById('cam-starship')?.remove();
       document.getElementById('legenda-starship')?.remove();
       starshipMarca?.remove(); starshipMarca = null;
       return;
     }
-    try {
-      const r = await fetch(`https://content.spacex.com/starship_tracker_public.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (!r.ok) return;
-      const achados: PontoStarship[] = []; colheStarship(await r.json(), achados);
-      for (const p of achados) {
-        const ant = starshipPontos[starshipPontos.length - 1];
-        if (!ant || Math.abs(p.lat - ant.lat) > 1e-6 || Math.abs(p.lon - ant.lon) > 1e-6) {
-          if (ant && p.velKmh == null && p.t > ant.t) {
-            const rad = Math.PI / 180, dLat = (p.lat - ant.lat) * rad, dLon = (p.lon - ant.lon) * rad;
-            const a = Math.sin(dLat / 2) ** 2 + Math.cos(ant.lat * rad) * Math.cos(p.lat * rad) * Math.sin(dLon / 2) ** 2;
-            p.velKmh = 12742 * Math.asin(Math.sqrt(a)) / ((p.t - ant.t) / 3600000);
-          }
-          starshipPontos.push(p);
-        } else if (ant) { ant.altKm = p.altKm ?? ant.altKm; ant.velKmh = p.velKmh ?? ant.velKmh; }
-      }
-      starshipPontos = starshipPontos.slice(-5000);
-      try { localStorage.setItem('starship-voo16-arquivo', JSON.stringify(starshipPontos)); } catch {}
-      montaStarship();
-    } catch {}
+    const agora = Date.now();
+    starshipAtual = propagaStarship(new Date(agora));
+    // Uma órbita inteira em volta do ponto atual: 50 min para trás e 50 min para frente.
+    starshipPontos = [];
+    for (let min = -50; min <= 50; min += 1) {
+      const p = propagaStarship(new Date(agora + min * 60000));
+      if (p) starshipPontos.push(p);
+    }
+    try { localStorage.setItem('starship-voo16-arquivo', JSON.stringify(starshipPontos)); } catch {}
+    montaStarship();
   };
-
+  const buscaTleStarship = async () => {
+    if (!starshipAtiva()) return;
+    try {
+      const r = await fetch('https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink-g31-3&FORMAT=TLE', { cache: 'no-store' });
+      if (!r.ok) return;
+      const linhas = (await r.text()).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const l1 = linhas.find((l) => l.startsWith('1 72001'));
+      const l2 = linhas.find((l) => l.startsWith('2 72001'));
+      if (l1 && l2) starshipRec = satellite.twoline2satrec(l1, l2);
+    } catch {}
+    atualizaStarship();
+  };
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
   let fundo = 'mapa';
@@ -735,7 +744,7 @@ import Base from '../layouts/Base.astro';
     } catch {}
   };
   map.on('load', carrega);
-  buscaStarship(); setInterval(buscaStarship, 15000);
+  atualizaStarship(); buscaTleStarship(); setInterval(atualizaStarship, 5000); setInterval(buscaTleStarship, 600000);
   // aviso do INMET só aparece entre o início e o fim que o INMET marcou; confere a cada minuto e busca avisos novos a cada 10 minutos
   setInterval(noHorario, 60e3);
   setInterval(async () => {
