@@ -10,7 +10,9 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Instituto Emílio Ribas, São Paulo (SP)", lat: -23.5558, lon: -46.6675 }
 status: confirmado
-breaking: true
+breaking: false
+atualizado: 2026-12-22T08:08:00-03:00
+atualizacoes: [{hora: "08:08", texto: "Vacinação retomada no Emílio Ribas após chegada de 300 frascos"}]
 imagem: "/imagens/vacina-mpox-frasco-mva-bn.svg"
 imagemCredito: "Imagem: Doc James/Wikimedia Commons (CC BY-SA 4.0), frasco da vacina MVA-BN, arquivo de 2025"
 telegram: "https://t.me/profdanuzioneto/46222"
@@ -22,8 +24,17 @@ fontes:
     url: "https://www.gov.br/saude/pt-br/assuntos/noticias/2026/dezembro/mpox-ministerio-da-saude-inicia-distribuicao-das-25-mil-novas-doses-da-vacina-e-solicita-mais-127-mil-ao-fundo-da-organizacao-pan-americana-da-saude"
   - nome: "Agência SP: governo paulista anuncia ampliação da vacinação após receber 3 mil frascos"
     url: "https://www.agenciasp.sp.gov.br/saude/governo-de-sp-vai-ampliar-vacinacao-contra-a-mpox-apos-receber-3-mil-frascos-do-imunizante/"
+  - nome: "Secretaria Municipal da Saúde de São Paulo: capital recebeu 2.850 frascos em 21 de dezembro"
 tags: ["mpox", "vacina", "Emílio Ribas", "São Paulo", "Ministério da Saúde", "fila"]
 ---
+## Atualização: vacinação retomada na segunda-feira (21)
+
+Depois da fila da manhã sem doses, o Instituto de Infectologia Emílio Ribas recebeu **300 frascos** na segunda-feira (21) e retomou a vacinação contra a mpox. Pouco antes das 18h, o instituto havia aplicado **156 doses** e distribuído **300 senhas** para atendimento.
+
+Quem não conseguiu atendimento foi orientado a voltar nesta terça-feira (22) ou na quarta-feira (23), com previsão de **200 senhas por dia**, embora o hospital não tenha confirmado quantas doses poderá aplicar. O Emílio Ribas esperava outros **300 frascos** nesta terça-feira (22).
+
+A Secretaria Municipal da Saúde informou que a capital recebeu **2.850 frascos** na segunda-feira (21). No Hospital das Clínicas, os **sete frascos** recebidos no dia acabaram em menos de dez minutos. A Unifesp informou que ficará fechada até **4 de janeiro**.
+
 Cerca de **200 pessoas formaram fila nesta segunda-feira (21)** em busca da vacina contra a mpox no **Instituto de Infectologia Emílio Ribas**, na Avenida Doutor Arnaldo, na Zona Oeste de **São Paulo (SP)**. Apesar da procura, **o hospital estava sem doses disponíveis** para atender a população.
 
 Segundo a assessoria de imprensa do Emílio Ribas, o instituto recebeu **apenas pequenas quantidades da vacina na quinta-feira (17) e na sexta-feira (18)**, mas os estoques acabaram rapidamente. Até o início da manhã desta segunda-feira, **novas doses ainda não haviam chegado** ao hospital, referência no atendimento à mpox no estado.
