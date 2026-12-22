@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/gilmar-mendes-stf.jpg"
-imagemCredito: "Imagem: Wikimedia Commons"
+imagem: "/imagens/gilmar-mendes-stf-2026-12-18.jpg"
+imagemCredito: "Imagem: Alejandro Zambrana/STF"
 fontes:
   - nome: "ConJur: voto de Gilmar Mendes no RE 1.057.258"
     url: "https://conjur.com.br/2026-dez-21/gilmar-vota-para-impedir-que-ministros-do-stf-derrubem-decisoes-de-seus-pares/"
