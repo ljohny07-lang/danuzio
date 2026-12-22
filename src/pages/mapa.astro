@@ -20,6 +20,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="alertas" aria-pressed="true"><i class="pt pt-a"></i>Alertas</button>
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Avisos de tempo</button>
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
+          <button type="button" data-cam="rios" aria-pressed="true"><i class="pt pt-rio"></i>Nível dos rios (ANA)</button>
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
@@ -63,7 +64,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -268,10 +269,22 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
+  // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
+  let riosGeo: any = { type: 'FeatureCollection', features: [] };
+  const metros = (cm: number) => (cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+  const seta = (t: string) => (t === 'sobe' ? '↑' : t === 'desce' ? '↓' : '→');
+  const carregaRios = async () => {
+    try {
+      const d = await fetch('/api/rios').then((r) => r.json());
+      riosGeo = { type: 'FeatureCollection', features: (d.pontos || []).map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] },
+        properties: { ...x, rotulo: `${metros(x.cm)} ${seta(x.tend)}` } })) };
+      (map.getSource('rios') as any)?.setData(riosGeo);
+    } catch {}
+  };
   let sismos: any[] = [];
   let guerra: any[] = [];
   let tiros: any[] = [];
@@ -618,6 +631,12 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    if (!map.getSource('rios')) map.addSource('rios', { type: 'geojson', data: riosGeo });
+    if (!map.getLayer('rios')) map.addLayer({ id: 'rios', type: 'circle', source: 'rios',
+      paint: { 'circle-color': ['match', ['get', 'tend'], 'sobe', '#F28C28', 'desce', '#5AA9E6', '#1F6FB2'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 8, 6], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('rios-nivel')) map.addLayer({ id: 'rios-nivel', type: 'symbol', source: 'rios', minzoom: 5,
+      layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-allow-overlap': false },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('tiros')) map.addLayer({ id: 'tiros', type: 'circle', source: 'tiros',
       paint: { 'circle-color': ['case', ['>', ['get', 'mortos'], 0], '#E31B23', '#FF8A00'], 'circle-opacity': 0.85,
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
@@ -648,6 +667,7 @@ import Base from '../layouts/Base.astro';
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
+    ['rios', 'rios-nivel'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.rios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
     ajustaMarcasStarship();
@@ -767,6 +787,14 @@ import Base from '../layouts/Base.astro';
     new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a"><small>Terremoto · USGS</small><b>Magnitude ${(+p.mag).toFixed(1)}</b><span>${hora(p.t)}</span><p>${esc(p.lugar)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
   });
+  map.on('click', 'rios', (e) => {
+    const p: any = e.features![0].properties;
+    const dif = +p.dif, txt = p.tend === 'sobe' ? `Subiu ${dif} cm em 24 horas.` : p.tend === 'desce' ? `Desceu ${-dif} cm em 24 horas.` : 'Estável nas últimas 24 horas.';
+    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small>Nível do rio · ANA</small><b>${esc(p.rio)} em ${esc(p.lugar)} (${esc(p.uf)})</b><span>${hora(new Date(+p.t).toISOString())}</span>
+       <p><b>${metros(+p.cm)} ${seta(p.tend)}</b> ${txt}</p><p>Medido pela estação ${esc(String(p.cod))} da Agência Nacional de Águas. Se o rio estiver em alerta ou emergência, o aviso oficial aparece nos alertas do mapa.</p>
+       <a href="https://www.snirh.gov.br/hidrotelemetria/" target="_blank" rel="noopener">Ver na ANA ›</a></div>`).addTo(map);
+  });
   map.on('click', 'tiros', (e) => {
     const p: any = e.features![0].properties;
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
@@ -779,7 +807,7 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a"><small class="tag extremo">CONFLITO ARMADO</small><b>${esc(p.lugar)}</b><span>${new Date(p.t + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${esc(p.tipo)}${p.lado ? ': ' + esc(p.lado) : ''}. Mortes estimadas: ${esc(String(p.mortos))}.</p><p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0)</p></div>`).addTo(map);
   });
-  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra', 'tiros'].forEach((l) => {
+  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra', 'tiros', 'rios'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -862,6 +890,8 @@ import Base from '../layouts/Base.astro';
       (map.getSource('ciclones') as any)?.setData(ciclones);
       filtra();
     } catch {}
+    carregaRios();
+    setInterval(carregaRios, 15 * 6e4);
     try {
       const g = await fetch('/api/conflitos').then((r) => r.json());
       if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
