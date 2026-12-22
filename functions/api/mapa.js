@@ -48,10 +48,12 @@ async function gdacs(alertas) {
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/mapa?v=5', request.url).toString());
-  const salvo = await cache.match(chave);
+  // o cache da Cloudflare às vezes devolve a cópia depois do prazo: confere a hora em que foi feita
+  const salvo0 = await cache.match(chave);
+  const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 600e3 ? salvo0 : null;
   // conferência rápida (?contar=1): quantas estradas têm o trecho desenhado
   if (new URL(request.url).searchParams.has('contar')) {
-    const d = salvo ? await salvo.clone().json() : { pontos: [] };
+    const d = salvo0 ? await salvo0.clone().json() : { pontos: [] };
     const e = d.pontos.filter((x) => x.cat === 'estrada');
     return new Response(JSON.stringify({ atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
@@ -71,7 +73,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const resp = new Response(JSON.stringify({
     atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },
     falhas: [a.status === 'rejected' && 'inmet', b.status === 'rejected' && 'gdacs'].filter(Boolean),
-  }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });
+  }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', 'x-feito': String(Date.now()) } });
   waitUntil(cache.put(chave, resp.clone()));
   return resp;
 }

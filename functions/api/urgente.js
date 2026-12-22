@@ -487,7 +487,9 @@ async function guardaLugares(lista) {
 export async function onRequestGet({ request, env, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
-  const salvo = await cache.match(chave);
+  // o cache da Cloudflare às vezes devolve a cópia depois do prazo: confere a hora em que foi feita
+  const salvo0 = await cache.match(chave);
+  const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 180e3 ? salvo0 : null;
   if (salvo) return salvo;
   const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
   const nomes = Object.keys(fontes);
@@ -511,7 +513,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
   itens.forEach((x) => delete x.localBruto);
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 90), falhas, semPonto }), {
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180', 'x-feito': String(Date.now()) },
   });
   waitUntil(cache.put(chave, resp.clone()));
   return resp;
