@@ -30,6 +30,7 @@ jobs:
           PUBLIC_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           PUBLIC_VAPID_KEY: ${{ env.PUBLIC_VAPID_KEY }}
+      - run: node scripts/checa-scripts.mjs
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
