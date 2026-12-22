@@ -148,7 +148,7 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
-// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local | Categoria | Trecho | Situação
+// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local | Categoria | Trecho | Situação | Desde
 // J "Trecho" e K "Situação" (22/12): rodovia pintada no mapa entre dois pontos, por situação (Fechada, Restrição, Atenção, Liberada)
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const csv = (t) => {
@@ -187,7 +187,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = ''] = c.map((x) => (x || '').trim());
     const sit = situacao(situ);
     const cat = sit ? 'estrada' : tipo(categoria(lo) || categoria(texto), texto);
     const rod = cat === 'estrada' ? rodovia(`${texto} ${local} ${trecho}`) : '';
@@ -214,6 +214,10 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     if (t > agora + H || (!rodoviaAberta && t + h * H < agora)) return null;
     // passou das horas no ar: continua no mapa, mas sai do Agora e da faixa
     const vencido = rodoviaAberta && t + h * H < agora;
+    // coluna L "Desde" (22/12): hora em que a situação atual da estrada começou, segundo a fonte oficial (Brasília).
+    // Vazia, em formato errado ou no futuro: ignorada, sem afetar a linha
+    const td = cat === 'estrada' && desdeTxt ? quando(desdeTxt) : NaN;
+    const desde = Number.isFinite(td) && td <= agora + H ? new Date(td).toISOString() : '';
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
       // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
@@ -228,6 +232,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(rod ? { rod } : {}),
       ...(trecho && cat === 'estrada' ? { trecho: trecho.slice(0, 240) } : {}),
       ...(vencido ? { vencido: true } : {}),
+      ...(desde ? { desde } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.

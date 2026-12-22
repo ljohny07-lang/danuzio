@@ -76,23 +76,56 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       alerta: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
       extremo: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
     };
+    // estrada liberada, com restrição ou em atenção: cor e ícone iguais aos do mapa (pedido da equipe, 22/12)
+    const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', estrada: 'ESTRADA FECHADA', onibus: 'TRANSPORTE', trem: 'TRANSPORTE', aviao: 'AVIAÇÃO', explosao: 'EXPLOSÃO', enchente: 'ENCHENTE', deslizamento: 'DESLIZAMENTO', incendio: 'INCÊNDIO', vento: 'VENTO FORTE', apagao: 'APAGÃO', agua: 'FALTA DE ÁGUA', saude: 'SAÚDE' };
+    const SITS = {
+      liberada: ['ESTRADA LIBERADA', '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16A34A"/><path d="M6.6 12.4l3.6 3.6 7.2-7.4" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'],
+      restricao: ['ESTRADA COM RESTRIÇÃO', '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F28C28"/><path d="M6.5 12h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>'],
+      atencao: ['ESTRADA: ATENÇÃO', '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2C200"/><path d="M12 6.2v7.6" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.7" fill="#1d1d1d"/></svg>'],
+    };
+    const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
+    const rotulo = (x) => { const s = sitDe(x); if (s === 'liberada') return SITS.liberada[0]; const n = s ? SITS[s][0] : CATN[x.cat]; return (n ? n + ' · ' : '') + (x.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'); };
+    const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
+    // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
+    // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
+    // Em cada grupo, o mais recente primeiro (estrada usa a hora "Desde", quando o Gemini preenche).
+    const URG_TOPO_H = 6;
+    const momento = (x) => Date.parse(x.desde || x.data) || 0;
+    const grupo = (x) => {
+      if (x.nivel === 'extremo' && Date.now() - Date.parse(x.data) < URG_TOPO_H * 3600e3) return 0;
+      if (x.cat !== 'estrada') return 1;
+      const s = x.sit || 'fechada';
+      return s === 'fechada' ? 2 : s === 'liberada' ? 4 : 3;
+    };
+    const ordena = (l) => [...l].sort((a, b) => grupo(a) - grupo(b) || momento(b) - momento(a));
+    // estrada: "Fechada desde 21/12, 15h" com a coluna Desde; sem ela, a hora do boletim (coluna Quando)
+    const SITN = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Em atenção', liberada: 'Liberada' };
+    const hojeSP = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const horaTxt = (d) => { const [h, m] = new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).split(':'); return `${+h}h${m === '00' ? '' : m}`; };
+    const diaTxt = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+    const ehHoje = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hojeSP();
+    const quandoEstrada = (x) => {
+      if (x.cat !== 'estrada') return '';
+      if (x.desde) return `${SITN[x.sit] || 'Fechada'} desde ${ehHoje(x.desde) ? '' : diaTxt(x.desde) + ', '}${horaTxt(x.desde)}`;
+      const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
+    };
     const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const urg = async () => {
       try {
         const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
-        const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
+        const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
         let topo = feed.querySelector('.dia.ativos');
         if (!topo) { topo = el('div', 'dia ativos'); topo.dataset.dia = 'ativos'; topo.append(el('h2', 'dia-t', 'Alertas ativos'), el('ol')); feed.prepend(topo); }
         const hoje = fmtK(Date.now());
         for (const a of itens) {
-          const li = el('li', 'urg urg-' + a.nivel); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
+          const li = el('li', 'urg urg-' + a.nivel + (sitDe(a) ? ' urg-sit urg-sit-' + sitDe(a) : '')); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
           const box = el(a.url ? 'a' : 'div');
           if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
-          box.append(el('span', 'hora num', fmtK(a.data) === hoje ? fmtH(a.data) : new Date(a.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(a.data)), Object.assign(el('span', 'urg-ico'), { innerHTML: SVG[a.nivel] || SVG.alerta }));
-          const txt = el('span'); const CATN = { atentado: 'ATENTADO', tiroteio: 'TIROTEIO', guerra: 'GUERRA', acidente: 'ACIDENTE', desastre: 'DESASTRE', servico: 'FORA DO AR', infra: 'TRANSPORTE', estrada: 'ESTRADA FECHADA', onibus: 'TRANSPORTE', trem: 'TRANSPORTE', aviao: 'AVIAÇÃO', explosao: 'EXPLOSÃO', enchente: 'ENCHENTE', deslizamento: 'DESLIZAMENTO', incendio: 'INCÊNDIO', vento: 'VENTO FORTE', apagao: 'APAGÃO', agua: 'FALTA DE ÁGUA', saude: 'SAÚDE' }; const tag = el('i', 'urg-tag', (((a.cat === 'estrada' && { liberada: 'ESTRADA LIBERADA', restricao: 'ESTRADA COM RESTRIÇÃO', atencao: 'ESTRADA: ATENÇÃO' }[a.sit]) || CATN[a.cat]) ? ((a.cat === 'estrada' && { liberada: 'ESTRADA LIBERADA', restricao: 'ESTRADA COM RESTRIÇÃO', atencao: 'ESTRADA: ATENÇÃO' }[a.sit]) || CATN[a.cat]) + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'));
-          txt.append(tag, el('b', null, a.texto), el('small', null, ['Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
+          const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)), Object.assign(el('span', 'urg-ico'), { innerHTML: icone(a) }));
+          const txt = el('span'); const tag = el('i', 'urg-tag', rotulo(a));
+          txt.append(tag, el('b', null, a.texto), el('small', null, [quandoEstrada(a), 'Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
           box.append(txt); li.append(box);
           topo.querySelector('ol').append(li);
         }
