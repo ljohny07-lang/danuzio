@@ -473,9 +473,9 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .feed li.urg-sit-liberada > a,.feed li.urg-sit-liberada > div,.painel li.urg-sit-liberada > a,.painel li.urg-sit-liberada > div{border-color:rgba(22,163,74,.6);background:rgba(22,163,74,.12)}
 .feed li.urg-sit-restricao > a,.feed li.urg-sit-restricao > div,.painel li.urg-sit-restricao > a,.painel li.urg-sit-restricao > div{border-color:rgba(242,140,40,.6);background:rgba(242,140,40,.12)}
 .feed li.urg-sit-atencao > a,.feed li.urg-sit-atencao > div,.painel li.urg-sit-atencao > a,.painel li.urg-sit-atencao > div{border-color:rgba(242,194,0,.65);background:rgba(242,194,0,.12)}
-.feed li.urg-sit-liberada .urg-tag,.painel li.urg-sit-liberada .urg-tag{background:#15803D;color:#fff}
-.feed li.urg-sit-restricao .urg-tag,.painel li.urg-sit-restricao .urg-tag{background:#F28C28;color:#1d1d1d}
-.feed li.urg-sit-atencao .urg-tag,.painel li.urg-sit-atencao .urg-tag{background:#F2C200;color:#1d1d1d}
+.feed li.urg.urg-sit-liberada .urg-tag,.painel li.urg.urg-sit-liberada .urg-tag{background:#15803D;color:#fff}
+.feed li.urg.urg-sit-restricao .urg-tag,.painel li.urg.urg-sit-restricao .urg-tag{background:#F28C28;color:#1d1d1d}
+.feed li.urg.urg-sit-atencao .urg-tag,.painel li.urg.urg-sit-atencao .urg-tag{background:#F2C200;color:#1d1d1d}
 .painel li.urg-sit .urg-tag svg{background:none;padding:0}
 /* no celular, a aba Agora volta discreta: estreita, menor e meio transparente */
 @media(max-width:560px){
