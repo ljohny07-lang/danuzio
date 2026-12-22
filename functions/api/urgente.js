@@ -248,6 +248,16 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
   }
+  // linhas já prontas, calculadas no GitHub de hora em hora (scripts/trechos.mjs): valem para o mundo todo de uma vez
+  const prontos = (await fetch(new URL('/trechos.json', origem), { cf: { cacheTtl: 300 } }).then((x) => x.json()).catch(() => ({}))).trechos || {};
+  for (const i of itens.filter((x) => x.cat === 'estrada' && x.rod)) {
+    let g = i.trecho ? prontos[`${i.rod}|${i.trecho.trim().toLowerCase()}`] : null;
+    if (!i.trecho) for (const parte of String(i.localBruto || i.local || '').split(';')) {
+      const m = parte.trim().match(COORD); if (!m) continue;
+      g = prontos[`${i.rod}|@${(+m[1]).toFixed(4)},${(+m[2]).toFixed(4)}`]; if (g?.l) break;
+    }
+    if (g?.l) { i.linha = g.l; if (g.curto) i.curto = true; }
+  }
   // trecho da rodovia (coluna J): "Cidade A, MS até Cidade B, MS" ou "@lat, lon até @lat, lon"; o caminho pela estrada vem do OSRM
   const rotas = await rotasGuardadas();
   const faltamRotas = [];
@@ -267,8 +277,9 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     if (!xy[0] || !xy[1]) continue;
     // a chave leva a rodovia: o mesmo par de cidades pode ser ligado por estradas diferentes (ex.: BR-163 e MS-156)
     const k = `${i.rod || ''}|` + xy.flat().map((n) => n.toFixed(3)).join(',');
-    if (rotas[k]?.l) i.linha = rotas[k].l;
-    else if (!rotas[k] || Date.now() - rotas[k].t > (rotas[k].fora ? 24 * H : H)) faltamRotas.push([k, xy, i.rod || '']);
+    if (i.linha) { /* já veio pronta do trechos.json */ }
+    else if (rotas[k]?.l) i.linha = rotas[k].l;
+    else if (!i.linha && (!rotas[k] || Date.now() - rotas[k].t > (rotas[k].fora ? 24 * H : H))) faltamRotas.push([k, xy, i.rod || '']);
     if (i.linha) {
       // ponto do alerta longe do trecho (lugar achado errado, ex.: "Córrego São Paulo" caindo em SP): vai para o meio do trecho
       const perto = i.lat != null && i.linha.some(([x, y]) => Math.abs(x - i.lon) < 0.4 && Math.abs(y - i.lat) < 0.4);
