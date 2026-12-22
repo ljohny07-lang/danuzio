@@ -41,6 +41,11 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="mapa-caixa">
       <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+      <div class="mapa-agora" id="mapa-agora" hidden>
+        <b id="agora-uf">Brasil agora</b>
+        <div class="agora-chips" id="agora-chips"></div>
+        <div class="agora-lista" id="agora-lista" hidden></div>
+      </div>
       <form class="mapa-busca" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
@@ -769,6 +774,7 @@ import Base from '../layouts/Base.astro';
     radarFab.forEach((_, i) => map.getLayer(`radarfab-${i}`) && map.setLayoutProperty(`radarfab-${i}`, 'visibility', v(ligado.radarfab)));
     ['radarrv'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.radarrv)));
     legendaRadar();
+    barraAgora();
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
     const legStar = document.getElementById('legenda-starship'); if (legStar) legStar.hidden = !(ligado.starship && starshipAtiva());
@@ -967,6 +973,7 @@ import Base from '../layouts/Base.astro';
     }
     afasta();
     visivel();
+    barraAgora();
   };
   // padrão de mapas como Google Maps e Mapbox (colisão de ícones): nenhum ícone sai do lugar. Quando dois se encostam na tela,
   // fica o do mais importante (urgente primeiro, depois o mais novo) e os outros se escondem até o mapa ser aproximado.
@@ -1046,6 +1053,51 @@ import Base from '../layouts/Base.astro';
   let temaAntes = preto();
   new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa()); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+  // barra "MS agora" (pedido da equipe, 22/12): rodovias da nossa planilha por situação, no estado do centro do mapa;
+  // com o mapa afastado, o Brasil todo. Tocar numa contagem lista as rodovias; tocar numa leva ao trecho.
+  const ufDe = (a: any) => {
+    for (const t of [a.local, a.trecho]) { const m = String(t || '').match(/,\s*([A-Z]{2})\s*(?:$|;)/); if (m && Object.values(SIGLAS).includes(m[1])) return m[1]; }
+    const r = String(a.rod || '').slice(0, 2); return r !== 'BR' && Object.values(SIGLAS).includes(r) ? r : '';
+  };
+  const SIT_ORDEM = ['fechada', 'restricao', 'atencao', 'liberada'];
+  const SIT_PLURAL: Record<string, [string, string]> = { fechada: ['fechada', 'fechadas'], restricao: ['com restrição', 'com restrição'], atencao: ['atenção', 'atenção'], liberada: ['liberada', 'liberadas'] };
+  let agoraAberta = '';
+  function barraAgora() {
+    const caixa = document.getElementById('mapa-agora'); if (!caixa) return;
+    let uf = '';
+    if (map.getZoom() >= 5 && map.getLayer('ufs-area')) {
+      const c = map.project(map.getCenter());
+      const f = map.queryRenderedFeatures([c.x, c.y], { layers: ['ufs-area'] })[0];
+      uf = f ? SIGLAS[String(f.properties?.codarea)] || '' : '';
+    }
+    const vias = pontos.filter((a) => a.cat === 'estrada' && a.sit && (!uf || ufDe(a) === uf));
+    caixa.hidden = !ligado.estradas || !vias.length;
+    if (caixa.hidden) return;
+    document.getElementById('agora-uf')!.textContent = `${uf || 'Brasil'} agora`;
+    document.getElementById('agora-chips')!.innerHTML = SIT_ORDEM.map((k) => {
+      const n = vias.filter((a) => a.sit === k).length;
+      return n ? `<button type="button" class="agora-chip s-${k}" data-sit="${k}" aria-expanded="${agoraAberta === k}">${PIN_SIT[k]}<span>${n} ${SIT_PLURAL[k][n > 1 ? 1 : 0]}</span></button>` : '';
+    }).join('');
+    const lista = document.getElementById('agora-lista')!;
+    const sel = vias.filter((a) => a.sit === agoraAberta);
+    lista.hidden = !sel.length;
+    lista.innerHTML = sel.map((a) => `<button type="button" data-i="${pontos.indexOf(a)}"><b>${esc(a.rod || 'Estrada')}</b> ${esc(a.trecho || a.local || '')}</button>`).join('')
+      + '<small>Só o que está na planilha do site. Confirme com a PRF (191) ou a polícia rodoviária antes de sair.</small>';
+  }
+  document.getElementById('agora-chips')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sit]'); if (!b) return;
+    agoraAberta = agoraAberta === b.dataset.sit ? '' : b.dataset.sit!; barraAgora();
+  });
+  document.getElementById('agora-lista')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!b) return;
+    const a = pontos[+b.dataset.i!]; if (!a) return;
+    agoraAberta = ''; barraAgora();
+    if (Array.isArray(a.linha) && a.linha.length > 1) {
+      const xs = a.linha.map((p: number[]) => p[0]), ys = a.linha.map((p: number[]) => p[1]);
+      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: 12, duration: 1400 });
+    } else if (Number.isFinite(a.lat)) map.flyTo({ center: [a.lon, a.lat], zoom: 11, duration: 1400 });
+  });
+  map.on('moveend', () => barraAgora());
   const lt = document.getElementById('legenda-tipos');
   if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`
     + '<b>Estradas:</b>' + Object.keys(PIN_SIT).map((k) => `<span>${PIN_SIT[k]}<i class="listra ${k}"></i>${SIT_NOME[k]}</span>`).join('');
