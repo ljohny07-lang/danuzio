@@ -551,6 +551,14 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .mapa-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--suave)}
 .mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
 .mapa-legenda span[hidden]{display:none}
+.leg-mil{display:flex!important;flex-wrap:wrap;gap:4px 12px;width:100%}
+.leg-mil[hidden]{display:none!important}
+.leg-mil .mil-ico{width:22px;height:22px}
+.leg-mil .mil-ico.navio{width:44px;height:16.5px}
+.leg-mil-g{display:flex!important;flex-wrap:wrap;gap:4px;align-items:center;width:100%}
+.leg-mil-g button{font:inherit;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borda,#555);background:transparent;color:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.leg-mil-g button[aria-pressed=true]{background:var(--texto,#fff);color:var(--fundo,#111)}
+.leg-mil-g button i{width:9px;height:9px;border-radius:50%;border:0}
 .mapa-legenda i{width:14px;height:10px;border-radius:2px;display:inline-block;opacity:.85;border:1px solid rgba(255,255,255,.5)}
 .mapa-legenda i.r{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
 .mapa-legenda i.f{width:10px;height:10px;border-radius:50%;background:#FF5A00;border:1px solid #FFE08A}

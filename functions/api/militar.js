@@ -37,6 +37,37 @@ const TIPOS = {
   C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
   TUCA: 'Tucano, treinamento',
 };
+
+// silhueta (forma) e grupo de cada avião, pelo código de tipo do banco do adsb.lol
+const FORMA = {}, GRUPO = {};
+const poe = (obj, valor, lista) => lista.split(' ').forEach((t) => (obj[t] = valor));
+poe(FORMA, 'caca', 'F16 F15 F18H F18S F18 F35 F22 F14 F5 F4 A10 EUFI RFAL GRIF M2K MG29 SU27 SU30 SU35 SU24 SU25 J10 J11 HAWK T38 B1 TOR AMX');
+poe(FORMA, 'grande', 'C17 C5M C5 C30J C130 C27J A400 E390 K35R KC46 KC10 DC10 R135 C135 B52 P8 E6 E4 B742 B748 B752 B762 B763 B764 B737 B738 B739 B736 B77W B77L A332 A333 A359 A310 IL76 IL96 A124 Y20 C160 C295 CN35 KC2 MRTT');
+poe(FORMA, 'radar', 'E3TF E3CF E7WW E737 E2 A50 E767');
+poe(FORMA, 'b2', 'B2');
+poe(FORMA, 'heli', 'H60 H47 H53 H53S H64 H1 UH1 EC45 EC35 EC55 EC25 EC30 AS65 AS32 AS50 AS55 A139 A169 NH90 B212 B412 B06 S92 LYNX EH10 PUMA H160 H500 MI8 MI24 V22');
+poe(FORMA, 'drone', 'Q4 Q9 MQ9 RQ4 MQ1 Q1 U2 HRON TB2 Q25');
+poe(GRUPO, 'juizo', 'E6 E4');
+poe(GRUPO, 'espiao', 'R135 U2 Q4 RQ4 P8 E3TF E3CF E7WW E737 E2 A50 E767 EP3 P3');
+poe(GRUPO, 'reabast', 'K35R KC46 KC10 MRTT');
+poe(GRUPO, 'bomb', 'B52 B1 B2 TU95 T160 TU22');
+// E-4B (Juízo Final) tem o código de tipo do 747-200; vai pela matrícula
+const E4B = new Set(['73-1676', '73-1677', '74-0787', '75-0125']);
+const NOME_GRUPO = { juizo: 'Posto de comando aéreo ("Avião do Juízo Final")', espiao: 'Espionagem, vigilância ou radar', reabast: 'Reabastecedor', bomb: 'Bombardeiro' };
+
+// aviões de chefes de Estado e de governo, pelo código ICAO conferido no hexdb.io (22/12/2026)
+const PRESIDENCIAIS = {
+  adfdf8: ['EUA', 'VC-25A 82-8000 (Boeing 747)'], adfdf9: ['EUA', 'VC-25A 92-9000 (Boeing 747)'],
+  e400d9: ['Brasil', 'VC-1A 2101 Santos-Dumont (Airbus A319)'],
+  '3b76ae': ['França', 'Airbus A330 F-RARF'],
+  '3ea12c': ['Alemanha', 'Airbus A350 10+01'], '3f5d91': ['Alemanha', 'Airbus A350 10+02'], '3e854f': ['Alemanha', 'Airbus A350 10+03'],
+  '43c6f9': ['Reino Unido', 'Airbus Voyager ZZ336'],
+  '800585': ['Índia', 'Boeing 777 K7066'], '800c3d': ['Índia', 'Boeing 777 K7067'],
+  '87c002': ['Japão', 'Boeing 777 80-1111'], '87c003': ['Japão', 'Boeing 777 80-1112'],
+  '4bd24b': ['Turquia', 'Boeing 747-8 TC-TRK'], '7386c0': ['Israel', 'Boeing 767 4X-ISR'],
+};
+// indicativos que só existem com o chefe de Estado a bordo
+const INDICATIVO_CHEFE = /^(AF1|AIRFORCE1|AIC001|KAF001)$/;
 const pais = (hex) => {
   if (String(hex || '').startsWith('~')) return ''; // endereço provisório, não diz o país
   const n = parseInt(String(hex), 16);
@@ -52,14 +83,29 @@ function enxuga(j, agoraMs) {
   for (const a of j?.ac || []) {
     if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) continue;
     if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
+    const hex = String(a.hex || '').toLowerCase(), pres = PRESIDENCIAIS[hex], voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
+    const t = a.t || '', grupo = pres ? 'pres' : E4B.has(a.r) ? 'juizo' : GRUPO[t] || '';
     out.push({
-      lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), voo: (a.flight || '').replace(/[^A-Za-z0-9-]/g, ''), reg: a.r || '', tipo: a.t || '', desc: a.desc || TIPOS[a.t] || '',
-      dono: a.ownOp || '', pais: pais(a.hex), alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null,
+      hex, forma: pres || E4B.has(a.r) ? 'grande' : FORMA[t] || 'outro', grupo, funcao: pres ? 'Avião presidencial' : NOME_GRUPO[grupo] || '',
+      ...(pres ? { presPais: pres[0], presAviao: pres[1], chefe: INDICATIVO_CHEFE.test(voo) } : {}),
+      lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), voo, reg: a.r || '', tipo: a.t || '', desc: E4B.has(a.r) ? 'E-4B Nightwatch, posto de comando aéreo' : a.desc || TIPOS[t] || '',
+      dono: a.ownOp || '', pais: pres ? pres[0] : pais(a.hex), alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null,
       vel: a.gs ? Math.round(a.gs * 1.852) : null, rumo: Number.isFinite(a.track) ? Math.round(a.track) : null,
       t: new Date(base - (a.seen_pos ?? 0) * 1000).toISOString(),
     });
   }
   return out;
+}
+
+async function presidenciais(request, waitUntil) {
+  const cache = caches.default, chave = new Request(new URL('/api/militar?pres=1', request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo.json();
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
+  const lista = enxuga(await r.json(), Date.now());
+  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=600' } })));
+  return lista;
 }
 
 const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
@@ -68,7 +114,7 @@ const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/militar?v=2', request.url).toString());
+  const chave = new Request(new URL('/api/militar?v=3', request.url).toString());
   const reserva = new Request(new URL('/api/militar?reserva=1', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
@@ -79,6 +125,10 @@ export async function onRequestGet({ request, waitUntil }) {
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
     }
     const avioes = enxuga(await r.json(), Date.now());
+    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 10 min
+    const ja = new Set(avioes.map((a) => a.hex));
+    const pres = await presidenciais(request, waitUntil).catch(() => []);
+    for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const corpo = { atualizado: new Date().toISOString(), avioes, fonte: 'adsb.lol (ODbL 1.0)' };
     const resp = responde(corpo, CINCO);
     waitUntil(Promise.all([cache.put(chave, resp.clone()), cache.put(reserva, responde(corpo, 6 * 3600))]));

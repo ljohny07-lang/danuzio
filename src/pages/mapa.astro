@@ -71,7 +71,22 @@ import Base from '../layouts/Base.astro';
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
-      <span id="legenda-militar" hidden><i class="v mil"></i>Avião militar no ar, com o sinal ligado <i class="r" style="background:#60A5FA;margin-left:6px"></i>Navio dos EUA, posição aproximada da semana <b id="militar-conta"></b></span>
+      <span id="legenda-militar" hidden class="leg-mil">
+        <span class="leg-mil-l"><i data-milico="caca-mil"></i>Caça</span><span class="leg-mil-l"><i data-milico="grande-mil"></i>Avião grande</span>
+        <span class="leg-mil-l"><i data-milico="heli-mil"></i>Helicóptero</span><span class="leg-mil-l"><i data-milico="drone-espiao"></i>Drone ou U-2</span>
+        <span class="leg-mil-l"><i data-milico="radar-espiao"></i>Avião-radar</span><span class="leg-mil-l"><i data-milico="b2-bomb"></i>B-2 Spirit</span>
+        <span class="leg-mil-l"><i data-milico="outro-outro"></i>Outro ou sem tipo</span>
+        <span class="leg-mil-l"><i data-milico="navio-porta-avioes"></i>Porta-aviões</span><span class="leg-mil-l"><i data-milico="navio-anfibio"></i>Navio anfíbio</span>
+        <span class="leg-mil-g" role="group" aria-label="Mostrar só um grupo">Cor e filtro:
+          <button type="button" data-milg="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-milg="pres" aria-pressed="false"><i style="background:#FACC15"></i>Presidenciais</button>
+          <button type="button" data-milg="juizo" aria-pressed="false"><i style="background:#F43F5E"></i>Juízo Final</button>
+          <button type="button" data-milg="espiao" aria-pressed="false"><i style="background:#C084FC"></i>Espiões e radares</button>
+          <button type="button" data-milg="reabast" aria-pressed="false"><i style="background:#22D3EE"></i>Reabastecedores</button>
+          <button type="button" data-milg="bomb" aria-pressed="false"><i style="background:#FB923C"></i>Bombardeiros</button>
+        </span>
+        <span>Aviões no ar com o sinal ligado; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
+      </span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
       <span id="legenda-starship" hidden><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
     </div>
@@ -901,28 +916,60 @@ import Base from '../layouts/Base.astro';
     }
     visivel();
   };
-  // ícones desenhados aqui mesmo (sem imagem de fora): avião visto de cima e navio
-  const icone = (nome: string, caminho: string, cor: string) => {
-    if (map.hasImage(nome)) return;
-    const px = 48, c = document.createElement('canvas'); c.width = c.height = px;
-    const g = c.getContext('2d')!; g.scale(px / 24, px / 24);
-    const p = new Path2D(caminho); g.fillStyle = cor; g.strokeStyle = '#111'; g.lineWidth = 1.1; g.lineJoin = 'round'; g.fill(p); g.stroke(p);
-    map.addImage(nome, g.getImageData(0, 0, px, px), { pixelRatio: 2 });
+  // ícones desenhados aqui mesmo (sem imagem de fora): silhuetas vistas de cima, feitas para o site (22/12)
+  const ICONES: any = {"avioes": {"caca": "M32 1 L34 8 L35 18 L36.5 25 L58 42 L58 47 L37 44 L36.5 51 L48 59 L48 63 L34.5 61 L33 63.5 L31 63.5 L29.5 61 L16 63 L16 59 L27.5 51 L27 44 L6 47 L6 42 L27.5 25 L29 18 L30 8 L32 1 Z", "grande": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z M42.5 23.5 L46 23.5 L46 33 L42.5 33 Z M51.5 28 L55 28 L55 37.5 L51.5 37.5 Z M18 23.5 L21.5 23.5 L21.5 33 L18 33 Z M9 28 L12.5 28 L12.5 37.5 L9 37.5 Z", "radar": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z", "b2": "M32 12 L36 14 L63.5 40 L61 45.5 L52 41.5 L44 48 L38.5 43.5 L32 49.5 L32 49.5 L25.5 43.5 L20 48 L12 41.5 L3 45.5 L0.5 40 L28 14 L32 12 Z", "heli": "M32 12 L37.5 15 L39.5 24 L38 33 L34.6 39 L34 53 L41 53 L41 58 L33.6 58 L33 63 L31 63 L30.4 58 L23 58 L23 53 L30 53 L29.4 39 L26 33 L24.5 24 L26.5 15 L32 12 Z M46.6 7.0 L50.0 10.4 L10.4 50.0 L7.0 46.6 Z M14.0 10.4 L17.4 7.0 L57.0 46.6 L53.6 50.0 Z", "drone": "M32 6 L34.4 9 L34.8 24 L63.5 26.5 L63.5 30.5 L34.8 30.5 L34.2 50 L46 59 L44.5 62 L33.4 56 L32.6 60 L31.4 60 L30.6 56 L19.5 62 L18 59 L29.8 50 L29.2 30.5 L0.5 30.5 L0.5 26.5 L29.2 24 L29.6 9 L32 6 Z", "outro": "M32 6 L34.4 9 L34.8 21 L57 27 L57 31.5 L34.8 30 L34.2 48 L43 52.5 L43 56 L33.5 54.5 L33 58 L31 58 L30.5 54.5 L21 56 L21 52.5 L29.8 48 L29.2 30 L7 31.5 L7 27 L29.2 21 L29.6 9 L32 6 Z"}, "disco": "M41.5 43.0 L41.2 45.5 L40.2 47.8 L38.7 49.7 L36.8 51.2 L34.5 52.2 L32.0 52.5 L29.5 52.2 L27.2 51.2 L25.3 49.7 L23.8 47.8 L22.8 45.5 L22.5 43.0 L22.8 40.5 L23.8 38.2 L25.3 36.3 L27.2 34.8 L29.5 33.8 L32.0 33.5 L34.5 33.8 L36.8 34.8 L38.7 36.3 L40.2 38.2 L41.2 40.5 Z", "cores": {"mil": "#A3E635", "juizo": "#F43F5E", "espiao": "#C084FC", "reabast": "#22D3EE", "bomb": "#FB923C", "pres": "#FACC15", "outro": "#D4D4D8"}, "navios": {"porta-avioes": {"casco": "M8 14 L20 14 L52 3 L66 3 L80 12 L110 12 L124 20 L124 29 L110 36.5 L8 36.5 Z", "escuro": "M84 28 L98 28 L98 35 L84 35 Z", "linhas": "M14 31 L62 7 M70 18 L120 18 M70 26.5 L120 26.5", "aneis": []}, "anfibio": {"casco": "M6 13 L100 13 L124 24 L100 35 L6 35 L6 29 L14 29 L14 19 L6 19 Z", "escuro": "M56 27.5 L78 27.5 L78 34.5 L56 34.5 Z", "linhas": "M20 29 L110 29", "aneis": [[22, 21.5], [40, 21.5], [86, 21.5], [104, 23.5]]}}};
+  const desenhaAviao = (forma: string, cor: string) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
+    const p = new Path2D(ICONES.avioes[forma]); g.lineJoin = 'round';
+    g.strokeStyle = '#111'; g.lineWidth = 4.4; g.stroke(p); g.fillStyle = cor; g.fill(p);
+    if (forma === 'radar') { const d = new Path2D(ICONES.disco); g.fillStyle = '#111'; g.fill(d); g.strokeStyle = cor; g.lineWidth = 1.6; g.stroke(d); }
+    return c;
   };
+  const desenhaNavio = (tipo: string) => {
+    const n = ICONES.navios[tipo], c = document.createElement('canvas'); c.width = 128; c.height = 48; const g = c.getContext('2d')!;
+    const casco = new Path2D(n.casco), escuro = new Path2D(n.escuro); g.lineJoin = 'round';
+    g.strokeStyle = '#111'; g.lineWidth = 4.8; g.stroke(casco); g.fillStyle = '#7DB7F5'; g.fill(casco);
+    if (n.linhas) { g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke(new Path2D(n.linhas)); }
+    g.fillStyle = '#1E3A8A'; g.fill(escuro);
+    g.strokeStyle = '#fff'; g.lineWidth = 1.8; for (const [x, y] of n.aneis) { g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.stroke(); }
+    return c;
+  };
+  const corMil = (grupo: string, forma: string) => ICONES.cores[grupo || (forma === 'outro' ? 'outro' : 'mil')];
   const montaMilitar = () => {
-    icone('mil-aviao', 'M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z', '#A3E635');
-    icone('mil-navio', 'M2.5 14h19l-2.6 5.5H5.2zM6 10.5h11l1.2 3H4.8zM10 6h3.5l.7 4.5H9.3z', '#60A5FA');
+    for (const forma of Object.keys(ICONES.avioes)) for (const grupo of Object.keys(ICONES.cores)) {
+      const nome = `mil-${forma}-${grupo}`;
+      if (!map.hasImage(nome)) map.addImage(nome, desenhaAviao(forma, ICONES.cores[grupo]).getContext('2d')!.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
+    }
+    for (const tipo of Object.keys(ICONES.navios)) if (!map.hasImage(`mil-nav-${tipo}`))
+      map.addImage(`mil-nav-${tipo}`, desenhaNavio(tipo).getContext('2d')!.getImageData(0, 0, 128, 48), { pixelRatio: 2 });
     if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
     if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
-      layout: { 'icon-image': 'mil-navio', 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.75, 6, 1.1], 'icon-allow-overlap': true } });
+      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.85, 6, 1.25], 'icon-allow-overlap': true } });
     if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
-      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
+      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av')) map.addLayer({ id: 'mil-av', type: 'symbol', source: 'mil-av',
-      layout: { 'icon-image': 'mil-aviao', 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 5, 0.75, 9, 1], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      layout: { 'icon-image': ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.8, 9, 1.05], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'symbol-sort-key': ['match', ['get', 'cor'], 'pres', 3, 'juizo', 2, 'mil', 0, 'outro', -1, 1],
+        'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': '#FACC15', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
+    filtraMil();
   };
+  let grupoMil = 'todos';
+  const filtraMil = () => {
+    if (!map.getLayer('mil-av')) return;
+    map.setFilter('mil-av', grupoMil === 'todos' ? null : ['==', ['get', 'cor'], grupoMil]);
+    document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.milg === grupoMil)));
+  };
+  // a legenda usa os mesmos desenhos do mapa
+  document.querySelectorAll<HTMLElement>('[data-milico]').forEach((el) => {
+    const [forma, grupo] = el.dataset.milico!.split('-');
+    const c = forma === 'navio' ? desenhaNavio(grupo) : desenhaAviao(forma, ICONES.cores[grupo]);
+    c.className = forma === 'navio' ? 'mil-ico navio' : 'mil-ico'; el.replaceWith(c);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.addEventListener('click', () => { grupoMil = b.dataset.milg!; filtraMil(); }));
   const contaMilitar = () => {
     const el = document.getElementById('militar-conta'); if (!el) return;
     const n = milAv.features.length;
@@ -932,7 +979,7 @@ import Base from '../layouts/Base.astro';
     try {
       const j = await fetch('/api/militar').then((r) => r.json());
       milInfo.atualizado = j.atualizado || null;
-      milAv = { type: 'FeatureCollection', features: (j.avioes || []).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: a })) };
+      milAv = { type: 'FeatureCollection', features: (j.avioes || []).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } })) };
       (map.getSource('mil-av') as any)?.setData(milAv);
     } catch {}
     if (!milInfo.navios) try {
@@ -953,11 +1000,16 @@ import Base from '../layouts/Base.astro';
     const p: any = e.features![0].properties;
     const nome = [p.voo, p.reg].filter(Boolean).join(' · ') || 'Sem identificação';
     const quem = [p.desc || p.tipo, p.dono].filter(Boolean).map((x: string) => esc(x)).join(' · ');
+    const pres = p.cor === 'pres', chefe = pres && (p.chefe === true || p.chefe === 'true');
+    const tag = pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`;
+    const extra = pres
+      ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
+      : p.funcao ? `<p><b>${esc(p.funcao)}</b>. Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small class="tag alerta">AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}
+      `<div class="pop-a"><small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
        <span>Posição de ${hora(p.t)}${p.alt != null && p.alt !== 'null' ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
-       <p>Só aparecem os aviões militares que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
-       <p>Fonte: adsb.lol (dados abertos ODbL)${p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
+       <p>Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
+       <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
   map.on('click', 'mil-nav', (e) => {
     const p: any = e.features![0].properties;
