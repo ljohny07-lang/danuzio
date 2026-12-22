@@ -5,7 +5,7 @@ chapeu: "STARBASE (TEXAS):"
 linhaFina: "É a primeira vez que os dois estágios de um foguete orbital são recuperados na mesma missão: o Super Heavy na segunda-feira (21) e a nave nesta terça-feira (22)."
 data: 2026-12-21T20:10:00-03:00
 atualizado: 2026-12-22T17:05:00-03:00
-atualizacoes: [{hora: "16:46", texto: "SpaceX captura a nave Ship 43 na torre de Starbase e completa a primeira recuperação dupla de um foguete orbital"}]
+atualizacoes: [{hora: "2026-12-22T16:46:00-03:00", texto: "SpaceX captura a nave Ship 43 na torre de Starbase e completa a primeira recuperação dupla de um foguete orbital"}]
 editoria: tecnologia
 editorias: ["mundo", "atualidades"]
 pais: "Estados Unidos"
