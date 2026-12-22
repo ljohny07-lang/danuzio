@@ -1,5 +1,5 @@
 ---
-titulo: "EUA fazem exercícios anfíbios perto de Guantánamo e enviam centenas de fuzileiros para a base em Cuba"
+titulo: "EUA fazem exercícios anfíbios perto de Cuba e enviam centenas de fuzileiros para Guantánamo"
 chamada: "Comando Sul confirma treinamentos marítimos e anfíbios no Caribe, inclusive perto da base naval de Guantánamo"
 chapeu: "GUANTÁNAMO (CUBA):"
 linhaFina: "Segundo a ABC News, os fuzileiros navais serão a força principal das centenas de militares que chegarão à base para treinamentos, em meio à campanha de pressão de Washington contra Havana."
