@@ -55,7 +55,8 @@ export async function onRequestGet({ request, waitUntil }) {
   if (new URL(request.url).searchParams.has('contar')) {
     const d = await fetch(new URL('/api/mapa', request.url)).then((r) => r.json()).catch(() => ({ pontos: [] }));
     const e = d.pontos.filter((x) => x.cat === 'estrada');
-    return new Response(JSON.stringify({ atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    const u0 = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch((e) => ({ erro: String(e) }));
+    return new Response(JSON.stringify({ urgente: { atualizado: u0.atualizado, itens: (u0.itens || []).length, planilha: (u0.itens || []).filter((x) => String(x.id).startsWith('pl-')).length, falhas: u0.falhas, erro: u0.erro }, atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
   if (salvo) return salvo;
   const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
