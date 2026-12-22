@@ -551,6 +551,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-v{background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
 .pt-g{background:#8B0000}
 .pt-t{background:#FF8A00}
+.pt-rio{background:#1F6FB2}
 .mapa-legenda i.c{width:16px;height:0;border-top:2px dashed #fff;border-left:0;border-right:0;border-bottom:0;background:none}
 .mapa-legenda i.v{width:12px;height:12px;border:0;background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
@@ -652,3 +653,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 @media(max-width:700px){
   .mapa{height:62dvh;min-height:340px}
 }
+
+.pt-est{background:#DC2626}.pt-nuv{background:#9AA5B1}
+.cat-pin.sit-restricao{background:#F28C28}.cat-pin.sit-atencao{background:#F2C200}.cat-pin.sit-liberada{background:#16A34A}
+.alerta-pin .rod-nome{display:none}
+.mapa.perto .alerta-pin.com-rod{flex-direction:row;gap:4px;background:#fff;border-radius:999px;padding:2px 8px 2px 2px}
+.mapa.perto .alerta-pin.com-rod .rod-nome{display:inline;font:700 12px/1 system-ui,sans-serif;color:#1d1d1d;white-space:nowrap}
+.mapa-legenda .listra{display:inline-block;width:22px;height:0;border-top:4px dashed;margin:0 6px 0 4px;vertical-align:middle}
+.listra.fechada{border-top-style:solid;color:#DC2626}.listra.restricao{color:#F28C28}.listra.atencao{color:#F2C200}.listra.liberada{color:#16A34A}

@@ -148,7 +148,8 @@ async function equipe(origem) {
   return (j.itens || []).filter((a) => Date.parse(a.data) + (a.horas || 12) * H > Date.now());
 }
 
-// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local | Categoria
+// Planilha do Gemini. Colunas: Status | Quando (Brasília) | Nível | Texto | Fonte | Link da fonte | Horas no ar | Local | Categoria | Trecho | Situação
+// J "Trecho" e K "Situação" (22/12): rodovia pintada no mapa entre dois pontos, por situação (Fechada, Restrição, Atenção, Liberada)
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const csv = (t) => {
   const linhas = []; let campo = '', linha = [], aspas = false;
@@ -181,8 +182,10 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = ''] = c.map((x) => (x || '').trim());
-    const cat = tipo(categoria(lo) || categoria(texto), texto);
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = ''] = c.map((x) => (x || '').trim());
+    const sit = situacao(situ);
+    const cat = sit ? 'estrada' : tipo(categoria(lo) || categoria(texto), texto);
+    const rod = cat === 'estrada' ? rodovia(`${texto} ${local} ${trecho}`) : '';
     let lat = NaN, lon = NaN, nomeLocal = '';
     const par = local.match(/^(-?\d+(?:[.,]\d+)?)\s*[;,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
     if (par) { lat = parseFloat(par[1].replace(',', '.')); lon = parseFloat(par[2].replace(',', '.')); }
@@ -202,13 +205,16 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
       // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
-      tipo: 'equipe', nivel: /urgente|extremo/i.test(nivel) && !/retomad|reabert|normaliz|restabelec|volta(m|ram)? a funcionar|liberad[ao]|encerrad|suspens[ao] (do|da) alerta/i.test(texto) ? 'extremo' : 'alerta',
+      tipo: 'equipe', nivel: sit !== 'liberada' && sit !== 'atencao' && /urgente|extremo/i.test(nivel) && !/retomad|reabert|normaliz|restabelec|volta(m|ram)? a funcionar|liberad[ao]|encerrad|suspens[ao] (do|da) alerta/i.test(texto) ? 'extremo' : 'alerta',
       data: new Date(t).toISOString(), horas: h,
       texto: texto.length > 160 ? `${texto.slice(0, 157).trim()}...` : texto,
       nota: '', fonte: fonte.slice(0, 80), url: /^https:\/\/[^\s"<>]+$/.test(link) ? link : '',
       ...(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
       ...(nomeLocal ? { local: nomeLocal.replace(COORD_G, '').replace(/\s+;/g, ';').trim(), localBruto: nomeLocal } : {}),
       ...(cat ? { cat } : {}),
+      ...(cat === 'estrada' ? { sit: sit || 'fechada' } : {}),
+      ...(rod ? { rod } : {}),
+      ...(trecho && cat === 'estrada' ? { trecho: trecho.slice(0, 240) } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
@@ -241,6 +247,41 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       if (g?.p) locais.push({ nome, lat: g.p[0], lon: g.p[1] });
     }
     if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
+  }
+  // trecho da rodovia (coluna J): "Cidade A, MS até Cidade B, MS" ou "@lat, lon até @lat, lon"; o caminho pela estrada vem do OSRM
+  const rotas = await rotasGuardadas();
+  const faltamRotas = [];
+  for (const i of itens.filter((x) => x.trecho)) {
+    const pontas = i.trecho.split(/\s+(?:até|ate)\s+|\s*(?:>|→)\s*/i).map((x) => x.trim()).filter(Boolean).slice(0, 2);
+    if (pontas.length < 2) continue;
+    const xy = pontas.map((pt) => {
+      const m = pt.match(/@?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (m && Math.abs(+m[1]) <= 90) return [+m[2], +m[1]];
+      const g = lista[pt.replace(COORD, '').trim().toLowerCase()];
+      if (g?.p) return [g.p[1], g.p[0]];
+      const nome = pt.replace(COORD, '').trim();
+      if (nome && !g && !faltam.includes(nome)) faltam.push(nome);
+      return null;
+    });
+    if (!xy[0] || !xy[1]) continue;
+    const k = xy.flat().map((n) => n.toFixed(3)).join(',');
+    if (rotas[k]?.l) i.linha = rotas[k].l;
+    else if (!rotas[k] || Date.now() - rotas[k].t > H) faltamRotas.push([k, xy]);
+    if (i.lat == null) { i.lon = (xy[0][0] + xy[1][0]) / 2; i.lat = (xy[0][1] + xy[1][1]) / 2; }
+  }
+  if (faltamRotas.length) {
+    const p = (async () => {
+      for (const [k, xy] of faltamRotas.slice(0, 4)) {
+        try {
+          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${xy[0].join(',')};${xy[1].join(',')}?overview=simplified&geometries=geojson`,
+            { headers: UA, signal: AbortSignal.timeout(8000) }).then((x) => x.json());
+          const l = r?.routes?.[0]?.geometry?.coordinates;
+          rotas[k] = { l: l && l.length > 1 ? l.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) : null, t: Date.now() };
+        } catch { rotas[k] = { l: null, t: Date.now() }; }
+      }
+      await guardaRotas({ ...(await rotasGuardadas()), ...rotas });
+    })();
+    if (depois) depois(p); else await p;
   }
   if (faltam.length) {
     const busca = (async () => {
@@ -398,6 +439,27 @@ function confere(lugar, achado) {
   const nomes = grupo ? grupo : [f.slice(0, 5)];
   return nomes.some((n) => (n.length <= 2 ? a.includes(` ${n} `) : a.includes(n)));
 }
+const CHAVE_ROTAS = new Request('https://danuzio.pages.dev/api/rotas-trechos-v1');
+async function rotasGuardadas() {
+  const r = await caches.default.match(CHAVE_ROTAS).catch(() => null);
+  return r ? r.json().catch(() => ({})) : {};
+}
+async function guardaRotas(l) {
+  const agora = Date.now();
+  const limpa = Object.fromEntries(Object.entries(l).filter(([, g]) => agora - g.t < 30 * 864e5).slice(-200));
+  await caches.default.put(CHAVE_ROTAS, new Response(JSON.stringify(limpa), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
+}
+// coluna K "Situação" da rodovia
+function situacao(t = '') {
+  const s = tira(t);
+  if (!s) return '';
+  if (/liberad|reabert|normal/.test(s)) return 'liberada';
+  if (/restri|meia pista|pare e siga|parcial/.test(s)) return 'restricao';
+  if (/atenc|risco|cuidado/.test(s)) return 'atencao';
+  if (/fechad|interdit|bloquead|total/.test(s)) return 'fechada';
+  return '';
+}
+const rodovia = (t = '') => { const m = String(t).match(/\b(BR|[A-Z]{2})\s?-\s?(\d{3})\b/); return m && (m[1] === 'BR' || UFS.includes(m[1])) ? `${m[1]}-${m[2]}` : ''; };
 async function lugaresGuardados() {
   const r = await caches.default.match(CHAVE_LUGARES).catch(() => null);
   return r ? r.json().catch(() => ({})) : {};
@@ -433,7 +495,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
   itens.forEach((x) => delete x.localBruto);
-  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 30), falhas, semPonto }), {
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 90), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180' },
   });
   waitUntil(cache.put(chave, resp.clone()));
