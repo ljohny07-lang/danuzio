@@ -260,7 +260,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       const g = lista[pt.replace(COORD, '').trim().toLowerCase()];
       if (g?.p) return [g.p[1], g.p[0]];
       const nome = pt.replace(COORD, '').trim();
-      if (nome && !g && !faltam.includes(nome)) faltam.push(nome);
+      // pontas dos trechos vão para o começo da fila: sem elas a estrada não é pintada
+      if (nome && (!g || (!g.p && Date.now() - g.t > H))) { const j = faltam.indexOf(nome); if (j >= 0) faltam.splice(j, 1); faltam.unshift(nome); }
       return null;
     });
     if (!xy[0] || !xy[1]) continue;
@@ -301,7 +302,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   if (faltam.length) {
     const busca = (async () => {
       let mudou = false;
-      for (const nome of faltam.slice(0, 10)) {
+      for (const nome of faltam.slice(0, 14)) {
         const r = await geo(nome, env, origem).catch(() => ({ p: null, erro: true }));
         if (r.p || !r.erro) { lista[nome.toLowerCase()] = { p: r.p, t: Date.now() }; mudou = true; }
       }
