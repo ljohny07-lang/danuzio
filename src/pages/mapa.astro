@@ -60,10 +60,10 @@ import Base from '../layouts/Base.astro';
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
-      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: trajetória orbital atual · lançamento em Starbase, Texas</span>
+      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: trajetória desde o lançamento em Starbase, Texas, até a posição atual e à frente</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, e a linha é a trajetória orbital atual, com altitude e velocidade no clique; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, e a linha é a trajetória desde o lançamento em Starbase, às 21h13 UTC de 21/12, até a posição atual e os próximos 50 minutos, com altitude e velocidade no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -337,7 +337,7 @@ import Base from '../layouts/Base.astro';
         base.title = 'Starbase, Texas — local do lançamento da Starship voo 16';
         starshipBaseMarca = new maplibregl.Marker({ element: base }).setLngLat(STARBASE_TEXAS)
           .setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
-            '<div class="pop-a"><small>Starship voo 16 · lançamento</small><b>Starbase, Texas (EUA)</b><span>Foi daqui que o foguete partiu. O marcador ciano mostra a posição estimada atual em órbita; a linha ciano é a trajetória orbital atual.</span></div>'))
+            '<div class="pop-a"><small>Starship voo 16 · lançamento</small><b>Starbase, Texas (EUA)</b><span>Foi daqui que o foguete partiu. O marcador ciano mostra a posição estimada atual em órbita; a linha ciano é a trajetória desde este lançamento até a posição atual e à frente.</span></div>'))
           .addTo(map);
       }
       starshipBaseMarca.getElement().style.display = ligado.starship ? '' : 'none';
@@ -352,7 +352,7 @@ import Base from '../layouts/Base.astro';
       } else starshipMarca.setLngLat([u.lon, u.lat]);
       const hora = new Date(u.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
-        `<div class="pop-a"><small>Starship voo 16 · posição estimada em órbita · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001; a linha é a trajetória orbital atual. O lançamento foi de Starbase, Texas, no marcador laranja. Camada temporária, arquivada em 23/12.</span></div>`));
+        `<div class="pop-a"><small>Starship voo 16 · posição estimada em órbita · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001; a linha vem desde o lançamento em Starbase, Texas, no marcador laranja, até aqui e segue 50 minutos à frente. Camada temporária, arquivada em 23/12.</span></div>`));
       starshipMarca.getElement().style.display = ligado.starship ? '' : 'none';
     }
   };
@@ -366,12 +366,30 @@ import Base from '../layouts/Base.astro';
     }
     const agora = Date.now();
     starshipAtual = propagaStarship(new Date(agora));
-    // Uma órbita inteira em volta do ponto atual: 50 min para trás e 50 min para frente.
-    starshipPontos = [];
-    for (let min = -50; min <= 50; min += 1) {
-      const p = propagaStarship(new Date(agora + min * 60000));
-      if (p) starshipPontos.push(p);
+    // Trajetória completa: parte de Starbase no liftoff (21/12 21:13:56 UTC),
+    // passa pela posição atual e segue 50 min à frente. O SGP4 só descreve a
+    // órbita; nos primeiros 20 min o trecho de subida é interpolado de Starbase
+    // até o ponto orbital estimado, para a linha começar no Texas.
+    const liftoff = Date.parse('2026-12-21T21:13:56Z');
+    const fim = agora + 50 * 60000;
+    const orbital20 = propagaStarship(new Date(liftoff + 20 * 60000));
+    starshipPontos = [{ lon: STARBASE_TEXAS[0], lat: STARBASE_TEXAS[1], altKm: 0, velKmh: 0, t: liftoff }];
+    for (let t = liftoff + 60000; t <= fim; t += (t < liftoff + 30 * 60000 ? 60000 : 120000)) {
+      if (t <= liftoff + 20 * 60000 && orbital20) {
+        const f = (t - liftoff) / (20 * 60000);
+        const suave = f * f * (3 - 2 * f);
+        let dLon = orbital20.lon - STARBASE_TEXAS[0];
+        if (dLon > 180) dLon -= 360; if (dLon < -180) dLon += 360;
+        let lon = STARBASE_TEXAS[0] + dLon * suave;
+        if (lon > 180) lon -= 360; if (lon < -180) lon += 360;
+        starshipPontos.push({ lon, lat: STARBASE_TEXAS[1] + (orbital20.lat - STARBASE_TEXAS[1]) * suave, altKm: orbital20.altKm * suave, velKmh: orbital20.velKmh * suave, t });
+      } else {
+        const p = propagaStarship(new Date(t));
+        if (p) starshipPontos.push(p);
+      }
     }
+    if (starshipAtual) starshipPontos.push(starshipAtual);
+    starshipPontos.sort((a, b) => a.t - b.t);
     try { localStorage.setItem('starship-voo16-arquivo', JSON.stringify(starshipPontos)); } catch {}
     montaStarship();
   };
