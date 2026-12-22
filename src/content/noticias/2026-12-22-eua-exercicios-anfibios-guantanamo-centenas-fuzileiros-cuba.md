@@ -11,8 +11,8 @@ bandeira: "🇨🇺"
 local: { nome: "Base Naval de Guantánamo, Guantánamo (Cuba)", lat: 19.9175, lon: -75.1600 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/fuzileiros-guantanamo-treinamento-2025.jpg"
-imagemCredito: "Imagem: Christopher Ornelas Jr./Força Aérea dos EUA (domínio público), arquivo de 3 de junho de 2025, via DVIDS"
+imagem: "/imagens/exercicio-anfibio-lcac-dvids.jpg"
+imagemCredito: "Imagem: DVIDS (domínio público), arquivo de 5 de setembro de 2025, Porto Rico"
 fontes:
   - nome: "Reuters: Comando Sul confirma exercícios marítimos e anfíbios no Caribe, inclusive perto de Guantánamo"
     url: "https://www.reuters.com/world/americas/us-military-holds-drills-near-guantanamo-bay-cuba-tension-rises-2026-12-22/"
