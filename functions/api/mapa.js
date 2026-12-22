@@ -49,6 +49,12 @@ export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
   const chave = new Request(new URL('/api/mapa?v=5', request.url).toString());
   const salvo = await cache.match(chave);
+  // conferência rápida (?contar=1): quantas estradas têm o trecho desenhado
+  if (new URL(request.url).searchParams.has('contar')) {
+    const d = salvo ? await salvo.clone().json() : { pontos: [] };
+    const e = d.pontos.filter((x) => x.cat === 'estrada');
+    return new Response(JSON.stringify({ atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
   if (salvo) return salvo;
   const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
   const alertas = urg.itens || [];
