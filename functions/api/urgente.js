@@ -201,7 +201,9 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       const m = texto.match(/\b(?:em|no|na|de)\s+([A-ZÀ-Ú][\wÀ-ú'.-]*(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ú][\wÀ-ú'.-]*)*)\s*\(([A-Z]{2})\)/);
       if (m) nomeLocal = `${m[1]}, ${m[2]}, Brasil`;
     }
-    const t = quando(hora);
+    // hora apagada pela leitura da planilha (a coluna B mistura data e texto e o Google descarta um dos tipos):
+    // alerta ATIVO sem hora fica no ar como recente, até o Gemini marcar ENCERRADO
+    const t = (hora || '').trim() ? quando(hora) : (status.trim().toUpperCase() === 'ATIVO' ? agora - 30 * 6e4 : NaN);
     // horas no ar (regra da equipe, 21/12): 6 serviço fora do ar, 12 a 24 a maioria, até 72 desastre ou guerra; vazio = 12
     const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
     const st = status.toUpperCase();
