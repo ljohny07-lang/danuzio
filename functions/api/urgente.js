@@ -208,7 +208,12 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     const h = Math.min(72, Math.max(1, parseInt(horas, 10) || 12));
     const st = status.toUpperCase();
     if (!(st === 'ATIVO' || st === '') || !texto || !fonte || Number.isNaN(t)) return null;
-    if (t > agora + H || t + h * H < agora) return null;
+    // rodovia fechada, com restrição ou atenção fica no ar até o Gemini marcar ENCERRADO ou Liberada (equipe, 22/12);
+    // os outros alertas seguem saindo pelas horas no ar (até 72 h)
+    const rodoviaAberta = !!sit && sit !== 'liberada';
+    if (t > agora + H || (!rodoviaAberta && t + h * H < agora)) return null;
+    // passou das horas no ar: continua no mapa, mas sai do Agora e da faixa
+    const vencido = rodoviaAberta && t + h * H < agora;
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
       // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
@@ -222,6 +227,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(cat === 'estrada' ? { sit: sit || 'fechada' } : {}),
       ...(rod ? { rod } : {}),
       ...(trecho && cat === 'estrada' ? { trecho: trecho.slice(0, 240) } : {}),
+      ...(vencido ? { vencido: true } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
@@ -538,7 +544,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
   itens.forEach((x) => delete x.localBruto);
-  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 90), falhas, semPonto }), {
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 160), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180', 'x-feito': String(Date.now()) },
   });
   waitUntil(cache.put(chave, resp.clone()));
