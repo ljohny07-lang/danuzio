@@ -264,19 +264,34 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       return null;
     });
     if (!xy[0] || !xy[1]) continue;
-    const k = xy.flat().map((n) => n.toFixed(3)).join(',');
+    // a chave leva a rodovia: o mesmo par de cidades pode ser ligado por estradas diferentes (ex.: BR-163 e MS-156)
+    const k = `${i.rod || ''}|` + xy.flat().map((n) => n.toFixed(3)).join(',');
     if (rotas[k]?.l) i.linha = rotas[k].l;
-    else if (!rotas[k] || Date.now() - rotas[k].t > H) faltamRotas.push([k, xy]);
-    if (i.lat == null) { i.lon = (xy[0][0] + xy[1][0]) / 2; i.lat = (xy[0][1] + xy[1][1]) / 2; }
+    else if (!rotas[k] || Date.now() - rotas[k].t > (rotas[k].fora ? 24 * H : H)) faltamRotas.push([k, xy, i.rod || '']);
+    if (i.linha) {
+      // ponto do alerta longe do trecho (lugar achado errado, ex.: "Córrego São Paulo" caindo em SP): vai para o meio do trecho
+      const perto = i.lat != null && i.linha.some(([x, y]) => Math.abs(x - i.lon) < 0.4 && Math.abs(y - i.lat) < 0.4);
+      if (!perto) { const m = i.linha[Math.floor(i.linha.length / 2)]; i.lon = m[0]; i.lat = m[1]; }
+    } else if (i.lat == null) { i.lon = (xy[0][0] + xy[1][0]) / 2; i.lat = (xy[0][1] + xy[1][1]) / 2; }
   }
   if (faltamRotas.length) {
     const p = (async () => {
-      for (const [k, xy] of faltamRotas.slice(0, 4)) {
+      for (const [k, xy, rod] of faltamRotas.slice(0, 6)) {
         try {
-          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${xy[0].join(',')};${xy[1].join(',')}?overview=simplified&geometries=geojson`,
+          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${xy[0].join(',')};${xy[1].join(',')}?overview=simplified&geometries=geojson&steps=true`,
             { headers: UA, signal: AbortSignal.timeout(8000) }).then((x) => x.json());
-          const l = r?.routes?.[0]?.geometry?.coordinates;
-          rotas[k] = { l: l && l.length > 1 ? l.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) : null, t: Date.now() };
+          const rota = r?.routes?.[0];
+          const l = rota?.geometry?.coordinates;
+          // só pinta se o caminho for mesmo pela rodovia do alerta (pelo menos 40% da distância com aquele número)
+          let fora = false;
+          if (rod && rota) {
+            const alvo = rod.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+            const passos = (rota.legs || []).flatMap((g) => g.steps || []);
+            const naRod = passos.filter((st) => `${st.ref || ''};${st.name || ''}`.toUpperCase().replace(/[^A-Z0-9;]/g, '').split(';').includes(alvo))
+              .reduce((t, st) => t + (st.distance || 0), 0);
+            fora = !rota.distance || naRod / rota.distance < 0.4;
+          }
+          rotas[k] = { l: !fora && l && l.length > 1 ? l.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) : null, t: Date.now(), ...(fora ? { fora: true } : {}) };
         } catch { rotas[k] = { l: null, t: Date.now() }; }
       }
       await guardaRotas({ ...(await rotasGuardadas()), ...rotas });
@@ -286,7 +301,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   if (faltam.length) {
     const busca = (async () => {
       let mudou = false;
-      for (const nome of faltam.slice(0, 5)) {
+      for (const nome of faltam.slice(0, 10)) {
         const r = await geo(nome, env, origem).catch(() => ({ p: null, erro: true }));
         if (r.p || !r.erro) { lista[nome.toLowerCase()] = { p: r.p, t: Date.now() }; mudou = true; }
       }
