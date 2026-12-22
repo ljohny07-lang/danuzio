@@ -39,13 +39,13 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
     </div>
+    <div class="mapa-agora" id="mapa-agora" hidden>
+      <b id="agora-uf">Brasil agora</b>
+      <div class="agora-chips" id="agora-chips"></div>
+      <div class="agora-lista" id="agora-lista" hidden></div>
+    </div>
     <div class="mapa-caixa">
       <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
-      <div class="mapa-agora" id="mapa-agora" hidden>
-        <b id="agora-uf">Brasil agora</b>
-        <div class="agora-chips" id="agora-chips"></div>
-        <div class="agora-lista" id="agora-lista" hidden></div>
-      </div>
       <form class="mapa-busca" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
