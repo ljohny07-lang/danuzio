@@ -56,37 +56,44 @@ async function le(cod, ini, fim) {
   return lidos.sort((a, b) => b.t - a.t);
 }
 
-async function monta() {
-  const agora = new Date(), ini = dmy(new Date(Date.now() - 2 * 864e5)), fim = dmy(new Date(Date.now() + 864e5));
-  const res = await Promise.allSettled(ESTACOES.map(([cod]) => le(cod, ini, fim)));
-  const pontos = [];
-  res.forEach((r, i) => {
-    const [cod, rio, lugar, uf, lat, lon] = ESTACOES[i];
-    const lidos = r.status === 'fulfilled' ? r.value : [];
-    const ult = lidos[0];
-    if (!ult || agora - ult.t > 2 * 864e5) return; // sem leitura recente: não mostra
-    const antes = lidos.find((x) => ult.t - x.t >= 23 * 36e5) || lidos[lidos.length - 1];
-    const dif = antes && antes !== ult ? ult.n - antes.n : 0; // cm em ~24 h
-    pontos.push({ cod, rio, lugar, uf, lat, lon, cm: ult.n, t: ult.t, dif: Math.round(dif), tend: dif >= 5 ? 'sobe' : dif <= -5 ? 'desce' : 'estavel' });
-  });
-  return { atualizado: Date.now(), fonte: 'ANA, Hidrotelemetria', pontos };
+// O serviço da ANA é lento e às vezes falha. Por isso cada visita atualiza só as estações mais antigas,
+// poucas de cada vez e em segundo plano, e o mapa mostra a última leitura boa de cada uma.
+const LOTE = 6, DE_NOVO = 15 * 6e4;
+function ponto(i, lidos) {
+  const [cod, rio, lugar, uf, lat, lon] = ESTACOES[i];
+  const ult = lidos[0];
+  if (!ult) return null;
+  const antes = lidos.find((x) => ult.t - x.t >= 23 * 36e5) || lidos[lidos.length - 1];
+  const dif = antes && antes !== ult ? ult.n - antes.n : 0; // cm em ~24 h
+  return { cod, rio, lugar, uf, lat, lon, cm: ult.n, t: ult.t, dif: Math.round(dif), tend: dif >= 5 ? 'sobe' : dif <= -5 ? 'desce' : 'estavel' };
 }
+async function atualiza(est) {
+  const ini = dmy(new Date(Date.now() - 2 * 864e5)), fim = dmy(new Date(Date.now() + 864e5));
+  const fila = ESTACOES.map((e, i) => i).sort((a, b) => (est.tentado[ESTACOES[a][0]] || 0) - (est.tentado[ESTACOES[b][0]] || 0))
+    .filter((i) => Date.now() - (est.tentado[ESTACOES[i][0]] || 0) > DE_NOVO).slice(0, LOTE);
+  for (let k = 0; k < fila.length; k += 3) {
+    await Promise.all(fila.slice(k, k + 3).map(async (i) => {
+      const cod = ESTACOES[i][0];
+      est.tentado[cod] = Date.now();
+      for (let t = 0; t < 2; t++) {
+        try { const p = ponto(i, await le(cod, ini, fim)); if (p) est.pontos[cod] = p; return; }
+        catch { await new Promise((r) => setTimeout(r, 1500)); }
+      }
+    }));
+  }
+  est.atualizado = Date.now();
+  return est;
+}
+const lista = (est) => ({ atualizado: est.atualizado, fonte: 'ANA, Hidrotelemetria',
+  pontos: Object.values(est.pontos).filter((p) => Date.now() - p.t < 2 * 864e5) }); // sem leitura nas últimas 48 h: não mostra
 
 export async function onRequestGet({ request, waitUntil }) {
-  if (new URL(request.url).searchParams.has('diag')) { // diagnóstico temporário
-    const ini = dmy(new Date(Date.now() - 2 * 864e5)), fim = dmy(new Date(Date.now() + 864e5));
-    try { const r = await fetch(`${ANA}?codEstacao=67100000&dataInicio=${ini}&dataFim=${fim}`, { signal: AbortSignal.timeout(20000) }); const t = await r.text(); return json({ status: r.status, tam: t.length, inicio: t.slice(0, 300), fim: t.slice(-300) }); }
-    catch (e) { return json({ erro: String(e) }); }
-  }
-  const chave = new Request(new URL('/api/rios?v=1', request.url).toString());
+  const chave = new Request(new URL('/api/rios?v=2', request.url).toString());
   const salvo = await caches.default.match(chave);
-  const guarda = (d) => caches.default.put(chave, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } }));
-  if (salvo) {
-    const d = await salvo.json();
-    if (Date.now() - d.atualizado > 15 * 6e4) waitUntil(monta().then((n) => n.pontos.length && guarda(n)).catch(() => {}));
-    return json(d);
-  }
-  const d = await monta();
-  if (d.pontos.length) waitUntil(guarda(d));
-  return json(d);
+  const guarda = (d) => caches.default.put(chave, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=2592000' } }));
+  const est = salvo ? await salvo.json() : { atualizado: 0, pontos: {}, tentado: {} };
+  if (!salvo) { await atualiza(est); waitUntil(guarda(est)); return json(lista(est)); }
+  if (Object.keys(est.tentado).length < ESTACOES.length || Object.values(est.tentado).some((t) => Date.now() - t > DE_NOVO))
+    waitUntil(atualiza(est).then(guarda).catch(() => {}));
+  return json(lista(est));
 }
