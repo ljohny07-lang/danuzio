@@ -931,8 +931,8 @@ import Base from '../layouts/Base.astro';
     visivel();
   };
   // camadas de risco (22/12): arquivos montados a cada publicação do site (scripts/camadas-risco.mjs). Só baixam quando ligadas.
-  const vazio = () => ({ type: 'FeatureCollection', features: [] as any[] });
-  const dadosRisco: Record<string, any> = { guerra: vazio(), risco: vazio(), espaco: vazio(), gps: vazio(), bases: vazio() };
+  const vazioFC = () => ({ type: 'FeatureCollection', features: [] as any[] });
+  const dadosRisco: Record<string, any> = { guerra: vazioFC(), risco: vazioFC(), espaco: vazioFC(), gps: vazioFC(), bases: vazioFC() };
   const carregado: Record<string, boolean> = {};
   const dataBr = (iso: string) => (iso ? new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso).toLocaleDateString('pt-BR') : '');
   const carregaRisco = async (cam: string) => {
