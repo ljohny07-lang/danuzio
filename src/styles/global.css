@@ -687,3 +687,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .agora-seta{border:0;background:var(--card2);color:var(--texto);width:28px;height:28px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
 .agora-seta[hidden]{display:none}
 .mapa-agora{flex-wrap:wrap}
+/* barra "agora" no celular: cada item com o texto inteiro e o ícone redondo, rolando para o lado (22/12) */
+.agora-chips{flex:1 1 0;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.agora-chip{flex:0 0 auto;min-width:max-content;scroll-snap-align:start}
+.agora-chip span{white-space:nowrap}
+.agora-chip .cat-pin{flex:0 0 20px;width:20px;height:20px;min-width:20px}
+.mapa-agora{flex-wrap:wrap}
+.mapa-agora>b{flex:0 0 auto}
+@media(max-width:480px){.mapa-agora>b{font-size:11px;max-width:4.5em;line-height:1.1}}
