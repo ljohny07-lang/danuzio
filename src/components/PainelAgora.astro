@@ -51,7 +51,7 @@ const itens = (await breaking()).slice(0, 15);
     const urg = async () => {
       try {
         const r = await fetch('/api/urgente'); if (!r.ok) return;
-        const itens = ((await r.json()).itens || []).filter((u: any) => !u.vencido);
+        const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
         ol.querySelectorAll('li.urg').forEach((x) => x.remove());
         let tem = false;
         const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
