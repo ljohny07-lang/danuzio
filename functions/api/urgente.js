@@ -174,8 +174,13 @@ const quando = (s = '') => {
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
 async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
-  const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
-    { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
+  // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
+  // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
+  let r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/export?format=csv&gid=0`,
+    { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'follow', cf: { cacheTtl: 60 } }).catch(() => null);
+  if (!r || r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv'))
+    r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`,
+      { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual', cf: { cacheTtl: 60 } });
   // planilha ainda fechada: o Google manda para a tela de login; fica vazia, sem erro
   if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('csv')) return [];
   const [, ...linhas] = csv(await r.text());

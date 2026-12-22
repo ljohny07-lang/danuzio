@@ -49,7 +49,8 @@ const salvo = existsSync(ARQ) ? JSON.parse(readFileSync(ARQ, 'utf8')) : { trecho
 salvo.trechos ||= {}; salvo.lugares ||= {};
 const antes = JSON.stringify(salvo.trechos);
 
-const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`, { headers: UA });
+let r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/export?format=csv&gid=0`, { headers: UA }).catch(() => null);
+if (!r || !r.ok || !(r.headers.get('content-type') || '').includes('csv')) r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&gid=0`, { headers: UA });
 if (!r.ok || !(r.headers.get('content-type') || '').includes('csv')) { console.log('planilha fechada ou fora do ar', r.status); process.exit(0); }
 const [, ...linhas] = csv(await r.text());
 
