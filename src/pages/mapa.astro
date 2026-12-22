@@ -21,6 +21,8 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Avisos de tempo</button>
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
           <button type="button" data-cam="rios" aria-pressed="true"><i class="pt pt-rio"></i>Nível dos rios (ANA)</button>
+          <button type="button" data-cam="estradas" aria-pressed="true"><i class="pt pt-est"></i>Estradas (trechos)</button>
+          <button type="button" data-cam="nuvens" aria-pressed="false"><i class="pt pt-nuv"></i>Nuvens agora (GOES, NASA)</button>
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
@@ -132,9 +134,18 @@ import Base from '../layouts/Base.astro';
     agua: ['Falta de água', '<path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" fill="currentColor"/>'],
     saude: ['Saúde', '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'],
   };
-  const pinCat = (cat: string, nivel: string) => cat === 'estrada' ? PIN_X : `<span class="cat-pin ${nivel}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${CAT[cat][1]}</svg></span>`;
+  const pinCat = (cat: string, nivel: string, sit = 'fechada') => cat === 'estrada' ? (PIN_SIT[sit] || PIN_X) : `<span class="cat-pin ${nivel}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${CAT[cat][1]}</svg></span>`;
   // estrada ou ponte fechada: X vermelho, como em boletim de trânsito (o tipo vem do /api/urgente)
   const PIN_X = '<span class="cat-pin fechado"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></span>';
+  // situação da estrada, como nos boletins de trânsito: fechada (X vermelho), restrição (laranja), atenção (amarelo), liberada (verde)
+  const PIN_SIT: Record<string, string> = {
+    fechada: PIN_X,
+    restricao: '<span class="cat-pin sit-restricao"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>',
+    atencao: '<span class="cat-pin sit-atencao"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v9" stroke="#1d1d1d" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="#1d1d1d"/></svg></span>',
+    liberada: '<span class="cat-pin sit-liberada"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>',
+  };
+  const SIT_NOME: Record<string, string> = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Atenção', liberada: 'Liberada' };
+  const SIT_COR: Record<string, string> = { fechada: '#DC2626', restricao: '#F28C28', atencao: '#F2C200', liberada: '#16A34A' };
   const ICONE = {
     alerta: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.2 1.3 20.8h21.4z" fill="#FFC400" stroke="#1d1d1d" stroke-width="1.1" stroke-linejoin="round"/><rect x="10.9" y="8" width="2.2" height="7.2" rx="1.1" fill="#1d1d1d"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg>',
     extremo: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.2 4.6 5.3 6.4M20.8 4.6l-2.1 1.8M12 1.2v2.6M1.4 11h2.5M22.6 11h-2.5" stroke="#FFC400" stroke-width="1.8" stroke-linecap="round"/><path d="M6 19v-6a6 6 0 0 1 12 0v6z" fill="#E31B23"/><path d="M9.2 12.6a2.9 2.9 0 0 1 2.9-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/><rect x="4" y="19" width="16" height="3.6" rx="1" fill="#A7B0BC"/></svg>',
@@ -269,11 +280,22 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: true };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
+  let trechosGeo: any = { type: 'FeatureCollection', features: [] };
+  // nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA GIBS, domínio público), a mais recente já publicada (~40 min)
+  const horaNuvens = () => { const d = new Date(Date.now() - 40 * 6e4); d.setUTCMinutes(Math.floor(d.getUTCMinutes() / 10) * 10, 0, 0); return d.toISOString().replace('.000Z', 'Z'); };
+  let nuvensHora = horaNuvens();
+  const poeNuvens = () => {
+    if (map.getLayer('nuvens')) map.removeLayer('nuvens');
+    if (map.getSource('nuvens')) map.removeSource('nuvens');
+    map.addSource('nuvens', { type: 'raster', tileSize: 256, maxzoom: 6, attribution: 'Nuvens: NASA GIBS / NOAA GOES',
+      tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/${nuvensHora}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`] });
+    map.addLayer({ id: 'nuvens', type: 'raster', source: 'nuvens', layout: { visibility: ligado.nuvens ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.5 } }, map.getLayer('areas-fill') ? 'areas-fill' : undefined);
+  };
   let riosGeo: any = { type: 'FeatureCollection', features: [] };
   const metros = (cm: number) => (cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   const seta = (t: string) => (t === 'sobe' ? '↑' : t === 'desce' ? '↓' : '→');
@@ -586,6 +608,7 @@ import Base from '../layouts/Base.astro';
     portugues();
     map.setProjection({ type: proj });
     divisas();
+    if (!map.getSource('trechos')) map.addSource('trechos', { type: 'geojson', data: trechosGeo });
     if (!map.getSource('areas')) map.addSource('areas', { type: 'geojson', data: areas });
     if (!map.getSource('noticias')) map.addSource('noticias', { type: 'geojson', data: noticias, cluster: true, clusterRadius: 38, clusterMaxZoom: 12, clusterProperties: { total: ['+', ['get', 'n']] } });
     const cor = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
@@ -631,6 +654,16 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
+    poeNuvens();
+    // trecho da estrada pintado pela situação: fechada em linha cheia, as outras tracejadas (como no Alerta Sul e nos boletins)
+    const corSit = ['match', ['get', 'sit'], 'restricao', '#F28C28', 'atencao', '#F2C200', 'liberada', '#16A34A', '#DC2626'];
+    const largura = ['interpolate', ['linear'], ['zoom'], 4, 2.2, 8, 4, 12, 6];
+    if (!map.getLayer('trechos-borda')) map.addLayer({ id: 'trechos-borda', type: 'line', source: 'trechos', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 4, 8, 6.5, 12, 9] } });
+    if (!map.getLayer('trechos-cheia')) map.addLayer({ id: 'trechos-cheia', type: 'line', source: 'trechos', filter: ['==', ['get', 'sit'], 'fechada'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': corSit as any, 'line-width': largura as any } });
+    if (!map.getLayer('trechos-listra')) map.addLayer({ id: 'trechos-listra', type: 'line', source: 'trechos', filter: ['!=', ['get', 'sit'], 'fechada'],
+      layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': corSit as any, 'line-width': largura as any, 'line-dasharray': [2, 1.2] } });
     if (!map.getSource('rios')) map.addSource('rios', { type: 'geojson', data: riosGeo });
     if (!map.getLayer('rios')) map.addLayer({ id: 'rios', type: 'circle', source: 'rios',
       paint: { 'circle-color': ['match', ['get', 'tend'], 'sobe', '#F28C28', 'desce', '#5AA9E6', '#1F6FB2'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 8, 6], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
@@ -668,6 +701,8 @@ import Base from '../layouts/Base.astro';
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     ['rios', 'rios-nivel'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.rios)));
+    ['trechos-borda', 'trechos-cheia', 'trechos-listra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.estradas)));
+    ['nuvens'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.nuvens)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
     ajustaMarcasStarship();
@@ -843,17 +878,23 @@ import Base from '../layouts/Base.astro';
   const poeAlertas = () => {
     marcas.splice(0).forEach((m) => m.remove());
     // o mais novo por último, para ficar por cima
+    trechosGeo = { type: 'FeatureCollection', features: pontos.filter((a) => a.cat === 'estrada' && Array.isArray(a.linha) && a.linha.length > 1)
+      .map((a) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: a.linha }, properties: { sit: a.sit || 'fechada' } })) };
+    (map.getSource('trechos') as any)?.setData(trechosGeo);
     for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
-      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
+      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel, a.sit) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
+      // de perto a estrada mostra o nome (ex.: MS-145) ao lado do ícone; de longe só o ícone
+      if (a.cat === 'estrada' && a.rod) { el.classList.add('com-rod'); el.insertAdjacentHTML('beforeend', `<span class="rod-nome">${esc(a.rod)}</span>`); }
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small class="tag ${a.nivel}">${CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : ''}${a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'}</small><b>${esc(a.texto)}</b>
+        `<div class="pop-a"><small class="tag ${a.nivel}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
          <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
+      (mk as any)._estrada = a.cat === 'estrada';
       marcas.push(mk);
     }
     afasta();
@@ -866,11 +907,14 @@ import Base from '../layouts/Base.astro';
     const cheios: { x: number; y: number }[] = [];
     // tamanho cresce com o zoom: pequeno com o mapa longe, normal de perto
     const z = map.getZoom(), lado = z < 3 ? 18 : z < 5 ? 21 : 24;
-    document.getElementById('mapa')?.style.setProperty('--pin', `${lado}px`);
+    const caixa = document.getElementById('mapa');
+    caixa?.style.setProperty('--pin', `${lado}px`);
+    caixa?.classList.toggle('perto', z >= 7);
     for (const { m } of ordem) {
       const q = map.project(m.getLngLat());
       const perto = cheios.some((c) => Math.abs(c.x - q.x) < lado && Math.abs(c.y - q.y) < lado);
       m.getElement().classList.toggle('oculto', perto);
+      if (!perto && z >= 7 && (m as any)._estrada) cheios.push({ x: q.x + lado * 1.6, y: q.y });
       if (!perto) cheios.push(q);
     }
   };
@@ -932,7 +976,8 @@ import Base from '../layouts/Base.astro';
   new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa()); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
   const lt = document.getElementById('legenda-tipos');
-  if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`;
+  if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`
+    + '<b>Estradas:</b>' + Object.keys(PIN_SIT).map((k) => `<span>${PIN_SIT[k]}<i class="listra ${k}"></i>${SIT_NOME[k]}</span>`).join('');
   // satélite nítido: só liga depois que a chave da Esri estiver no Cloudflare
   fetch('/api/config').then((r) => r.json()).then((c) => {
     if (!c.esri) return;
@@ -1027,6 +1072,7 @@ import Base from '../layouts/Base.astro';
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
     if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
+    if (k === 'nuvens' && ligado.nuvens && nuvensHora !== horaNuvens()) { nuvensHora = horaNuvens(); poeNuvens(); }
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-per]').forEach((b) => b.addEventListener('click', () => {
     periodo = +b.dataset.per!; filtra();
