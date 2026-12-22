@@ -5,7 +5,7 @@ chapeu: "JERUSALÉM:"
 linhaFina: "Segundo a emissora, o chefe militar Eyal Zamir não apoiou um ataque sem apoio externo, o clima também inviabilizava a operação e nenhuma ordem de ataque foi emitida."
 data: 2026-12-21T22:10:00-03:00
 atualizado: 2026-12-22T10:05:00-03:00
-atualizacoes: [{hora: "10:05", texto: "Rádio do Exército de Israel diz que o ataque cogitado por Netanyahu não teve apoio dos Estados Unidos nem das Forças Armadas israelenses e que nenhuma ordem de ataque foi emitida, segundo a Reuters"}]
+atualizacoes: [{hora: "2026-12-22T10:05:00-03:00", texto: "Rádio do Exército de Israel diz que o ataque cogitado por Netanyahu não teve apoio dos Estados Unidos nem das Forças Armadas israelenses e que nenhuma ordem de ataque foi emitida, segundo a Reuters"}]
 editoria: mundo
 editorias: ["geopolitica", "defesa"]
 pais: "Israel"
