@@ -12,7 +12,7 @@ local: { nome: "Instituto Emílio Ribas, São Paulo (SP)", lat: -23.5558, lon: -
 status: confirmado
 breaking: false
 atualizado: 2026-12-22T08:08:00-03:00
-atualizacoes: [{hora: "08:08", texto: "Vacinação retomada no Emílio Ribas após chegada de 300 frascos"}]
+atualizacoes: [{hora: "2026-12-22T08:08:00-03:00", texto: "Vacinação retomada no Emílio Ribas após chegada de 300 frascos"}]
 imagem: "/imagens/vacina-mpox-frasco-mva-bn.svg"
 imagemCredito: "Imagem: Doc James/Wikimedia Commons (CC BY-SA 4.0), frasco da vacina MVA-BN, arquivo de 2025"
 telegram: "https://t.me/profdanuzioneto/46222"
