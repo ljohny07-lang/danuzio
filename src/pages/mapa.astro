@@ -22,6 +22,8 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
           <button type="button" data-cam="rios" aria-pressed="true" hidden><i class="pt pt-rio"></i>Nível dos rios (ANA)</button>
           <button type="button" data-cam="estradas" aria-pressed="true"><i class="pt pt-est"></i>Estradas (trechos)</button>
+          <button type="button" data-cam="radarfab" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (FAB)</button>
+          <button type="button" data-cam="radarrv" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (RainViewer)</button>
           <button type="button" data-cam="nuvens" aria-pressed="false"><i class="pt pt-nuv"></i>Nuvens agora (GOES, NASA)</button>
           <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
@@ -36,6 +38,11 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-per="30" aria-pressed="false">30 dias</button>
         </div>
       </div>
+    </div>
+    <div class="mapa-agora" id="mapa-agora" hidden>
+      <b id="agora-uf">Brasil agora</b>
+      <div class="agora-chips" id="agora-chips"></div>
+      <div class="agora-lista" id="agora-lista" hidden></div>
     </div>
     <div class="mapa-caixa">
       <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
@@ -65,6 +72,7 @@ import Base from '../layouts/Base.astro';
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
       <span id="legenda-starship" hidden><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = só a próxima órbita, contínua a partir da posição atual; captura prevista em Starbase, 22/12 às 19h46 UTC</span>
     </div>
+    <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
     <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir da órbita prevista SupGP do CelesTrak (objeto provisório NORAD 72001, ainda não é órbita medida/catalogada), e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e, tracejada, só a próxima órbita contínua a partir da posição atual, sem trecho solto de retorno, para não poluir o mapa; a captura prevista em Starbase em 22/12 às 19h46 UTC fica marcada no Texas, e altitude e velocidade aparecem no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
@@ -280,7 +288,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, conflitos: false, tiroteios: false, starship: false };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
@@ -296,6 +304,59 @@ import Base from '../layouts/Base.astro';
       tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/${nuvensHora}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`] });
     map.addLayer({ id: 'nuvens', type: 'raster', source: 'nuvens', layout: { visibility: ligado.nuvens ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.5 } }, map.getLayer('areas-fill') ? 'areas-fill' : undefined);
   };
+  // radar de chuva: duas opções, as duas desligadas no início (pedido da equipe, 22/12)
+  // FAB (REDEMET): só aparece quando a chave da API estiver no Cloudflare. RainViewer: só liga com a autorização deles para uso no site.
+  const RAINVIEWER_LIBERADO = false;
+  let radarFab: any[] = [], radarFabHora = '', radarFabEm = 0, radarRv = '', radarRvHora = 0;
+  const horaBR = (ms: number) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const legendaRadar = () => {
+    const leg = document.getElementById('legenda-radar'); if (!leg) return;
+    leg.hidden = !(ligado.radarfab || ligado.radarrv);
+    const h = [ligado.radarfab && radarFabHora ? `FAB ${radarFabHora}` : '', ligado.radarrv && radarRvHora ? `RainViewer ${horaBR(radarRvHora)}` : ''].filter(Boolean).join(' · ');
+    document.getElementById('radar-hora')!.textContent = h ? `Radar das ${h} (Brasília)` : '';
+  };
+  const poeRadarFab = () => {
+    map.getStyle()?.layers?.filter((l: any) => l.id.startsWith('radarfab-')).forEach((l: any) => map.removeLayer(l.id));
+    Object.keys(map.getStyle()?.sources || {}).filter((k) => k.startsWith('radarfab-')).forEach((k) => map.removeSource(k));
+    radarFab.forEach((r, i) => {
+      map.addSource(`radarfab-${i}`, { type: 'image', url: r.img, coordinates: r.cantos });
+      map.addLayer({ id: `radarfab-${i}`, type: 'raster', source: `radarfab-${i}`, layout: { visibility: ligado.radarfab ? 'visible' : 'none' },
+        paint: { 'raster-opacity': 0.75, 'raster-fade-duration': 0 } }, map.getLayer('trechos-borda') ? 'trechos-borda' : undefined);
+    });
+  };
+  const carregaRadarFab = async () => {
+    try {
+      const d = await fetch('/api/radar').then((r) => r.json());
+      document.querySelector<HTMLElement>('[data-cam="radarfab"]')!.hidden = !d.ativo;
+      if (!d.ativo) return;
+      radarFab = d.radares || []; radarFabEm = Date.now();
+      const t = radarFab.map((r) => Date.parse(String(r.hora || '').replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(r.hora || '') ? '' : 'Z'))).filter(Number.isFinite);
+      radarFabHora = t.length ? horaBR(Math.max(...t)) : '';
+      if (map.isStyleLoaded()) poeRadarFab();
+      legendaRadar();
+    } catch {}
+  };
+  // RainViewer: versão grátis tem zoom máximo 7 e só o esquema de cor Universal Blue; crédito com link é obrigatório
+  const poeRadarRv = () => {
+    if (map.getLayer('radarrv')) map.removeLayer('radarrv');
+    if (map.getSource('radarrv')) map.removeSource('radarrv');
+    if (!radarRv) return;
+    map.addSource('radarrv', { type: 'raster', tileSize: 256, maxzoom: 7, tiles: [radarRv],
+      attribution: '<a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Radar: RainViewer</a>' });
+    map.addLayer({ id: 'radarrv', type: 'raster', source: 'radarrv', layout: { visibility: ligado.radarrv ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.8 } },
+      map.getLayer('trechos-borda') ? 'trechos-borda' : undefined);
+  };
+  const carregaRadarRv = async () => {
+    if (!RAINVIEWER_LIBERADO) return;
+    try {
+      const d = await fetch('https://api.rainviewer.com/public/weather-maps.json').then((r) => r.json());
+      const q = d.radar?.past?.[d.radar.past.length - 1]; if (!q) return;
+      radarRv = `${d.host}${q.path}/256/{z}/{x}/{y}/2/1_1.png`; radarRvHora = q.time * 1000;
+      if (map.isStyleLoaded()) poeRadarRv();
+      legendaRadar();
+    } catch {}
+  };
+  if (RAINVIEWER_LIBERADO) document.querySelector<HTMLElement>('[data-cam="radarrv"]')!.hidden = false;
   let riosGeo: any = { type: 'FeatureCollection', features: [] };
   const metros = (cm: number) => (cm / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   const seta = (t: string) => (t === 'sobe' ? '↑' : t === 'desce' ? '↓' : '→');
@@ -657,6 +718,8 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     poeNuvens();
+    poeRadarFab();
+    poeRadarRv();
     // trecho da estrada pintado pela situação: fechada em linha cheia, as outras tracejadas (como no Alerta Sul e nos boletins)
     const corSit = ['match', ['get', 'sit'], 'restricao', '#F28C28', 'atencao', '#F2C200', 'liberada', '#16A34A', '#DC2626'];
     const largura = ['interpolate', ['linear'], ['zoom'], 4, 3, 8, 5, 12, 7];
@@ -708,6 +771,10 @@ import Base from '../layouts/Base.astro';
     ['rios', 'rios-nivel'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.rios)));
     ['trechos-borda', 'trechos-cheia', 'trechos-listra', 'trechos-pontos'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.estradas)));
     ['nuvens'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.nuvens)));
+    radarFab.forEach((_, i) => map.getLayer(`radarfab-${i}`) && map.setLayoutProperty(`radarfab-${i}`, 'visibility', v(ligado.radarfab)));
+    ['radarrv'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.radarrv)));
+    legendaRadar();
+    barraAgora();
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
     const legStar = document.getElementById('legenda-starship'); if (legStar) legStar.hidden = !(ligado.starship && starshipAtiva());
@@ -896,7 +963,7 @@ import Base from '../layouts/Base.astro';
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
         `<div class="pop-a"><small class="tag ${a.nivel}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
-         <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}
+         <span>${hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
@@ -906,6 +973,7 @@ import Base from '../layouts/Base.astro';
     }
     afasta();
     visivel();
+    barraAgora();
   };
   // padrão de mapas como Google Maps e Mapbox (colisão de ícones): nenhum ícone sai do lugar. Quando dois se encostam na tela,
   // fica o do mais importante (urgente primeiro, depois o mais novo) e os outros se escondem até o mapa ser aproximado.
@@ -944,6 +1012,8 @@ import Base from '../layouts/Base.astro';
     } catch {}
     carregaRios();
     setInterval(carregaRios, 15 * 6e4);
+    carregaRadarFab();
+    setInterval(() => { if (ligado.radarfab) carregaRadarFab(); if (ligado.radarrv) carregaRadarRv(); }, 10 * 6e4);
     try {
       const g = await fetch('/api/conflitos').then((r) => r.json());
       if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
@@ -983,6 +1053,51 @@ import Base from '../layouts/Base.astro';
   let temaAntes = preto();
   new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa()); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+  // barra "MS agora" (pedido da equipe, 22/12): rodovias da nossa planilha por situação, no estado do centro do mapa;
+  // com o mapa afastado, o Brasil todo. Tocar numa contagem lista as rodovias; tocar numa leva ao trecho.
+  const ufDe = (a: any) => {
+    for (const t of [a.local, a.trecho]) { const m = String(t || '').match(/,\s*([A-Z]{2})\s*(?:$|;)/); if (m && Object.values(SIGLAS).includes(m[1])) return m[1]; }
+    const r = String(a.rod || '').slice(0, 2); return r !== 'BR' && Object.values(SIGLAS).includes(r) ? r : '';
+  };
+  const SIT_ORDEM = ['fechada', 'restricao', 'atencao', 'liberada'];
+  const SIT_PLURAL: Record<string, [string, string]> = { fechada: ['fechada', 'fechadas'], restricao: ['com restrição', 'com restrição'], atencao: ['atenção', 'atenção'], liberada: ['liberada', 'liberadas'] };
+  let agoraAberta = '';
+  function barraAgora() {
+    const caixa = document.getElementById('mapa-agora'); if (!caixa) return;
+    let uf = '';
+    if (map.getZoom() >= 5 && map.getLayer('ufs-area')) {
+      const c = map.project(map.getCenter());
+      const f = map.queryRenderedFeatures([c.x, c.y], { layers: ['ufs-area'] })[0];
+      uf = f ? SIGLAS[String(f.properties?.codarea)] || '' : '';
+    }
+    const vias = pontos.filter((a) => a.cat === 'estrada' && a.sit && (!uf || ufDe(a) === uf));
+    caixa.hidden = !ligado.estradas || !vias.length;
+    if (caixa.hidden) return;
+    document.getElementById('agora-uf')!.textContent = `${uf || 'Brasil'} agora`;
+    document.getElementById('agora-chips')!.innerHTML = SIT_ORDEM.map((k) => {
+      const n = vias.filter((a) => a.sit === k).length;
+      return n ? `<button type="button" class="agora-chip s-${k}" data-sit="${k}" aria-expanded="${agoraAberta === k}">${PIN_SIT[k]}<span>${n} ${SIT_PLURAL[k][n > 1 ? 1 : 0]}</span></button>` : '';
+    }).join('');
+    const lista = document.getElementById('agora-lista')!;
+    const sel = vias.filter((a) => a.sit === agoraAberta);
+    lista.hidden = !sel.length;
+    lista.innerHTML = sel.map((a) => `<button type="button" data-i="${pontos.indexOf(a)}"><b>${esc(a.rod || 'Estrada')}</b> ${esc(a.trecho || a.local || '')}</button>`).join('')
+      + '<small>Só o que está na planilha do site. Confirme com a PRF (191) ou a polícia rodoviária antes de sair.</small>';
+  }
+  document.getElementById('agora-chips')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sit]'); if (!b) return;
+    agoraAberta = agoraAberta === b.dataset.sit ? '' : b.dataset.sit!; barraAgora();
+  });
+  document.getElementById('agora-lista')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!b) return;
+    const a = pontos[+b.dataset.i!]; if (!a) return;
+    agoraAberta = ''; barraAgora();
+    if (Array.isArray(a.linha) && a.linha.length > 1) {
+      const xs = a.linha.map((p: number[]) => p[0]), ys = a.linha.map((p: number[]) => p[1]);
+      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: 12, duration: 1400 });
+    } else if (Number.isFinite(a.lat)) map.flyTo({ center: [a.lon, a.lat], zoom: 11, duration: 1400 });
+  });
+  map.on('moveend', () => barraAgora());
   const lt = document.getElementById('legenda-tipos');
   if (lt) lt.innerHTML = '<b>Alertas por tipo:</b>' + Object.keys(CAT).map((k) => `<span>${pinCat(k, 'alerta')}${CAT[k][0]}</span>`).join('') + `<span>${pinCat('atentado', 'extremo')}Vermelho = urgente</span>`
     + '<b>Estradas:</b>' + Object.keys(PIN_SIT).map((k) => `<span>${PIN_SIT[k]}<i class="listra ${k}"></i>${SIT_NOME[k]}</span>`).join('');
@@ -1080,6 +1195,8 @@ import Base from '../layouts/Base.astro';
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
     if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
+    if (k === 'radarfab' && ligado.radarfab && Date.now() - radarFabEm > 5 * 6e4) carregaRadarFab();
+    if (k === 'radarrv' && ligado.radarrv) carregaRadarRv();
     if (k === 'nuvens' && ligado.nuvens && nuvensHora !== horaNuvens()) { nuvensHora = horaNuvens(); poeNuvens(); }
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-per]').forEach((b) => b.addEventListener('click', () => {
