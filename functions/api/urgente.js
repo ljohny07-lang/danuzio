@@ -277,7 +277,10 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   }
   if (faltamRotas.length) {
     const p = (async () => {
+      // a Cloudflare corta o trabalho de fundo em uns 30 s: para em 18 s e guarda o que já tiver
+      const ini = Date.now();
       for (const [k, xy, rod] of faltamRotas.slice(0, 6)) {
+        if (Date.now() - ini > 18e3) break;
         try {
           const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${xy[0].join(',')};${xy[1].join(',')}?overview=simplified&geometries=geojson&steps=true`,
             { headers: UA, signal: AbortSignal.timeout(8000) }).then((x) => x.json());
@@ -301,12 +304,16 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   }
   if (faltam.length) {
     const busca = (async () => {
-      let mudou = false;
+      // a Cloudflare corta o trabalho de fundo em uns 30 s: guarda a cada lugar achado e para em 20 s
+      const ini = Date.now();
       for (const nome of faltam.slice(0, 14)) {
+        if (Date.now() - ini > 20e3) break;
         const r = await geo(nome, env, origem).catch(() => ({ p: null, erro: true }));
-        if (r.p || !r.erro) { lista[nome.toLowerCase()] = { p: r.p, t: Date.now() }; mudou = true; }
+        if (r.p || !r.erro) {
+          lista[nome.toLowerCase()] = { p: r.p, t: Date.now() };
+          await guardaLugares({ ...(await lugaresGuardados()), [nome.toLowerCase()]: lista[nome.toLowerCase()] });
+        }
       }
-      if (mudou) await guardaLugares({ ...(await lugaresGuardados()), ...lista });
     })();
     if (depois) depois(busca); else await busca;
   }
