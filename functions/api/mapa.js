@@ -53,7 +53,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 600e3 ? salvo0 : null;
   // conferência rápida (?contar=1): quantas estradas têm o trecho desenhado
   if (new URL(request.url).searchParams.has('contar')) {
-    const d = salvo0 ? await salvo0.clone().json() : { pontos: [] };
+    const d = await fetch(new URL('/api/mapa', request.url)).then((r) => r.json()).catch(() => ({ pontos: [] }));
     const e = d.pontos.filter((x) => x.cat === 'estrada');
     return new Response(JSON.stringify({ atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
