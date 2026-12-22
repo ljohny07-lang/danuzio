@@ -63,7 +63,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = próximos 50 minutos</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, e a linha é a trajetória desde o lançamento em Starbase, às 21h13 UTC de 21/12, até a posição atual e os próximos 50 minutos, com altitude e velocidade no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, e a linha é a trajetória desde o lançamento em Starbase, às 21h14 UTC de 21/12, até a posição atual e os próximos 50 minutos, com altitude e velocidade no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -316,6 +316,28 @@ import Base from '../layouts/Base.astro';
       return Number.isFinite(ponto.lat) && Number.isFinite(ponto.lon) ? ponto : null;
     } catch { return null; }
   };
+  // No globo, marcador HTML do lado oculto pode aparecer como “fantasma” sobre
+  // o hemisfério visível. Só mostra etiquetas que estão neste lado do globo.
+  const starshipNoLadoVisivel = (lon: number, lat: number) => {
+    if (proj !== 'globe') return true;
+    const c = map.getCenter(), rad = Math.PI / 180;
+    const cosAngulo = Math.sin(lat * rad) * Math.sin(c.lat * rad)
+      + Math.cos(lat * rad) * Math.cos(c.lat * rad) * Math.cos((lon - c.lng) * rad);
+    return cosAngulo > 0.035; // até bem perto da borda do globo
+  };
+  const ajustaMarcasStarship = () => {
+    const ligada = ligado.starship && starshipAtiva();
+    if (starshipBaseMarca) {
+      const el = starshipBaseMarca.getElement();
+      el.style.display = ligada && starshipNoLadoVisivel(STARBASE_TEXAS[0], STARBASE_TEXAS[1]) ? 'flex' : 'none';
+      el.style.opacity = '1';
+    }
+    if (starshipMarca && starshipAtual) {
+      const el = starshipMarca.getElement();
+      el.style.display = ligada && starshipNoLadoVisivel(starshipAtual.lon, starshipAtual.lat) ? 'flex' : 'none';
+      el.style.opacity = '1';
+    }
+  };
   const montaStarship = () => {
     // Passado (desde Starbase até agora) e futuro (próximos 50 min) separados:
     // o passado vai em linha sólida fina e o futuro em linha tracejada.
@@ -341,28 +363,28 @@ import Base from '../layouts/Base.astro';
     if (starshipAtiva()) {
       if (!starshipBaseMarca) {
         const base = document.createElement('div');
-        base.style.cssText = 'display:flex;align-items:center;gap:3px;padding:2px 6px 2px 4px;border-radius:999px;background:rgba(74,36,0,.88);color:#fff;border:1px solid #ff9800;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;font:700 9px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap';
-        base.innerHTML = '<span style="display:block;width:7px;height:7px;border-radius:50%;background:#ff9800;border:1px solid #fff"></span>LANÇAMENTO · TEXAS';
+        base.style.cssText = 'display:flex;align-items:center;gap:2px;padding:1px 5px 1px 3px;border-radius:999px;background:rgba(74,36,0,.88);color:#fff;border:1px solid #ff9800;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;font:700 8px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap';
+        base.innerHTML = '<span style="display:block;width:6px;height:6px;border-radius:50%;background:#ff9800;border:1px solid #fff"></span>LANÇAMENTO · TEXAS';
         base.title = 'Starbase, Texas — local do lançamento da Starship voo 16';
-        starshipBaseMarca = new maplibregl.Marker({ element: base }).setLngLat(STARBASE_TEXAS)
+        starshipBaseMarca = new maplibregl.Marker({ element: base, opacityWhenCovered: 0 } as any).setLngLat(STARBASE_TEXAS)
           .setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
             '<div class="pop-a"><small>Starship voo 16 · lançamento</small><b>Starbase, Texas (EUA)</b><span>Foi daqui que o foguete partiu. O marcador ciano mostra a posição estimada atual em órbita; a linha ciano é a trajetória desde este lançamento até a posição atual e à frente.</span></div>'))
           .addTo(map);
       }
-      starshipBaseMarca.getElement().style.display = ligado.starship ? '' : 'none';
+      ajustaMarcasStarship();
     }
     if (u && starshipAtiva()) {
       if (!starshipMarca) {
         const el = document.createElement('div');
-        el.style.cssText = 'display:flex;align-items:center;gap:3px;padding:2px 6px 2px 4px;border-radius:999px;background:rgba(0,59,70,.88);color:#fff;border:1px solid #00e5ff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;font:700 9px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap';
-        el.innerHTML = '<span style="display:block;width:7px;height:7px;border-radius:50%;background:#00e5ff;border:1px solid #fff"></span>STARSHIP';
+        el.style.cssText = 'display:flex;align-items:center;gap:2px;padding:1px 5px 1px 3px;border-radius:999px;background:rgba(0,59,70,.88);color:#fff;border:1px solid #00e5ff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;font:700 8px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap';
+        el.innerHTML = '<span style="display:block;width:6px;height:6px;border-radius:50%;background:#00e5ff;border:1px solid #fff"></span>STARSHIP';
         el.title = 'Starship voo 16 — posição estimada atual em órbita';
-        starshipMarca = new maplibregl.Marker({ element: el }).setLngLat([u.lon, u.lat]).addTo(map);
+        starshipMarca = new maplibregl.Marker({ element: el, opacityWhenCovered: 0 } as any).setLngLat([u.lon, u.lat]).addTo(map);
       } else starshipMarca.setLngLat([u.lon, u.lat]);
       const hora = new Date(u.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
         `<div class="pop-a"><small>Starship voo 16 · posição estimada em órbita · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001; a linha sólida vem desde o lançamento em Starbase, Texas, no marcador laranja, até aqui; a tracejada segue 50 minutos à frente. Camada temporária, arquivada em 23/12.</span></div>`));
-      starshipMarca.getElement().style.display = ligado.starship ? '' : 'none';
+      ajustaMarcasStarship();
     }
   };
   const atualizaStarship = () => {
@@ -375,11 +397,11 @@ import Base from '../layouts/Base.astro';
     }
     const agora = Date.now();
     starshipAtual = propagaStarship(new Date(agora));
-    // Trajetória completa: parte de Starbase no liftoff (21/12 21:13:56 UTC),
+    // Trajetória completa: parte de Starbase no liftoff (21/12 21:14:56 UTC),
     // passa pela posição atual e segue 50 min à frente. O SGP4 só descreve a
     // órbita; nos primeiros 20 min o trecho de subida é interpolado de Starbase
     // até o ponto orbital estimado, para a linha começar no Texas.
-    const liftoff = Date.parse('2026-12-21T21:13:56Z');
+    const liftoff = Date.parse('2026-12-21T21:14:56Z');
     const fim = agora + 50 * 60000;
     const orbital20 = propagaStarship(new Date(liftoff + 20 * 60000));
     starshipPontos = [{ lon: STARBASE_TEXAS[0], lat: STARBASE_TEXAS[1], altKm: 0, velKmh: 0, t: liftoff }];
@@ -534,7 +556,7 @@ import Base from '../layouts/Base.astro';
         paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.6 } });
       if (!map.getLayer('starship-futuro')) map.addLayer({ id: 'starship-futuro', type: 'line', source: 'starship', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'trecho'], 'futuro']],
         layout: { 'line-cap': 'butt', 'line-join': 'round' },
-        paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.45, 'line-dasharray': [2, 2] } });
+        paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.55, 'line-dasharray': [3, 2] } });
       if (!map.getLayer('starship-ponto')) map.addLayer({ id: 'starship-ponto', type: 'circle', source: 'starship', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-color': '#00e5ff', 'circle-radius': 4, 'circle-opacity': 0.9, 'circle-stroke-width': 1.2, 'circle-stroke-color': '#fff' } });
       montaStarship();
@@ -556,10 +578,10 @@ import Base from '../layouts/Base.astro';
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
     ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
-    if (starshipMarca) starshipMarca.getElement().style.display = ligado.starship && starshipAtiva() ? '' : 'none';
-    if (starshipBaseMarca) starshipBaseMarca.getElement().style.display = ligado.starship && starshipAtiva() ? '' : 'none';
+    ajustaMarcasStarship();
   };
   map.on('style.load', camadas);
+  map.on('move', ajustaMarcasStarship);
   map.on('error', (e: any) => {
     const st = e?.error?.status;
     if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
