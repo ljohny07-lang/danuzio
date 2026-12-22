@@ -60,7 +60,7 @@ import Base from '../layouts/Base.astro';
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
-      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: trajetória desde o lançamento em Starbase, Texas, até a posição atual e à frente</span>
+      <span id="legenda-starship"><i class="r" style="background:#00e5ff"></i>Starship voo 16: linha sólida = trajetória desde Starbase, Texas, até agora; tracejada = próximos 50 minutos</span>
     </div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
     <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Starship voo 16: o marcador laranja em Starbase, Texas, é o local do lançamento; o marcador ciano é a posição estimada atual em órbita, propagada por SGP4 a partir do TLE CelesTrak do objeto NORAD 72001, e a linha é a trajetória desde o lançamento em Starbase, às 21h13 UTC de 21/12, até a posição atual e os próximos 50 minutos, com altitude e velocidade no clique; o trecho inicial liga Starbase à órbita estimada por SGP4; a camada temporária sai do mapa em 23/12. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
@@ -317,14 +317,23 @@ import Base from '../layouts/Base.astro';
     } catch { return null; }
   };
   const montaStarship = () => {
-    const segs: number[][][] = []; let atual: number[][] = [];
-    for (const p of starshipPontos) {
-      const ant = atual[atual.length - 1];
-      if (ant && Math.abs(p.lon - ant[0]) > 180) { if (atual.length > 1) segs.push(atual); atual = []; }
-      atual.push([p.lon, p.lat]);
-    }
-    if (atual.length > 1) segs.push(atual);
-    const feats: any[] = segs.map((coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} }));
+    // Passado (desde Starbase até agora) e futuro (próximos 50 min) separados:
+    // o passado vai em linha sólida fina e o futuro em linha tracejada.
+    const limite = starshipAtual?.t ?? Date.now();
+    const segsDe = (pontos: PontoStarship[]) => {
+      const segs: number[][][] = []; let atual: number[][] = [];
+      for (const p of pontos) {
+        const ant = atual[atual.length - 1];
+        if (ant && Math.abs(p.lon - ant[0]) > 180) { if (atual.length > 1) segs.push(atual); atual = []; }
+        atual.push([p.lon, p.lat]);
+      }
+      if (atual.length > 1) segs.push(atual);
+      return segs;
+    };
+    const feats: any[] = [
+      ...segsDe(starshipPontos.filter((p) => p.t <= limite)).map((coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { trecho: 'passado' } })),
+      ...segsDe(starshipPontos.filter((p) => p.t >= limite)).map((coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { trecho: 'futuro' } })),
+    ];
     const u = starshipAtual;
     if (u) feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [u.lon, u.lat] }, properties: { altKm: u.altKm, velKmh: u.velKmh } });
     starshipGeo = { type: 'FeatureCollection', features: feats };
@@ -352,7 +361,7 @@ import Base from '../layouts/Base.astro';
       } else starshipMarca.setLngLat([u.lon, u.lat]);
       const hora = new Date(u.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       starshipMarca.setPopup(new maplibregl.Popup({ className: 'pop', offset: 18 }).setHTML(
-        `<div class="pop-a"><small>Starship voo 16 · posição estimada em órbita · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001; a linha vem desde o lançamento em Starbase, Texas, no marcador laranja, até aqui e segue 50 minutos à frente. Camada temporária, arquivada em 23/12.</span></div>`));
+        `<div class="pop-a"><small>Starship voo 16 · posição estimada em órbita · agora ${hora}</small><b>${u.altKm.toFixed(0)} km de altitude · ${Math.round(u.velKmh).toLocaleString('pt-BR')} km/h</b><span>Latitude ${u.lat.toFixed(2)}°, longitude ${u.lon.toFixed(2)}°. Posição estimada por SGP4 do TLE CelesTrak NORAD 72001; a linha sólida vem desde o lançamento em Starbase, Texas, no marcador laranja, até aqui; a tracejada segue 50 minutos à frente. Camada temporária, arquivada em 23/12.</span></div>`));
       starshipMarca.getElement().style.display = ligado.starship ? '' : 'none';
     }
   };
@@ -520,8 +529,12 @@ import Base from '../layouts/Base.astro';
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     if (starshipAtiva()) {
       if (!map.getSource('starship')) map.addSource('starship', { type: 'geojson', data: starshipGeo });
-      if (!map.getLayer('starship-linha')) map.addLayer({ id: 'starship-linha', type: 'line', source: 'starship', filter: ['==', ['geometry-type'], 'LineString'],
-        paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.55 } });
+      if (!map.getLayer('starship-passado')) map.addLayer({ id: 'starship-passado', type: 'line', source: 'starship', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'trecho'], 'passado']],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.6 } });
+      if (!map.getLayer('starship-futuro')) map.addLayer({ id: 'starship-futuro', type: 'line', source: 'starship', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'trecho'], 'futuro']],
+        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: { 'line-color': '#00e5ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 6, 1.3, 10, 1.8], 'line-opacity': 0.45, 'line-dasharray': [2, 2] } });
       if (!map.getLayer('starship-ponto')) map.addLayer({ id: 'starship-ponto', type: 'circle', source: 'starship', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-color': '#00e5ff', 'circle-radius': 4, 'circle-opacity': 0.9, 'circle-stroke-width': 1.2, 'circle-stroke-color': '#fff' } });
       montaStarship();
@@ -542,7 +555,7 @@ import Base from '../layouts/Base.astro';
     ['guerra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.conflitos)));
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
-    ['starship-linha', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
+    ['starship-passado', 'starship-futuro', 'starship-ponto'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.starship && starshipAtiva())));
     if (starshipMarca) starshipMarca.getElement().style.display = ligado.starship && starshipAtiva() ? '' : 'none';
     if (starshipBaseMarca) starshipBaseMarca.getElement().style.display = ligado.starship && starshipAtiva() ? '' : 'none';
   };
