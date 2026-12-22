@@ -47,7 +47,7 @@ const dmy = (d) => d.toISOString().slice(0, 10).split('-').reverse().join('/');
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
 
 async function le(cod, ini, fim) {
-  const xml = await fetch(`${ANA}?codEstacao=${cod}&dataInicio=${ini}&dataFim=${fim}`, { signal: AbortSignal.timeout(15000) }).then((r) => r.text());
+  const xml = await fetch(`${ANA}?codEstacao=${cod}&dataInicio=${ini}&dataFim=${fim}`, { signal: AbortSignal.timeout(8000) }).then((r) => r.text());
   const lidos = [];
   for (const m of xml.matchAll(/<DataHora>([^<]+)<\/DataHora>[\s\S]*?<Nivel>([^<]*)<\/Nivel>/g)) {
     const n = parseFloat(m[2]);
@@ -58,7 +58,7 @@ async function le(cod, ini, fim) {
 
 // O serviço da ANA é lento e às vezes falha. Por isso cada visita atualiza só as estações mais antigas,
 // poucas de cada vez e em segundo plano, e o mapa mostra a última leitura boa de cada uma.
-const LOTE = 6, DE_NOVO = 15 * 6e4;
+const LOTE = 4, DE_NOVO = 15 * 6e4;
 function ponto(i, lidos) {
   const [cod, rio, lugar, uf, lat, lon] = ESTACOES[i];
   const ult = lidos[0];
@@ -71,8 +71,8 @@ async function atualiza(est) {
   const ini = dmy(new Date(Date.now() - 2 * 864e5)), fim = dmy(new Date(Date.now() + 864e5));
   const fila = ESTACOES.map((e, i) => i).sort((a, b) => (est.tentado[ESTACOES[a][0]] || 0) - (est.tentado[ESTACOES[b][0]] || 0))
     .filter((i) => Date.now() - (est.tentado[ESTACOES[i][0]] || 0) > DE_NOVO).slice(0, LOTE);
-  for (let k = 0; k < fila.length; k += 3) {
-    await Promise.all(fila.slice(k, k + 3).map(async (i) => {
+  for (let k = 0; k < fila.length; k += LOTE) {
+    await Promise.all(fila.slice(k, k + LOTE).map(async (i) => {
       const cod = ESTACOES[i][0];
       est.tentado[cod] = Date.now();
       for (let t = 0; t < 2; t++) {
@@ -92,7 +92,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const salvo = await caches.default.match(chave);
   const guarda = (d) => caches.default.put(chave, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=2592000' } }));
   const est = salvo ? await salvo.json() : { atualizado: 0, pontos: {}, tentado: {} };
-  if (!salvo) { await atualiza(est); waitUntil(guarda(est)); return json(lista(est)); }
+  // nunca segura a resposta esperando a ANA: a atualização roda depois
   if (Object.keys(est.tentado).length < ESTACOES.length || Object.values(est.tentado).some((t) => Date.now() - t > DE_NOVO))
     waitUntil(atualiza(est).then(guarda).catch(() => {}));
   return json(lista(est));
