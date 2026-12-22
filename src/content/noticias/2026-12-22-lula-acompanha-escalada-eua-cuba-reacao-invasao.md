@@ -4,8 +4,8 @@ chamada: "Pentágono revisa planos contra Cuba e inteligência dos EUA fala em 3
 chapeu: "WASHINGTON E BRASÍLIA:"
 linhaFina: "A cúpula do Pentágono revisou planos de uma possível operação contra a ilha; Havana nega a acusação sobre os drones e, até agora, não houve ataque nem ordem pública de ação militar."
 data: 2026-12-22T10:53:00-03:00
-atualizado: 2026-12-22T17:35:00-03:00
-atualizacoes: [{hora: "2026-12-22T17:35:00-03:00", texto: "EUA intensificam o planejamento para possíveis ataques a Cuba, com a frota de drones do regime como alvo principal; a cúpula do Pentágono revisou os planos e a inteligência americana fala em 300 drones militares iranianos com alcance para atingir a Flórida."}]
+atualizado: 2026-12-22T18:08:00-03:00
+atualizacoes: [{hora: "2026-12-22T17:35:00-03:00", texto: "EUA intensificam o planejamento para possíveis ataques a Cuba, com a frota de drones do regime como alvo principal; a cúpula do Pentágono revisou os planos e a inteligência americana fala em 300 drones militares iranianos com alcance para atingir a Flórida."}, {hora: "2026-12-22T18:08:00-03:00", texto: "Contexto confirmado: no início de dezembro, o diretor da CIA, John Ratcliffe, afirmou que os mesmos militares e agentes de inteligência responsáveis pela captura de Nicolás Maduro trabalham agora voltados para Cuba."}]
 editoria: geopolitica
 editorias: ["brasil", "mundo", "politica", "defesa", "osint"]
 pais: "Cuba"
@@ -15,8 +15,10 @@ status: desenvolvimento
 breaking: true
 imagem: "/imagens/lula-diaz-canel-havana-2023.jpg"
 imagemCredito: "Imagem: Ricardo Stuckert/PR, arquivo de setembro de 2023"
-telegram: "https://t.me/profdanuzioneto/46248"
+telegram: "https://t.me/profdanuzioneto/46250"
 fontes:
+  - nome: "CNN: diretor da CIA, John Ratcliffe, afirmou no início de dezembro que os mesmos militares e agentes de inteligência da captura de Nicolás Maduro trabalham agora voltados para Cuba, reportagem publicada em 18 de dezembro de 2026"
+    url: "https://www.cnn.com/2026/12/18/politics/trump-cuba-operation-venezuela?cid=external-feeds_iluminar_meta"
   - nome: "CNN: planejamento militar americano de alto nível para uma possível operação em Cuba e cautela de Marco Rubio, reportagem publicada em 21 de dezembro de 2026"
     url: "https://www.cnn.com/2026/12/21/politics/marco-rubio-cuba-caution?cid=external-feeds_iluminar_meta"
   - nome: "Axios, com base em inteligência sigilosa dos Estados Unidos: Cuba teria adquirido mais de 300 drones militares da Rússia e do Irã desde 2023; Havana nega"
@@ -27,6 +29,12 @@ tags: ["Cuba", "Estados Unidos", "Pentágono", "drones", "Irã", "Lula", "Donald
 Os Estados Unidos estão **intensificando o planejamento para possíveis ataques a Cuba**, e o **alvo principal seria a frota de drones do regime cubano**. Os voos de vigilância americanos aumentaram sensivelmente nas últimas semanas, e o Pentágono vem enviando mais aviões espiões, navios de guerra e bombardeiros para o Caribe.
 
 A **cúpula do Pentágono se reuniu para revisar e atualizar os planos** de uma possível operação contra Cuba. Segundo a CNN, o planejamento de alto nível pode envolver forças especiais, mas **não há confirmação pública de que o presidente Donald Trump tenha autorizado uma ação militar**.
+
+## Equipe da captura de Maduro
+
+No início de dezembro, o diretor da Agência Central de Inteligência (CIA), John Ratcliffe, afirmou que **os mesmos militares e agentes de inteligência responsáveis pela operação que capturou Nicolás Maduro trabalham agora voltados para Cuba**, segundo a CNN.
+
+Ratcliffe também disse ter advertido os dirigentes cubanos para que não deixassem acontecer com eles o que aconteceu com Maduro. A declaração **não é nova desta terça-feira (22)** e, até agora, **não há confirmação pública de ordem de ataque contra Cuba**.
 
 ## Os 300 drones
 
