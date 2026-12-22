@@ -657,7 +657,14 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-est{background:#DC2626}.pt-nuv{background:#9AA5B1}
 .cat-pin.sit-restricao{background:#F28C28}.cat-pin.sit-atencao{background:#F2C200}.cat-pin.sit-liberada{background:#16A34A}
 .alerta-pin .rod-nome{display:none}
-.mapa.perto .alerta-pin.com-rod{flex-direction:row;gap:4px;background:#fff;border-radius:999px;padding:2px 8px 2px 2px}
-.mapa.perto .alerta-pin.com-rod .rod-nome{display:inline;font:700 12px/1 system-ui,sans-serif;color:#1d1d1d;white-space:nowrap}
+.mapa.perto .alerta-pin.com-rod{flex-direction:row;gap:5px;background:#DC2626;border:2px solid #fff;border-radius:999px;padding:1px 10px 1px 1px}
+.mapa.perto .alerta-pin.com-rod .rod-nome{display:inline;font:800 12px/1 system-ui,sans-serif;color:#fff;white-space:nowrap}
+.mapa.perto .alerta-pin.com-rod .cat-pin{border:0;box-shadow:none;background:rgba(0,0,0,.18)}
+.mapa.perto .alerta-pin.com-rod.s-restricao{background:#E8650C}.mapa.perto .alerta-pin.com-rod.s-atencao{background:#F2C200}.mapa.perto .alerta-pin.com-rod.s-atencao .rod-nome{color:#1d1d1d}.mapa.perto .alerta-pin.com-rod.s-liberada{background:#16A34A}
 .mapa-legenda .listra{display:inline-block;width:22px;height:0;border-top:4px dashed;margin:0 6px 0 4px;vertical-align:middle}
-.listra.fechada{border-top-style:solid;color:#DC2626}.listra.restricao{color:#F28C28}.listra.atencao{color:#F2C200}.listra.liberada{color:#16A34A}
+.listra.fechada{border-top-style:solid;color:#DC2626}.listra.atencao{border-top-style:dotted}.listra.restricao{color:#F28C28}.listra.atencao{color:#F2C200}.listra.liberada{color:#16A34A}
+
+.pt-chuva{background:#22A6F2}
+.mapa-legenda.radar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mapa-legenda.radar[hidden]{display:none}
+.escala-chuva{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#9ED8F7,#22A6F2,#1BC15B,#F7E11B,#F28C28,#E31B23,#B0157A)}
