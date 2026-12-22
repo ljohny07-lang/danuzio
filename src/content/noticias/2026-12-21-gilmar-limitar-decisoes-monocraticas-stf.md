@@ -15,6 +15,7 @@ status: desenvolvimento
 breaking: false
 imagem: "/imagens/gilmar-mendes-stf-2026-12-18.jpg"
 imagemCredito: "Imagem: Alejandro Zambrana/STF"
+telegram: "https://t.me/profdanuzioneto/46233"
 fontes:
   - nome: "STF: voto de Luiz Fux na questão de ordem sobre decisões monocráticas"
   - nome: "ConJur: voto de Gilmar Mendes no RE 1.057.258"
