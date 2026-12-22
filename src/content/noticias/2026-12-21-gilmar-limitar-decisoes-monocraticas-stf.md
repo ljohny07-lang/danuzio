@@ -5,7 +5,7 @@ chapeu: "BRASÍLIA:"
 linhaFina: "Placar parcial ficou em 1 a 1, e o pedido de vista de André Mendonça interrompeu a análise no plenário virtual."
 data: 2026-12-21T22:14:00-03:00
 atualizado: 2026-12-22T02:55:00-03:00
-atualizacoes: [{hora: "02:55", texto: "Fux abriu divergência, criticou Gilmar Mendes e André Mendonça pediu vista, suspendendo o julgamento."}]
+atualizacoes: [{hora: "2026-12-22T02:55:00-03:00", texto: "Fux abriu divergência, criticou Gilmar Mendes e André Mendonça pediu vista, suspendendo o julgamento."}]
 editoria: brasil
 editorias: ["politica", "justica"]
 pais: "Brasil"
