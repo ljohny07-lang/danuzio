@@ -79,7 +79,7 @@ export function confere(texto, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=1');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=2');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resposta(g); } }
   let doCodigo = null, daPlanilha = null;
