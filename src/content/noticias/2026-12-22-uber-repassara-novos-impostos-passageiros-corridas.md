@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Congresso Nacional, Brasília (DF)", lat: -15.7998, lon: -47.8645 }
 status: confirmado
 breaking: false
-imagem: "/imagens/uber-sede-mission-bay.jpg"
-imagemCredito: "Imagem: HaeB/Wikimedia Commons (CC BY-SA 4.0), escritórios da Uber em Mission Bay, São Francisco, em arquivo de julho de 2020"
+imagem: "/imagens/motorista-aplicativo-rovena-rosa-agencia-brasil.jpg"
+imagemCredito: "Imagem: Rovena Rosa/Agência Brasil, motorista de aplicativo em São Paulo (SP), em arquivo de 28 de abril de 2023"
 telegram: "https://t.me/profdanuzioneto/46259"
 fontes:
   - nome: "Lei nº 15.588, de 15 de dezembro de 2026, publicada no Diário Oficial da União em 16 de dezembro: cria a Cide-Digital de 5% a partir de 1º de abril de 2027"
