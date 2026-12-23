@@ -5,7 +5,7 @@ import '../styles/global.css';
 import BreakingBar from '../components/BreakingBar.astro';
 import PainelAgora from '../components/PainelAgora.astro';
 import { SITE, EDITORIAS, MENU } from '../lib/site';
-const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '' } = Astro.props;
+const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '', semIndice = false } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.slogan}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 // prévia do link: foto da matéria em JPG 1200x630 (gerada por scripts/og.mjs), porque o WhatsApp não mostra .webp nem .svg
@@ -25,7 +25,7 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{tituloPagina}</title>
   <meta name="description" content={descricao} />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="robots" content={semIndice ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
   {googleVerif && <meta name="google-site-verification" content={googleVerif} />}
   <link rel="canonical" href={canonica} />
   <meta property="og:site_name" content={SITE.nome} />

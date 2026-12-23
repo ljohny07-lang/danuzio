@@ -22,6 +22,10 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
           <button type="button" data-cam="rios" aria-pressed="true" hidden><i class="pt pt-rio"></i>Nível dos rios (ANA)</button>
           <button type="button" data-cam="estradas" aria-pressed="true"><i class="pt pt-est"></i>Estradas (trechos)</button>
+          <button type="button" data-cam="agua" aria-pressed="true" data-cheias><i class="pt" style="background:#0B63CE"></i>Água perto das estradas (MS)</button>
+          <button type="button" data-cam="alagada" aria-pressed="true" data-cheias><i class="pt" style="background:#18E2F5"></i>Água da cheia nos rios (MS)</button>
+          <button type="button" data-cam="fotos" aria-pressed="true" data-cheias hidden id="cam-fotos"><i class="pt" style="background:#9333EA"></i>Fotos de moradores</button>
+          <button type="button" data-cam="chuva" aria-pressed="false" data-cheias><i class="pt pt-chuva"></i>Chuva prevista por cidade (MS)</button>
           <button type="button" data-cam="radarfab" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (FAB)</button>
           <button type="button" data-cam="radarrv" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (RainViewer)</button>
           <button type="button" data-cam="nuvens" aria-pressed="false"><i class="pt pt-nuv"></i>Nuvens agora (GOES, NASA)</button>
@@ -74,6 +78,9 @@ import Base from '../layouts/Base.astro';
       <span><i class="v"></i>Avião em emergência</span>
       <span id="legenda-espaco" hidden><i class="r" style="background:#A855F7"></i>Espaço aéreo de risco para aviões (alerta da EASA) <b id="espaco-fonte"></b></span>
       <span id="legenda-gps" hidden><i class="r" style="background:#FDE047"></i><i class="r" style="background:#F97316"></i><i class="r" style="background:#DC2626"></i>Interferência de GPS (10%, 25% e 50% ou mais dos aviões afetados) <b id="gps-fonte"></b></span>
+      <span id="legenda-agua" hidden><i class="r" style="background:#0B63CE"></i><i class="r" style="background:#7FB0F0"></i>Água encostando / ao lado da estrada, vista por satélite (indício, não é interdição). Dados: <a href="https://cheias.com.br/" target="_blank" rel="noopener">Cheias MS (cheias.com.br)</a></span>
+      <span id="legenda-alagada" hidden><i class="r" style="background:#18E2F5"></i>Água da cheia nos rios principais, vista por radar fora do nível normal · Sentinel-1, Copernicus (GFM), <b id="alagada-dia"></b>. O radar não enxerga dentro das cidades nem em mata fechada e não confirma se uma ponte ou casa está coberta; não é alerta oficial</span>
+      <span id="legenda-chuva" hidden><i class="r" style="background:#93C5FD"></i>pode chover <i class="r" style="background:#1D4ED8"></i>chuva forte · previsão do INMET <span class="seg-mini"><button type="button" data-chuva-dia="h" aria-pressed="true">Hoje</button><button type="button" data-chuva-dia="a" aria-pressed="false">Amanhã</button></span> <b id="chuva-emitida"></b></span>
       <span id="legenda-militar" hidden class="leg-mil">
         <span class="leg-mil-l"><i data-milico="caca-mil"></i>Caça</span><span class="leg-mil-l"><i data-milico="grande-mil"></i>Avião grande</span>
         <span class="leg-mil-l"><i data-milico="heli-mil"></i>Helicóptero</span><span class="leg-mil-l"><i data-milico="drone-espiao"></i>Drone ou U-2</span>
@@ -94,7 +101,7 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (desligada no início): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: porta-aviões e navios de assalto anfíbio dos EUA na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Submarinos e tropas não aparecem, porque a posição não é divulgada. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (desligada no início): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: porta-aviões e navios de assalto anfíbio dos EUA na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Submarinos e tropas não aparecem, porque a posição não é divulgada. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -175,6 +182,8 @@ import Base from '../layouts/Base.astro';
     atencao: '<span class="cat-pin sit-atencao"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v9" stroke="#1d1d1d" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="#1d1d1d"/></svg></span>',
     liberada: '<span class="cat-pin sit-liberada"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>',
   };
+  // mesmo código do scripts/historico-estradas.mjs e da página /estradas/
+  const idTrecho = (a: any) => `${String(a.rod || 'estrada').replace(/[^A-Za-z0-9-]/g, '')}_${(+a.lat).toFixed(3)}_${(+a.lon).toFixed(3)}`;
   const SIT_NOME: Record<string, string> = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Atenção', liberada: 'Liberada' };
   const SIT_COR: Record<string, string> = { fechada: '#DC2626', restricao: '#F28C28', atencao: '#F2C200', liberada: '#16A34A' };
   const ICONE = {
@@ -357,7 +366,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, espaco: false, gps: false, conflitos: false, tiroteios: false };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, espaco: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { espaco: ['espaco-fill', 'espaco-linha'], gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -598,6 +607,7 @@ import Base from '../layouts/Base.astro';
       layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': fonteDoMapa(), 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     try { montaMilitar(); } catch (e) { console.error('camada Militar', e); }
     try { montaRiscos(); } catch (e) { console.error('camadas de risco', e); }
+    try { montaCheias(); } catch (e) { console.error('camadas de cheia', e); }
     visivel();
   };
   const visivel = () => {
@@ -610,6 +620,7 @@ import Base from '../layouts/Base.astro';
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
+    visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
     for (const [cam, ls] of Object.entries(CAMADAS_RISCO)) {
       ls.forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v((ligado as any)[cam])));
@@ -626,6 +637,142 @@ import Base from '../layouts/Base.astro';
     barraAgora();
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
+
+  // ===== Cheias (equipe, 23/12: "o que o Cheias MS tem de melhor") =====
+  // Três camadas, cada uma com seu botão. CHEIAS = false tira as três do Mapa de uma vez.
+  //  - Água perto das estradas: planilha que o Cheias MS oferece à imprensa (crédito e link no cartão e na legenda).
+  //  - Rios e água da cheia: radar Sentinel-1 pelo GFM do Copernicus (leito normal e água a mais), quadradinhos em /camadas/radar.
+  //  - Chuva por cidade: previsão do INMET de hoje e amanhã para as cidades de MS (arquivo gerado a cada publicação).
+  const CHEIAS = true;
+  if (!CHEIAS) document.querySelectorAll('[data-cheias]').forEach((b) => b.remove());
+  if (!CHEIAS) { ligado.agua = false; ligado.alagada = false; ligado.chuva = false; ligado.fotos = false; }
+  let fotosMor: any = { type: 'FeatureCollection', features: [] }, fotosLista: any[] = [];
+  let agua: any = { type: 'FeatureCollection', features: [] }, aguaInfo: any = null, aguaCarregada = false;
+  let chuva: any = { type: 'FeatureCollection', features: [] }, chuvaInfo: any = null, chuvaCarregada = false, chuvaDia: 'h' | 'a' = 'h';
+  // pontos (água perto das estradas, chuva por cidade) só a partir deste zoom, quando os nomes das cidades pequenas aparecem;
+  // de longe, só o desenho da água da cheia nos rios
+  const ZOOM_PERTO = 7;
+  const dataBR = (iso = '') => iso ? iso.split('-').reverse().join('/') : '';
+  // desenho dos rios por radar (GFM do Copernicus, Sentinel-1, enxerga através das nuvens): quadradinhos gerados a cada 6 h
+  // pelo GitHub (scripts/cheia_radar.py) e publicados com o site; info.json traz as datas das imagens
+  let radarInfo: any = null;
+  if (CHEIAS) fetch('/camadas/radar/info.json').then((r) => r.ok ? r.json() : null).then((j) => {
+    radarInfo = j; const b = document.getElementById('alagada-dia');
+    if (b && j?.ate) b.textContent = j.de && j.de !== j.ate ? `imagens de ${dataBR(j.de).slice(0, 5)} a ${dataBR(j.ate).slice(0, 5)}` : `imagem de ${dataBR(j.ate).slice(0, 5)}`;
+  }).catch(() => {});
+  const montaCheias = () => {
+    if (!CHEIAS) return;
+    if (!map.getSource('alagada')) map.addSource('alagada', { type: 'raster', tiles: [`${location.origin}/camadas/radar/{z}/{x}/{y}.png`], tileSize: 256, minzoom: 5, maxzoom: 13,
+      bounds: [-58.3, -24.2, -50.8, -17.0], attribution: 'Água da cheia: contém informação modificada do Copernicus EMS (GFM)' });
+    if (!map.getLayer('alagada')) map.addLayer({ id: 'alagada', type: 'raster', source: 'alagada', minzoom: 4, layout: { visibility: ligado.alagada ? 'visible' : 'none' },
+      paint: { 'raster-opacity': 0.95, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } }, map.getLayer('areas-fill') ? 'areas-fill' : undefined);
+    if (!map.getSource('agua')) map.addSource('agua', { type: 'geojson', data: agua, attribution: 'Água perto das estradas: Cheias MS (cheias.com.br)' });
+    if (!map.getLayer('agua')) map.addLayer({ id: 'agua', type: 'circle', source: 'agua', minzoom: ZOOM_PERTO,
+      paint: { 'circle-color': ['case', ['get', 'encosta'], '#0B63CE', '#7FB0F0'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 4, 9, 5.5, 12, 8],
+        'circle-stroke-width': 1, 'circle-stroke-color': '#fff' } });
+    if (!map.getSource('fotos-mor')) map.addSource('fotos-mor', { type: 'geojson', data: fotosMor });
+    if (!map.getLayer('fotos-mor')) map.addLayer({ id: 'fotos-mor', type: 'circle', source: 'fotos-mor',
+      paint: { 'circle-color': '#9333EA', 'circle-radius': 7, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
+    if (!map.getSource('chuva')) map.addSource('chuva', { type: 'geojson', data: chuva });
+    if (!map.getLayer('chuva')) map.addLayer({ id: 'chuva', type: 'circle', source: 'chuva', minzoom: ZOOM_PERTO,
+      paint: { 'circle-color': ['match', ['get', chuvaDia], 2, '#1D4ED8', 1, '#93C5FD', 'rgba(148,163,184,.55)'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, ['match', ['get', chuvaDia], 0, 3, 6], 9, ['match', ['get', chuvaDia], 0, 6, 11]],
+        'circle-stroke-width': 1.2, 'circle-stroke-color': '#fff' } });
+    if (!map.getLayer('chuva-nome')) map.addLayer({ id: 'chuva-nome', type: 'symbol', source: 'chuva', minzoom: ZOOM_PERTO + 0.5,
+      layout: { 'text-field': ['get', 'n'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+  };
+  const visivelCheias = (v: (on: boolean) => string) => {
+    if (map.getLayer('agua')) map.setLayoutProperty('agua', 'visibility', v(ligado.agua));
+    if (map.getLayer('alagada')) map.setLayoutProperty('alagada', 'visibility', v(ligado.alagada));
+    ['chuva', 'chuva-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.chuva)));
+    if (map.getLayer('fotos-mor')) map.setLayoutProperty('fotos-mor', 'visibility', v(ligado.fotos));
+    for (const [k, id] of [['agua', 'legenda-agua'], ['alagada', 'legenda-alagada'], ['chuva', 'legenda-chuva']] as const) {
+      const el = document.getElementById(id); if (el) el.hidden = !(ligado as any)[k];
+    }
+  };
+  const carregaAgua = async () => {
+    if (aguaCarregada) return; aguaCarregada = true;
+    try {
+      aguaInfo = await fetch('/api/cheias').then((r) => r.json());
+      agua = { type: 'FeatureCollection', features: (aguaInfo.itens || []).map((a: any, i: number) => ({ type: 'Feature', id: i,
+        geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { i, encosta: /encost/i.test(a.sit) } })) };
+      (map.getSource('agua') as any)?.setData(agua);
+    } catch { aguaCarregada = false; }
+  };
+  const carregaChuva = async () => {
+    if (chuvaCarregada) return; chuvaCarregada = true;
+    try {
+      chuvaInfo = await fetch('/camadas/chuva-ms.json').then((r) => r.json());
+      chuva = { type: 'FeatureCollection', features: (chuvaInfo.cidades || []).map((c: any, i: number) => ({ type: 'Feature',
+        geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { i, n: c.n, h: c.h?.chuva ?? 0, a: c.a?.chuva ?? 0 } })) };
+      (map.getSource('chuva') as any)?.setData(chuva);
+      const b = document.getElementById('chuva-emitida');
+      if (b && chuvaInfo.atualizado) b.textContent = `· lida às ${hora(chuvaInfo.atualizado)}`;
+    } catch { chuvaCarregada = false; }
+  };
+  const ligaCheias = (k: string) => {
+    if (k === 'agua' && ligado.agua) carregaAgua();
+    if (k === 'chuva' && ligado.chuva) carregaChuva();
+  };
+  if (ligado.agua) carregaAgua();
+  // fotos de moradores aprovadas pela equipe (envio ao público ainda fechado); o botão só aparece quando houver foto
+  if (CHEIAS) fetch('/api/fotos').then((r) => r.json()).then((j) => {
+    fotosLista = (j.fotos || []).filter((f: any) => f.status === 'ok' && Number.isFinite(f.lat));
+    if (!fotosLista.length) return;
+    fotosMor = { type: 'FeatureCollection', features: fotosLista.map((f: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { i } })) };
+    (map.getSource('fotos-mor') as any)?.setData(fotosMor);
+    const b = document.getElementById('cam-fotos'); if (b) b.hidden = false;
+  }).catch(() => {});
+  map.on('click', 'fotos-mor', (e: any) => {
+    const f = fotosLista[e.features[0].properties.i]; if (!f) return;
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([f.lon, f.lat]).setHTML(
+      `<div class="pop-a"><small class="tag">FOTO DE MORADOR</small><img class="pop-foto" src="/api/fotos?img=${esc(f.id)}" alt="${esc(f.texto || 'Foto enviada por morador')}" loading="lazy" />
+       <b>${esc(f.lugar || '')}</b>${f.texto ? `<p>${esc(f.texto)}</p>` : ''}<span>Enviada por ${esc(f.nome)} em ${hora(f.data)}; conferida pela equipe antes de aparecer.</span></div>`).addTo(map);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-chuva-dia]').forEach((b) => b.addEventListener('click', () => {
+    chuvaDia = b.dataset.chuvaDia as 'h' | 'a';
+    document.querySelectorAll('[data-chuva-dia]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (map.getLayer('chuva')) {
+      map.setPaintProperty('chuva', 'circle-color', ['match', ['get', chuvaDia], 2, '#1D4ED8', 1, '#93C5FD', 'rgba(148,163,184,.55)']);
+      map.setPaintProperty('chuva', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 4, ['match', ['get', chuvaDia], 0, 3, 6], 9, ['match', ['get', chuvaDia], 0, 6, 11]]);
+    }
+  }));
+  // código da rodovia comparável: "BR-163", "BR 163", "br163" viram "BR-163"
+  const rodNorm = (t = '') => { const m = String(t).toUpperCase().match(/\b(BR|MS|SP|PR|MT|GO)[\s-]?(\d{2,3})\b/); return m ? `${m[1]}-${m[2]}` : ''; };
+  const kmEntre = (a: number[], b: number[]) => { const R = 6371, r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r;
+    return 2 * R * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2)); };
+  map.on('click', 'agua', (e: any) => {
+    const a = aguaInfo?.itens?.[e.features[0].properties.i]; if (!a) return;
+    // alerta oficial da mesma rodovia a até 40 km (mais recente); em divergência, vale o órgão oficial
+    const rod = rodNorm(a.estrada);
+    const oficial = rod ? pontos.filter((p: any) => p.cat === 'estrada' && rodNorm(p.rod || p.texto) === rod && kmEntre([p.lon, p.lat], [a.lon, a.lat]) <= 40)
+      .sort((x: any, y: any) => Date.parse(y.data) - Date.parse(x.data))[0] : null;
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
+      `<div class="pop-a"><small class="tag agua">${/encost/i.test(a.sit) ? 'ÁGUA ENCOSTANDO NA ESTRADA' : 'ÁGUA AO LADO DA ESTRADA'} · SATÉLITE</small>
+       <b>${esc(a.estrada)}${a.km ? ' · ' + esc(a.km) : ''}${a.mun ? ' · ' + esc(a.mun) : ''}</b>
+       <span>Imagem de satélite de ${esc(dataBR(a.data))}${a.ext ? ` · cerca de ${Math.round(a.ext).toLocaleString('pt-BR')} m com água` : ''}</span>
+       ${a.trecho ? `<p>Trecho: ${esc(a.trecho)}${a.tipo ? ` (${esc(a.tipo.toLowerCase())}${a.rev ? ', ' + esc(a.rev) : ''})` : ''}</p>` : ''}
+       <p><b>É indício visto por satélite, não interdição.</b> A estrada pode estar aberta.${oficial ? '' : ' Confira os alertas oficiais antes de viajar.'}</p>
+       ${oficial ? `<p>Alerta oficial perto daqui: ${esc(SIT_NOME[oficial.sit] || 'Fechada')} · ${esc(oficial.texto)} (${esc(oficial.fonte)}, ${hora(oficial.data)})${oficial.url ? ` <a href="${esc(oficial.url)}" target="_blank" rel="noopener">Ver na fonte ›</a>` : ''}</p>` : ''}
+       ${a.ponto ? `<p>Ponto monitorado mais perto: ${esc(a.ponto)}${a.sitPonto ? ' · ' + esc(a.sitPonto) : ''}${a.dist != null ? ` (a ${String(a.dist).replace('.', ',')} km)` : ''}</p>` : ''}
+       <small class="credito">Dados: Cheias MS (cheias.com.br). Área alagada: análise de imagens de satélite, SpectraX.</small>
+       <a href="https://cheias.com.br/" target="_blank" rel="noopener">Ver no Cheias MS ›</a></div>`).addTo(map);
+  });
+  const popChuva = (e: any) => {
+    const c = chuvaInfo?.cidades?.[e.features[0].properties.i]; if (!c) return;
+    const PER: Record<string, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', dia: 'Dia' };
+    const dia = (t: string, d: any) => d ? `<p><b>${t}</b>${d.max != null ? ` · ${d.min ?? '–'}° a ${d.max}°` : ''}<br>${d.per.map((x: any) => `${PER[x.p] || ''}: ${esc(x.r)}`).join('<br>')}</p>` : '';
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([c.lon, c.lat]).setHTML(
+      `<div class="pop-a"><small class="tag chuva">PREVISÃO DO TEMPO · INMET</small><b>${esc(c.n)} (MS)</b>
+       ${dia(`Hoje, ${dataBR(chuvaInfo.hoje).slice(0, 5)}`, c.h)}${dia(`Amanhã, ${dataBR(chuvaInfo.amanha).slice(0, 5)}`, c.a)}
+       <small class="credito">Previsão lida do INMET às ${hora(chuvaInfo.atualizado)}.</small>
+       <a href="https://portal.inmet.gov.br/" target="_blank" rel="noopener">Ver no INMET ›</a></div>`).addTo(map);
+  };
+  map.on('click', 'chuva', popChuva);
+  ['agua', 'chuva', 'fotos-mor'].forEach((l) => {
+    map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
+  });
   map.on('style.load', camadas);
   // satélite: nenhuma imagem da NASA em 6 s, ou 2 erros, passa a buscar pelo próprio site
   let satOk = false, satErros = 0, satTimer: any = 0;
@@ -1043,7 +1190,7 @@ import Base from '../layouts/Base.astro';
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
         `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}
-         <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
+         <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
@@ -1319,6 +1466,7 @@ import Base from '../layouts/Base.astro';
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
     if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
     if (k === 'militar') ligaMilitar();
+    if (k === 'agua' || k === 'alagada' || k === 'chuva') ligaCheias(k);
     if (k in CAMADAS_RISCO && (ligado as any)[k]) carregaRisco(k);
     if (k === 'radarfab' && ligado.radarfab && Date.now() - radarFabEm > 5 * 6e4) carregaRadarFab();
     if (k === 'radarrv' && ligado.radarrv) carregaRadarRv();

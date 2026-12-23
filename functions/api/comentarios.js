@@ -32,7 +32,7 @@ function precisaRevisao(texto) {
   return false;
 }
 
-async function leitor(env, pre, request) {
+export async function leitor(env, pre, request) {
   const key = request.headers.get('X-Leitor');
   if (!key || !/^[a-f0-9]{48}$/.test(key)) return null;
   const rid = await env.COMENTARIOS.get(`${pre}chave:${await sha(key)}`);

@@ -1,0 +1,70 @@
+---
+// Fotos de moradores: página só da equipe (equipe, 23/12). Aqui a equipe testa o envio e aprova, oculta ou apaga as fotos.
+// O envio ao público continua fechado até o segredo FOTOS_ABERTO = "sim" no Cloudflare. A chave da equipe é a mesma dos comentários.
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Fotos de moradores (equipe)" descricao="Moderação das fotos de moradores." semIndice>
+  <article class="materia wrap fotos-eq">
+    <h1>Fotos de moradores</h1>
+    <p id="f-estado">Carregando…</p>
+    <form id="f-envio" hidden>
+      <h2>Enviar foto (teste da equipe)</h2>
+      <label>Foto <input type="file" accept="image/*" id="f-arq" required /></label>
+      <label>Onde foi tirada (cidade, rua, rodovia e km) <input id="f-lugar" maxlength="80" required /></label>
+      <label>O que mostra <textarea id="f-texto" maxlength="280" rows="2"></textarea></label>
+      <label class="f-aceite"><input type="checkbox" id="f-aceite" required /> A foto é minha, foi tirada por mim e pode ser publicada pelo Danuzio Neto com meu nome.</label>
+      <button type="submit">Enviar para moderação</button> <span id="f-msg"></span>
+    </form>
+    <div id="f-lista"></div>
+  </article>
+  <style>
+    .fotos-eq label{display:block;margin:8px 0}.fotos-eq input:not([type=checkbox]),.fotos-eq textarea{width:100%;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--linha);background:transparent;color:inherit}
+    .fotos-eq .f-item{border:1px solid var(--linha);border-radius:10px;padding:10px;margin:10px 0}.fotos-eq .f-item img{max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
+    .fotos-eq button{font:inherit;padding:5px 12px;border-radius:999px;border:1px solid var(--linha);background:var(--card);color:inherit;cursor:pointer;margin-right:6px}
+  </style>
+  <script>
+    const chave = localStorage.getItem('dn-leitor') || '';
+    const H: Record<string, string> = chave ? { 'X-Leitor': chave } : {};
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const NOME: Record<string, string> = { pendente: 'Esperando aprovação', ok: 'Aprovada (aparece no Mapa)', oculto: 'Oculta' };
+    async function carrega() {
+      const j = await fetch('/api/fotos', { headers: H }).then((r) => r.json()).catch(() => null);
+      if (!j?.admin) { $('f-estado').textContent = 'Página da equipe. Entre com a sua chave da equipe (a mesma dos comentários) neste navegador.'; return; }
+      $('f-estado').textContent = `Envio ao público: ${j.aberto ? 'aberto' : 'fechado (só a equipe envia)'}. ${j.fotos.filter((f: any) => f.status === 'pendente').length} foto(s) esperando aprovação.`;
+      $('f-envio').hidden = false;
+      const lista = $('f-lista'); lista.innerHTML = '';
+      for (const f of [...j.fotos].reverse()) {
+        const d = document.createElement('div'); d.className = 'f-item';
+        d.innerHTML = `<img alt="" /><b>${esc(f.nome)}</b> · ${esc(f.lugar || '')} · ${new Date(f.data).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}<br>${esc(f.texto || '')}<br><small>${NOME[f.status] || f.status}</small><br>
+          <button data-s="ok">Aprovar</button><button data-s="oculto">Ocultar</button><button data-s="apagar">Apagar</button>`;
+        lista.append(d);
+        fetch(`/api/fotos?img=${f.id}`, { headers: H }).then((r) => r.blob()).then((b) => { (d.querySelector('img') as HTMLImageElement).src = URL.createObjectURL(b); });
+        d.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.onclick = async () => {
+          if (b.dataset.s === 'apagar' && !confirm('Apagar esta foto para sempre?')) return;
+          await fetch('/api/fotos', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'moderar', id: f.id, status: b.dataset.s }) });
+          carrega();
+        });
+      }
+    }
+    // reduz a foto no navegador (até 1600 px) e gera um JPEG novo, sem a localização escondida do arquivo original
+    async function reduz(arq: File) {
+      const bmp = await createImageBitmap(arq);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d')!.drawImage(bmp, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', 0.82);
+    }
+    $('f-envio').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const arq = ($('f-arq') as HTMLInputElement).files?.[0]; if (!arq) return;
+      $('f-msg').textContent = 'Enviando…';
+      const r = await fetch('/api/fotos', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({
+        acao: 'enviar', img: await reduz(arq), lugar: ($('f-lugar') as HTMLInputElement).value, texto: ($('f-texto') as HTMLTextAreaElement).value,
+        aceite: ($('f-aceite') as HTMLInputElement).checked }) }).then((x) => x.json()).catch(() => ({ erro: 'falhou' }));
+      $('f-msg').textContent = r.ok ? 'Enviada. Está esperando aprovação.' : r.erro || 'Não foi possível enviar.';
+      if (r.ok) { (e.target as HTMLFormElement).reset(); carrega(); }
+    });
+    carrega();
+  </script>
+</Base>

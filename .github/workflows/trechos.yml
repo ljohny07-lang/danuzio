@@ -1,5 +1,5 @@
 # Desenha as rodovias da planilha (linha de cada trecho fechado, com restrição etc.) uma vez por hora e guarda em
-# public/trechos.json. Só publica o site de novo quando aparece trecho novo.
+# public/trechos.json; anota no public/historico-estradas.json o que mudou em cada trecho. Só publica o site de novo quando algo muda.
 name: Trechos das rodovias
 on:
   schedule:
@@ -21,14 +21,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/trechos.mjs
+      - run: node scripts/historico-estradas.mjs
+        continue-on-error: true
       - name: Guardar e publicar se mudou
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- public/trechos.json && git ls-files --error-unmatch public/trechos.json >/dev/null 2>&1; then echo "nada novo"; exit 0; fi
+          if git diff --quiet -- public/trechos.json public/historico-estradas.json && git ls-files --error-unmatch public/trechos.json public/historico-estradas.json >/dev/null 2>&1; then echo "nada novo"; exit 0; fi
           git config user.name "danuzio-trechos"
           git config user.email "actions@users.noreply.github.com"
-          git add public/trechos.json
+          git add public/trechos.json; git add public/historico-estradas.json 2>/dev/null || true
           git commit -m "Mapa: trechos das rodovias atualizados"
           git pull --rebase -q origin main
           git push -q origin HEAD:main
