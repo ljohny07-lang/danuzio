@@ -10,7 +10,8 @@ pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Rancho de Clint Eastwood, Carmel (Estados Unidos)", lat: 36.5552, lon: -121.9233 }
 status: confirmado
-breaking: true
+breaking: false
+destaque: false
 imagem: "/imagens/clint-eastwood-1964-por-um-punhado-de-dolares.jpg"
 imagemCredito: "Imagem: Estúdio/Wikimedia Commons (domínio público nos EUA), foto de divulgação de 1964"
 fontes:
