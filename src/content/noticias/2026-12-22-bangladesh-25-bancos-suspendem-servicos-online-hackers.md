@@ -11,6 +11,7 @@ bandeira: "🇧🇩"
 local: { nome: "Banco Central de Bangladesh, Motijheel, Daca (Bangladesh)", lat: 23.7336, lon: 90.4172 }
 status: confirmado
 breaking: false
+destaque: false
 imagem: "/imagens/banco-central-bangladesh-daca.jpg"
 imagemCredito: "Imagem: CAPTAIN RAJU/Wikimedia Commons (CC BY-SA 4.0), sede do Banco Central de Bangladesh em Motijheel, Daca, em arquivo de 9 de setembro de 2022"
 telegram: "https://t.me/profdanuzioneto/46258"
