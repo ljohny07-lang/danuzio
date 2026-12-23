@@ -11,8 +11,8 @@ bandeira: "🇲🇿"
 local: { nome: "Manlias, Nipepe, Niassa (Moçambique)", lat: -14.0214, lon: 37.8623 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/niassa-mocambique-mapa-capa.jpg"
-imagemCredito: "Imagem: NordNordWest/Wikimedia Commons (CC BY-SA 3.0 DE), mapa com a província de Niassa, no norte de Moçambique, destacada em vermelho"
+imagem: "/imagens/manlias-nipepe-niassa-satelite.jpg"
+imagemCredito: "Imagem: mapa de satélite do site Danuzio Neto (NASA), área de Manlias, Nipepe, Niassa"
 fontes:
   - nome: "Ajuda à Igreja que Sofre (ACN), em dezembro de 2026: pelo menos três cristãos assassinados e até 50 sequestrados na Diocese de Lichinga, província de Niassa, em ataque no dia 20 de dezembro"
     url: "https://www.churchinneed.org/at-least-three-christians-murdered-and-dozens-kidnapped-in-mozambique/"
