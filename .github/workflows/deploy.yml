@@ -31,6 +31,10 @@ jobs:
         run: node scripts/chuva.mjs; node scripts/historico-estradas.mjs
         continue-on-error: true
         timeout-minutes: 6
+      - name: Radar das cheias (desenho dos rios, ramo dados-radar)
+        run: git fetch -q --depth 1 origin dados-radar && git archive FETCH_HEAD | tar -x -C public/
+        continue-on-error: true
+        timeout-minutes: 4
       - run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
