@@ -50,7 +50,8 @@ import Base from '../../layouts/Base.astro';
     const id = new URLSearchParams(location.search).get('id');
 
     if (!id) {
-      const lista = [...mapaTr.entries()].sort((x, y) => ORDEM.indexOf(x[1].sit) - ORDEM.indexOf(y[1].sit) || Date.parse(y[1].data) - Date.parse(x[1].data));
+      const vistos = new Set<string>();
+      const lista = [...mapaTr.entries()].filter(([, a]) => { const k = `${a.sit}|${a.texto}`; if (vistos.has(k)) return false; vistos.add(k); return true; }).sort((x, y) => ORDEM.indexOf(x[1].sit) - ORDEM.indexOf(y[1].sit) || Date.parse(y[1].data) - Date.parse(x[1].data));
       $('e-sub').textContent = lista.length ? `${lista.length} trechos com alerta, do mais grave para o mais leve.` : 'Nenhum trecho com alerta agora.';
       $('e-corpo').innerHTML = `<ul class="e-lista">${lista.map(([k, a]) => `<li><a href="?id=${encodeURIComponent(k)}">${tag(a.sit)}<b>${esc(a.rod || 'Estrada')}</b> · ${esc(a.texto)}<br><small>${a.desde ? `Desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)} · ${esc(a.fonte)}</small></a></li>`).join('')}</ul>`;
     } else {
