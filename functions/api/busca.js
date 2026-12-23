@@ -12,9 +12,9 @@ async function nominatim(q) {
     { headers: { 'user-agent': 'danuzio.pages.dev mapa (busca de lugares)' }, signal: AbortSignal.timeout(6000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   return (j || []).map((f) => {
     const b = f.boundingbox; // [sul, norte, oeste, leste]
-    return { text: f.display_name.split(', ').slice(0, 4).join(', '), lon: +f.lon, lat: +f.lat,
-      ...(b ? { ext: { ymin: +b[0], ymax: +b[1], xmin: +b[2], xmax: +b[3] } } : {}) };
-  });
+    return { text: f.display_name.split(', ').filter((t) => !/^(Região|Microrregião|Mesorregião|Região Geográfica)/.test(t)).slice(0, 4).join(', '),
+      lon: +f.lon, lat: +f.lat, ...(b ? { ext: { ymin: +b[0], ymax: +b[1], xmin: +b[2], xmax: +b[3] } } : {}) };
+  }).filter((x, i, a) => a.findIndex((y) => y.text === x.text) === i);
 }
 async function osm(q) {
   for (let i = 0; i < 2; i++) { try { const r = await photon1(q); if (r.length || i) return r; } catch {} }
