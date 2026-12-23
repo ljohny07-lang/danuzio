@@ -1077,7 +1077,8 @@ import Base from '../layouts/Base.astro';
       milAjusteDe = agora; desenhaMil();
     } catch {}
     if (!milInfo.navios) try {
-      const n = await fetch('/navios-eua.json').then((r) => r.json());
+      // navios da aba "Navios" da planilha do Gemini, conferidos no servidor; se a função falhar, a lista do código
+      const n = await fetch('/api/navios').then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => fetch('/navios-eua.json').then((r) => r.json()));
       // posição semanal: depois de 14 dias sem edição nova, os navios saem do mapa para não parecer atual
       if (Date.now() - Date.parse(n.edicao + 'T12:00:00Z') < 14 * 864e5) {
         milInfo.navios = n.edicao; milInfo.url = n.url;
