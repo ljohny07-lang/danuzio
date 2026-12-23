@@ -129,14 +129,16 @@ export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
   const chave = CHAVE('v=6');
   const reserva = CHAVE('reserva=3');
-  const salvo = await cache.match(chave);
+  // ?teste=1 (só na prévia): ignora a cópia guardada, para conferir a resposta do adsb.lol na hora
+  const teste = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.has('teste');
+  const salvo = teste ? null : await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
   try {
     // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
-    const r = await fetch(`https://api.adsb.lol/v2/mil?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(12000) });
+    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
-      throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
+      throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });
     }
     const bruto = await r.json();
     const avioes = enxuga(bruto, Date.now());
