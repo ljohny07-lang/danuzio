@@ -1,9 +1,12 @@
 # Desenho dos rios e da água a mais em Mato Grosso do Sul, por radar de satélite (Sentinel-1), que enxerga através das nuvens.
 # Fonte: GFM (Global Flood Monitoring) do Copernicus, serviço de emergência da União Europeia (CEMS), dado aberto,
 # lido do catálogo público da EODC (stac.eodc.eu), sem chave.
-#  - leito normal: "reference water mask" do GFM (água que existe ali normalmente, medida pelo próprio radar)
-#  - água a mais: "observed flood extent" do GFM (água fora do normal), a cena mais recente de cada lugar nos últimos DIAS dias
-# Saída: quadradinhos PNG em out/camadas/radar/{z}/{x}/{y}.png (z 5 a 11) e out/camadas/radar/info.json.
+#  - só a água da cheia: "observed flood extent" do GFM (água fora do leito normal), a cena mais recente de cada lugar
+#    nos últimos DIAS dias, numa cor só (a equipe quer só os rios principais, como no mapa do Cheias MS)
+#  - limpeza: some o que não estiver ligado a um rio principal (rios do OpenStreetMap, ODbL, com folga de RIO_KM)
+#    e as manchas pequenas (menos de MIN_PTS pontos juntos)
+# Saída: quadradinhos PNG em out/camadas/radar/{z}/{x}/{y}.png (z 5 a 11) e out/camadas/radar/info.json;
+# com PREVIA=arquivo.jpg, também uma imagem do estado sobre o satélite (só para conferência, fora do site).
 import json, math, os, sys, time, datetime as dt
 import numpy as np, requests, rasterio
 from rasterio.vrt import WarpedVRT
@@ -14,6 +17,8 @@ from PIL import Image
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 BBOX = (-58.3, -24.2, -50.8, -17.0)  # MS com folga
 DIAS = int(os.environ.get('DIAS', '12'))
+RIO_KM = float(os.environ.get('RIO_KM', '4'))
+MIN_PTS = int(os.environ.get('MIN_PTS', '60'))
 ZMAX, ZMIN = 11, 5
 STAC = 'https://stac.eodc.eu/api/v1/search'
 os.environ.setdefault('GDAL_DISABLE_READDIR_ON_OPEN', 'EMPTY_DIR')
@@ -74,6 +79,68 @@ def le(href, rs=Resampling.max):
                        resampling=rs, src_nodata=255, nodata=255) as v:
             return (c0, r0, c1, r1), v.read(1)
 
+RIOS_OK = False
+def rios_osm():
+    # linhas dos rios (waterway=river) do OpenStreetMap dentro da caixa; desenhadas no mosaico com folga de RIO_KM
+    from PIL import ImageDraw
+    q = f'[out:json][timeout:120];way["waterway"="river"]["name"]({BBOX[1]},{BBOX[0]},{BBOX[3]},{BBOX[2]});out geom qt;'
+    for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
+        try:
+            r = requests.post(url, data={'data': q}, timeout=180, headers={'User-Agent': 'danuzio-mapa/1.0'})
+            r.raise_for_status(); els = r.json().get('elements', []); break
+        except Exception as e:
+            print('overpass falhou', url, e, flush=True); els = None
+    if not els: return None
+    im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
+    lw = max(3, int(2 * RIO_KM * 1000 / PX))
+    def pt(lon, lat):
+        x, y = lonlat_tile(lon, lat, ZMAX)
+        return ((x - TX0) * 256, (y - TY0) * 256)
+    for e in els:
+        g = e.get('geometry') or []
+        if len(g) > 1: dr.line([pt(p['lon'], p['lat']) for p in g], fill=1, width=lw)
+    print(f'{len(els)} trechos de rio do OSM', flush=True)
+    return np.asarray(im, dtype=np.uint8)
+
+def limpa(cls):
+    global RIOS_OK
+    from scipy import ndimage
+    # junta pedaços próximos do mesmo rio (fecha falhas de até ~2 pontos) para contar o tamanho da mancha
+    perto = ndimage.binary_dilation(cls, iterations=2)
+    lab, n = ndimage.label(perto, structure=np.ones((3, 3)))
+    if n == 0: return cls
+    tam = ndimage.sum(cls, lab, index=np.arange(1, n + 1))
+    ok = np.zeros(n + 1, bool); ok[1:] = tam >= MIN_PTS
+    rio = rios_osm()
+    if rio is not None:
+        RIOS_OK = True
+        toca = ndimage.maximum(rio, lab, index=np.arange(1, n + 1))
+        ok[1:] &= toca > 0
+        cls = cls & rio   # dentro da folga do rio
+    out = (ok[lab] & (cls == 1)).astype(np.uint8)
+    print(f'{n} manchas, ficam {int(ok.sum())}', flush=True)
+    return out
+
+def previa(base, arq):
+    # estado inteiro sobre a foto de satélite da NASA (Blue Marble, domínio público), nível 7
+    z = 7
+    a = lonlat_tile(BBOX[0], BBOX[3], z); b = lonlat_tile(BBOX[2], BBOX[1], z)
+    x0, y0, x1, y1 = int(a[0]), int(a[1]), int(b[0]) + 1, int(b[1]) + 1
+    img = Image.new('RGB', ((x1 - x0) * 256, (y1 - y0) * 256), (30, 30, 30))
+    for x in range(x0, x1):
+        for y in range(y0, y1):
+            try:
+                r = requests.get(f'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', timeout=30)
+                if r.ok:
+                    import io; img.paste(Image.open(io.BytesIO(r.content)).convert('RGB'), ((x - x0) * 256, (y - y0) * 256))
+            except Exception: pass
+            f = os.path.join(base, str(z), str(x), f'{y}.png')
+            if os.path.exists(f):
+                t = Image.open(f).convert('RGBA'); img.paste(t, ((x - x0) * 256, (y - y0) * 256), t)
+    c0 = (a[0] - x0) * 256; r0 = (a[1] - y0) * 256; c1 = (b[0] - x0) * 256; r1 = (b[1] - y0) * 256
+    img = img.crop((int(c0), int(r0), int(c1), int(r1)))
+    img.save(arq, quality=90); print('prévia salva', arq, img.size, flush=True)
+
 def main():
     t0 = time.time()
     itens = busca()
@@ -82,8 +149,7 @@ def main():
     print(f'{len(itens)} cenas nos últimos {DIAS} dias', flush=True)
     if not itens: sys.exit('sem cenas')
     agua = np.full((H, W), 254, np.uint8)   # 254 = ainda sem leitura; 0 seco; 1 água a mais
-    ref = np.zeros((H, W), np.uint8)
-    refs, datas = set(), []
+    datas = []
     for n, it in enumerate(itens):
         href = it['assets']['ensemble_flood_extent']['href']
         try:
@@ -97,33 +163,14 @@ def main():
         if novo.any():
             alvo[novo] = a[novo]
             datas.append(it['properties']['datetime'])
-        rh = it['assets'].get('reference_water_mask', {}).get('href')
-        if rh and rh not in refs:
-            refs.add(rh)
-            try:
-                rr = le(rh)
-                if rr:
-                    (c0, r0, c1, r1), b = rr
-                    ref[r0:r1, c0:c1] |= (b == 1).astype(np.uint8)
-            except Exception as e:
-                print('falhou ref', rh, e, flush=True)
         if n % 10 == 0: print(f'{n + 1}/{len(itens)} cenas, {time.time() - t0:.0f} s', flush=True)
-    # classes: 0 nada, 1 leito normal, 2 água a mais
-    cls = np.zeros((H, W), np.uint8)
-    cls[ref == 1] = 1
-    cls[agua == 1] = 2
-    # tira pontos soltos (ruído do radar): ponto sem nenhum vizinho com água some
-    tem = (cls > 0).astype(np.uint8)
-    viz = np.zeros((H, W), np.uint8)
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            if dy or dx: viz += np.roll(np.roll(tem, dy, 0), dx, 1)
-    cls[(tem == 1) & (viz == 0)] = 0
-    del tem, viz
+    cls = (agua == 1).astype(np.uint8)
+    print(f'água da cheia bruta: {int(cls.sum())} pts', flush=True)
+    cls = limpa(cls)
     sem = int((agua == 254).sum())
-    print(f'leito {int((cls == 1).sum())} pts, água a mais {int((cls == 2).sum())} pts, sem leitura {100 * sem / agua.size:.1f}%', flush=True)
-    del agua, ref
-    pal = [0, 0, 0, 37, 99, 235, 34, 211, 238] + [0] * (256 * 3 - 9)
+    print(f'água da cheia limpa: {int(cls.sum())} pts, sem leitura {100 * sem / agua.size:.1f}%', flush=True)
+    del agua
+    pal = [0, 0, 0, 24, 226, 245] + [0] * (256 * 3 - 6)
     base = os.path.join(OUT, 'camadas', 'radar')
     nt = 0
     z, img, tx0, ty0 = ZMAX, cls, TX0, TY0
@@ -135,7 +182,7 @@ def main():
                 if not q.any(): continue
                 d = os.path.join(base, str(z), str(tx0 + i)); os.makedirs(d, exist_ok=True)
                 im = Image.fromarray(q, 'P'); im.putpalette(pal)
-                im.save(os.path.join(d, f'{ty0 + j}.png'), optimize=True, transparency=bytes([0, 210, 230]))
+                im.save(os.path.join(d, f'{ty0 + j}.png'), optimize=True, transparency=bytes([0, 255]))
                 nt += 1
         # nível de baixo: junta 2x2 (água a mais ganha do leito, que ganha do vazio); alinha a grade em número par
         px0, py0 = tx0 % 2, ty0 % 2
@@ -148,9 +195,10 @@ def main():
     datas.sort()
     info = {'atualizado': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'de': datas[0][:10] if datas else None,
             'ate': datas[-1][:10] if datas else None, 'cenas': len(datas), 'semLeitura': round(100 * sem / (W * H), 1),
-            'bounds': list(BBOX), 'zmin': ZMIN, 'zmax': ZMAX,
+            'bounds': list(BBOX), 'zmin': ZMIN, 'zmax': ZMAX, 'rios': RIOS_OK,
             'fonte': 'Copernicus Emergency Management Service, Global Flood Monitoring (GFM), radar Sentinel-1'}
     json.dump(info, open(os.path.join(base, 'info.json'), 'w'))
     print(f'{nt} quadradinhos em {time.time() - t0:.0f} s', info, flush=True)
+    if os.environ.get('PREVIA'): previa(base, os.environ['PREVIA'])
 
 main()

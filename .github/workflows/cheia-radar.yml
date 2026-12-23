@@ -23,9 +23,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q rasterio numpy pillow requests
+      - run: pip install -q rasterio numpy pillow requests scipy
       - run: python scripts/cheia_radar.py "$RUNNER_TEMP/radar"
         timeout-minutes: 32
+        env:
+          PREVIA: ${{ runner.temp }}/previa-radar.jpg
+      - uses: actions/upload-artifact@v4
+        with: { name: previa-radar, path: '${{ runner.temp }}/previa-radar.jpg', retention-days: 3 }
+        continue-on-error: true
       - name: Guardar no ramo dados-radar e publicar
         env:
           GH_TOKEN: ${{ github.token }}
