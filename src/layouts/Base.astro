@@ -124,7 +124,7 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   </script>
   <BreakingBar />
   <main><slot /></main>
-  <PainelAgora />
+  {!/^\/agora\/?$/.test(Astro.url.pathname) && <PainelAgora />}
   <footer class="rodape">
     <div class="wrap">
       <div class="g">

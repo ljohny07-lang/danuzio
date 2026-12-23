@@ -112,12 +112,16 @@ import Base from '../layouts/Base.astro';
   const estiloMapa = () => usaEsri()
     ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/${preto() ? 'navigation-night' : 'navigation'}?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
     : `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
+  // Satélite da NASA: direto da NASA; se a rede de quem abre não chega à NASA (teste de 23/12), passa pelo próprio site
+  const SAT_NASA = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
+  let satPeloSite = false;
+  const satUrl = () => satPeloSite ? `${location.origin}/api/sat?z={z}&y={y}&x={x}` : SAT_NASA;
   const estiloSat = (_?: string): any => ({
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
     sources: {
       sat: { type: 'raster', tileSize: 256, maxzoom: 8,
-        tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
+        tiles: [satUrl()],
         attribution: 'Imagem: NASA Blue Marble (GIBS)' },
       omt: { type: 'vector', url: `${OFM}/planet` },
     },
@@ -210,6 +214,52 @@ import Base from '../layouts/Base.astro';
       'FullscreenControl.Enter': 'Tela cheia', 'FullscreenControl.Exit': 'Sair da tela cheia',
     },
   });
+  // × sempre no alto do cartão (teste de 23/12: ficava no fim da rolagem): o botão vai para o começo do conteúdo
+  const conteudoOriginal = (maplibregl as any).Popup.prototype.setDOMContent;
+  (maplibregl as any).Popup.prototype.setDOMContent = function (n: any) {
+    const r = conteudoOriginal.call(this, n);
+    const c = this._content, b = this._closeButton;
+    if (c && b && c.firstChild !== b) c.insertBefore(b, c.firstChild);
+    return r;
+  };
+  // toque num pino (estrada, alerta) não abre também a área do INMET ou outra camada que estiver embaixo (teste de 23/12)
+  const naMarca = (e: any) => !!(e?.originalEvent?.target as Element)?.closest?.('.maplibregl-marker');
+  const onOriginal = map.on.bind(map);
+  (map as any).on = (t: any, a: any, f?: any) => (t === 'click' && typeof f === 'function'
+    ? onOriginal(t, a, (e: any) => { if (!naMarca(e)) f(e); }) : onOriginal(t, a, f));
+  // mapa fora da tela (rolou até os filtros): para de redesenhar os aviões
+  let mapaVisivel = true;
+  new IntersectionObserver((v) => { mapaVisivel = v[0]?.isIntersecting ?? true; }).observe(map.getContainer());
+  // Cartões (pedido do teste de 22/12): um aberto por vez; cabem no mapa (altura máxima pela altura do mapa;
+  // no celular viram painel embaixo); o mapa anda para mostrar o cartão inteiro no computador.
+  const caixaMapa = map.getContainer();
+  const medeMapa = () => {
+    const h = caixaMapa.clientHeight || 460;
+    caixaMapa.style.setProperty('--pop-max', `${Math.max(180, Math.floor(h / 2) - 36)}px`);
+    caixaMapa.style.setProperty('--pop-max-cel', `${Math.max(200, Math.floor(h * 0.6))}px`);
+  };
+  medeMapa(); new ResizeObserver(medeMapa).observe(caixaMapa);
+  const celularPop = () => window.matchMedia('(max-width:700px)').matches;
+  let cartaoAberto: any = null, cartaoEm = 0;
+  const encaixa = (p: any) => {
+    if (celularPop() || !p.isOpen?.()) return;
+    const el = p.getElement(); if (!el) return;
+    const a = el.getBoundingClientRect(), b = caixaMapa.getBoundingClientRect(), m = 10;
+    const dx = a.left < b.left + m ? a.left - b.left - m : a.right > b.right - m ? a.right - b.right + m : 0;
+    const dy = a.top < b.top + m ? a.top - b.top - m : a.bottom > b.bottom - m ? a.bottom - b.bottom + m : 0;
+    if (dx || dy) map.panBy([dx, dy], { duration: 250 });
+  };
+  const addOriginal = (maplibregl as any).Popup.prototype.addTo;
+  (maplibregl as any).Popup.prototype.addTo = function (m: any) {
+    // dois itens no mesmo toque (camadas sobrepostas): fica só o primeiro cartão
+    if (cartaoAberto && cartaoAberto !== this && cartaoAberto.isOpen?.() && Date.now() - cartaoEm < 250) return this;
+    if (cartaoAberto && cartaoAberto !== this) try { cartaoAberto.remove(); } catch {}
+    cartaoAberto = this; cartaoEm = Date.now();
+    const r = addOriginal.call(this, m);
+    requestAnimationFrame(() => encaixa(this)); setTimeout(() => encaixa(this), 400);
+    this.getElement()?.addEventListener('load', () => encaixa(this), true); // foto que chega depois aumenta o cartão
+    return r;
+  };
   // arraste mais calmo: o mapa desliza menos depois de soltar o dedo
   map.dragPan.enable({ linearity: 0.25, easing: (t: number) => 1 - Math.pow(1 - t, 3), deceleration: 4500, maxSpeed: 600 });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -437,6 +487,8 @@ import Base from '../layouts/Base.astro';
   const fonteDoMapa = (): string[] => {
     const fs = (map.getStyle().layers || []).map((l: any) => l.layout?.['text-font'])
       .filter((f: any) => Array.isArray(f) && f.length && f.every((x: any) => typeof x === 'string'));
+    // no estilo do OpenFreeMap só existem as fontes Noto; outra fonte (ex.: Arial Bold da Esri) dá erro 404
+    if (/openfreemap/.test(String(map.getStyle().glyphs || ''))) return ['Noto Sans Bold'];
     return fs.find((f: string[]) => /bold|semibold|medium/i.test(f.join(' '))) || fs[0] || ['Noto Sans Bold'];
   };
   const divisas = () => {
@@ -485,7 +537,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('grupos')) map.addLayer({ id: 'grupos', type: 'circle', source: 'noticias', filter: ['has', 'point_count'],
       paint: { 'circle-color': '#2f6fb5', 'circle-radius': ['step', ['get', 'total'], 11, 10, 14, 30, 17], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('grupos-n')) map.addLayer({ id: 'grupos-n', type: 'symbol', source: 'noticias', filter: ['has', 'point_count'],
-      layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     if (!map.getLayer('noticia')) map.addLayer({ id: 'noticia', type: 'circle', source: 'noticias', filter: ['!', ['has', 'point_count']],
       paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 6, 2, 10, 10, 13], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getSource('fogo')) map.addSource('fogo', { type: 'geojson', data: fogo });
@@ -500,7 +552,7 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': ['match', ['get', 'nivel'], 'calamidade', '#B3001B', '#F28C28'], 'circle-radius': 7,
         'circle-stroke-width': 2, 'circle-stroke-color': '#fff', 'circle-opacity': 0.95 } });
     if (!map.getLayer('emerg-nome')) map.addLayer({ id: 'emerg-nome', type: 'symbol', source: 'emerg', minzoom: 5.5,
-      layout: { 'text-field': ['get', 'lugar'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+      layout: { 'text-field': ['get', 'lugar'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio], ['tiros', vazio]] as const)
       if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: dado as any });
@@ -512,7 +564,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('cic-centro')) map.addLayer({ id: 'cic-centro', type: 'circle', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
       paint: { 'circle-color': corC as any, 'circle-radius': 9, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('cic-nome')) map.addLayer({ id: 'cic-nome', type: 'symbol', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
-      layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
+      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 } });
     if (!map.getLayer('sismos')) map.addLayer({ id: 'sismos', type: 'circle', source: 'sismos',
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
@@ -543,7 +595,7 @@ import Base from '../layouts/Base.astro';
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 5, 14, 8], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     filtra();
     if (!map.getLayer('noticia-n')) map.addLayer({ id: 'noticia-n', type: 'symbol', source: 'noticias', filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'n'], 1]],
-      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': fonteDoMapa(), 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     try { montaMilitar(); } catch (e) { console.error('camada Militar', e); }
     try { montaRiscos(); } catch (e) { console.error('camadas de risco', e); }
     visivel();
@@ -558,6 +610,7 @@ import Base from '../layouts/Base.astro';
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
+    const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
     for (const [cam, ls] of Object.entries(CAMADAS_RISCO)) {
       ls.forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v((ligado as any)[cam])));
       const leg = document.getElementById(`legenda-${cam}`); if (leg) leg.hidden = !(ligado as any)[cam];
@@ -574,6 +627,16 @@ import Base from '../layouts/Base.astro';
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
   };
   map.on('style.load', camadas);
+  // satélite: nenhuma imagem da NASA em 6 s, ou 2 erros, passa a buscar pelo próprio site
+  let satOk = false, satErros = 0, satTimer: any = 0;
+  const ehNasa = () => String((map.getSource('sat') as any)?.tiles?.[0] || '').includes('gibs.earthdata');
+  const satPeloSiteAgora = () => { if (satPeloSite || !ehNasa()) return; satPeloSite = true; (map.getSource('sat') as any)?.setTiles([satUrl()]); };
+  map.on('sourcedata', (e: any) => { if (e.sourceId === 'sat' && e.tile) satOk = true; });
+  map.on('error', (e: any) => { if (e?.sourceId === 'sat' && !satOk && ++satErros >= 2) satPeloSiteAgora(); });
+  map.on('style.load', () => {
+    clearTimeout(satTimer); satOk = false; satErros = 0;
+    if (ehNasa() && !satPeloSite) satTimer = setTimeout(() => { if (!satOk) satPeloSiteAgora(); }, 6000);
+  });
   map.on('error', (e: any) => {
     const st = e?.error?.status;
     if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
@@ -773,6 +836,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('mil-av')) return;
     map.setFilter('mil-av', grupoMil === 'todos' ? null : ['==', ['get', 'cor'], grupoMil]);
     document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.milg === grupoMil)));
+    const sm = document.querySelector<HTMLSelectElement>('.mil-filtro-mapa select'); if (sm) sm.value = grupoMil;
   };
   // a legenda usa os mesmos desenhos do mapa
   // o nome vem como "forma-grupo"; "navio-porta-avioes" tem hífen no tipo, então corta só no primeiro hífen.
@@ -785,6 +849,14 @@ import Base from '../layouts/Base.astro';
     } catch {}
   });
   document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.addEventListener('click', () => { grupoMil = b.dataset.milg!; filtraMil(); }));
+  // filtro da camada Militar também dentro do mapa, para não precisar rolar a página até a legenda (teste de 22/12)
+  const filtroMilMapa = document.createElement('div');
+  filtroMilMapa.className = 'maplibregl-ctrl mil-filtro-mapa'; filtroMilMapa.hidden = true;
+  filtroMilMapa.innerHTML = `<label>Militar <select aria-label="Mostrar no mapa">${[...document.querySelectorAll<HTMLButtonElement>('[data-milg]')]
+    .map((b) => `<option value="${esc(b.dataset.milg!)}">${esc(b.textContent!.trim())}</option>`).join('')}</select></label>`;
+  const selMil = filtroMilMapa.querySelector('select')!;
+  selMil.addEventListener('change', () => { grupoMil = selMil.value; filtraMil(); });
+  map.addControl({ onAdd: () => filtroMilMapa, onRemove: () => filtroMilMapa.remove() } as any, 'bottom-left');
   const contaMilitar = () => {
     const el = document.getElementById('militar-conta'); if (!el) return;
     const n = milAv.features.length;
@@ -815,7 +887,7 @@ import Base from '../layouts/Base.astro';
     }) };
     (map.getSource('mil-av') as any)?.setData(milAv);
   };
-  setInterval(() => { if (ligado.militar && !document.hidden && milBase.length) desenhaMil(); }, 500);
+  setInterval(() => { if (ligado.militar && !document.hidden && mapaVisivel && milBase.length) desenhaMil(); }, 500);
   const carregaMilitar = async () => {
     try {
       const j = await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
@@ -855,7 +927,7 @@ import Base from '../layouts/Base.astro';
   };
   const ligaMilitar = () => {
     if (ligado.militar) carregaFotos();
-    if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 6e4); }
+    if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 3e4); }
   };
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ligado.militar) carregaMilitar(); });
@@ -867,13 +939,13 @@ import Base from '../layouts/Base.astro';
     const tag = pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`;
     const extra = pres
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
-      : p.funcao ? `<p><b>${esc(p.funcao)}</b>. Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
+      : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
     const codFoto = /^E-4B/.test(String(p.desc || '')) ? 'E4' : String(p.tipo || '');
     const fm = fotosMil?.modelos?.[codFoto];
     const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a">${foto}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
-       <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
+       <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
        <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
@@ -947,12 +1019,19 @@ import Base from '../layouts/Base.astro';
     if (nota) nota.dataset.focos = String(feats.length);
   };
 
+  // tocar no traço pintado da estrada abre o mesmo cartão do ícone da estrada (teste de 22/12)
+  map.on('click', 'trechos-borda', (e: any) => {
+    const ch = e.features?.[0]?.properties?.chave; const mk: any = marcas.find((m: any) => m._chave === ch);
+    if (mk && !mk.getPopup()?.isOpen()) mk.togglePopup();
+  });
+  map.on('mouseenter', 'trechos-borda', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'trechos-borda', () => (map.getCanvas().style.cursor = ''));
   // alertas: marcadores com o mesmo ícone do Agora
   const poeAlertas = () => {
     marcas.splice(0).forEach((m) => m.remove());
     // o mais novo por último, para ficar por cima
     trechosGeo = { type: 'FeatureCollection', features: pontos.filter((a) => a.cat === 'estrada' && Array.isArray(a.linha) && a.linha.length > 1)
-      .map((a) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: a.linha }, properties: { sit: a.sit || 'fechada' } })) };
+      .map((a) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: a.linha }, properties: { sit: a.sit || 'fechada', chave: `${a.texto}|${a.data}` } })) };
     (map.getSource('trechos') as any)?.setData(trechosGeo);
     for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
@@ -962,13 +1041,13 @@ import Base from '../layouts/Base.astro';
         el.insertAdjacentHTML('beforeend', `<span class="rod-nome">${esc(a.rod)}${km ? ' · ' + km[1].replace('.', ',') : ''}</span>`); }
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small class="tag ${a.nivel}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
+        `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}
          <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}</div>`);
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
-      (mk as any)._estrada = a.cat === 'estrada';
+      (mk as any)._estrada = a.cat === 'estrada'; (mk as any)._chave = `${a.texto}|${a.data}`;
       marcas.push(mk);
     }
     afasta();
@@ -1115,6 +1194,7 @@ import Base from '../layouts/Base.astro';
   const setaAgora = () => {
     const ch = document.getElementById('agora-chips'), seta = document.getElementById('agora-seta');
     if (ch && seta) seta.hidden = ch.scrollWidth <= ch.clientWidth + 4 || ch.scrollLeft + ch.clientWidth >= ch.scrollWidth - 4;
+    if (ch && seta) ch.classList.toggle('mais', !seta.hidden); // o último item some aos poucos em vez de ficar cortado no meio
   };
   document.getElementById('agora-seta')?.addEventListener('click', () => document.getElementById('agora-chips')?.scrollBy({ left: 180, behavior: 'smooth' }));
   document.getElementById('agora-chips')?.addEventListener('scroll', setaAgora);

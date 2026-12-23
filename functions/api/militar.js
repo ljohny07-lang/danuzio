@@ -40,6 +40,10 @@ const TIPOS = {
   AS65: 'MH-65 Dolphin, helicóptero da Guarda Costeira', V22: 'V-22 Osprey, convertiplano', BE20: 'King Air, transporte ou vigilância', LJ35: 'Learjet C-21, transporte',
   C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
   TUCA: 'Tucano, treinamento',
+  B762: 'Boeing 767, transporte', B763: 'Boeing 767, transporte de autoridades', B764: 'Boeing 767, transporte',
+  B752: 'Boeing C-32 (757), transporte de autoridades', KC2: 'Kawasaki C-2, cargueiro', B737: 'Boeing 737 militar (C-40), transporte',
+  A332: 'Airbus A330 MRTT, avião de reabastecimento', C295: 'Airbus C-295, cargueiro', CN35: 'CASA CN-235, cargueiro', IL76: 'Ilyushin Il-76, cargueiro',
+  P3: 'P-3 Orion, patrulha marítima', C12: 'C-12 Huron, transporte', B350: 'King Air 350, transporte ou vigilância', GLF4: 'Gulfstream IV, transporte de autoridades',
 };
 
 // silhueta (forma) e grupo de cada avião, pelo código de tipo do banco do adsb.lol
@@ -106,7 +110,7 @@ async function presidenciais(request, waitUntil) {
   const salvo = await cache.match(chave);
   // a validade vai dentro da cópia: a chave é do endereço do site no ar e o cache dele pode não expirar sozinho
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) return g.lista; }
-  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ate: Date.now() + 1800e3, lista }), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
@@ -125,14 +129,16 @@ export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
   const chave = CHAVE('v=6');
   const reserva = CHAVE('reserva=3');
-  const salvo = await cache.match(chave);
+  // ?teste=1 (só na prévia): ignora a cópia guardada, para conferir a resposta do adsb.lol na hora
+  const teste = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.has('teste');
+  const salvo = teste ? null : await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
   try {
-    // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
-    const r = await fetch(`https://api.adsb.lol/v2/mil?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(12000) });
+    // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
+    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
-      throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
+      throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });
     }
     const bruto = await r.json();
     const avioes = enxuga(bruto, Date.now());
