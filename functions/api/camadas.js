@@ -84,9 +84,10 @@ async function terremotos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=4') // site no ar e prévia dividem a mesma cópia;
+  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=5') // site no ar e prévia dividem a mesma cópia;
   const salvo = await cache.match(chave);
-  if (salvo) return salvo;
+  // a validade (10 min) é conferida pela hora dentro da cópia, porque a chave é do endereço do site no ar
+  if (salvo) { const g = await salvo.clone().json().catch(() => null); if (g && Date.now() - Date.parse(g.atualizado) < 600e3) return salvo; }
   const [a, b, c, d] = await Promise.allSettled([gdacs(), nhc(), avioes(), terremotos()]);
   const ok = (r) => (r.status === 'fulfilled' ? r.value : []);
   const corpo = {

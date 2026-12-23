@@ -102,13 +102,14 @@ function enxuga(j, agoraMs) {
 }
 
 async function presidenciais(request, waitUntil) {
-  const cache = caches.default, chave = CHAVE('pres=2');
+  const cache = caches.default, chave = CHAVE('pres=3');
   const salvo = await cache.match(chave);
-  if (salvo) return salvo.json();
+  // a validade vai dentro da cópia: a chave é do endereço do site no ar e o cache dele pode não expirar sozinho
+  if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) return g.lista; }
   const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
-  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
+  waitUntil(cache.put(chave, new Response(JSON.stringify({ ate: Date.now() + 1800e3, lista }), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
   return lista;
 }
 
@@ -122,10 +123,10 @@ const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new D
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = CHAVE('v=5');
-  const reserva = CHAVE('reserva=2');
+  const chave = CHAVE('v=6');
+  const reserva = CHAVE('reserva=3');
   const salvo = await cache.match(chave);
-  if (salvo) return aoLeitor(await salvo.json());
+  if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
   try {
     // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
     const r = await fetch(`https://api.adsb.lol/v2/mil?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(12000) });
@@ -141,13 +142,15 @@ export async function onRequestGet({ request, waitUntil }) {
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
     const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
-    waitUntil(Promise.all([cache.put(chave, responde(corpo, TRES)), cache.put(reserva, responde(corpo, 2 * 3600))]));
+    waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 2 * 3600e3 }, 2 * 3600))]));
     return aoLeitor(corpo);
   } catch (e) {
     const velha = await cache.match(reserva);
-    const corpo = velha ? await velha.json() : { atualizado: null, avioes: [] };
+    let corpo = velha ? await velha.json().catch(() => null) : null;
+    if (!corpo || !(corpo.ate > Date.now())) corpo = { atualizado: null, avioes: [] };
+    delete corpo.ate;
     corpo.falha = String(e?.message || e).slice(0, 120);
-    waitUntil(cache.put(chave, responde(corpo, e?.espera || 120)));
+    waitUntil(cache.put(chave, responde({ ...corpo, ate: Date.now() + (e?.espera || 120) * 1000 }, e?.espera || 120)));
     return aoLeitor(corpo);
   }
 }
