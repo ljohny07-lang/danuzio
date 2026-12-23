@@ -112,6 +112,14 @@ def main():
     cls = np.zeros((H, W), np.uint8)
     cls[ref == 1] = 1
     cls[agua == 1] = 2
+    # tira pontos soltos (ruído do radar): ponto sem nenhum vizinho com água some
+    tem = (cls > 0).astype(np.uint8)
+    viz = np.zeros((H, W), np.uint8)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dy or dx: viz += np.roll(np.roll(tem, dy, 0), dx, 1)
+    cls[(tem == 1) & (viz == 0)] = 0
+    del tem, viz
     sem = int((agua == 254).sum())
     print(f'leito {int((cls == 1).sum())} pts, água a mais {int((cls == 2).sum())} pts, sem leitura {100 * sem / agua.size:.1f}%', flush=True)
     del agua, ref
