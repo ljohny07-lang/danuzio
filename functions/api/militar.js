@@ -102,7 +102,7 @@ async function presidenciais(request, waitUntil) {
   const cache = caches.default, chave = new Request(new URL('/api/militar?pres=1', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo) return salvo.json();
-  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
   waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=600' } })));
@@ -124,17 +124,20 @@ export async function onRequestGet({ request, waitUntil }) {
   const salvo = await cache.match(chave);
   if (salvo) return aoLeitor(await salvo.json());
   try {
-    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: 0 } });
+    // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
+    const r = await fetch(`https://api.adsb.lol/v2/mil?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
     }
-    const avioes = enxuga(await r.json(), Date.now());
+    const bruto = await r.json();
+    const avioes = enxuga(bruto, Date.now());
     // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 10 min
     const ja = new Set(avioes.map((a) => a.hex));
     const pres = await presidenciais(request, waitUntil).catch(() => []);
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
-    const corpo = { atualizado: new Date().toISOString(), avioes, fonte: 'adsb.lol (ODbL 1.0)' };
+    const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
+    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
     waitUntil(Promise.all([cache.put(chave, responde(corpo, TRES)), cache.put(reserva, responde(corpo, 2 * 3600))]));
     return aoLeitor(corpo);
   } catch (e) {
