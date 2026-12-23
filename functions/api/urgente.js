@@ -272,10 +272,10 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
         const ponto = cid && kmEntre(g.p, [cid[2], cid[3]]) > limite ? [cid[2], cid[3]] : g.p;
         // lugar mais exato que a cidade (km, ponte, estrada) que caiu no centro dela: posição aproximada, o cartão avisa
         const aprox = cid && nome.split(',').length > 2 && kmEntre(ponto, [cid[2], cid[3]]) < 3 ? cid[1] : '';
-        locais.push({ nome, lat: ponto[0], lon: ponto[1], ...(aprox ? { aprox } : {}) });
+        locais.push({ nome, lat: ponto[0], lon: ponto[1], ...(aprox ? { aprox } : {}), ...(ponto !== g.p ? { corrigido: true } : {}) });
       }
     }
-    if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }, locais[0].aprox ? { aprox: locais[0].aprox } : {}); if (locais.length > 1) i.locais = locais; }
+    if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }, locais[0].aprox ? { aprox: locais[0].aprox } : {}, locais[0].corrigido ? { corrigido: true } : {}); if (locais.length > 1) i.locais = locais; }
   }
   // linhas já prontas, calculadas no GitHub de hora em hora (scripts/trechos.mjs): valem para o mundo todo de uma vez
   const prontos = (await fetch(new URL('/trechos.json', origem), { cf: { cacheTtl: 300 } }).then((x) => x.json()).catch(() => ({}))).trechos || {};
@@ -312,7 +312,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     if (i.linha) {
       // ponto do alerta longe do trecho (lugar achado errado, ex.: "Córrego São Paulo" caindo em SP): vai para o meio do trecho
       const perto = i.lat != null && i.linha.some(([x, y]) => Math.abs(x - i.lon) < 0.4 && Math.abs(y - i.lat) < 0.4);
-      if (!perto) { const m = i.linha[Math.floor(i.linha.length / 2)]; i.lon = m[0]; i.lat = m[1]; delete i.aprox; }
+      // ponto que a busca errou e foi trazido para a sede da cidade: com o trecho desenhado, o meio do trecho é melhor
+      if (!perto || i.corrigido) { const m = i.linha[Math.floor(i.linha.length / 2)]; i.lon = m[0]; i.lat = m[1]; delete i.aprox; }
     } else if (i.lat == null) { i.lon = (xy[0][0] + xy[1][0]) / 2; i.lat = (xy[0][1] + xy[1][1]) / 2; }
   }
   if (faltamRotas.length) {
