@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>teste sat</title><pre id="o">rodando...</pre>
+<script>
+const urls = [
+ 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/2/1/1.jpeg',
+ 'https://gibs-a.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/2/1/1.jpeg',
+ 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/2/1/1.jpeg',
+ 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/2026-12-23T03:00:00Z/GoogleMapsCompatible_Level6/2/1/1.png',
+];
+(async () => {
+  const o = [];
+  for (const u of urls) {
+    try { const r = await fetch(u, { mode: 'cors' }); const b = await r.blob(); o.push(`fetch ${r.status} ${r.headers.get('content-type')} ${b.size} acao=${r.headers.get('access-control-allow-origin')} ${u}`); }
+    catch (e) { o.push(`fetch ERRO ${e} ${u}`); }
+    await new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { o.push(`img ok ${i.naturalWidth}`); ok(); }; i.onerror = () => { o.push('img ERRO'); ok(); }; i.src = u + '?x=' + Math.random(); });
+  }
+  document.getElementById('o').textContent = o.join('\n');
+})();
+</script>
