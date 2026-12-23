@@ -1,10 +1,14 @@
 // Cloudflare Pages Function: /api/militar
 // Camada "Militar" da página Mapa (pedido da equipe, 22/12): aviões de registro militar que estão no ar
 // e transmitindo posição, pelo adsb.lol (dados abertos ODbL 1.0, com crédito). Avião com o sinal desligado não aparece.
-// O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 5 minutos no máximo,
-// e só quando alguém liga a camada. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
+// O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 3 minutos no máximo por data center
+// (480 por dia, mesmo com a camada ligada o dia inteiro), mais a lista dos presidenciais a cada 30 min (48 por dia),
+// e só quando alguém liga a camada. Se a fonte recusar, a camada mostra a última lista boa, com a hora dela. Entre as leituras, o mapa
+// estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
-const CINCO = 300;
+const TRES = 180;
+// o site no ar e a prévia usam a mesma cópia guardada, para não consultar o adsb.lol em dobro
+const CHAVE = (q) => new Request(`https://danuzio.pages.dev/api/militar?${q}`);
 
 // faixas de endereço ICAO (Anexo 10 da OACI): o país onde o avião é registrado
 const FAIXAS = [
@@ -98,47 +102,52 @@ function enxuga(j, agoraMs) {
 }
 
 async function presidenciais(request, waitUntil) {
-  const cache = caches.default, chave = new Request(new URL('/api/militar?pres=1', request.url).toString());
+  const cache = caches.default, chave = CHAVE('pres=2');
   const salvo = await cache.match(chave);
   if (salvo) return salvo.json();
-  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
-  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=600' } })));
+  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
   return lista;
 }
 
+// cópia guardada no cache do data center (com validade) e resposta ao navegador (sem cache, para não repetir leitura velha)
 const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${segundos}` },
+});
+const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new Date().toISOString() }), {
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/militar?v=3', request.url).toString());
-  const reserva = new Request(new URL('/api/militar?reserva=1', request.url).toString());
+  const chave = CHAVE('v=5');
+  const reserva = CHAVE('reserva=2');
   const salvo = await cache.match(chave);
-  if (salvo) return salvo;
+  if (salvo) return aoLeitor(await salvo.json());
   try {
-    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: CINCO } });
+    // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
+    const r = await fetch(`https://api.adsb.lol/v2/mil?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
-      const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || CINCO, 60), 3600);
+      const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
     }
-    const avioes = enxuga(await r.json(), Date.now());
-    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 10 min
+    const bruto = await r.json();
+    const avioes = enxuga(bruto, Date.now());
+    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 30 min
     const ja = new Set(avioes.map((a) => a.hex));
     const pres = await presidenciais(request, waitUntil).catch(() => []);
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
-    const corpo = { atualizado: new Date().toISOString(), avioes, fonte: 'adsb.lol (ODbL 1.0)' };
-    const resp = responde(corpo, CINCO);
-    waitUntil(Promise.all([cache.put(chave, resp.clone()), cache.put(reserva, responde(corpo, 2 * 3600))]));
-    return resp;
+    const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
+    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
+    waitUntil(Promise.all([cache.put(chave, responde(corpo, TRES)), cache.put(reserva, responde(corpo, 2 * 3600))]));
+    return aoLeitor(corpo);
   } catch (e) {
     const velha = await cache.match(reserva);
     const corpo = velha ? await velha.json() : { atualizado: null, avioes: [] };
     corpo.falha = String(e?.message || e).slice(0, 120);
-    const resp = responde(corpo, e?.espera || 120);
-    waitUntil(cache.put(chave, resp.clone()));
-    return resp;
+    waitUntil(cache.put(chave, responde(corpo, e?.espera || 120)));
+    return aoLeitor(corpo);
   }
 }
