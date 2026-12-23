@@ -7,8 +7,10 @@ export async function onRequestGet({ request }) {
   if (!PERMITIDOS.includes(alvo.hostname)) return new Response('host fora da lista', { status: 400 });
   const r = await fetch(alvo, { headers: { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' }, signal: AbortSignal.timeout(20000) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e), headers: new Headers() }));
   let t = await r.text();
-  const g = u.searchParams.get('g');
+  const x = u.searchParams.get('x');
+  if (x) t = [...new Set(t.match(new RegExp(x, 'gi')) || [])].slice(0, 400).join('\n');
+  const g = x ? '' : u.searchParams.get('g');
   if (g) { const re = new RegExp(g, 'i'); t = t.split(/\n/).filter((l) => re.test(l)).slice(0, 400).join('\n'); }
-  else t = t.slice(0, 20000);
+  else if (!x) t = t.slice(0, 20000);
   return new Response(`status ${r.status} | ${r.headers.get('content-type')}\n${t}`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
