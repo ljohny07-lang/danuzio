@@ -11,8 +11,8 @@ bandeira: "🇺🇸"
 local: { nome: "Rancho de Clint Eastwood, Carmel (Estados Unidos)", lat: 36.5552, lon: -121.9233 }
 status: confirmado
 breaking: true
-imagem: "/imagens/clint-eastwood-camp-pendleton-2019.jpg"
-imagemCredito: "Imagem: Lance Cpl. Melissa I. Ugalde/Corpo de Fuzileiros Navais dos EUA (domínio público), arquivo de 7 de dezembro de 2019"
+imagem: "/imagens/clint-eastwood-1964-por-um-punhado-de-dolares.jpg"
+imagemCredito: "Imagem: Estúdio/Wikimedia Commons (domínio público nos EUA), foto de divulgação de 1964"
 fontes:
   - nome: "CNN: porta-voz da família, Susie Arons, confirma a morte de Clint Eastwood aos 96 anos, de causas naturais, em seu rancho em Carmel, na Califórnia"
     url: "https://www.cnn.com/2026/12/22/entertainment/clint-eastwood-death?cid=external-feeds_iluminar_meta"
