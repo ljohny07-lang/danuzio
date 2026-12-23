@@ -103,7 +103,6 @@ import Base from '../layouts/Base.astro';
 <script>
   import maplibregl from 'maplibre-gl';
   import * as satellite from 'satellite.js';
-  import { enxuga, PRESIDENCIAIS } from '../../functions/api/militar.js';
   import 'maplibre-gl/dist/maplibre-gl.css';
 
   const OFM = 'https://tiles.openfreemap.org';
@@ -1133,26 +1132,9 @@ import Base from '../layouts/Base.astro';
     (map.getSource('mil-av') as any)?.setData(milAv);
   };
   setInterval(() => { if (ligado.militar && !document.hidden && mapaVisivel && milBase.length) desenhaMil(); }, 500);
-  let diretoEm = 0, diretoUltimo: any = null;
-  const leDireto = async () => {
-    if (Date.now() - diretoEm < 6e4) return diretoUltimo; // no máximo uma leitura direta por minuto
-    diretoEm = Date.now();
-    try {
-      const pega = (u: string) => fetch(u, { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); });
-      const bruto = await pega('https://api.adsb.lol/v2/mil');
-      const avioes = enxuga(bruto, Date.now());
-      const ja = new Set(avioes.map((a: any) => a.hex));
-      try { for (const a of enxuga(await pega(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`), Date.now())) if (!ja.has(a.hex)) avioes.push(a); } catch {}
-      if (!avioes.length) return diretoUltimo;
-      diretoUltimo = { atualizado: new Date().toISOString(), avioes, agora: new Date().toISOString() };
-    } catch {}
-    return diretoUltimo;
-  };
   const carregaMilitar = async () => {
     try {
-      let j = await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
-      // o adsb.lol às vezes barra o servidor do site (endereço da Cloudflare, dividido com outros sites; 23/12): o navegador lê direto
-      if (!(j.avioes || []).length && j.falha) j = (await leDireto()) || j;
+      const j = await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
       milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;
       // diferença entre o relógio do celular e o do servidor, para a hora da posição valer nos dois
       if (j.agora) milRelogio = Date.now() - Date.parse(j.agora);

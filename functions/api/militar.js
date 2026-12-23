@@ -64,7 +64,7 @@ const E4B = new Set(['73-1676', '73-1677', '74-0787', '75-0125']);
 const NOME_GRUPO = { juizo: 'Posto de comando aéreo ("Avião do Juízo Final")', espiao: 'Espionagem, vigilância ou radar', reabast: 'Reabastecedor', bomb: 'Bombardeiro' };
 
 // aviões de chefes de Estado e de governo, pelo código ICAO conferido no hexdb.io (22/12/2026)
-export const PRESIDENCIAIS = {
+const PRESIDENCIAIS = {
   adfdf8: ['EUA', 'VC-25A 82-8000 (Boeing 747)'], adfdf9: ['EUA', 'VC-25A 92-9000 (Boeing 747)'],
   e400d9: ['Brasil', 'VC-1A 2101 Santos-Dumont (Airbus A319)'],
   '3b76ae': ['França', 'Airbus A330 F-RARF'],
@@ -84,7 +84,7 @@ const pais = (hex) => {
   return '';
 };
 
-export function enxuga(j, agoraMs) {
+function enxuga(j, agoraMs) {
   // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
   const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
   const out = [];
