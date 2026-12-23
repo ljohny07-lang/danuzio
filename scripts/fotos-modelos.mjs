@@ -16,6 +16,12 @@ const MODELOS = {
   H60: 'Sikorsky UH-60 Black Hawk', H47: 'Boeing CH-47 Chinook', H53S: 'Sikorsky CH-53E Super Stallion', H53: 'Sikorsky CH-53 Sea Stallion', H64: 'Boeing AH-64 Apache',
   EC45: 'Eurocopter UH-72 Lakota', AS65: 'Eurocopter HH-65 Dolphin', V22: 'Bell Boeing V-22 Osprey', BE20: 'Beechcraft Super King Air', LJ35: 'Learjet 35',
   C560: 'Cessna Citation V', GLF5: 'Gulfstream V', PC12: 'Pilatus PC-12', TEX2: 'Beechcraft T-6 Texan II', TUCA: 'Embraer EMB 312 Tucano', B742: 'Boeing VC-25',
+  // 23/12: tipos que o teste achou sem foto e outros comuns na lista militar
+  B752: 'Boeing C-32', KC2: 'Kawasaki C-2', B737: 'Boeing C-40 Clipper', C40: 'Boeing C-40 Clipper', A332: 'Airbus A330 MRTT', MRTT: 'Airbus A330 MRTT',
+  C295: 'Airbus C-295', CN35: 'CASA/IPTN CN-235', IL76: 'Ilyushin Il-76', P3: 'Lockheed P-3 Orion', EP3: 'Lockheed EP-3', C2: 'Grumman C-2 Greyhound',
+  E3: 'Boeing E-3 Sentry', K35E: 'Boeing KC-135 Stratotanker', C12: 'Beechcraft C-12 Huron', B350: 'Beechcraft C-12 Huron', GLF4: 'Gulfstream IV',
+  GLEX: 'Bombardier Global Express', F35A: 'Lockheed Martin F-35 Lightning II', TOR: 'Panavia Tornado', HAWK: 'BAE Systems Hawk', EH10: 'AgustaWestland AW101',
+  NH90: 'NHIndustries NH90', H1: 'Bell UH-1Y Venom', UH1: 'Bell UH-1 Iroquois', A400M: 'Airbus A400M Atlas', K35R2: 'Boeing KC-135 Stratotanker',
 };
 const navios = JSON.parse(fs.readFileSync('public/navios-eua.json', 'utf8')).navios;
 const titulos = [...new Set([...Object.values(MODELOS), ...navios.map((n) => n.wiki).filter(Boolean)])];

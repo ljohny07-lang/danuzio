@@ -481,6 +481,8 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 @media(max-width:560px){
   .aba-agora{display:flex;top:auto;bottom:96px;transform:none;padding:9px 4px;font-size:11px;letter-spacing:.5px;gap:5px;opacity:.82;border-radius:8px 0 0 8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .aba-agora i{width:6px;height:6px}
+  .aba-agora{transition:transform .25s}
+  .aba-agora.some{transform:translateX(110%)}
 }
 .painel li.urg b{display:block}
 
@@ -516,9 +518,18 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .alerta-pin.oculto{visibility:hidden;pointer-events:none}
 .alerta-pin.extremo svg{animation:pisca 1.6s ease-in-out infinite}
 @keyframes pisca{50%{transform:scale(1.18)}}
-.pop .maplibregl-popup-content{background:var(--card);color:var(--texto);border-radius:10px;padding:0;overflow:hidden;font-family:"DM Sans";box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.pop{z-index:6;max-width:min(320px, calc(100% - 16px)) !important}
+.pop .maplibregl-popup-content{background:var(--card);color:var(--texto);border-radius:10px;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:var(--pop-max,340px);font-family:"DM Sans";box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .pop .maplibregl-popup-tip{border-top-color:var(--card);border-bottom-color:var(--card)}
-.pop .maplibregl-popup-close-button{color:#fff;font-size:20px;right:4px;top:2px;text-shadow:0 0 4px #000}
+/* o × fica sempre à vista: preso no alto do cartão, mesmo rolando o texto */
+.pop .maplibregl-popup-close-button{position:sticky;top:4px;float:right;z-index:3;width:32px;height:32px;margin:4px 4px -36px 0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:30px;text-shadow:none}
+.pop .maplibregl-popup-close-button:hover{background:rgba(0,0,0,.8)}
+/* celular: o cartão vira um painel na parte de baixo do mapa, por cima dos botões, sempre inteiro */
+@media(max-width:700px){
+  .mapa .pop{transform:none !important;top:auto !important;left:8px !important;right:8px;bottom:8px;max-width:none !important;width:auto}
+  .mapa .pop .maplibregl-popup-tip{display:none}
+  .mapa .pop .maplibregl-popup-content{width:100%;max-height:var(--pop-max-cel,60%)}
+}
 .pop-n{display:block;color:inherit;text-decoration:none}
 .pop-n > img{width:100%;height:150px;object-fit:cover;display:block}
 .pop-n small,.pop-a small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--suave);padding:10px 12px 0}
@@ -531,6 +542,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pop-a .aviso+.aviso{border-top:1px solid var(--linha,rgba(127,127,127,.25));margin-top:8px;padding-top:2px}
 .pop-a .tag{display:inline-block;width:fit-content;margin:10px 12px 0;padding:2px 7px;border-radius:4px;color:#fff;font-weight:800;font-size:11px;background:#d9480f}
 .pop-a .tag.extremo{background:var(--breaking)}
+.pop-a .tag.sit-fechada{background:#DC2626}.pop-a .tag.sit-restricao{background:#F28C28}.pop-a .tag.sit-atencao{background:#F2C200;color:#1a1a1a}.pop-a .tag.sit-liberada{background:#16A34A}
 @media(max-width:700px){
   .mapa-pg{padding:8px 10px 16px}
   .mapa-barra h1{font-size:22px}
@@ -644,7 +656,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .em-gaveta .seg-fundo button::before,.em-gaveta .seg-formato button::before{content:"";width:100%;height:42px;border-radius:8px;display:block}
 .em-gaveta [data-fundo=mapa]::before{background:linear-gradient(160deg,#a8cbf0 0 38%,#f1ead6 38% 70%,#cfe5c4 70%)}
 .em-gaveta [data-fundo=satelite]::before{background:radial-gradient(circle at 30% 40%,#3f6b3a 0 22%,transparent 23%),radial-gradient(circle at 70% 65%,#8a7a52 0 18%,transparent 19%),#0b2a4a}
-.em-gaveta [data-fundo=nitido]::before{background:repeating-linear-gradient(45deg,#6d6a60 0 6px,#8d8a7d 6px 9px),#777}
+.em-gaveta [data-fundo=nitido]::before{background:linear-gradient(90deg,transparent 47%,#d9d4c3 47% 53%,transparent 53%),linear-gradient(0deg,transparent 30%,#cfc9b6 30% 35%,transparent 35%),radial-gradient(circle at 25% 70%,#4f7a3c 0 18%,transparent 19%),radial-gradient(circle at 75% 25%,#6b8f4a 0 20%,transparent 21%),#8a8470}
 .em-gaveta [data-proj=globe]::before{background:radial-gradient(circle at 50% 50%,#7fb0e6 0 38%,transparent 39%),#0b1a2b}
 .em-gaveta [data-proj=mercator]::before{background:linear-gradient(#0b1a2b 0 15%,#7fb0e6 15% 85%,#0b1a2b 85%)}
 @media(max-width:700px){
@@ -718,3 +730,10 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pop-foto img{display:block;width:100%;height:auto;max-height:140px;object-fit:cover;border-radius:6px 6px 0 0;background:#0002}
 .pop-foto figcaption{padding:4px 12px 0;font-size:11px;line-height:1.3;color:var(--suave)}
 .pop-foto figcaption a{display:inline;padding:0;font-size:11px}
+
+.mil-filtro-mapa{background:var(--card);color:var(--texto);border-radius:8px;padding:4px 8px;font:700 12px "DM Sans";box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mil-filtro-mapa[hidden]{display:none}
+.mil-filtro-mapa select{font:inherit;margin-left:4px;background:var(--fundo2);color:var(--texto);border:1px solid var(--linha);border-radius:6px;padding:2px 4px}
+
+.agora-chips.mais{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
+.gaveta::after{content:"";display:block;height:24px;flex:none}

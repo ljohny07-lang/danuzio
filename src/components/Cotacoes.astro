@@ -31,7 +31,7 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v 
       const r = await fetch('/api/cotacoes', { cache: 'no-store' }); if (!r.ok) return;
       const { atualizado, dados } = await r.json();
       document.querySelectorAll('#cot-l li').forEach((li) => {
-        const d = dados[li.dataset.y]; if (!d || d.v == null) { li.querySelector('.v').textContent = 'Ver ao vivo'; li.querySelector('.p').textContent = '›'; return; }
+        const d = dados[li.dataset.y]; if (!d || d.v == null) { li.querySelector('.v').textContent = 'Ver ao vivo ›'; li.querySelector('.p').textContent = ''; return; }
         li.querySelector('.v').textContent = `${li.dataset.m} ${fmt(d.v)}`.trim();
         const p = li.querySelector('.p');
         if (d.var != null) { p.textContent = pct(d.var); p.className = `p num ${d.var >= 0 ? 'sobe' : 'cai'}`; }

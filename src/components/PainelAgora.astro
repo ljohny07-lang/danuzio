@@ -23,6 +23,12 @@ const itens = (await breaking()).slice(0, 15);
   if (aba) {
     const abre = (s) => { p.hidden = !s; aba.setAttribute('aria-expanded', s); document.body.classList.toggle('com-painel', s); try { localStorage.setItem('painel', s ? '1' : '0'); } catch (e) {} };
     aba.addEventListener('click', () => abre(p.hidden));
+    // no celular, a aba sai de lado enquanto a pessoa rola para baixo e volta ao rolar para cima (não cobre fotos e cartões)
+    let ultimoY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY; if (Math.abs(y - ultimoY) < 8) return;
+      aba.classList.toggle('some', y > ultimoY && y > 120); ultimoY = y;
+    }, { passive: true });
     document.getElementById('fecha-agora').addEventListener('click', () => abre(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) abre(false); });
     // atualiza a lista sem recarregar (lê /agora.json a cada 30 s)
