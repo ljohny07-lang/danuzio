@@ -110,7 +110,7 @@ async function presidenciais(request, waitUntil) {
   const salvo = await cache.match(chave);
   // a validade vai dentro da cópia: a chave é do endereço do site no ar e o cache dele pode não expirar sozinho
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) return g.lista; }
-  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ate: Date.now() + 1800e3, lista }), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
@@ -134,7 +134,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const salvo = teste ? null : await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
   try {
-    // o número no fim do endereço evita que o Cloudflare devolva uma cópia guardada da consulta anterior
+    // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
     const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
