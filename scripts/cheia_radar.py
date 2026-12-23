@@ -122,8 +122,8 @@ def limpa(cls):
     return out
 
 def previa(base, arq):
-    # estado inteiro sobre a foto de satélite da NASA (Blue Marble, domínio público), nível 7
-    z = 7
+    # estado inteiro sobre a foto de satélite da NASA (Blue Marble, domínio público), nível 8
+    z = 8
     a = lonlat_tile(BBOX[0], BBOX[3], z); b = lonlat_tile(BBOX[2], BBOX[1], z)
     x0, y0, x1, y1 = int(a[0]), int(a[1]), int(b[0]) + 1, int(b[1]) + 1
     img = Image.new('RGB', ((x1 - x0) * 256, (y1 - y0) * 256), (30, 30, 30))
