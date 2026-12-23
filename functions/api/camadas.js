@@ -84,7 +84,7 @@ async function terremotos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/camadas?v=3', request.url).toString());
+  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=4') // site no ar e prévia dividem a mesma cópia;
   const salvo = await cache.match(chave);
   if (salvo) return salvo;
   const [a, b, c, d] = await Promise.allSettled([gdacs(), nhc(), avioes(), terremotos()]);

@@ -2,10 +2,13 @@
 // Camada "Militar" da página Mapa (pedido da equipe, 22/12): aviões de registro militar que estão no ar
 // e transmitindo posição, pelo adsb.lol (dados abertos ODbL 1.0, com crédito). Avião com o sinal desligado não aparece.
 // O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 3 minutos no máximo por data center
-// (480 por dia, mesmo com a camada ligada o dia inteiro), e só quando alguém liga a camada. Entre as leituras, o mapa
+// (480 por dia, mesmo com a camada ligada o dia inteiro), mais a lista dos presidenciais a cada 30 min (48 por dia),
+// e só quando alguém liga a camada. Se a fonte recusar, a camada mostra a última lista boa, com a hora dela. Entre as leituras, o mapa
 // estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
 const TRES = 180;
+// o site no ar e a prévia usam a mesma cópia guardada, para não consultar o adsb.lol em dobro
+const CHAVE = (q) => new Request(`https://danuzio.pages.dev/api/militar?${q}`);
 
 // faixas de endereço ICAO (Anexo 10 da OACI): o país onde o avião é registrado
 const FAIXAS = [
@@ -99,13 +102,13 @@ function enxuga(j, agoraMs) {
 }
 
 async function presidenciais(request, waitUntil) {
-  const cache = caches.default, chave = new Request(new URL('/api/militar?pres=1', request.url).toString());
+  const cache = caches.default, chave = CHAVE('pres=2');
   const salvo = await cache.match(chave);
   if (salvo) return salvo.json();
   const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}?t=${Math.floor(Date.now() / 1000)}`, { headers: UA, signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
-  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=600' } })));
+  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
   return lista;
 }
 
@@ -119,8 +122,8 @@ const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new D
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/militar?v=4', request.url).toString());
-  const reserva = new Request(new URL('/api/militar?reserva=1', request.url).toString());
+  const chave = CHAVE('v=5');
+  const reserva = CHAVE('reserva=2');
   const salvo = await cache.match(chave);
   if (salvo) return aoLeitor(await salvo.json());
   try {
@@ -132,7 +135,7 @@ export async function onRequestGet({ request, waitUntil }) {
     }
     const bruto = await r.json();
     const avioes = enxuga(bruto, Date.now());
-    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 10 min
+    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 30 min
     const ja = new Set(avioes.map((a) => a.hex));
     const pres = await presidenciais(request, waitUntil).catch(() => []);
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
