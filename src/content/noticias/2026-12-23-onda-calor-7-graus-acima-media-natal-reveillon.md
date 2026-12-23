@@ -38,6 +38,11 @@ Em **Santa Catarina**, Joinville, Jaraguá do Sul e Blumenau podem registrar má
 - **Nordeste:** interior da Bahia e áreas do extremo sul do Maranhão e do sul do Piauí;
 - **Norte:** áreas de Rondônia e do Tocantins.
 
+
+![Mapa de satélite com a área do alerta vermelho de onda de calor do INMET](/imagens/mapa-satelite-alerta-onda-calor.jpg)
+
+*Área do alerta vermelho de onda de calor do INMET, válido até 28 de dezembro, sobre imagem de satélite nítido do mapa do Danuzio Neto. Em vermelho, os estados com municípios incluídos no aviso. Imagem: Mapa Danuzio Neto/Esri, com dados do INMET.*
+
 ## Alta pressão segura o calor
 
 Segundo a Climatempo, o fortalecimento de um **sistema de alta pressão em médios níveis da atmosfera** é um dos principais responsáveis pela intensificação e pela persistência do calor. O sistema favorece a subsidência atmosférica, movimento descendente do ar que dificulta a formação de nuvens carregadas de chuva e ajuda o aquecimento.
