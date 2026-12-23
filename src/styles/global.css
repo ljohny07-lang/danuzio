@@ -737,3 +737,10 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 
 .agora-chips.mais{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
 .gaveta::after{content:"";display:block;height:24px;flex:none}
+/* camadas de cheia do Mapa (23/12) */
+.pop-a .tag.agua{background:#0B63CE;color:#fff}
+.pop-a .tag.chuva{background:#1D4ED8;color:#fff}
+.pop-a small.credito{display:block;margin-top:6px;font-size:11px;color:var(--suave)}
+.seg-mini{display:inline-flex;gap:2px;margin:0 4px;vertical-align:middle}
+.seg-mini button{font:inherit;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:inherit;cursor:pointer}
+.seg-mini button[aria-pressed="true"]{background:#1D4ED8;border-color:#1D4ED8;color:#fff}

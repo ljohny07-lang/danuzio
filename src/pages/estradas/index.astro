@@ -1,0 +1,84 @@
+---
+// Página de cada trecho de estrada (equipe, 23/12, ideia do Cheias MS): situação, fonte oficial, hora e o que mudou no dia.
+// Sem ?id= mostra a lista de todos os trechos. Os dados vêm dos alertas do Mapa (planilha do Gemini, com link do órgão oficial),
+// do registro de mudanças (public/historico-estradas.json) e, como indício separado, da planilha de imprensa do Cheias MS.
+import Base from '../../layouts/Base.astro';
+---
+<Base titulo="Estradas: situação de cada trecho" descricao="Situação de cada trecho de estrada com alerta: fonte oficial, hora do boletim e o que mudou no dia.">
+  <article class="materia wrap estradas">
+    <h1 id="e-titulo">Estradas: situação de cada trecho</h1>
+    <p class="e-sub" id="e-sub">Carregando…</p>
+    <div id="e-corpo"></div>
+    <p class="e-nota">Situação e hora vêm dos boletins dos órgãos oficiais (link em cada trecho). Água vista por satélite é indício, não interdição: quando os dois discordam, vale o órgão oficial mais recente. <a href="/mapa/">Ver no Mapa ›</a></p>
+  </article>
+  <style>
+    .estradas .e-sub{color:var(--suave);margin-top:-6px}
+    .estradas .e-lista{list-style:none;padding:0;margin:0 0 18px}
+    .estradas .e-lista li{border-bottom:1px solid var(--linha);padding:10px 0}
+    .estradas .e-lista a{color:inherit;text-decoration:none;display:block}
+    .estradas .e-lista small{color:var(--suave)}
+    .estradas .e-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:middle}
+    .estradas .s-fechada{background:#DC2626}.estradas .s-restricao{background:#F28C28}.estradas .s-atencao{background:#F2C200;color:#111}.estradas .s-liberada{background:#16A34A}
+    .estradas .e-caixa{border:1px solid var(--linha);border-radius:10px;padding:12px 14px;margin:12px 0}
+    .estradas .e-caixa h2{font-size:16px;margin:0 0 6px}
+    .estradas .e-nota{font-size:13px;color:var(--suave);margin-top:18px}
+    .estradas .e-ev{margin:4px 0;font-size:14px}
+  </style>
+  <script>
+    const SIT: Record<string, string> = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Atenção', liberada: 'Liberada' };
+    const ORDEM = ['fechada', 'restricao', 'atencao', 'liberada'];
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const hora = (iso: string) => iso ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às') : '';
+    const diaSP = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const idTrecho = (a: any) => `${String(a.rod || 'estrada').replace(/[^A-Za-z0-9-]/g, '')}_${(+a.lat).toFixed(3)}_${(+a.lon).toFixed(3)}`;
+    const rodNorm = (t = '') => { const m = String(t).toUpperCase().match(/\b(BR|MS|SP|PR|MT|GO)[\s-]?(\d{2,3})\b/); return m ? `${m[1]}-${m[2]}` : ''; };
+    const km = (a: number[], b: number[]) => { const r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r;
+      return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2)); };
+    const tag = (s: string) => `<span class="e-tag s-${esc(s || 'fechada')}">${esc(SIT[s] || 'Fechada')}</span>`;
+    const $ = (id: string) => document.getElementById(id)!;
+
+    const [mapa, hist, cheias] = await Promise.all([
+      fetch('/api/mapa').then((r) => r.json()).catch(() => ({ pontos: [] })),
+      fetch('/historico-estradas.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/cheias').then((r) => r.json()).catch(() => ({ itens: [] })),
+    ]);
+    // o mesmo trecho pode vir em vários pontos; fica um por código
+    const mapaTr = new Map<string, any>();
+    for (const p of (mapa.pontos || []).filter((x: any) => x.cat === 'estrada' && Number.isFinite(x.lat))) mapaTr.set(idTrecho(p), p);
+    // trecho que já saiu do Mapa (liberado há mais tempo) ainda aparece pelo registro
+    for (const [id, a] of Object.entries<any>(hist?.atual || {})) if (!mapaTr.has(id)) mapaTr.set(id, { ...a, data: a.boletim, cat: 'estrada' });
+    const id = new URLSearchParams(location.search).get('id');
+
+    if (!id) {
+      const lista = [...mapaTr.entries()].sort((x, y) => ORDEM.indexOf(x[1].sit) - ORDEM.indexOf(y[1].sit) || Date.parse(y[1].data) - Date.parse(x[1].data));
+      $('e-sub').textContent = lista.length ? `${lista.length} trechos com alerta, do mais grave para o mais leve.` : 'Nenhum trecho com alerta agora.';
+      $('e-corpo').innerHTML = `<ul class="e-lista">${lista.map(([k, a]) => `<li><a href="?id=${encodeURIComponent(k)}">${tag(a.sit)}<b>${esc(a.rod || 'Estrada')}</b> · ${esc(a.texto)}<br><small>${a.desde ? `Desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)} · ${esc(a.fonte)}</small></a></li>`).join('')}</ul>`;
+    } else {
+      const a = mapaTr.get(id);
+      const evs = (hist?.eventos || []).filter((e: any) => e.id === id);
+      const hoje = diaSP(new Date().toISOString());
+      const evHoje = evs.filter((e: any) => diaSP(e.t) === hoje);
+      if (!a && !evs.length) {
+        $('e-titulo').textContent = 'Trecho não encontrado';
+        $('e-sub').innerHTML = 'Este trecho não tem alerta agora. <a href="/estradas/">Ver todos os trechos ›</a>';
+      } else {
+        const ult = a || evs[evs.length - 1];
+        const rod = rodNorm(ult.rod || ult.texto);
+        document.title = `${ult.rod || 'Estrada'}: ${SIT[ult.sit || ult.para] || 'situação'} | Danuzio Neto`;
+        $('e-titulo').textContent = `${ult.rod || 'Estrada'} · ${ult.texto}`;
+        $('e-sub').innerHTML = a ? `${tag(a.sit)}${a.desde ? `${esc(SIT[a.sit] || 'Fechada')} desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)}` : 'Este trecho saiu da lista de alertas.';
+        const fonte = a ? `<div class="e-caixa"><h2>Fonte oficial</h2><p>${esc(a.fonte)}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Ver o boletim ›</a>` : ''}</p>${a.trecho ? `<p>Trecho: ${esc(a.trecho)}</p>` : ''}${a.local ? `<p>Local: ${esc(a.local)}</p>` : ''}</div>` : '';
+        const NOME_EV: Record<string, (e: any) => string> = {
+          novo: (e) => `Entrou na lista: ${esc(SIT[e.para] || e.para)}`, mudou: (e) => `Mudou de ${esc(SIT[e.de] || e.de)} para ${esc(SIT[e.para] || e.para)}`,
+          texto: (e) => `Boletim novo: ${esc(e.texto)}`, saiu: () => 'Saiu da lista de alertas',
+        };
+        const mud = `<div class="e-caixa"><h2>O que mudou hoje</h2>${evHoje.length ? evHoje.map((e: any) => `<p class="e-ev"><b>${hora(e.t).split(' às ')[1]}</b> · ${NOME_EV[e.tipo]?.(e) || ''}${e.fonte ? ` <small>(${esc(e.fonte)})</small>` : ''}</p>`).join('') : '<p class="e-ev">Nenhuma mudança registrada hoje. O registro confere a lista de hora em hora desde 23/12.</p>'}</div>`;
+        // indício por satélite na mesma rodovia, a até 15 km (Cheias MS), separado da situação oficial
+        const perto = rod && ult.lat != null ? (cheias.itens || []).filter((c: any) => rodNorm(c.estrada) === rod && km([c.lon, c.lat], [ult.lon, ult.lat]) <= 15)
+          .map((c: any) => ({ ...c, d: km([c.lon, c.lat], [ult.lon, ult.lat]) })).sort((x: any, y: any) => x.d - y.d).slice(0, 5) : [];
+        const sat = perto.length ? `<div class="e-caixa"><h2>Água vista por satélite perto daqui</h2>${perto.map((c: any) => `<p class="e-ev">${esc(c.sit)} · ${esc(c.km || '')} · a ${c.d.toFixed(1).replace('.', ',')} km · imagem de ${esc(c.data.split('-').reverse().join('/'))}</p>`).join('')}<p><small>É indício por imagem de satélite, não interdição. Dados: <a href="https://cheias.com.br/" target="_blank" rel="noopener">Cheias MS (cheias.com.br)</a>.</small></p></div>` : '';
+        $('e-corpo').innerHTML = fonte + mud + sat + '<p><a href="/estradas/">Ver todos os trechos ›</a></p>';
+      }
+    }
+  </script>
+</Base>
