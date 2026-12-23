@@ -1059,7 +1059,7 @@ import Base from '../layouts/Base.astro';
   let fotosMil: any = null;
   const carregaFotos = () => { if (fotosMil) return; fotosMil = {}; fetch('/camadas/fotos.json').then((r) => r.ok ? r.json() : {}).then((j) => (fotosMil = j || {})).catch(() => {}); };
   const fotoHtml = (f: any, rotulo: string) => {
-    if (!f || typeof f.foto !== 'string' || !f.foto.startsWith('https://upload.wikimedia.org/')) return '';
+    if (!f || typeof f.foto !== 'string' || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(f.foto)) return '';
     const pag = typeof f.pagina === 'string' && f.pagina.startsWith('https://commons.wikimedia.org/') ? f.pagina : '';
     return `<figure class="pop-foto"><img src="${esc(f.foto)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.parentNode.remove()">`
       + `<figcaption>${esc(rotulo)} · ${esc(f.credito || 'Wikimedia Commons')}, ${esc(f.licenca || '')}${pag ? ` · <a href="${esc(pag)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</figcaption></figure>`;

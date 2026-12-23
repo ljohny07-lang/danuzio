@@ -41,7 +41,7 @@ try {
       const ii = p.imageinfo?.[0]; if (!ii) continue; // arquivo só da Wikipédia (uso restrito): fica sem foto
       const m = ii.extmetadata || {}, lic = limpa(m.LicenseShortName?.value);
       if (!LIVRE.test(lic)) continue;
-      info[(ida[p.title] || p.title).replace(/^File:/, '').replace(/ /g, '_')] = { foto: ii.thumburl, credito: limpa(m.Artist?.value) || 'Wikimedia Commons', licenca: lic, pagina: ii.descriptionurl };
+      info[(ida[p.title] || p.title).replace(/^File:/, '').replace(/ /g, '_')] = { foto: String(ii.thumburl || '').split('?')[0], credito: limpa(m.Artist?.value) || 'Wikimedia Commons', licenca: lic, pagina: ii.descriptionurl };
     }
   }
   const acha = (t) => { const a = porTitulo[t]; return a ? info[a.replace(/ /g, '_')] : null; };
