@@ -1055,7 +1055,17 @@ import Base from '../layouts/Base.astro';
     } catch {}
     contaMilitar();
   };
+  // fotos dos modelos e dos navios (Wikimedia Commons, licença livre), lidas só quando a camada liga
+  let fotosMil: any = null;
+  const carregaFotos = () => { if (fotosMil) return; fotosMil = {}; fetch('/camadas/fotos.json').then((r) => r.ok ? r.json() : {}).then((j) => (fotosMil = j || {})).catch(() => {}); };
+  const fotoHtml = (f: any, rotulo: string) => {
+    if (!f || typeof f.foto !== 'string' || !f.foto.startsWith('https://upload.wikimedia.org/')) return '';
+    const pag = typeof f.pagina === 'string' && f.pagina.startsWith('https://commons.wikimedia.org/') ? f.pagina : '';
+    return `<figure class="pop-foto"><img src="${esc(f.foto)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.parentNode.remove()">`
+      + `<figcaption>${esc(rotulo)} · ${esc(f.credito || 'Wikimedia Commons')}, ${esc(f.licenca || '')}${pag ? ` · <a href="${esc(pag)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</figcaption></figure>`;
+  };
   const ligaMilitar = () => {
+    if (ligado.militar) carregaFotos();
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && carregaMilitar(), 5 * 6e4); }
   };
   map.on('click', 'mil-av', (e) => {
@@ -1067,16 +1077,20 @@ import Base from '../layouts/Base.astro';
     const extra = pres
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
       : p.funcao ? `<p><b>${esc(p.funcao)}</b>. Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
+    const codFoto = /^E-4B/.test(String(p.desc || '')) ? 'E4' : String(p.tipo || '');
+    const fm = fotosMil?.modelos?.[codFoto];
+    const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
+      `<div class="pop-a">${foto}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
        <span>Posição de ${hora(p.t)}${p.alt != null && p.alt !== 'null' ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        <p>Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
        <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
   map.on('click', 'mil-nav', (e) => {
     const p: any = e.features![0].properties;
+    const fn = fotosMil?.navios?.[p.nome];
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
+      `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
        <span>${esc(p.onde)} · posição de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${p.porto === true || p.porto === 'true' ? 'Atracado nesta data.' : 'Ponto aproximado na região, não é a posição exata nem ao vivo.'} A Marinha não divulga a posição em tempo real; o USNI News publica um resumo uma vez por semana.</p>
        <p>Fonte: USNI News Fleet and Marine Tracker</p><a href="${esc(milInfo.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
