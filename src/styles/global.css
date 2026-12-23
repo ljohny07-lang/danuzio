@@ -550,6 +550,15 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-f{background:radial-gradient(circle,#FF5A00 30%,#FFC400 100%)}
 .mapa-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--suave)}
 .mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
+.mapa-legenda span[hidden]{display:none}
+.leg-mil{display:flex!important;flex-wrap:wrap;gap:4px 12px;width:100%}
+.leg-mil[hidden]{display:none!important}
+.leg-mil .mil-ico{width:22px;height:22px}
+.leg-mil .mil-ico.navio{width:44px;height:16.5px}
+.leg-mil-g{display:flex!important;flex-wrap:wrap;gap:4px;align-items:center;width:100%}
+.leg-mil-g button{font:inherit;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--borda,#555);background:transparent;color:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.leg-mil-g button[aria-pressed=true]{background:var(--texto,#fff);color:var(--fundo,#111)}
+.leg-mil-g button i{width:9px;height:9px;border-radius:50%;border:0}
 .mapa-legenda i{width:14px;height:10px;border-radius:2px;display:inline-block;opacity:.85;border:1px solid rgba(255,255,255,.5)}
 .mapa-legenda i.r{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
 .mapa-legenda i.f{width:10px;height:10px;border-radius:50%;background:#FF5A00;border:1px solid #FFE08A}
@@ -561,6 +570,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-t{background:#FF8A00}
 .pt-rio{background:#1F6FB2}
 .mapa-legenda i.c{width:16px;height:0;border-top:2px dashed #fff;border-left:0;border-right:0;border-bottom:0;background:none}
+.pt-v.pt-mil,.mapa-legenda i.v.mil{background:#A3E635}
 .mapa-legenda i.v{width:12px;height:12px;border:0;background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 /* mapa: botões de camadas sem espremer no celular (21/12) */
@@ -703,3 +713,8 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .mapa-agora{flex-wrap:wrap}
 .mapa-agora>b{flex:0 0 auto}
 @media(max-width:480px){.mapa-agora>b{font-size:11px;max-width:4.5em;line-height:1.1}}
+
+.pop-foto{margin:0}
+.pop-foto img{display:block;width:100%;height:auto;max-height:140px;object-fit:cover;border-radius:6px 6px 0 0;background:#0002}
+.pop-foto figcaption{padding:4px 12px 0;font-size:11px;line-height:1.3;color:var(--suave)}
+.pop-foto figcaption a{display:inline;padding:0;font-size:11px}

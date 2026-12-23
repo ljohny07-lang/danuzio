@@ -1,0 +1,144 @@
+// Cloudflare Pages Function: /api/militar
+// Camada "Militar" da página Mapa (pedido da equipe, 22/12): aviões de registro militar que estão no ar
+// e transmitindo posição, pelo adsb.lol (dados abertos ODbL 1.0, com crédito). Avião com o sinal desligado não aparece.
+// O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 5 minutos no máximo,
+// e só quando alguém liga a camada. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
+const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
+const CINCO = 300;
+
+// faixas de endereço ICAO (Anexo 10 da OACI): o país onde o avião é registrado
+const FAIXAS = [
+  ['A00000', 'AFFFFF', 'EUA'], ['E40000', 'E7FFFF', 'Brasil'], ['400000', '43FFFF', 'Reino Unido'], ['380000', '3BFFFF', 'França'],
+  ['3C0000', '3FFFFF', 'Alemanha'], ['300000', '33FFFF', 'Itália'], ['340000', '37FFFF', 'Espanha'], ['100000', '1FFFFF', 'Rússia'],
+  ['780000', '7BFFFF', 'China'], ['840000', '87FFFF', 'Japão'], ['C00000', 'C3FFFF', 'Canadá'], ['7C0000', '7FFFFF', 'Austrália'],
+  ['800000', '83FFFF', 'Índia'], ['738000', '73FFFF', 'Israel'], ['4B8000', '4BFFFF', 'Turquia'], ['480000', '487FFF', 'Holanda'],
+  ['448000', '44FFFF', 'Bélgica'], ['488000', '48FFFF', 'Polônia'], ['4A8000', '4AFFFF', 'Suécia'], ['478000', '47FFFF', 'Noruega'],
+  ['458000', '45FFFF', 'Dinamarca'], ['468000', '46FFFF', 'Grécia'], ['4B0000', '4B7FFF', 'Suíça'], ['440000', '447FFF', 'Áustria'],
+  ['508000', '50FFFF', 'Ucrânia'], ['E00000', 'E3FFFF', 'Argentina'], ['E80000', 'E80FFF', 'Chile'], ['0AC000', '0ACFFF', 'Colômbia'],
+  ['0D8000', '0DFFFF', 'Venezuela'], ['0D0000', '0D7FFF', 'México'], ['0B0000', '0B0FFF', 'Cuba'], ['710000', '717FFF', 'Arábia Saudita'],
+  ['896000', '896FFF', 'Emirados Árabes'], ['730000', '737FFF', 'Irã'], ['718000', '71FFFF', 'Coreia do Sul'], ['899000', '8993FF', 'Taiwan'],
+  ['490000', '497FFF', 'Portugal'], ['460000', '467FFF', 'Finlândia'], ['498000', '49FFFF', 'República Tcheca'], ['470000', '477FFF', 'Hungria'],
+  ['4A0000', '4A7FFF', 'Romênia'], ['4CA000', '4CAFFF', 'Irlanda'], ['C80000', 'C87FFF', 'Nova Zelândia'], ['008000', '00FFFF', 'África do Sul'],
+  ['010000', '017FFF', 'Egito'], ['760000', '767FFF', 'Paquistão'], ['06A000', '06A3FF', 'Catar'], ['706000', '706FFF', 'Kuwait'],
+  ['E84000', 'E84FFF', 'Peru'], ['E90000', 'E90FFF', 'Uruguai'], ['E88000', 'E88FFF', 'Paraguai'], ['E94000', 'E94FFF', 'Bolívia'],
+  ['4D0000', '4D03FF', 'Luxemburgo (aviões da OTAN)'],
+].map(([a, b, p]) => [parseInt(a, 16), parseInt(b, 16), p]);
+// nomes dos tipos mais comuns (código ICAO do modelo), para o leitor entender o que é
+const TIPOS = {
+  C17: 'Boeing C-17 Globemaster, cargueiro', C30J: 'C-130J Hercules, cargueiro', C130: 'C-130 Hercules, cargueiro', C5M: 'C-5 Galaxy, cargueiro',
+  C27J: 'C-27J Spartan, cargueiro', A400: 'Airbus A400M, cargueiro', E390: 'Embraer KC-390, cargueiro', K35R: 'KC-135, avião de reabastecimento',
+  KC46: 'KC-46 Pegasus, avião de reabastecimento', E3TF: 'E-3 Sentry (AWACS), avião-radar', E3CF: 'E-3 Sentry (AWACS), avião-radar',
+  E2: 'E-2 Hawkeye, avião-radar', E6: 'E-6 Mercury, comando e comunicação', P8: 'P-8 Poseidon, patrulha marítima', R135: 'RC-135, avião de espionagem eletrônica',
+  B52: 'B-52, bombardeiro', B1: 'B-1 Lancer, bombardeiro', B2: 'B-2 Spirit, bombardeiro', F16: 'F-16, caça', F15: 'F-15, caça', F18H: 'F/A-18 Super Hornet, caça',
+  F18S: 'F/A-18 Super Hornet, caça', F35: 'F-35, caça', F22: 'F-22 Raptor, caça', A10: 'A-10, avião de ataque', EUFI: 'Eurofighter Typhoon, caça', RFAL: 'Rafale, caça',
+  GRIF: 'Gripen, caça', Q4: 'RQ-4 Global Hawk, drone de vigilância', Q9: 'MQ-9 Reaper, drone', MQ9: 'MQ-9 Reaper, drone',
+  H60: 'Black Hawk ou Seahawk, helicóptero', H47: 'Chinook, helicóptero', H53S: 'CH-53, helicóptero', H64: 'Apache, helicóptero de ataque', EC45: 'UH-72 Lakota, helicóptero',
+  AS65: 'MH-65 Dolphin, helicóptero da Guarda Costeira', V22: 'V-22 Osprey, convertiplano', BE20: 'King Air, transporte ou vigilância', LJ35: 'Learjet C-21, transporte',
+  C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
+  TUCA: 'Tucano, treinamento',
+};
+
+// silhueta (forma) e grupo de cada avião, pelo código de tipo do banco do adsb.lol
+const FORMA = {}, GRUPO = {};
+const poe = (obj, valor, lista) => lista.split(' ').forEach((t) => (obj[t] = valor));
+poe(FORMA, 'caca', 'F16 F15 F18H F18S F18 F35 F22 F14 F5 F4 A10 EUFI RFAL GRIF M2K MG29 SU27 SU30 SU35 SU24 SU25 J10 J11 HAWK T38 B1 TOR AMX');
+poe(FORMA, 'grande', 'C17 C5M C5 C30J C130 C27J A400 E390 K35R KC46 KC10 DC10 R135 C135 B52 P8 E6 E4 B742 B748 B752 B762 B763 B764 B737 B738 B739 B736 B77W B77L A332 A333 A359 A310 IL76 IL96 A124 Y20 C160 C295 CN35 KC2 MRTT');
+poe(FORMA, 'radar', 'E3TF E3CF E7WW E737 E2 A50 E767');
+poe(FORMA, 'b2', 'B2');
+poe(FORMA, 'heli', 'H60 H47 H53 H53S H64 H1 UH1 EC45 EC35 EC55 EC25 EC30 AS65 AS32 AS50 AS55 A139 A169 NH90 B212 B412 B06 S92 LYNX EH10 PUMA H160 H500 MI8 MI24 V22');
+poe(FORMA, 'drone', 'Q4 Q9 MQ9 RQ4 MQ1 Q1 U2 HRON TB2 Q25');
+poe(GRUPO, 'juizo', 'E6 E4');
+poe(GRUPO, 'espiao', 'R135 U2 Q4 RQ4 P8 E3TF E3CF E7WW E737 E2 A50 E767 EP3 P3');
+poe(GRUPO, 'reabast', 'K35R KC46 KC10 MRTT');
+poe(GRUPO, 'bomb', 'B52 B1 B2 TU95 T160 TU22');
+// E-4B (Juízo Final) tem o código de tipo do 747-200; vai pela matrícula
+const E4B = new Set(['73-1676', '73-1677', '74-0787', '75-0125']);
+const NOME_GRUPO = { juizo: 'Posto de comando aéreo ("Avião do Juízo Final")', espiao: 'Espionagem, vigilância ou radar', reabast: 'Reabastecedor', bomb: 'Bombardeiro' };
+
+// aviões de chefes de Estado e de governo, pelo código ICAO conferido no hexdb.io (22/12/2026)
+const PRESIDENCIAIS = {
+  adfdf8: ['EUA', 'VC-25A 82-8000 (Boeing 747)'], adfdf9: ['EUA', 'VC-25A 92-9000 (Boeing 747)'],
+  e400d9: ['Brasil', 'VC-1A 2101 Santos-Dumont (Airbus A319)'],
+  '3b76ae': ['França', 'Airbus A330 F-RARF'],
+  '3ea12c': ['Alemanha', 'Airbus A350 10+01'], '3f5d91': ['Alemanha', 'Airbus A350 10+02'], '3e854f': ['Alemanha', 'Airbus A350 10+03'],
+  '43c6f9': ['Reino Unido', 'Airbus Voyager ZZ336'],
+  '800585': ['Índia', 'Boeing 777 K7066'], '800c3d': ['Índia', 'Boeing 777 K7067'],
+  '87c002': ['Japão', 'Boeing 777 80-1111'], '87c003': ['Japão', 'Boeing 777 80-1112'],
+  '4bd24b': ['Turquia', 'Boeing 747-8 TC-TRK'], '7386c0': ['Israel', 'Boeing 767 4X-ISR'],
+};
+// indicativos que só existem com o chefe de Estado a bordo
+const INDICATIVO_CHEFE = /^(AF1|AIRFORCE1|AIC001|KAF001)$/;
+const pais = (hex) => {
+  if (String(hex || '').startsWith('~')) return ''; // endereço provisório, não diz o país
+  const n = parseInt(String(hex), 16);
+  if (!Number.isFinite(n)) return '';
+  for (const [a, b, p] of FAIXAS) if (n >= a && n <= b) return p;
+  return '';
+};
+
+function enxuga(j, agoraMs) {
+  // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
+  const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
+  const out = [];
+  for (const a of j?.ac || []) {
+    if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) continue;
+    if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
+    const hex = String(a.hex || '').toLowerCase(), pres = PRESIDENCIAIS[hex], voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
+    const t = a.t || '', grupo = pres ? 'pres' : E4B.has(a.r) ? 'juizo' : GRUPO[t] || '';
+    out.push({
+      hex, forma: pres || E4B.has(a.r) ? 'grande' : FORMA[t] || 'outro', grupo, funcao: pres ? 'Avião presidencial' : NOME_GRUPO[grupo] || '',
+      ...(pres ? { presPais: pres[0], presAviao: pres[1], chefe: INDICATIVO_CHEFE.test(voo) } : {}),
+      lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), voo, reg: a.r || '', tipo: a.t || '', desc: E4B.has(a.r) ? 'E-4B Nightwatch, posto de comando aéreo' : a.desc || TIPOS[t] || '',
+      dono: a.ownOp || '', pais: pres ? pres[0] : pais(a.hex), alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null,
+      vel: a.gs ? Math.round(a.gs * 1.852) : null, rumo: Number.isFinite(a.track) ? Math.round(a.track) : null,
+      t: new Date(base - (a.seen_pos ?? 0) * 1000).toISOString(),
+    });
+  }
+  return out;
+}
+
+async function presidenciais(request, waitUntil) {
+  const cache = caches.default, chave = new Request(new URL('/api/militar?pres=1', request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo.json();
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
+  const lista = enxuga(await r.json(), Date.now());
+  waitUntil(cache.put(chave, new Response(JSON.stringify(lista), { headers: { 'Cache-Control': 'public, max-age=600' } })));
+  return lista;
+}
+
+const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${segundos}` },
+});
+
+export async function onRequestGet({ request, waitUntil }) {
+  const cache = caches.default;
+  const chave = new Request(new URL('/api/militar?v=3', request.url).toString());
+  const reserva = new Request(new URL('/api/militar?reserva=1', request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo;
+  try {
+    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: CINCO } });
+    if (!r.ok) {
+      const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || CINCO, 60), 3600);
+      throw Object.assign(new Error(`adsb.lol respondeu ${r.status}`), { espera });
+    }
+    const avioes = enxuga(await r.json(), Date.now());
+    // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 10 min
+    const ja = new Set(avioes.map((a) => a.hex));
+    const pres = await presidenciais(request, waitUntil).catch(() => []);
+    for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
+    const corpo = { atualizado: new Date().toISOString(), avioes, fonte: 'adsb.lol (ODbL 1.0)' };
+    const resp = responde(corpo, CINCO);
+    waitUntil(Promise.all([cache.put(chave, resp.clone()), cache.put(reserva, responde(corpo, 2 * 3600))]));
+    return resp;
+  } catch (e) {
+    const velha = await cache.match(reserva);
+    const corpo = velha ? await velha.json() : { atualizado: null, avioes: [] };
+    corpo.falha = String(e?.message || e).slice(0, 120);
+    const resp = responde(corpo, e?.espera || 120);
+    waitUntil(cache.put(chave, resp.clone()));
+    return resp;
+  }
+}
