@@ -817,6 +817,20 @@ import Base from '../layouts/Base.astro';
     ajustaMarcasStarship();
   };
   map.on('style.load', camadas);
+  // diagnóstico temporário (?diag=1): mostra o que o mapa carregou, para achar por que o Satélite fica sem imagem
+  if (new URLSearchParams(location.search).has('diag')) {
+    const box = document.createElement('pre'); box.id = 'diag';
+    box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:9999;background:#fff;color:#000;font:11px monospace;max-width:96vw;white-space:pre-wrap;padding:4px';
+    document.body.appendChild(box);
+    const d: any = { tiles: 0, erros: [] as string[] };
+    map.on('sourcedata', (e: any) => { if (e.sourceId === 'sat' && e.tile) d.tiles++; });
+    map.on('error', (e: any) => d.erros.push(String(e?.error?.message || e?.error || e).slice(0, 120)));
+    setInterval(() => {
+      const st: any = map.getStyle() || {}; const ls = (st.layers || []).map((l: any) => l.id);
+      const iSat = ls.indexOf('sat');
+      box.textContent = `DIAG fundo=${fundo} proj=${proj} zoom=${map.getZoom().toFixed(2)} camadas=${ls.length} sat_pos=${iSat} sat_vis=${iSat >= 0 ? map.getLayoutProperty('sat', 'visibility') ?? 'visible' : '-'} sat_tiles=${d.tiles} acima_do_sat=${ls.slice(iSat + 1, iSat + 8).join(',')} erros=${d.erros.slice(-4).join(' | ')}`;
+    }, 1000);
+  }
   map.on('move', ajustaMarcasStarship);
   map.on('error', (e: any) => {
     const st = e?.error?.status;
