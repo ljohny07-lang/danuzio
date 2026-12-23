@@ -40,6 +40,7 @@ const TIPOS = {
   AS65: 'MH-65 Dolphin, helicóptero da Guarda Costeira', V22: 'V-22 Osprey, convertiplano', BE20: 'King Air, transporte ou vigilância', LJ35: 'Learjet C-21, transporte',
   C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
   TUCA: 'Tucano, treinamento',
+  B762: 'Boeing 767, transporte', B763: 'Boeing 767, transporte de autoridades', B764: 'Boeing 767, transporte',
   B752: 'Boeing C-32 (757), transporte de autoridades', KC2: 'Kawasaki C-2, cargueiro', B737: 'Boeing 737 militar (C-40), transporte',
   A332: 'Airbus A330 MRTT, avião de reabastecimento', C295: 'Airbus C-295, cargueiro', CN35: 'CASA CN-235, cargueiro', IL76: 'Ilyushin Il-76, cargueiro',
   P3: 'P-3 Orion, patrulha marítima', C12: 'C-12 Huron, transporte', B350: 'King Air 350, transporte ou vigilância', GLF4: 'Gulfstream IV, transporte de autoridades',

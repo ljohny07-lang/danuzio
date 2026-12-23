@@ -115,12 +115,16 @@ import Base from '../layouts/Base.astro';
   const estiloMapa = () => usaEsri()
     ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/${preto() ? 'navigation-night' : 'navigation'}?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
     : `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
+  // Satélite da NASA: direto da NASA; se a rede de quem abre não chega à NASA (teste de 23/12), passa pelo próprio site
+  const SAT_NASA = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
+  let satPeloSite = false;
+  const satUrl = () => satPeloSite ? `${location.origin}/api/sat?z={z}&y={y}&x={x}` : SAT_NASA;
   const estiloSat = (_?: string): any => ({
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
     sources: {
       sat: { type: 'raster', tileSize: 256, maxzoom: 8,
-        tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
+        tiles: [satUrl()],
         attribution: 'Imagem: NASA Blue Marble (GIBS)' },
       omt: { type: 'vector', url: `${OFM}/planet` },
     },
@@ -213,6 +217,22 @@ import Base from '../layouts/Base.astro';
       'FullscreenControl.Enter': 'Tela cheia', 'FullscreenControl.Exit': 'Sair da tela cheia',
     },
   });
+  // × sempre no alto do cartão (teste de 23/12: ficava no fim da rolagem): o botão vai para o começo do conteúdo
+  const conteudoOriginal = (maplibregl as any).Popup.prototype.setDOMContent;
+  (maplibregl as any).Popup.prototype.setDOMContent = function (n: any) {
+    const r = conteudoOriginal.call(this, n);
+    const c = this._content, b = this._closeButton;
+    if (c && b && c.firstChild !== b) c.insertBefore(b, c.firstChild);
+    return r;
+  };
+  // toque num pino (estrada, alerta) não abre também a área do INMET ou outra camada que estiver embaixo (teste de 23/12)
+  const naMarca = (e: any) => !!(e?.originalEvent?.target as Element)?.closest?.('.maplibregl-marker');
+  const onOriginal = map.on.bind(map);
+  (map as any).on = (t: any, a: any, f?: any) => (t === 'click' && typeof f === 'function'
+    ? onOriginal(t, a, (e: any) => { if (!naMarca(e)) f(e); }) : onOriginal(t, a, f));
+  // mapa fora da tela (rolou até os filtros): para de redesenhar os aviões
+  let mapaVisivel = true;
+  new IntersectionObserver((v) => { mapaVisivel = v[0]?.isIntersecting ?? true; }).observe(map.getContainer());
   // Cartões (pedido do teste de 22/12): um aberto por vez; cabem no mapa (altura máxima pela altura do mapa;
   // no celular viram painel embaixo); o mapa anda para mostrar o cartão inteiro no computador.
   const caixaMapa = map.getContainer();
@@ -850,6 +870,16 @@ import Base from '../layouts/Base.astro';
     ajustaMarcasStarship();
   };
   map.on('style.load', camadas);
+  // satélite: nenhuma imagem da NASA em 6 s, ou 2 erros, passa a buscar pelo próprio site
+  let satOk = false, satErros = 0, satTimer: any = 0;
+  const ehNasa = () => String((map.getSource('sat') as any)?.tiles?.[0] || '').includes('gibs.earthdata');
+  const satPeloSiteAgora = () => { if (satPeloSite || !ehNasa()) return; satPeloSite = true; (map.getSource('sat') as any)?.setTiles([satUrl()]); };
+  map.on('sourcedata', (e: any) => { if (e.sourceId === 'sat' && e.tile) satOk = true; });
+  map.on('error', (e: any) => { if (e?.sourceId === 'sat' && !satOk && ++satErros >= 2) satPeloSiteAgora(); });
+  map.on('style.load', () => {
+    clearTimeout(satTimer); satOk = false; satErros = 0;
+    if (ehNasa() && !satPeloSite) satTimer = setTimeout(() => { if (!satOk) satPeloSiteAgora(); }, 6000);
+  });
   map.on('move', ajustaMarcasStarship);
   map.on('error', (e: any) => {
     const st = e?.error?.status;
@@ -1101,7 +1131,7 @@ import Base from '../layouts/Base.astro';
     }) };
     (map.getSource('mil-av') as any)?.setData(milAv);
   };
-  setInterval(() => { if (ligado.militar && !document.hidden && milBase.length) desenhaMil(); }, 500);
+  setInterval(() => { if (ligado.militar && !document.hidden && mapaVisivel && milBase.length) desenhaMil(); }, 500);
   const carregaMilitar = async () => {
     try {
       const j = await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
@@ -1153,7 +1183,7 @@ import Base from '../layouts/Base.astro';
     const tag = pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`;
     const extra = pres
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
-      : p.funcao ? `<p><b>${esc(p.funcao)}</b>. Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
+      : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
     const codFoto = /^E-4B/.test(String(p.desc || '')) ? 'E4' : String(p.tipo || '');
     const fm = fotosMil?.modelos?.[codFoto];
     const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';

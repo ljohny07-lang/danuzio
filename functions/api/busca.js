@@ -6,9 +6,23 @@ const limpa = (t = '') => t.replace(/, BRA$/, ', Brasil').replace(/, USA$/, ', E
 const json = (d, s = 200) => new Response(JSON.stringify(d), {
   status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 
-async function photon(q) {
+// Photon às vezes falha (teste de 23/12 deu 502): tenta de novo e, se ainda falhar, usa o Nominatim (OpenStreetMap)
+async function nominatim(q) {
+  const j = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q=${encodeURIComponent(q)}`,
+    { headers: { 'user-agent': 'danuzio.pages.dev mapa (busca de lugares)' }, signal: AbortSignal.timeout(6000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return (j || []).map((f) => {
+    const b = f.boundingbox; // [sul, norte, oeste, leste]
+    return { text: f.display_name.split(', ').slice(0, 4).join(', '), lon: +f.lon, lat: +f.lat,
+      ...(b ? { ext: { ymin: +b[0], ymax: +b[1], xmin: +b[2], xmax: +b[3] } } : {}) };
+  });
+}
+async function osm(q) {
+  for (let i = 0; i < 2; i++) { try { const r = await photon1(q); if (r.length || i) return r; } catch {} }
+  return nominatim(q);
+}
+async function photon1(q) {
   const j = await fetch(`https://photon.komoot.io/api/?limit=6&q=${encodeURIComponent(q)}`,
-    { headers: { 'user-agent': 'danuzio.pages.dev mapa' }, signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+    { headers: { 'user-agent': 'danuzio.pages.dev mapa' }, signal: AbortSignal.timeout(6000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   return (j.features || []).map((f) => {
     const p = f.properties || {};
     const partes = [p.name, p.street && `${p.street}${p.housenumber ? ' ' + p.housenumber : ''}`, p.city, p.state, p.country]
@@ -46,9 +60,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
         out = (j.suggestions || []).map((x) => ({ text: limpa(x.text), k: x.magicKey }));
       }
     }
-    if (!out.length) out = (await photon(q)).slice(0, acha ? 1 : 6);
+    if (!out.length) out = (await osm(q)).slice(0, acha ? 1 : 6);
   } catch {
-    try { out = (await photon(q)).slice(0, acha ? 1 : 6); } catch { return json([], 502); }
+    try { out = (await osm(q)).slice(0, acha ? 1 : 6); } catch { return json([], 502); }
   }
   const r = json(out);
   if (out.length) waitUntil(caches.default.put(chave, new Response(r.clone().body, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800' } })));

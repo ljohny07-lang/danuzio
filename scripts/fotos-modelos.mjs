@@ -21,6 +21,9 @@ const MODELOS = {
   C295: 'Airbus C-295', CN35: 'CASA/IPTN CN-235', IL76: 'Ilyushin Il-76', P3: 'Lockheed P-3 Orion', EP3: 'Lockheed EP-3', C2: 'Grumman C-2 Greyhound',
   E3: 'Boeing E-3 Sentry', K35E: 'Boeing KC-135 Stratotanker', C12: 'Beechcraft C-12 Huron', B350: 'Beechcraft C-12 Huron', GLF4: 'Gulfstream IV',
   GLEX: 'Bombardier Global Express', F35A: 'Lockheed Martin F-35 Lightning II', TOR: 'Panavia Tornado', HAWK: 'BAE Systems Hawk', EH10: 'AgustaWestland AW101',
+  B762: 'Boeing 767', B763: 'Boeing 767', B764: 'Boeing 767', B738: 'Boeing 737 Next Generation', B739: 'Boeing 737 Next Generation', B736: 'Boeing 737 Next Generation',
+  B77W: 'Boeing 777', B77L: 'Boeing 777', A333: 'Airbus A330', A359: 'Airbus A350', A310: 'Airbus A310', B748: 'Boeing 747-8', IL96: 'Ilyushin Il-96',
+  A124: 'Antonov An-124 Ruslan', Y20: 'Xian Y-20', C160: 'Transall C-160', DC10: 'McDonnell Douglas KC-10 Extender',
   NH90: 'NHIndustries NH90', H1: 'Bell UH-1Y Venom', UH1: 'Bell UH-1 Iroquois', A400M: 'Airbus A400M Atlas', K35R2: 'Boeing KC-135 Stratotanker',
 };
 const navios = JSON.parse(fs.readFileSync('public/navios-eua.json', 'utf8')).navios;
