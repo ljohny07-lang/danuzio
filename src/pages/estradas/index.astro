@@ -11,11 +11,13 @@ import Base from '../../layouts/Base.astro';
     <div id="e-corpo"></div>
     <p class="e-nota">Situação e hora vêm dos boletins dos órgãos oficiais (link em cada trecho). Água vista por satélite é indício, não interdição: quando os dois discordam, vale o órgão oficial mais recente. <a href="/mapa/">Ver no Mapa ›</a></p>
   </article>
-  <style>
+  <!-- global: a lista e as caixas são criadas pelo script, fora do escopo do Astro; tudo começa com .estradas -->
+  <style is:global>
     .estradas .e-sub{color:var(--suave);margin-top:-6px}
     .estradas .e-lista{list-style:none;padding:0;margin:0 0 18px}
     .estradas .e-lista li{border-bottom:1px solid var(--linha);padding:10px 0}
-    .estradas .e-lista a{color:inherit;text-decoration:none;display:block}
+    .estradas .e-lista a{color:inherit;text-decoration:none;display:block;padding:2px 0}
+    .estradas .e-lista a:hover b{text-decoration:underline}
     .estradas .e-lista small{color:var(--suave)}
     .estradas .e-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:middle}
     .estradas .s-fechada{background:#DC2626}.estradas .s-restricao{background:#F28C28}.estradas .s-atencao{background:#F2C200;color:#111}.estradas .s-liberada{background:#16A34A}
@@ -34,6 +36,8 @@ import Base from '../../layouts/Base.astro';
     const rodNorm = (t = '') => { const m = String(t).toUpperCase().match(/\b(BR|MS|SP|PR|MT|GO)[\s-]?(\d{2,3})\b/); return m ? `${m[1]}-${m[2]}` : ''; };
     const km = (a: number[], b: number[]) => { const r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r;
       return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2)); };
+    // tira a rodovia do começo do texto quando ela já vem no título ("BR-163 · BR-163 totalmente...")
+    const semRod = (rod = '', t = '') => { const r = rodNorm(rod); return r && rodNorm(String(t).slice(0, 12)) === r ? String(t).replace(/^\s*(rodovia\s+)?[A-Z]{2}[\s-]?\d{2,3}\s*(\([^)]*\))?\s*/i, '').replace(/^./, (c) => c.toUpperCase()) : t; };
     const tag = (s: string) => `<span class="e-tag s-${esc(s || 'fechada')}">${esc(SIT[s] || 'Fechada')}</span>`;
     const $ = (id: string) => document.getElementById(id)!;
 
@@ -53,7 +57,7 @@ import Base from '../../layouts/Base.astro';
       const vistos = new Set<string>();
       const lista = [...mapaTr.entries()].filter(([, a]) => { const k = `${a.sit}|${a.texto}`; if (vistos.has(k)) return false; vistos.add(k); return true; }).sort((x, y) => ORDEM.indexOf(x[1].sit) - ORDEM.indexOf(y[1].sit) || Date.parse(y[1].data) - Date.parse(x[1].data));
       $('e-sub').textContent = lista.length ? `${lista.length} trechos com alerta, do mais grave para o mais leve.` : 'Nenhum trecho com alerta agora.';
-      $('e-corpo').innerHTML = `<ul class="e-lista">${lista.map(([k, a]) => `<li><a href="?id=${encodeURIComponent(k)}">${tag(a.sit)}<b>${esc(a.rod || 'Estrada')}</b> · ${esc(a.texto)}<br><small>${a.desde ? `Desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)} · ${esc(a.fonte)}</small></a></li>`).join('')}</ul>`;
+      $('e-corpo').innerHTML = `<ul class="e-lista">${lista.map(([k, a]) => `<li><a href="?id=${encodeURIComponent(k)}">${tag(a.sit)}<b>${esc(a.rod || 'Estrada')}</b> · ${esc(semRod(a.rod, a.texto))}<br><small>${a.desde ? `Desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)} · ${esc(a.fonte)}</small></a></li>`).join('')}</ul>`;
     } else {
       const a = mapaTr.get(id);
       const evs = (hist?.eventos || []).filter((e: any) => e.id === id);
@@ -66,9 +70,9 @@ import Base from '../../layouts/Base.astro';
         const ult = a || evs[evs.length - 1];
         const rod = rodNorm(ult.rod || ult.texto);
         document.title = `${ult.rod || 'Estrada'}: ${SIT[ult.sit || ult.para] || 'situação'} | Danuzio Neto`;
-        $('e-titulo').textContent = `${ult.rod || 'Estrada'} · ${ult.texto}`;
+        $('e-titulo').textContent = `${ult.rod || 'Estrada'} · ${semRod(ult.rod, ult.texto)}`;
         $('e-sub').innerHTML = a ? `${tag(a.sit)}${a.desde ? `${esc(SIT[a.sit] || 'Fechada')} desde ${hora(a.desde)} · ` : ''}Boletim de ${hora(a.data)}` : 'Este trecho saiu da lista de alertas.';
-        const fonte = a ? `<div class="e-caixa"><h2>Fonte oficial</h2><p>${esc(a.fonte)}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Ver o boletim ›</a>` : ''}</p>${a.trecho ? `<p>Trecho: ${esc(a.trecho)}</p>` : ''}${a.local ? `<p>Local: ${esc(a.local)}</p>` : ''}</div>` : '';
+        const fonte = a ? `<div class="e-caixa"><h2>Fonte oficial</h2><p>${esc(a.fonte)}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Ver o boletim ›</a>` : ''}</p>${a.trecho ? `<p>Trecho: ${esc(a.trecho)}</p>` : ''}${a.local ? `<p>Local: ${esc(a.local)}</p>` : ''}${a.aprox ? `<p><small>No Mapa, o ponto fica no centro de ${esc(a.aprox)} (posição aproximada).</small></p>` : ''}</div>` : '';
         const NOME_EV: Record<string, (e: any) => string> = {
           novo: (e) => `Entrou na lista: ${esc(SIT[e.para] || e.para)}`, mudou: (e) => `Mudou de ${esc(SIT[e.de] || e.de)} para ${esc(SIT[e.para] || e.para)}`,
           texto: (e) => `Boletim novo: ${esc(e.texto)}`, saiu: () => 'Saiu da lista de alertas',
