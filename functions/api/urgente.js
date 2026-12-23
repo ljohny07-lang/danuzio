@@ -9,6 +9,7 @@
 //   Alertas escritos pela equipe: /urgentes.json (pasta src/content/urgentes)
 //   Alertas que o Gemini escreve na planilha "Alertas do site Danuzio (Gemini)" do Drive da equipe (21/12).
 //   A planilha só é lida depois de aberta para leitura por link; antes disso esta fonte fica vazia.
+import MUNICIPIOS_MS from '../../config/municipios-ms.json';
 
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
@@ -262,9 +263,17 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
         if (!faltam.includes(nome)) faltam.push(nome);
         g = null;
       }
-      if (g?.p) locais.push({ nome, lat: g.p[0], lon: g.p[1] });
+      if (g?.p) {
+        // lugar em MS com a cidade no fim ("..., Itaquiraí, MS"): ponto achado a mais de 60 km da cidade é erro da busca
+        // (23/12: Estrada da Balsinha, Itaquiraí, caiu em Campo Grande); fica no centro da cidade
+        const cid = cidadeMS(nome);
+        const ponto = cid && kmEntre(g.p, [cid[2], cid[3]]) > 60 ? [cid[2], cid[3]] : g.p;
+        // lugar mais exato que a cidade (km, ponte, estrada) que caiu no centro dela: posição aproximada, o cartão avisa
+        const aprox = cid && nome.split(',').length > 2 && kmEntre(ponto, [cid[2], cid[3]]) < 3 ? cid[1] : '';
+        locais.push({ nome, lat: ponto[0], lon: ponto[1], ...(aprox ? { aprox } : {}) });
+      }
     }
-    if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }); if (locais.length > 1) i.locais = locais; }
+    if (locais.length) { Object.assign(i, { lat: locais[0].lat, lon: locais[0].lon }, locais[0].aprox ? { aprox: locais[0].aprox } : {}); if (locais.length > 1) i.locais = locais; }
   }
   // linhas já prontas, calculadas no GitHub de hora em hora (scripts/trechos.mjs): valem para o mundo todo de uma vez
   const prontos = (await fetch(new URL('/trechos.json', origem), { cf: { cacheTtl: 300 } }).then((x) => x.json()).catch(() => ({}))).trechos || {};
@@ -301,7 +310,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     if (i.linha) {
       // ponto do alerta longe do trecho (lugar achado errado, ex.: "Córrego São Paulo" caindo em SP): vai para o meio do trecho
       const perto = i.lat != null && i.linha.some(([x, y]) => Math.abs(x - i.lon) < 0.4 && Math.abs(y - i.lat) < 0.4);
-      if (!perto) { const m = i.linha[Math.floor(i.linha.length / 2)]; i.lon = m[0]; i.lat = m[1]; }
+      if (!perto) { const m = i.linha[Math.floor(i.linha.length / 2)]; i.lon = m[0]; i.lat = m[1]; delete i.aprox; }
     } else if (i.lat == null) { i.lon = (xy[0][0] + xy[1][0]) / 2; i.lat = (xy[0][1] + xy[1][1]) / 2; }
   }
   if (faltamRotas.length) {
@@ -455,6 +464,17 @@ async function espera() {
 const COORD = /@\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
 const COORD_G = /\s*@\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?/g;
 // trava do @: lugar no Brasil (termina com sigla de estado ou "Brasil") tem que cair dentro do Brasil; lugar de fora não pode cair no Brasil
+const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const MUN_MS = new Map(MUNICIPIOS_MS.municipios.map((m) => [semAcento(m[1]), m]));
+function cidadeMS(nome) {
+  const p = String(nome).split(',').map((x) => x.trim()).filter(Boolean);
+  if (p.length < 2 || p[p.length - 1].toUpperCase() !== 'MS') return null;
+  return MUN_MS.get(semAcento(p[p.length - 2])) || null;
+}
+function kmEntre(a, b) {
+  const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2));
+}
 function coordConfere(nome, la, lo) {
   const fim = String(nome).split(',').map((x) => x.trim()).filter(Boolean).pop() || '';
   const noBrasil = la >= -34 && la <= 5.5 && lo >= -74.1 && lo <= -34.7;

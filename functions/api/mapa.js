@@ -72,7 +72,7 @@ export async function onRequestGet({ request, waitUntil }) {
     .filter((x) => VIVOS.includes(x.tipo) || (x.cat === 'estrada' && x.sit && x.sit !== 'liberada') || Date.now() - Date.parse(x.data) <= (x.horas || 24) * H)
     .map(({ area, ...x }) => x)
     // alerta com mais de um lugar: um ponto em cada lugar, com o nome daquele lugar
-    .flatMap(({ locais, ...x }) => (locais || []).length > 1 ? locais.map((l, n) => ({ ...x, id: `${x.id}-${n}`, local: l.nome, lat: l.lat, lon: l.lon })) : [x]);
+    .flatMap(({ locais, ...x }) => (locais || []).length > 1 ? locais.map((l, n) => ({ ...x, id: `${x.id}-${n}`, local: l.nome, lat: l.lat, lon: l.lon, aprox: l.aprox || '' })) : [x]);
   const resp = new Response(JSON.stringify({
     atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },
     falhas: [a.status === 'rejected' && 'inmet', b.status === 'rejected' && 'gdacs'].filter(Boolean),

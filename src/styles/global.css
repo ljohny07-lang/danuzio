@@ -562,6 +562,11 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-f{background:radial-gradient(circle,#FF5A00 30%,#FFC400 100%)}
 .mapa-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--suave)}
 .mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
+.mapa-legenda i{flex-shrink:0}
+/* legendas com texto longo: uma linha cheia, com o ícone no começo do texto (em 390 px quebravam em colunas e achatavam o ícone) */
+.mapa-legenda span.longa{display:block;flex-basis:100%;line-height:1.5}
+.mapa-legenda span.longa[hidden]{display:none}
+.mapa-legenda span.longa > i{display:inline-block;vertical-align:-1px;margin-right:4px}
 .mapa-legenda span[hidden]{display:none}
 .leg-mil{display:flex!important;flex-wrap:wrap;gap:4px 12px;width:100%}
 .leg-mil[hidden]{display:none!important}
@@ -581,7 +586,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .pt-g{background:#8B0000}
 .pt-t{background:#FF8A00}
 .pt-rio{background:#1F6FB2}
-.mapa-legenda i.c{width:16px;height:0;border-top:2px dashed #fff;border-left:0;border-right:0;border-bottom:0;background:none}
+.mapa-legenda i.c{width:16px;height:0;border-top:2px dashed var(--texto);border-left:0;border-right:0;border-bottom:0;background:none}
 .pt-v.pt-mil,.mapa-legenda i.v.mil{background:#A3E635}
 .mapa-legenda i.v{width:12px;height:12px;border:0;background:#FFC400;clip-path:polygon(50% 0,62% 40%,100% 60%,100% 70%,60% 62%,58% 85%,70% 95%,30% 95%,42% 85%,40% 62%,0 70%,0 60%,38% 40%)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
