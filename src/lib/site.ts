@@ -4,7 +4,7 @@ export const SITE = {
   slogan: 'OSINT, Geopolítica e Atualidades',
   descricao: 'Portal de notícias do Danuzio Neto: Brasil, mundo, geopolítica e OSINT, com atualização em tempo real.',
   breakingGrafia: 'junta' as 'separada' | 'junta',  // "DN BREAKING NEWS" ou "DNBREAKINGNEWS"
-  anuncios: true,                                       // mostra os espaços reservados para patrocinadores
+  anuncios: false,                                      // publicidade desligada por enquanto (equipe, 23/12); true religa os espaços de patrocinador
   // Patrocinadores do site antigo (ok da equipe em 20/dez). Sem link até ele mandar os endereços novos.
   patrocinadores: [
     { nome: 'Daily Talks', imagem: '/imagens/anuncios/daily-talks.webp', alt: 'Daily Talks: agende sua aula de inglês. Aprenda inglês do zero com aulas personalizadas ao seu ritmo.', largura: 1568, altura: 313, link: '' },
