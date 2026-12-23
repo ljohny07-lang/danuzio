@@ -11,8 +11,8 @@ bandeira: "🇫🇷"
 local: { nome: "Sede do Crédit Mutuel Arkéa, Le Relecq-Kerhuon (França)", lat: 48.4083, lon: -4.3958 }
 status: confirmado
 breaking: false
-imagem: "/imagens/credit-mutuel-arkea-sede-franca.jpg"
-imagemCredito: "Imagem: FJaffres/Wikimedia Commons (CC BY-SA 4.0), sede do Crédit Mutuel Arkéa em arquivo de 20 de setembro de 2023"
+imagem: "/imagens/franca-pagamento-celular.jpg"
+imagemCredito: "Imagem: Bogdan Hoyaux/Comissão Europeia, pagamento por celular em Bruxelas, em arquivo de 13 de dezembro de 2022 (foto ilustrativa)"
 telegram: "https://t.me/profdanuzioneto/46256"
 fontes:
   - nome: "Reuters: procuradores franceses dizem que a estimativa de 220 milhões de euros do roubo digital ao Crédit Mutuel Arkéa não é definitiva, 21 de dezembro de 2026"

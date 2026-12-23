@@ -12,8 +12,8 @@ local: { nome: "Banco Central de Bangladesh, Motijheel, Daca (Bangladesh)", lat:
 status: confirmado
 breaking: false
 destaque: false
-imagem: "/imagens/banco-central-bangladesh-daca.jpg"
-imagemCredito: "Imagem: CAPTAIN RAJU/Wikimedia Commons (CC BY-SA 4.0), sede do Banco Central de Bangladesh em Motijheel, Daca, em arquivo de 9 de setembro de 2022"
+imagem: "/imagens/bangladesh-bkash-agente-daca.jpg"
+imagemCredito: "Imagem: Dennis Sylvester Hurd/Wikimedia Commons, clientes em loja de agente bKash em Daca, em arquivo de 24 de fevereiro de 2020"
 telegram: "https://t.me/profdanuzioneto/46258"
 fontes:
   - nome: "The Daily Star, citado por veículos de Bangladesh: pelo menos 25 bancos suspenderam ou restringiram serviços digitais em 20 e 21 de dezembro de 2026"

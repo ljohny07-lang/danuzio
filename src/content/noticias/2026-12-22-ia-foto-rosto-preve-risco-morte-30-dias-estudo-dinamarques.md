@@ -11,8 +11,8 @@ bandeira: "🇩🇰"
 local: { nome: "Hospital de Herlev, Herlev (Dinamarca)", lat: 55.7304, lon: 12.4431 }
 status: confirmado
 breaking: false
-imagem: "/imagens/hospital-herlev-dinamarca.jpg"
-imagemCredito: "Imagem: Jakob Steenberg/Wikimedia Commons (CC BY-SA 3.0), Hospital de Herlev em arquivo de 12 de março de 2013"
+imagem: "/imagens/ia-medico-paciente-idoso.jpg"
+imagemCredito: "Imagem: Rhoda Baer/National Cancer Institute, médico com paciente idoso nos Estados Unidos, em arquivo de outubro de 2008 (foto ilustrativa)"
 telegram: "https://t.me/profdanuzioneto/46255"
 fontes:
   - nome: "Universidade de Copenhague: IA pode prever o risco de morte de um paciente apenas olhando uma fotografia"
