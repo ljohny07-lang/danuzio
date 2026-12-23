@@ -264,10 +264,12 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
         g = null;
       }
       if (g?.p) {
-        // lugar em MS com a cidade no fim ("..., Itaquiraí, MS"): ponto achado a mais de 60 km da cidade é erro da busca
+        // lugar em MS com a cidade no fim ("..., Itaquiraí, MS"): ponto achado longe demais da cidade é erro da busca
         // (23/12: Estrada da Balsinha, Itaquiraí, caiu em Campo Grande); fica no centro da cidade
         const cid = cidadeMS(nome);
-        const ponto = cid && kmEntre(g.p, [cid[2], cid[3]]) > 60 ? [cid[2], cid[3]] : g.p;
+        // limite largo: municípios de MS são grandes (Porto Murtinho e Corumbá passam de 100 km da sede); o erro de 23/12 foi de 350 km
+        const limite = /corumb/i.test(cid?.[1] || '') ? 320 : 160;
+        const ponto = cid && kmEntre(g.p, [cid[2], cid[3]]) > limite ? [cid[2], cid[3]] : g.p;
         // lugar mais exato que a cidade (km, ponte, estrada) que caiu no centro dela: posição aproximada, o cartão avisa
         const aprox = cid && nome.split(',').length > 2 && kmEntre(ponto, [cid[2], cid[3]]) < 3 ? cid[1] : '';
         locais.push({ nome, lat: ponto[0], lon: ponto[1], ...(aprox ? { aprox } : {}) });
