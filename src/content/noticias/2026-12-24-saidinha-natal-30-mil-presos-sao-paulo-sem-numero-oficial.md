@@ -11,12 +11,14 @@ bandeira: "🇧🇷"
 local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 status: desenvolvimento
 breaking: false
-atualizado: 2026-12-24T01:42:00-03:00
+atualizado: 2026-12-24T01:47:00-03:00
 atualizacoes:
   - hora: 2026-12-24T01:42:00-03:00
     texto: "Capa trocada de infográfico para foto de unidade prisional paulista"
-imagem: "/imagens/penitenciaria-registro-sp.jpg"
-imagemCredito: "Imagem: Governo do Estado de São Paulo/Wikimedia Commons (CC BY 2.0), arquivo da inauguração da Penitenciária de Registro (SP)"
+  - hora: 2026-12-24T01:47:00-03:00
+    texto: "Capa trocada para foto de vários presos saindo da Penitenciária II de Tremembé (SP) em saída temporária"
+imagem: "/imagens/saidinha-presos-tremembe-sp.jpg"
+imagemCredito: "Imagem: Reprodução/On News (arquivo de saída temporária na Penitenciária II de Tremembé, SP)"
 telegram: "https://t.me/profdanuzioneto/46280"
 fontes:
   - nome: "Tribunal de Justiça de São Paulo (TJSP): calendário da saída temporária, Portaria Conjunta nº 2/2019"
@@ -40,4 +42,4 @@ Em 2024, a Lei nº 14.843 acabou com a saída temporária para visita à famíli
 
 Na saída de fim de ano de 2025, segundo a SAP-SP, **30.382 presos** foram beneficiados em São Paulo e **1.131 não retornaram** no prazo, o equivalente a 3,7% do total. O balanço oficial desta edição só deve sair depois do prazo de reapresentação, em janeiro.
 
-Imagem: Governo do Estado de São Paulo/Wikimedia Commons (CC BY 2.0), arquivo da inauguração da Penitenciária de Registro (SP)
+Imagem: Reprodução/On News (arquivo de saída temporária na Penitenciária II de Tremembé, SP)
