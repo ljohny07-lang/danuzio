@@ -834,6 +834,14 @@ import Base from '../layouts/Base.astro';
   };
 
   // notícias
+  // foto do momento nos alertas (equipe, 24/12): crédito e hora do registro, ou da publicação quando só ela é conhecida
+  const legendaFoto = (f: any) => {
+    if (!f.h) return 'Imagem: ' + f.cred;
+    const d = new Date(f.h), z = { timeZone: 'America/Sao_Paulo' } as const;
+    const hj = d.toLocaleDateString('pt-BR', z) === new Date().toLocaleDateString('pt-BR', z);
+    const [h, m] = d.toLocaleTimeString('pt-BR', { ...z, hour: '2-digit', minute: '2-digit' }).split(':');
+    return `Imagem: ${f.cred} · ${f.pub ? 'publicada às' : 'registro das'} ${hj ? '' : d.toLocaleDateString('pt-BR', { ...z, day: '2-digit', month: '2-digit' }) + ', '}${+h}h${m === '00' ? '' : m}`;
+  };
   const popNoticia = (p: any) => `<a class="pop-n" href="${esc(p.u)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}
          <small>${p.f ? `<img class="bd" src="/bandeiras/${esc(p.f)}.svg" alt="">` : ''}${esc(p.l)} · ${esc(p.h)} de ${esc(p.d)}</small>
          <b>${esc(p.ti)}</b><span>Ler a notícia ›</span></a>`;
@@ -1211,9 +1219,12 @@ import Base from '../layouts/Base.astro';
         el.insertAdjacentHTML('beforeend', `<span class="rod-nome">${esc(a.rod)}${km ? ' · ' + km[1].replace('.', ',') : ''}</span>`); }
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
+        `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small>${a.foto && !a.foto.post ? `<figure class="pop-foto"><img data-src="${esc(a.foto.u)}" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption>${esc(legendaFoto(a.foto))}</figcaption></figure>` : ''}<b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}${a.aprox ? `<p>Posição aproximada: o ponto está no centro de ${esc(a.aprox)}; o lugar exato está no texto do boletim.</p>` : ''}
-         <p>Fonte: ${esc(a.fonte)}</p>${a.ref && matAl[a.ref] ? `<a class="pop-mat" href="${esc(matAl[a.ref].u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
+         ${a.foto && a.foto.post ? `<p>${esc(legendaFoto(a.foto))} · <a href="${esc(a.foto.u)}" target="_blank" rel="noopener">Ver a imagem no post ›</a></p>` : ''}<p>Fonte: ${esc(a.fonte)}</p>${a.ref && matAl[a.ref] ? `<a class="pop-mat" href="${esc(matAl[a.ref].u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
+      // a foto só começa a carregar quando o cartão abre, para o Mapa não ficar mais lento; link quebrado some sem buraco
+      if (a.foto && !a.foto.post) pop.on('open', () => pop.getElement()?.querySelectorAll('img[data-src]').forEach((i: any) => {
+        i.onerror = () => i.closest('.pop-foto')?.remove(); i.src = i.dataset.src; i.removeAttribute('data-src'); }));
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
@@ -1282,7 +1293,7 @@ import Base from '../layouts/Base.astro';
   const carrega = async () => {
     const tAlertas = (async () => {
       try {
-        const [m, mats] = await Promise.all([pegaJson('/api/mapa'), pegaJson('/alertas-materias.json').catch(() => ({}))]);
+        const [m, mats] = await Promise.all([pegaJson('/api/mapa' + (/[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '')), pegaJson('/alertas-materias.json').catch(() => ({}))]);
         matAl = mats.itens || {};
         areas = m.areas; pontos = m.pontos || [];
         (map.getSource('areas') as any)?.setData(areas);

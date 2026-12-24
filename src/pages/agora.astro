@@ -6,21 +6,13 @@ import { hora, diaLongo, chaveDia, EDITORIAS, STATUS, edsDe } from '../lib/site'
 const lista = await breaking();
 const dias = new Map<string, any[]>();
 for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias.set(k, []); dias.get(k)!.push(n); }
-const paises = [...new Set(lista.map((n) => n.data.pais))].sort();
-const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
+
+
 ---
 <Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
   <div class="wrap pg-agora" style="max-width:860px;padding-top:24px">
-    <h1 class="tit" style="margin-bottom:8px">Agora <span class="vivo" id="vivo"><i></i>Ao vivo</span></h1>
-    <p class="hora agora-intro" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais: quando há matéria, o toque abre a matéria; quando o alerta tem lugar, abre o Mapa no ponto.</p>
-    <div class="filtros">
-      <label class="sr" for="f-pais">País</label>
-      <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
-      <label class="sr" for="f-ed">Editoria</label>
-      <select id="f-ed"><option value="">Todas as editorias</option>{eds.map((e) => <option value={e}>{EDITORIAS[e]}</option>)}</select>
-      <label class="sr" for="f-st">Status</label>
-      <select id="f-st"><option value="">Todos os status</option>{['urgente','desenvolvimento','confirmado'].map((s) => <option value={s}>{STATUS[s]}</option>)}</select>
-    </div>
+    <!-- topo (equipe, 24/12): sem título visível e sem filtros, para os alertas começarem no alto; "Ao vivo" fica no título da primeira seção -->
+    <h1 class="sr">Agora</h1>
     <button class="novas" id="novas">Novas notícias, toque para ver</button>
     <div class="feed" id="feed">
       {[...dias].map(([k, itens]) => (
@@ -42,19 +34,13 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
   </div>
   <script is:inline>
   {
-    const f = { pais: document.getElementById('f-pais'), ed: document.getElementById('f-ed'), st: document.getElementById('f-st') };
-    const aplica = () => {
-      document.querySelectorAll('#feed li').forEach((li) => {
-        const ok = (!f.pais.value || li.dataset.pais === f.pais.value) && (!f.ed.value || li.dataset.ed.split(' ').includes(f.ed.value)) && (!f.st.value || li.dataset.st === f.st.value);
-        li.hidden = !ok;
-      });
-      document.querySelectorAll('#feed .dia').forEach((d) => { d.hidden = !d.querySelector('li:not([hidden])'); });
-    };
-    Object.values(f).forEach((s) => s.addEventListener('change', aplica));
-    // no celular os filtros ficam numa linha só, com nomes curtos
-    if (matchMedia('(max-width:560px)').matches) { f.pais.options[0].text = 'País'; f.ed.options[0].text = 'Editoria'; f.st.options[0].text = 'Status'; }
-    // novas notícias: no topo entram sozinhas; lendo mais abaixo, aparece o botão
-    const vivo = document.getElementById('vivo'), novas = document.getElementById('novas');
+    // filtros retirados a pedido da equipe (24/12): nada fica escondido
+    const aplica = () => {};
+    const novas = document.getElementById('novas');
+    // sinal "Ao vivo" ao lado do título dos alertas ativos, ou do primeiro dia quando não há alerta
+    const vivo = Object.assign(document.createElement('span'), { className: 'vivo', innerHTML: '<i></i>Ao vivo' });
+    const poeVivo = () => { const t = document.querySelector('#feed .dia.ativos:not([hidden]) .dia-t') || document.querySelector('#feed .dia:not([hidden]) .dia-t'); if (t && vivo.parentNode !== t) t.append(vivo); };
+    poeVivo();
     const vistos = new Set([...document.querySelectorAll('#feed a')].map((a) => a.getAttribute('href')));
     let pendentes = 0;
     const checa = async () => {
@@ -84,7 +70,8 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       atencao: ['ESTRADA: ATENÇÃO', '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2C200"/><path d="M12 6.2v7.6" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.7" fill="#1d1d1d"/></svg>'],
     };
     const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
-    const rotulo = (x) => { const s = sitDe(x); if (s === 'liberada') return SITS.liberada[0]; const n = s ? SITS[s][0] : CATN[x.cat]; return (n ? n + ' · ' : '') + (x.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'); };
+        // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
+    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
     // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
     // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
@@ -121,9 +108,12 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       if (a.url && a.url.startsWith('/')) return { u: a.url, acao: '' };
       return null;
     };
+    // foto do momento (equipe, 24/12): imagem com crédito e hora; link quebrado some sem deixar buraco; post de rede social vira link
+    const legendaFoto = (f) => 'Imagem: ' + f.cred + (f.h ? ` · ${f.pub ? 'publicada às' : 'registro das'} ${ehHoje(f.h) ? '' : diaTxt(f.h) + ', '}${horaTxt(f.h)}` : '');
+    const exemplo = /[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '';
     const urg = async () => {
       try {
-        const [r, mats] = await Promise.all([fetch('/api/urgente', { cache: 'no-store' }), materias()]); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente' + exemplo, { cache: 'no-store' }), materias()]); if (!r.ok) return;
         const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
@@ -135,16 +125,32 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           const ir = destino(a, mats);
           const box = el(ir ? 'a' : 'div');
           if (ir) box.href = ir.u;
-          const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)), Object.assign(el('span', 'urg-ico'), { innerHTML: icone(a) }));
-          const txt = el('span'); const tag = el('i', 'urg-tag', rotulo(a));
-          txt.append(tag, el('b', null, a.texto), el('small', null, [quandoEstrada(a), 'Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
-          if (ir && ir.acao) txt.append(el('span', 'urg-acao', ir.acao));
+          // cartão curto (equipe, 24/12): ícone dentro do selo, texto em até 3 linhas, fonte numa linha, links na mesma linha
+          const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)));
+          const txt = el('span'); const tag = el('i', 'urg-tag'); tag.innerHTML = icone(a); tag.append(rotulo(a));
+          const tb = el('b', null, a.texto); tb.title = a.texto;
+          txt.append(tag, tb, el('small', 'urg-meta', [quandoEstrada(a), 'Fonte: ' + a.fonte, a.foto && a.foto.post ? legendaFoto(a.foto) : '', a.nota].filter(Boolean).join(' · ')));
+          // crédito e hora da foto inteiros, numa linha própria (equipe, 24/12)
+          if (a.foto && !a.foto.post) {
+            const cr = el('small', 'urg-cred', legendaFoto(a.foto)); txt.append(cr);
+            const fo = el('span', 'urg-foto'), im = new Image();
+            im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = '';
+            im.onerror = () => { fo.remove(); cr.remove(); }; im.src = a.foto.u;
+            im.title = legendaFoto(a.foto); fo.append(im); txt.insertBefore(fo, tb);
+          }
+          const temFonte = /^https:/.test(a.url || '') || (a.foto && a.foto.post);
+          if ((ir && ir.acao) || temFonte) txt.append(el('span', 'urg-acao', ir && ir.acao ? ir.acao : '\u00a0'));
+          if (!ir) box.addEventListener('click', () => li.classList.toggle('aberto'));
           box.append(txt); li.append(box);
-          if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Ver na fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; li.append(f); }
+          // links na mesma linha do "Ver no mapa", dentro do cartão
+          const lk = el('span', 'urg-links');
+          if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte urg-post', 'Imagem no post ›'); f.title = legendaFoto(a.foto); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+          if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+          if (lk.childNodes.length) li.append(lk);
           topo.querySelector('ol').append(li);
         }
         topo.hidden = !itens.length;
-        aplica();
+        aplica(); poeVivo();
       } catch (e) {}
     };
     urg(); setInterval(urg, 120000);
