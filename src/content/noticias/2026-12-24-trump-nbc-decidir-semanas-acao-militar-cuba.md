@@ -14,6 +14,7 @@ breaking: true
 imagem: "/imagens/trump-nbc-cuba-decisao-semanas.jpg"
 imagemCredito: "Imagem: Casa Branca, arquivo de 12 de dezembro de 2026"
 fato: "trump-cuba-acao-militar-24-12"
+alertaRef: "CU-1224-01"
 fontes:
   - nome: "NBC News: Trump diz que decidirá em algumas semanas sobre possível ação militar contra Cuba"
     url: "https://www.threads.com/@nbcnews/post/DhV6_J9FDbk"

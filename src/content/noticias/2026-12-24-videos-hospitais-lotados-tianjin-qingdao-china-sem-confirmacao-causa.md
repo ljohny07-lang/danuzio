@@ -19,6 +19,7 @@ atualizacoes:
     texto: "Vídeos de Qingdao e reportagem com imagens atribuídas a Tianjin incorporados à matéria"
 imagem: "/imagens/hospital-qingdao-video.jpg"
 imagemCredito: "Imagem: frame de vídeo de YiFeng Su (@fe.ng8544), saguão atribuído ao Hospital de Mulheres e Crianças de Qingdao, 23 de dezembro"
+alertaRef: "CN-1224-01"
 fontes:
   - nome: "Liberty Times (Taiwan), via Creaders: vídeos de hospitais lotados em Qingdao e Tianjin"
     url: "https://news.creaders.net/china/2026/12/23/3080790.html"
