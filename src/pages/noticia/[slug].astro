@@ -6,8 +6,8 @@ import Selo from '../../components/Selo.astro';
 import Card from '../../components/Card.astro';
 import Anuncio from '../../components/Anuncio.astro';
 import Comentarios from '../../components/Comentarios.astro';
-import { todas, link } from '../../lib/noticias';
-import { SITE, EDITORIAS, dataHora, hora, edsDe, semQuebra } from '../../lib/site';
+import { todas, link, atualizadoEm } from '../../lib/noticias';
+import { SITE, EDITORIAS, dataHora, hora, edsDe, semQuebra, assinatura } from '../../lib/site';
 
 export async function getStaticPaths() {
   const lista = await todas();
@@ -18,25 +18,35 @@ const d = n.data;
 const { Content } = await render(n);
 const url = new URL(link(n.id), Astro.site).href;
 const relacionadas = lista.filter((x: any) => x.id !== n.id && edsDe(x.data).some((e) => edsDe(d).includes(e))).sort((a: any, b: any) => edsDe(b.data).filter((e) => edsDe(d).includes(e)).length - edsDe(a.data).filter((e) => edsDe(d).includes(e)).length).slice(0, 3);
+const atu = atualizadoEm(n);
+const modif = (atu || d.data).toISOString();
+// lugar da matéria no Mapa: só quando a matéria tem "local" (sem ele o mapa usaria a capital do país, que não é o lugar do fato)
+const noMapa = d.local ? `/mapa/?noticia=${encodeURIComponent(n.id)}` : '';
 const abs = (u?: string) => (u ? new URL(u, Astro.site).href : undefined);
-const redacao = /^reda/i.test(d.autor);
+const autor = assinatura(d);
+// imagem ou vídeo gerado por IA: o crédito visível diz "Imagem gerada por IA" (regra do Muse, 24/12)
+const iaImg = /gerad[ao] por (IA|intelig)/i.test(d.imagemCredito || '');
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'NewsArticle',
   headline: d.titulo, description: d.linhaFina || d.titulo, inLanguage: 'pt-BR',
-  datePublished: d.data.toISOString(), dateModified: (d.atualizado || d.data).toISOString(),
+  datePublished: d.data.toISOString(), dateModified: modif,
   mainEntityOfPage: { '@type': 'WebPage', '@id': url }, url,
-  image: [abs(d.imagem) || abs('/og-padrao.png')],
+  image: [iaImg ? { '@type': 'ImageObject', url: abs(d.imagem), digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource' } : (abs(d.imagem) || abs('/og-padrao.png'))],
+  // texto escrito com IA, em campo do próprio schema.org (digitalSourceType, valores do IPTC): máquina lê que é conteúdo gerado por IA (24/12)
+  digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource',
   articleSection: edsDe(d).map((e) => EDITORIAS[e]), keywords: d.tags?.length ? d.tags.join(', ') : undefined,
   isAccessibleForFree: true,
-  author: [redacao ? { '@type': 'Organization', name: d.autor, url: abs('/') } : { '@type': 'Person', name: d.autor }],
+  // os editores de IA não são pessoas: a autora nos dados para o Google é a organização (24/12)
+  author: [{ '@type': 'Organization', name: SITE.nome, url: abs('/') }],
   publisher: { '@type': 'NewsMediaOrganization', name: SITE.nome, url: abs('/'), logo: { '@type': 'ImageObject', url: abs('/icone-512.png'), width: 512, height: 512 }, sameAs: Object.values(SITE.redes) },
 };
 const txt = encodeURIComponent(`${d.titulo} ${url}`);
 ---
 <Base titulo={d.titulo} descricao={d.linhaFina || d.titulo} imagem={d.imagem} tipo="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
+  <meta slot="head" name="author" content={autor} />
   <meta slot="head" property="article:published_time" content={d.data.toISOString()} />
-  <meta slot="head" property="article:modified_time" content={(d.atualizado || d.data).toISOString()} />
+  <meta slot="head" property="article:modified_time" content={modif} />
   {edsDe(d).map((e) => <meta slot="head" property="article:section" content={EDITORIAS[e]} />)}
   <article class="materia wrap" data-pagefind-body>
     {d.exemplo && <p class="aviso-ex" data-pagefind-ignore>Notícia de exemplo, só para ver o layout.</p>}
@@ -46,7 +56,9 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     </div>
     <h1 set:html={semQuebra(d.titulo)} />
     {d.linhaFina && <p class="fina">{d.linhaFina}</p>}
-    <p class="meta num">Por {d.autor} · {dataHora(d.data)} (Brasília){d.atualizado && ` · Atualizado ${dataHora(d.atualizado)}`}</p>
+    {atu && <p class="atualizada num"><time datetime={atu.toISOString()}>Atualizado em {dataHora(atu)}</time></p>}
+    <p class="meta num">Por <a href="/metodologia/#editores-ia" class="assina">{autor}</a> · {atu ? 'Publicado em ' : ''}<time datetime={d.data.toISOString()}>{dataHora(d.data)}</time> (Brasília)</p>
+    {noMapa && <p class="no-mapa" data-pagefind-ignore><a href={noMapa}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg>{d.local!.nome}<span>Ver no mapa ›</span></a></p>}
     {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}
     {d.video && <figure><video src={d.video} controls preload="metadata" style="width:100%;border-radius:12px"></video><figcaption>{d.imagemCredito}</figcaption></figure>}
     <div class="corpo"><Content /></div>

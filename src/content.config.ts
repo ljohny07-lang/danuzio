@@ -34,11 +34,13 @@ const noticias = defineCollection({
     imagem: z.string().optional(),            // URL (R2) da foto em WebP
     imagemCredito: z.string().optional(),     // ex.: "Imagem: Reprodução/Agência Brasil"
     video: z.string().optional(),
-    autor: z.string().default('Redação Danuzio Neto'),
+    autor: z.string().optional(),            // deixe vazio: o site assina com o editor de IA da editoria (lib/site.ts)
     telegram: z.string().url().optional(),    // link do post no Telegram do Danuzio
     fontes: z.array(z.object({ nome: z.string(), url: z.string().url().optional() })).default([]),
     atualizacoes: z.array(z.object({ hora: z.coerce.date(), texto: z.string() })).default([]),
     tags: z.preprocess(lista, z.array(z.string())).default([]),
+    fato: z.string().optional(),              // mesmo texto em matérias sobre o mesmo fato (ex.: "ataque-russo-ucrania-23-12"): na faixa e no alto da capa fica só a mais nova
+    alertaRef: z.string().optional(),         // código do alerta do Agora que originou a matéria (coluna "Ref" da planilha do Gemini)
     assuntos: z.preprocess(lista, z.array(z.string())).default([]), // assuntos marcados à mão (além dos automáticos), ex.: ["eua-x-cuba"]
     exemplo: z.boolean().default(false),      // notícia de exemplo, apagar antes de lançar
   }),

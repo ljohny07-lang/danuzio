@@ -188,7 +188,11 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = ''] = c.map((x) => (x || '').trim());
+    // colunas M "Ref" e N "Matéria" (24/12, opcionais: linhas antigas sem elas seguem iguais). Ref é o código curto do alerta
+    // (ex.: MS-1223-01) que a matéria do Muse repete em "alertaRef"; Matéria = SIM quando o Gemini acha que o fato pede matéria.
+    const ref = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(refTxt) ? refTxt.toUpperCase() : '';
+    const pedeMateria = /^s(im)?$/i.test(pedeTxt);
     const sit = situacao(situ);
     const cat = sit ? 'estrada' : tipo(categoria(lo) || categoria(texto), texto);
     const rod = cat === 'estrada' ? rodovia(`${texto} ${local} ${trecho}`) : '';
@@ -234,6 +238,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(trecho && cat === 'estrada' ? { trecho: trecho.slice(0, 240) } : {}),
       ...(vencido ? { vencido: true } : {}),
       ...(desde ? { desde } : {}),
+      ...(ref ? { ref } : {}),
+      ...(pedeMateria ? { pedeMateria: true } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.

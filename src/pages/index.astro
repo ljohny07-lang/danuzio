@@ -6,18 +6,21 @@ import Selo from '../components/Selo.astro';
 import Anuncio from '../components/Anuncio.astro';
 import Cotacoes from '../components/Cotacoes.astro';
 import EmAlta from '../components/EmAlta.astro';
-import { todas, link, manchete } from '../lib/noticias';
+import { todas, link, manchete, semRepetir, mesmoFato, atualizadoEm } from '../lib/noticias';
 import { hora, dia, EDITORIAS, edsDe, semQuebra } from '../lib/site';
 const lista = await todas();
 const principal = manchete(lista);
-const usados = new Set([principal.id]);
-const secundarios = lista.filter((n) => n.id !== principal.id).slice(0, 4); // a manchete já está logo acima
-secundarios.forEach((n) => usados.add(n.id));
-// carrossel "Hoje na capa" do celular: as 12 mais novas depois da manchete, para passar para os lados (equipe, 20/12)
-const hoje = lista.filter((n) => n.id !== principal.id).slice(0, 12);
-// cada bloco mostra primeiro o que ainda não apareceu na capa
-const porEd = (eds: string[]) => { const d = lista.filter((n) => edsDe(n.data).some((e) => eds.includes(e))); return [...d.filter((n) => !usados.has(n.id)), ...d.filter((n) => usados.has(n.id))].slice(0, 3); };
-const blocos = [['Brasil', 'brasil', porEd(['brasil'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint','tecnologia'])]];
+// Alto da capa sem repetir (equipe, 24/12): cada notícia aparece uma vez entre manchete, chamadas, "Mais notícias",
+// "Hoje na capa" e os blocos Brasil e Mundo; de um mesmo fato fica só a matéria mais nova. "Últimas notícias" segue com tudo.
+const base = semRepetir(lista).filter((n) => !mesmoFato(n, principal));
+// carrossel "Hoje na capa" do celular: as 12 seguintes à manchete, para passar para os lados (equipe, 20/12).
+// No computador, as 8 primeiras delas aparecem nas 2 chamadas ao lado da manchete e em "Mais notícias".
+const hoje = base.slice(0, 12);
+const secundarios = hoje.slice(0, 2);
+const maisNoticias = hoje.slice(2, 8);
+const usados = new Set([principal.id, ...hoje.map((n) => n.id)]);
+const porEd = (eds: string[]) => { const d = base.filter((n) => !usados.has(n.id) && edsDe(n.data).some((e) => eds.includes(e))).slice(0, 3); d.forEach((n) => usados.add(n.id)); return d; };
+const blocos = [['Brasil', 'brasil', porEd(['brasil'])], ['Mundo', 'mundo', porEd(['mundo','geopolitica','defesa','osint','tecnologia'])]].filter((b: any) => b[2].length);
 // últimas: tudo da mais nova para a mais antiga (até 30)
 const ultimas = lista.slice(0, 30);
 const temExemplo = lista.some((n) => n.data.exemplo);
@@ -33,17 +36,17 @@ const temExemplo = lista.some((n) => n.data.exemplo);
           <span class="chapeu">{principal.data.chapeu || EDITORIAS[principal.data.editoria]}</span><Selo status={principal.data.status} />
         </div>
         <h1 set:html={semQuebra(principal.data.titulo)} />
-        <span class="ler">Ler a notícia</span><span class="hora num">{dia(principal.data.data)} · {hora(principal.data.data)}</span>
+        <span class="ler">Ler a notícia</span><span class="hora num">{dia(principal.data.data)} · {hora(principal.data.data)}{atualizadoEm(principal) && <b class="atu"> · Atualizado {hora(atualizadoEm(principal)!)}</b>}</span>
         </div>
       </a>
       {/* só no computador: mais chamadas na primeira tela, com cara de portal (equipe, 20/12) */}
       <div class="capa-lado">
-        {secundarios.slice(0, 2).map((n) => <Card n={n} />)}
+        {secundarios.map((n) => <Card n={n} />)}
       </div>
       <div class="capa-lista">
         <h2>Mais notícias</h2>
-        {[...secundarios.slice(2), ...lista.filter((n) => !usados.has(n.id)).slice(0, 4)].map((n) => (
-          <a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><b set:html={semQuebra(n.data.titulo)} /></a>
+        {maisNoticias.map((n) => (
+          <a href={link(n.id)}><span class="hora num">{hora(atualizadoEm(n) || n.data.data)}{atualizadoEm(n) && <small class="atu">Atualiz.</small>}</span><b set:html={semQuebra(n.data.titulo)} /></a>
         ))}
       </div>
     </div>
@@ -71,7 +74,7 @@ const temExemplo = lista.some((n) => n.data.exemplo);
       <h2 class="tit bloco">Últimas notícias <a href="/agora/">Ver mais</a></h2>
       <div class="ultimas">
         {ultimas.map((n: any) => (
-          <a class="linha-n" href={link(n.id)}><span><span class="k">{n.data.chapeu}</span><br /><b>{n.data.titulo}</b><br /><small class="hora num">{dia(n.data.data)} · {hora(n.data.data)}</small></span><Foto n={n} /></a>
+          <a class="linha-n" href={link(n.id)}><span><span class="k">{n.data.chapeu}</span><br /><b>{n.data.titulo}</b><br /><small class="hora num">{dia(n.data.data)} · {hora(n.data.data)}{atualizadoEm(n) && <b class="atu"> · Atualizado {hora(atualizadoEm(n)!)}</b>}</small></span><Foto n={n} /></a>
         ))}
       </div>
       <p style="text-align:center;margin:18px 0 0"><a class="ver" href="/agora/">Ver mais notícias</a></p>

@@ -6,3 +6,5 @@ public/imagens/*-mini.webp
 wrangler.toml
 public/og/
 public/camadas/
+.materias-fora/
+public/checagem.json

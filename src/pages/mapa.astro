@@ -467,6 +467,7 @@ import Base from '../layouts/Base.astro';
   let noticias: any = { type: 'FeatureCollection', features: [] };
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
+  let matAl: Record<string, { u: string; t: string }> = {}; // alerta (código "Ref") -> matéria
   const marcas: maplibregl.Marker[] = [];
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
@@ -814,6 +815,9 @@ import Base from '../layouts/Base.astro';
   };
 
   // notícias
+  const popNoticia = (p: any) => `<a class="pop-n" href="${esc(p.u)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}
+         <small>${p.f ? `<img class="bd" src="/bandeiras/${esc(p.f)}.svg" alt="">` : ''}${esc(p.l)} · ${esc(p.h)} de ${esc(p.d)}</small>
+         <b>${esc(p.ti)}</b><span>Ler a notícia ›</span></a>`;
   map.on('click', 'noticia', (e) => {
     const p: any = e.features![0].properties;
     const c = (e.features![0].geometry as any).coordinates.slice();
@@ -821,9 +825,7 @@ import Base from '../layouts/Base.astro';
     const html = g.length > 1
       ? `<div class="pop-l"><small>${g[0].f ? `<img class="bd" src="/bandeiras/${esc(g[0].f)}.svg" alt="">` : ''}${esc(g[0].l)} · ${g.length} notícias</small><ol>${g.map((i) =>
           `<li><a href="${esc(i.u)}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : '<i></i>'}<span><em>${esc(i.h)} de ${esc(i.d)}</em>${esc(i.t)}</span></a></li>`).join('')}</ol></div>`
-      : `<a class="pop-n" href="${esc(p.u)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}
-         <small>${p.f ? `<img class="bd" src="/bandeiras/${esc(p.f)}.svg" alt="">` : ''}${esc(p.l)} · ${esc(p.h)} de ${esc(p.d)}</small>
-         <b>${esc(p.ti)}</b><span>Ler a notícia ›</span></a>`;
+      : popNoticia(p);
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c).setHTML(html).addTo(map);
   });
   map.on('click', 'grupos', async (e) => {
@@ -1192,16 +1194,47 @@ import Base from '../layouts/Base.astro';
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
         `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small><b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}${a.aprox ? `<p>Posição aproximada: o ponto está no centro de ${esc(a.aprox)}; o lugar exato está no texto do boletim.</p>` : ''}
-         <p>Fonte: ${esc(a.fonte)}</p>${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
+         <p>Fonte: ${esc(a.fonte)}</p>${a.ref && matAl[a.ref] ? `<a class="pop-mat" href="${esc(matAl[a.ref].u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
       (mk as any)._estrada = a.cat === 'estrada'; (mk as any)._chave = `${a.texto}|${a.data}`;
+      (mk as any)._id = String(a.id || ''); (mk as any)._ref = a.ref || '';
       marcas.push(mk);
     }
     afasta();
     visivel();
     barraAgora();
+    abreDoLink();
+  };
+  // link vindo do Agora ou de uma matéria (equipe, 24/12): /mapa/?alerta=ID&lat=..&lon=.. abre o Mapa já no ponto,
+  // com o cartão do alerta aberto; /mapa/?noticia=SLUG faz o mesmo com a notícia. Vale uma vez, na abertura da página.
+  const pedido = new URLSearchParams(location.search);
+  let pedidoFeito = !(pedido.get('alerta') || pedido.get('ref') || pedido.get('noticia') || pedido.get('lat'));
+  const latLonPedido = () => { const la = parseFloat(pedido.get('lat') || ''), lo = parseFloat(pedido.get('lon') || ''); return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [lo, la] as [number, number] : null; };
+  const vaiParaLink = (c: [number, number]) => { const z = parseFloat(pedido.get('z') || '') || 11; map.jumpTo({ center: c, zoom: Math.min(15, Math.max(4, z)) }); };
+  function abreDoLink() {
+    if (pedidoFeito) return;
+    const id = pedido.get('alerta') || '', ref = (pedido.get('ref') || '').toUpperCase(), c = latLonPedido();
+    if (!id && !ref) return;
+    const achados = marcas.filter((m: any) => (id && (m._id === id || m._id.startsWith(id + '-'))) || (ref && m._ref === ref));
+    if (!achados.length && !c) return;
+    pedidoFeito = true;
+    const perto = (m: any) => { if (!c) return 0; const p = m.getLngLat(); return (p.lng - c[0]) ** 2 + (p.lat - c[1]) ** 2; };
+    const mk: any = achados.sort((x, y) => perto(x) - perto(y))[0];
+    if (!ligado.alertas) document.querySelector<HTMLButtonElement>('[data-cam="alertas"]')?.click();
+    vaiParaLink(mk ? [mk.getLngLat().lng, mk.getLngLat().lat] : c!);
+    if (mk) { map.once('idle', () => { mk.getElement().classList.remove('oculto'); if (!mk.getPopup().isOpen()) mk.togglePopup(); }); }
+  }
+  const abreNoticiaDoLink = () => {
+    const slug = pedido.get('noticia');
+    if (!slug || pedidoFeito) return;
+    const i = itensNoticias.find((x: any) => x.u === `/noticia/${slug}/`);
+    const c = i ? [i.lon, i.lat] as [number, number] : latLonPedido();
+    if (!c) return;
+    pedidoFeito = true;
+    vaiParaLink(c);
+    if (i) map.once('idle', () => new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c).setHTML(popNoticia(i)).addTo(map));
   };
   // padrão de mapas como Google Maps e Mapbox (colisão de ícones): nenhum ícone sai do lugar. Quando dois se encostam na tela,
   // fica o do mais importante (urgente primeiro, depois o mais novo) e os outros se escondem até o mapa ser aproximado.
@@ -1229,6 +1262,7 @@ import Base from '../layouts/Base.astro';
       // notícias no mesmo lugar (ex.: várias em Brasília) viram um ponto só, com a lista ao tocar
       itensNoticias = (await fetch('/mapa.json').then((r) => r.json())).itens;
       filtra();
+      abreNoticiaDoLink();
     } catch {}
     try {
       const c = await fetch('/api/camadas').then((r) => r.json());
@@ -1258,11 +1292,14 @@ import Base from '../layouts/Base.astro';
     } catch {}
     if (ligado.queimadas) carregaFogo();
     try {
-      const m = await fetch('/api/mapa').then((r) => r.json());
+      const [m, mats] = await Promise.all([fetch('/api/mapa').then((r) => r.json()), fetch('/alertas-materias.json').then((r) => r.json()).catch(() => ({}))]);
+      matAl = mats.itens || {};
       areas = m.areas; pontos = m.pontos || [];
       (map.getSource('areas') as any)?.setData(areas);
       poeAlertas();
     } catch {}
+    // só lugar, sem alerta achado (ex.: o alerta já saiu do ar): centra no ponto do link
+    if (!pedidoFeito && !pedido.get('noticia')) { const c = latLonPedido(); if (c) { pedidoFeito = true; vaiParaLink(c); } }
   };
   map.on('load', carrega);
   // aviso do INMET só aparece entre o início e o fim que o INMET marcou; confere a cada minuto e busca avisos novos a cada 10 minutos

@@ -12,7 +12,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
 <Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
   <div class="wrap pg-agora" style="max-width:860px;padding-top:24px">
     <h1 class="tit" style="margin-bottom:8px">Agora <span class="vivo" id="vivo"><i></i>Ao vivo</span></h1>
-    <p class="hora agora-intro" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais.</p>
+    <p class="hora agora-intro" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais: quando há matéria, o toque abre a matéria; quando o alerta tem lugar, abre o Mapa no ponto.</p>
     <div class="filtros">
       <label class="sr" for="f-pais">País</label>
       <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
@@ -110,9 +110,20 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
     const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    // para onde vai o toque no alerta (equipe, 24/12): alerta com matéria abre a matéria; sem matéria e com lugar,
+    // abre o Mapa já no ponto com o cartão aberto; sem os dois, fica só o texto. O link do órgão oficial fica em "Ver na fonte".
+    let matAl = null;
+    const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
+    const destino = (a, mats) => {
+      const m = a.ref && mats[a.ref];
+      if (m) return { u: m.u, acao: 'Ler a matéria ›' };
+      if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return { u: `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`, acao: 'Ver no mapa ›' };
+      if (a.url && a.url.startsWith('/')) return { u: a.url, acao: '' };
+      return null;
+    };
     const urg = async () => {
       try {
-        const r = await fetch('/api/urgente', { cache: 'no-store' }); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente', { cache: 'no-store' }), materias()]); if (!r.ok) return;
         const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
@@ -121,12 +132,15 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
         const hoje = fmtK(Date.now());
         for (const a of itens) {
           const li = el('li', 'urg urg-' + a.nivel + (sitDe(a) ? ' urg-sit urg-sit-' + sitDe(a) : '')); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
-          const box = el(a.url ? 'a' : 'div');
-          if (a.url) { box.href = a.url; if (/^https?:/.test(a.url)) { box.target = '_blank'; box.rel = 'noopener'; } }
+          const ir = destino(a, mats);
+          const box = el(ir ? 'a' : 'div');
+          if (ir) box.href = ir.u;
           const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)), Object.assign(el('span', 'urg-ico'), { innerHTML: icone(a) }));
           const txt = el('span'); const tag = el('i', 'urg-tag', rotulo(a));
           txt.append(tag, el('b', null, a.texto), el('small', null, [quandoEstrada(a), 'Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
+          if (ir && ir.acao) txt.append(el('span', 'urg-acao', ir.acao));
           box.append(txt); li.append(box);
+          if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Ver na fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; li.append(f); }
           topo.querySelector('ol').append(li);
         }
         topo.hidden = !itens.length;

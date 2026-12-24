@@ -87,18 +87,29 @@ const itens = (await breaking()).slice(0, 15);
       const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+    // toque no alerta (equipe, 24/12): com matéria, abre a matéria; com lugar, abre o Mapa no ponto; sem os dois, só o texto
+    let matAl = null;
+    const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
+    const destino = (a, mats) => {
+      const m = a.ref && mats[a.ref];
+      if (m) return m.u;
+      if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`;
+      if (a.url && a.url.startsWith('/')) return a.url;
+      return '';
+    };
     const urg = async () => {
       try {
-        const r = await fetch('/api/urgente'); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente'), materias()]); if (!r.ok) return;
         const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         ol.querySelectorAll('li.urg').forEach((x) => x.remove());
         let tem = false;
         const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
         // alertas ativos ficam fixos no topo da lista, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
         for (const u of [...itens].reverse()) {
-          const li = document.createElement('li'), a = document.createElement(u.url ? 'a' : 'div');
+          const ir = destino(u, mats);
+          const li = document.createElement('li'), a = document.createElement(ir ? 'a' : 'div');
           li.className = 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : ''); li.dataset.t = u.data;
-          if (u.url) { a.href = u.url; if (/^https?:/.test(u.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
+          if (ir) a.href = ir;
           const h = document.createElement('span'); h.className = 'hora num'; const dh = u.desde || u.data; h.textContent = (new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(dh);
           const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
           tag.className = 'urg-tag'; tag.innerHTML = icone(u); tag.append(rotulo(u));
