@@ -77,7 +77,7 @@ async function gdacs() {
         data: new Date((p.datemodified || p.fromdate) + (/Z|[+-]\d\d:?\d\d$/.test(p.datemodified || p.fromdate) ? '' : 'Z')).toISOString(),
         texto: `${tipo}${nome}${p.country ? ' em ' + traduz(p.country) : ''}: alerta ${p.alertlevel === 'Red' ? 'vermelho' : 'laranja'} da ONU`,
         nota: '', fonte: 'GDACS', url: p.url?.report || 'https://www.gdacs.org/',
-        lat: c?.[1], lon: c?.[0], area: p.url?.geometry || '',
+        lat: c?.[1], lon: c?.[0], area: p.url?.geometry || '', ...(p.country ? { sigla: siglaDe(traduz(String(p.country).split(',')[0])) } : {}),
       };
     });
 }
@@ -136,11 +136,11 @@ async function mercado(origem) {
   const usd = d['BRL=X'];
   if (usd && Math.abs(usd.var) >= 2)
     out.push({ id: `usd-${dia}-${usd.var > 0 ? 'a' : 'b'}`, tipo: 'mercado', nivel: 'alerta', data: j.atualizado,
-      texto: `Dólar ${usd.var > 0 ? 'dispara' : 'despenca'} ${pct(usd.var)} hoje e vai a R$ ${usd.v.toFixed(2).replace('.', ',')}`, nota: '', fonte: 'AwesomeAPI', url: '/cotacao/' });
+      texto: `Dólar ${usd.var > 0 ? 'dispara' : 'despenca'} ${pct(usd.var)} hoje e vai a R$ ${usd.v.toFixed(2).replace('.', ',')}`, nota: '', fonte: 'AwesomeAPI', url: '/cotacao/', sigla: 'BRASIL' });
   const ibov = d['^BVSP'];
   if (ibov && ibov.var <= -3)
     out.push({ id: `ibov-${dia}`, tipo: 'mercado', nivel: 'alerta', data: j.atualizado,
-      texto: `Ibovespa despenca ${pct(ibov.var)} hoje`, nota: '', fonte: 'B3 via Yahoo Finance', url: '/cotacao/' });
+      texto: `Ibovespa despenca ${pct(ibov.var)} hoje`, nota: '', fonte: 'B3 via Yahoo Finance', url: '/cotacao/', sigla: 'BRASIL' });
   return out;
 }
 
@@ -188,6 +188,51 @@ function fotoDe(u = '', cred = '', h = '') {
   const ok = Number.isFinite(t) && t <= Date.now() + H && t >= Date.now() - 30 * 24 * H;
   return { u, cred: c, ...(POST.test(u) ? { post: true } : {}), ...(ok ? { h: new Date(t).toISOString() } : {}), ...(ok && /^pub/i.test(m[1] || '') ? { pub: true } : {}) };
 }
+// Sigla do lugar no selo do alerta (equipe, 24/12: "SP, NY, AM, FR, EUA, MS, PR"). Tirada do lugar que já vem no alerta:
+// no Brasil a UF; nos EUA o estado quando conhecido; fora, o nome curto do país (Omã, não OM; Armênia, não AM).
+const UF_SIG = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const UF_NOME = { acre: 'AC', alagoas: 'AL', amapa: 'AP', amazonas: 'AM', bahia: 'BA', ceara: 'CE', 'distrito federal': 'DF', 'espirito santo': 'ES', goias: 'GO',
+  maranhao: 'MA', 'mato grosso do sul': 'MS', 'mato grosso': 'MT', 'minas gerais': 'MG', para: 'PA', paraiba: 'PB', parana: 'PR', pernambuco: 'PE', piaui: 'PI',
+  'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS', rondonia: 'RO', roraima: 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP', sergipe: 'SE', tocantins: 'TO' };
+// estados e cidades dos EUA; sigla que coincide com UF brasileira (SC, PA, MA, AL, MT, MS) vira "EUA" para não confundir
+const EUA_LUGAR = [[/nova york|new york/, 'NY'], [/calif[oó]rnia|los angeles|san francisco|san diego/, 'CA'], [/fl[oó]rida|miami|orlando|tampa|doral/, 'FL'],
+  [/texas|houston|dallas|austin/, 'TX'], [/hava[ií]|hawaii|honolulu/, 'HI'], [/alasca|alaska|anchorage/, 'AK'], [/illinois|chicago/, 'IL'], [/arizona|phoenix/, 'AZ'],
+  [/nevada|las vegas/, 'NV'], [/colorado|denver/, 'CO'], [/louisiana|nova orleans|new orleans/, 'LA'], [/washington,? d\.?c|distrito de col[uú]mbia|casa branca|pent[aá]gono/, 'DC'],
+  [/nova jersey|new jersey/, 'NJ'], [/pensilv[aâ]nia|pennsylvania|filad[eé]lfia/, 'EUA'], [/massachusetts|boston/, 'EUA'], [/oklahoma/, 'OK'], [/oregon|portland/, 'OR'],
+  [/ohio/, 'OH'], [/michigan|detroit/, 'MI'], [/minnesota|minneapolis/, 'MN'], [/tennessee|nashville/, 'TN'], [/kentucky/, 'KY'], [/carolina do norte|north carolina/, 'NC'],
+  [/virg[ií]nia/, 'VA'], [/ge[oó]rgia, (eua|estados unidos)|atlanta/, 'GA'], [/utah/, 'UT'], [/kansas/, 'KS'], [/nebraska/, 'NE'], [/iowa/, 'IA']];
+const PAIS_CURTO = { 'estados unidos': 'EUA', eua: 'EUA', 'reino unido': 'Reino Unido', 'emirados árabes unidos': 'EAU', 'república dominicana': 'R. Dominicana',
+  'papua-nova guiné': 'Papua-N. Guiné', 'faixa de gaza': 'Gaza', 'república democrática do congo': 'RD Congo', 'arábia saudita': 'Arábia Saudita', brasil: 'Brasil' };
+const semAc = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function siglaDe(local = '', texto = '') {
+  const l = String(local).split(';')[0].replace(COORD_G, '').trim();
+  const partes = l.split(',').map((x) => x.trim()).filter(Boolean);
+  const par = (l.match(/\(([^)]+)\)\s*$/) || [])[1] || '';
+  let fim = par || partes[partes.length - 1] || '';
+  fim = fim.replace(/^(região|regiao) d[aeo]s?\s+/i, '').trim();
+  if (UF_SIG.includes(fim.toUpperCase()) && fim.length === 2) return fim.toUpperCase();
+  const f = semAc(fim);
+  if (UF_NOME[f]) return UF_NOME[f];
+  if (/^(eua|estados unidos|usa|united states)$/.test(f) || /\b(eua|estados unidos)\b/.test(semAc(l))) {
+    const achou = EUA_LUGAR.find(([re]) => re.test(l.toLowerCase()));
+    return achou ? achou[1] : 'EUA';
+  }
+  if (f && !/\d/.test(f) && fim.length <= 22 && /^[A-ZÀ-Ú]/.test(fim)) {
+    const curto = PAIS_CURTO[fim.toLowerCase()] || fim;
+    return curto.length <= 16 ? curto.toUpperCase() : '';
+  }
+  // sem lugar escrito: "(SP)" no texto, ou o nome de um estado
+  const m = String(texto).match(/\(([A-Z]{2})\)/);
+  if (m && UF_SIG.includes(m[1])) return m[1];
+  const u = String(texto).match(/\b(?:em|no|na|de|do|da|para o|para a)\s+([A-Z]{2})\b/);
+  if (u && UF_SIG.includes(u[1])) return u[1];
+  // nome do estado escrito no texto ("Pará" fica de fora: "para" é palavra comum)
+  const t = semAc(texto);
+  let est = Object.keys(UF_NOME).filter((k) => k !== 'para' && new RegExp(`\\b${k}\\b`).test(t));
+  est = est.filter((k) => !est.some((o) => o !== k && o.includes(k)));
+  if (est.length === 1) return UF_NOME[est[0]];
+  return '';
+}
 async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
   // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
@@ -202,7 +247,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = '', siglaTxt = ''] = c.map((x) => (x || '').trim());
     // colunas M "Ref" e N "Matéria" (24/12, opcionais: linhas antigas sem elas seguem iguais). Ref é o código curto do alerta
     // (ex.: MS-1223-01) que a matéria do Muse repete em "alertaRef"; Matéria = SIM quando o Gemini acha que o fato pede matéria.
     const ref = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(refTxt) ? refTxt.toUpperCase() : '';
@@ -257,6 +302,8 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(ref ? { ref } : {}),
       ...(pedeMateria ? { pedeMateria: true } : {}),
       ...(foto ? { foto } : {}),
+      // coluna R "Sigla" (24/12, opcional): corrige a sigla do lugar que o site acha sozinho
+      ...(/^[A-Za-zÀ-ú][A-Za-zÀ-ú .-]{1,15}$/.test(siglaTxt) ? { sigla: siglaTxt.toUpperCase() } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
@@ -572,15 +619,15 @@ async function guardaLugares(lista) {
 const EXEMPLO = () => [
   { id: 'exemplo-foto-1', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 40 * 6e4).toISOString(), horas: 12,
     texto: 'EXEMPLO (só na prévia): ponte da MS-384 em Antônio João (MS) com passagem interditada', nota: '',
-    fonte: 'Exemplo de teste', url: '', lat: -22.1928, lon: -55.9497, local: 'Antônio João, MS', cat: 'estrada', sit: 'fechada', rod: 'MS-384',
+    fonte: 'Exemplo de teste', url: '', lat: -22.1928, lon: -55.9497, local: 'Antônio João, MS', sigla: 'MS', cat: 'estrada', sit: 'fechada', rod: 'MS-384',
     foto: { u: '/imagens/ponte-ms384-antonio-joao.svg', cred: 'Reprodução/@marcelope1', h: new Date(Date.now() - 55 * 6e4).toISOString() } },
   { id: 'exemplo-foto-2', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 50 * 6e4).toISOString(), horas: 12,
     texto: 'EXEMPLO (só na prévia): alerta com link de foto quebrado, que deve aparecer sem foto e sem buraco', nota: '',
-    fonte: 'Exemplo de teste', url: '', lat: -20.4697, lon: -54.6201, local: 'Campo Grande, MS',
+    fonte: 'Exemplo de teste', url: '', lat: -20.4697, lon: -54.6201, local: 'Campo Grande, MS', sigla: 'MS',
     foto: { u: 'https://previa.danuzio.pages.dev/imagens/nao-existe-exemplo.jpg', cred: 'Reprodução/Exemplo' } },
   { id: 'exemplo-foto-3', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 60 * 6e4).toISOString(), horas: 12,
     texto: 'EXEMPLO (só na prévia): alerta com a imagem num post de rede social', nota: '',
-    fonte: 'Exemplo de teste', url: '', lat: -21.7, lon: -55.0, local: 'Mato Grosso do Sul',
+    fonte: 'Exemplo de teste', url: '', lat: -21.7, lon: -55.0, local: 'Mato Grosso do Sul', sigla: 'MS',
     foto: { u: 'https://www.instagram.com/p/EXEMPLO/', cred: 'Reprodução/Instagram @perfil', post: true, pub: true, h: new Date(Date.now() - 70 * 6e4).toISOString() } },
 ];
 export async function onRequestGet({ request, env, waitUntil }) {
@@ -615,7 +662,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
-  itens.forEach((x) => delete x.localBruto);
+  itens.forEach((x) => { delete x.localBruto; if (!x.sigla) { const sg = siglaDe(x.local || '', x.texto || ''); if (sg) x.sigla = sg; } });
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 160), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180', 'x-feito': String(Date.now()) },
   });

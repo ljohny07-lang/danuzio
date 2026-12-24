@@ -61,7 +61,8 @@ const itens = (await breaking()).slice(0, 15);
       atencao: ['ESTRADA: ATENÇÃO', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2C200"/><path d="M12 6.2v7.6" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.7" fill="#1d1d1d"/></svg>'],
     };
     const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
-    const rotulo = (x) => { const s = sitDe(x); if (s === 'liberada') return SITS.liberada[0]; const n = s ? SITS[s][0] : CATN[x.cat]; return (n ? n + ' · ' : '') + (x.nivel === 'extremo' ? 'URGENTE' : 'ALERTA'); };
+        // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
+    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n) p.push('ALERTA'); return p.join(' · '); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
     // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
     // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
@@ -99,7 +100,7 @@ const itens = (await breaking()).slice(0, 15);
     };
     const urg = async () => {
       try {
-        const [r, mats] = await Promise.all([fetch('/api/urgente'), materias()]); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente' + (/[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '')), materias()]); if (!r.ok) return;
         const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         ol.querySelectorAll('li.urg').forEach((x) => x.remove());
         let tem = false;
@@ -113,8 +114,16 @@ const itens = (await breaking()).slice(0, 15);
           const h = document.createElement('span'); h.className = 'hora num'; const dh = u.desde || u.data; h.textContent = (new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(dh);
           const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
           tag.className = 'urg-tag'; tag.innerHTML = icone(u); tag.append(rotulo(u));
-          b.textContent = u.texto; sm.textContent = [quandoEstrada(u), 'Fonte: ' + u.fonte].filter(Boolean).join(' · ');
-          s.append(tag, b, sm); a.append(h, s); li.append(a);
+          // cartão curto (equipe, 24/12): texto em até 3 linhas, fonte numa linha, foto do momento em miniatura
+          b.textContent = u.texto; b.title = u.texto; sm.className = 'urg-meta'; sm.textContent = [quandoEstrada(u), 'Fonte: ' + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · ');
+          s.append(tag);
+          if (u.foto && !u.foto.post) {
+            const fo = document.createElement('span'), im = new Image(), cr = document.createElement('small');
+            fo.className = 'urg-foto'; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = 'Imagem: ' + u.foto.cred;
+            im.onerror = () => fo.remove(); im.src = u.foto.u; cr.textContent = u.foto.cred; fo.append(im, cr); s.append(fo);
+          }
+          s.append(b, sm); a.append(h, s); li.append(a);
+          if (!ir) a.addEventListener('click', () => li.classList.toggle('aberto'));
           ol.prepend(li); tem = true;
         }
         if (tem && p.hidden && itens.some((u) => u.nivel === 'extremo' && Date.now() - Date.parse(u.data) < 3 * 3600e3)) aba.classList.add('nova');
