@@ -1,16 +1,16 @@
 ---
 titulo: "Irã culpa EUA por ataque no Iraque, identifica três iranianos mortos e promete \"vingança dolorosa\""
-chamada: "Teerã identifica os três iranianos mortos no Iraque e promete \"vingança dolorosa\" contra os EUA"
+chamada: "Teerã identifica três iranianos mortos no Iraque e promete \"vingança dolorosa\""
 chapeu: "AL-BATHA:"
 linhaFina: "Ministério das Relações Exteriores do Irã chama o ataque de terrorista; Washington não assumiu oficialmente a autoria."
 data: 2026-12-21T16:50:00-03:00
 atualizado: 2026-12-22T09:40:00-03:00
 atualizacoes: [{hora: "2026-12-22T09:40:00-03:00", texto: "Irã identifica os três iranianos mortos, culpa os EUA e promete vingança dolorosa"}]
-editoria: geopolitica
-editorias: ["mundo", "defesa", "osint"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "seguranca", "osint", "aviacao"]
 pais: "Iraque"
 bandeira: "🇮🇶"
-local: { nome: "Al-Batha, Dhi Qar (Iraque)", lat: 31.1200, lon: 45.8800 }
+local: { nome: "Al-Batha (Iraque)", lat: 31.1200, lon: 45.8800 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/mq9-reaper-usaf.webp"

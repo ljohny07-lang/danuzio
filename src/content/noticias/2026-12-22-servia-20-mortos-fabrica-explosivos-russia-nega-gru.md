@@ -4,13 +4,13 @@ chamada: "Sérvia confirma 20 mortos na Prva Iskra e Kremlin nega envolvimento d
 chapeu: "BARIČ, SÉRVIA:"
 linhaFina: "O total de vítimas das explosões de 12 de dezembro subiu de 16 para 20, com mais de 1.700 feridos; a Sérvia ainda não anunciou a causa e investiga com apoio europeu."
 data: 2026-12-22T17:35:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa", "desastres", "seguranca", "osint"]
+editoria: desastres
+editorias: ["mundo", "geopolitica", "defesa", "seguranca", "osint"]
 pais: "Sérvia"
 bandeira: "🇷🇸"
-local: { nome: "Fábrica Prva Iskra, Barič, Obrenovac (Sérvia)", lat: 44.6522, lon: 20.2594 }
+local: { nome: "Fábrica Prva Iskra, Obrenovac (Sérvia)", lat: 44.6522, lon: 20.2594 }
 status: desenvolvimento
-breaking: false
+breaking: true
 imagem: "/imagens/prva-iskra-baric-servia.jpg"
 imagemCredito: "Imagem: Bjoertvedt/Wikimedia Commons (CC BY-SA 4.0), arquivo de setembro de 2015"
 fontes:

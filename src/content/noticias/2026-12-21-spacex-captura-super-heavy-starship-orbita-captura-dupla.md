@@ -1,16 +1,16 @@
 ---
 titulo: "SpaceX captura a nave da Starship e completa a primeira recuperação dupla da história"
-chamada: "Ship 43 voltou da órbita e foi agarrada pelos braços da torre em Starbase nesta terça-feira (22), cerca de 22 horas e meia após a decolagem"
+chamada: "Ship 43 voltou da órbita e foi agarrada pela torre em Starbase após 22 horas e meia"
 chapeu: "STARBASE (TEXAS):"
 linhaFina: "É a primeira vez que os dois estágios de um foguete orbital são recuperados na mesma missão: o Super Heavy na segunda-feira (21) e a nave nesta terça-feira (22)."
 data: 2026-12-21T20:10:00-03:00
 atualizado: 2026-12-22T17:05:00-03:00
 atualizacoes: [{hora: "2026-12-22T16:46:00-03:00", texto: "SpaceX captura a nave Ship 43 na torre de Starbase e completa a primeira recuperação dupla de um foguete orbital"}]
 editoria: tecnologia
-editorias: ["mundo", "atualidades"]
+editorias: ["mundo", "atualidades", "aviacao"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "Starbase, Boca Chica, Texas (Estados Unidos)", lat: 25.9970, lon: -97.1550 }
+local: { nome: "Starbase, Boca Chica (Estados Unidos)", lat: 25.9970, lon: -97.1550 }
 status: confirmado
 breaking: false
 imagem: "/imagens/starship-super-heavy-torre-starbase.webp"

@@ -1,6 +1,6 @@
 ---
 titulo: "Neto de Raúl Castro tenta chegar a Marco Rubio pelo exílio cubano após conversas travarem"
-chamada: "Neto de Raúl Castro liga para exilados cubanos para tentar falar com Marco Rubio, diz Martí Noticias"
+chamada: "Neto de Raúl Castro liga para exilados para tentar falar com Marco Rubio"
 chapeu: "CUBA:"
 linhaFina: "Segundo quatro fontes ouvidas pelo Martí Noticias, Raúl Guillermo Rodríguez Castro prometeu mudanças econômicas, mas não eleições livres nem a saída da cúpula do regime."
 data: 2026-12-22T14:20:00-03:00
@@ -8,7 +8,7 @@ editoria: geopolitica
 editorias: ["mundo", "politica"]
 pais: "Cuba"
 bandeira: "🇨🇺"
-local: { nome: "Miami, Flórida (Estados Unidos)", lat: 25.7617, lon: -80.1918 }
+local: { nome: "Miami (Estados Unidos)", lat: 25.7617, lon: -80.1918 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/marco-rubio-imprensa-manama-2026.jpg"

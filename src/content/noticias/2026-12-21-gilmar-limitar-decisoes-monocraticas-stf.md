@@ -1,13 +1,13 @@
 ---
 titulo: "Fux rebate Gilmar, vota contra proposta sobre liminares e Mendonça suspende julgamento no STF"
-chamada: "Fux diverge de Gilmar, critica o decano e Mendonça pede vista em julgamento sobre decisões monocráticas"
+chamada: "Fux diverge de Gilmar e Mendonça pede vista sobre decisões monocráticas no STF"
 chapeu: "BRASÍLIA:"
 linhaFina: "Placar parcial ficou em 1 a 1, e o pedido de vista de André Mendonça interrompeu a análise no plenário virtual."
 data: 2026-12-21T22:14:00-03:00
 atualizado: 2026-12-22T02:55:00-03:00
 atualizacoes: [{hora: "2026-12-22T02:55:00-03:00", texto: "Fux abriu divergência, criticou Gilmar Mendes e André Mendonça pediu vista, suspendendo o julgamento."}]
-editoria: brasil
-editorias: ["politica", "justica"]
+editoria: justica
+editorias: ["brasil", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }

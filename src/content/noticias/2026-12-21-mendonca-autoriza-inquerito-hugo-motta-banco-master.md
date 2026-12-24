@@ -1,18 +1,19 @@
 ---
 titulo: "André Mendonça autoriza abertura de inquérito contra Hugo Motta no caso Banco Master"
-chamada: "Mendonça autoriza inquérito contra Hugo Motta no caso Master"
+chamada: "Mendonça autoriza inquérito contra Hugo Motta no caso do Banco Master"
 chapeu: "BRASÍLIA:"
 linhaFina: "A PF apura a relação do presidente da Câmara com Daniel Vorcaro, incluindo casa em Brasília, avião, helicóptero e hospedagem no exterior pagos pelo ex-banqueiro."
 data: 2026-12-21T17:20:00-03:00
-editoria: brasil
-editorias: ["politica", "justica", "seguranca", "economia"]
+editoria: justica
+editorias: ["brasil", "politica", "seguranca", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Supremo Tribunal Federal, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
+local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/hugo-motta-camara.jpg"
 imagemCredito: "Imagem: Reprodução"
+fato: "inquerito-motta-master"
 fontes:
   - nome: "Fabio Serapião, do UOL: apuração exclusiva sobre a autorização do inquérito"
     url: "https://noticias.uol.com.br/colunas/fabio-serapiao/2026/12/21/mendonca-autoriza-investigacao-contra-hugo-motta-sobre-relacao-com-vorcaro.htm"

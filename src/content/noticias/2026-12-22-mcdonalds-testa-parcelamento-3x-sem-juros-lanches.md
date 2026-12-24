@@ -8,7 +8,7 @@ editoria: economia
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Sede da Arcos Dourados, Alphaville, Barueri (SP)", lat: -23.4976, lon: -46.8444 }
+local: { nome: "Sede da Arcos Dourados, Barueri (SP)", lat: -23.4976, lon: -46.8444 }
 status: confirmado
 breaking: false
 imagem: "/imagens/mcdonalds-avenida-paulista.jpg"

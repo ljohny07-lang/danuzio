@@ -1,11 +1,11 @@
 ---
 titulo: "Zelensky aprova novos ataques de longo alcance contra alvos estratégicos dentro da Rússia"
-chamada: "Após reunião com o comando militar, presidente ucraniano diz que fábricas de mísseis, lançadores e o setor de petróleo russo seguirão sob ataque"
+chamada: "Zelensky aprova novos ataques a fábricas de mísseis, lançadores e petróleo russo"
 chapeu: "KIEV:"
 linhaFina: "Zelensky afirma que os alvos definidos foram atingidos e que a Ucrânia tem o direito de responder à agressão russa e à recusa de Moscou de encerrar a guerra."
 data: 2026-12-21T18:42:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa", "atualidades"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "atualidades", "aviacao", "osint"]
 pais: "Ucrânia"
 bandeira: "🇺🇦"
 local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }

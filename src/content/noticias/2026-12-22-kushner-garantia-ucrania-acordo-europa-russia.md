@@ -5,10 +5,10 @@ chapeu: "BRUXELAS:"
 linhaFina: "Enviado de Trump afirmou ao Politico que Washington não decide garantia de segurança \"no vácuo\"; Lituânia, Suécia e Comissão Europeia reagiram e cobraram cessar-fogo primeiro."
 data: 2026-12-22T14:35:00-03:00
 editoria: geopolitica
-editorias: ["mundo", "defesa"]
-pais: "Bélgica"
-bandeira: "🇧🇪"
-local: { nome: "Bruxelas, Bruxelas (Bélgica)", lat: 50.8503, lon: 4.3517 }
+editorias: ["mundo", "defesa", "politica"]
+pais: "Ucrânia"
+bandeira: "🇺🇦"
+local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }
 status: confirmado
 breaking: false
 imagem: "/imagens/jared-kushner-casa-branca.jpg"

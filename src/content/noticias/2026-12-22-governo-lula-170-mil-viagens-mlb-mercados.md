@@ -1,11 +1,11 @@
 ---
 titulo: "Governo Lula pagou R$ 170 mil em viagens a movimento que invadiu mercados por \"kit ceia\""
-chamada: "Governo pagou R$ 170 mil em 37 viagens de integrantes do MLB; seis receberam ainda R$ 80,3 mil do fundão eleitoral"
+chamada: "Governo pagou R$ 170 mil em 37 viagens de integrantes do MLB em 2026"
 chapeu: "BRASÍLIA:"
 linhaFina: "Os gastos com passagens e diárias cresceram em 2026 e superaram os três anos anteriores somados; o movimento diz que as despesas foram aprovadas e ligadas a conselhos federais."
 data: 2026-12-22T16:20:00-03:00
-editoria: politica
-editorias: ["brasil", "atualidades", "seguranca"]
+editoria: economia
+editorias: ["brasil", "politica", "atualidades", "seguranca"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Palácio do Planalto, Brasília (DF)", lat: -15.7990, lon: -47.8608 }

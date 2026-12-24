@@ -1,6 +1,6 @@
 ---
 titulo: "OpenAI libera modelo mais poderoso só para empresas selecionadas e cobra pelo acesso"
-chamada: "Programa Voyager dá a parceiros escolhidos acesso ao GPT-Ada, que projeta chips, controla robôs e cria jogos"
+chamada: "Programa Voyager dá acesso ao GPT-Ada só a parceiros escolhidos pela OpenAI"
 chapeu: "SÃO FRANCISCO:"
 linhaFina: "Anunciado nesta segunda-feira (21), o Voyager fecha a fronteira da IA para o público comum: quem entra é escolhido pela OpenAI e paga, possivelmente com participação na receita."
 data: 2026-12-21T17:55:00-03:00
@@ -13,6 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/greg-brockman-openai-voyager.webp"
 imagemCredito: "Imagem: TechCrunch (CC BY 2.0), Greg Brockman em arquivo de 2019, via Wikimedia Commons"
+fato: "lancamentos-ia-21-12"
 fontes:
   - nome: "OpenAI: apresentação do programa Voyager e do modelo GPT-Ada"
     url: "https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596"

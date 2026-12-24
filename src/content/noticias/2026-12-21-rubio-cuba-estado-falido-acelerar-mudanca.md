@@ -5,9 +5,9 @@ chapeu: "CUBA X EUA:"
 linhaFina: "Em entrevista gravada em 15 de dezembro e exibida no sábado (19), o secretário de Estado afirmou que a queda do regime não será rápida, mas que Washington vai pressionar para encurtar o processo."
 data: 2026-12-21T10:20:00-03:00
 editoria: geopolitica
-editorias: ["mundo", "defesa", "economia"]
+editorias: ["mundo", "defesa", "economia", "politica"]
 pais: "Cuba"
-local: { nome: "Doral, Flórida (EUA)", lat: 25.8195, lon: -80.3553 }
+local: { nome: "Doral (Estados Unidos)", lat: 25.8195, lon: -80.3553 }
 bandeira: "🇨🇺"
 status: confirmado
 breaking: false

@@ -4,16 +4,17 @@ chamada: "PT quer lucrar com venda de produtos na posse de Lula, com preços aci
 chapeu: "BRASÍLIA:"
 linhaFina: "Partido planeja montar até seis pontos comerciais na Esplanada dos Ministérios para ajudar a pagar parte da estrutura da festa de 5 de janeiro de 2027."
 data: 2026-12-21T08:50:00-03:00
-editoria: brasil
-editorias: ["politica", "atualidades", "economia"]
+editoria: atualidades
+editorias: ["brasil", "politica", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/pt-lojas-posse-lula-esplanada.svg"
 imagemCredito: "Imagem: Ricardo Stuckert/PR, arquivo"
 telegram: "https://t.me/profdanuzioneto/46220"
+fato: "festival-posse-lula-2026"
 fontes:
   - nome: "Coluna do Estadão: PT vai ter lojas na Esplanada com produtos inflacionados para pagar parte da estrutura da posse"
     url: "https://www.estadao.com.br/politica/coluna-do-estadao/pt-vai-ter-lojas-na-esplanada-com-produtos-inflacionados-para-pagar-parte-da-estrutura-da-posse/"

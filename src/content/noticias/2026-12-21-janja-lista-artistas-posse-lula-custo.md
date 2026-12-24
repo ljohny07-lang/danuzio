@@ -4,15 +4,16 @@ chamada: "Janja fecha lista de quase 80 artistas para a posse de Lula; governo n
 chapeu: "BRASÍLIA:"
 linhaFina: "Festival do Brasil terá oito grandes shows na Esplanada, patrocínio de até R$ 45 milhões e palco bancado com dinheiro público, mas a conta final da festa segue sem número."
 data: 2026-12-21T02:14:00-03:00
-editoria: brasil
-editorias: ["politica", "atualidades", "economia"]
+editoria: atualidades
+editorias: ["brasil", "politica", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/janja-artistas-posse-lula.svg"
 imagemCredito: "Imagem: Reprodução/Coordenação da Posse Presidencial"
+fato: "festival-posse-lula-2026"
 fontes:
   - nome: "Coordenação da Posse Presidencial 2027: lista completa de atrações do Festival do Brasil"
     url: "https://pt.org.br/posse-de-lula-tera-mais-de-70-artistas-no-festival-do-brasil/"

@@ -1,16 +1,16 @@
 ---
 titulo: "EUA matam quatro em ataque a barco no Caribe e total da campanha chega a 257 mortos"
-chamada: "Ataque dos EUA no Caribe mata quatro e eleva para 257 o total de mortos na campanha contra barcos"
+chamada: "Ataque dos EUA no Caribe mata quatro e eleva total da campanha para 257 mortos"
 chapeu: "MAR DO CARIBE:"
 linhaFina: "Comando Sul diz que embarcação seguia rota de narcotráfico; outro ataque no Pacífico deixou três sobreviventes."
 data: 2026-12-21T22:12:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa", "seguranca"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "seguranca"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Mar do Caribe", lat: 15.0000, lon: -75.0000 }
 status: confirmado
-breaking: false
+breaking: true
 imagem: "/imagens/trump-caribe-ataque.jpg"
 imagemCredito: "Imagem: Casa Branca/Wikimedia Commons"
 fontes:

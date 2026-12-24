@@ -4,8 +4,8 @@ chamada: "Ex-marido da magistrada boliviana tem antecedentes por narcotráfico, 
 chapeu: "SANTA CRUZ DE LA SIERRA:"
 linhaFina: "Carla Lorena Áñez responde por prevaricação após decisão favorável a quatro brasileiros presos com armas na Bolívia."
 data: 2026-12-21T16:45:00-03:00
-editoria: seguranca
-editorias: ["justica", "mundo", "brasil"]
+editoria: justica
+editorias: ["brasil", "mundo", "seguranca"]
 pais: "Bolívia"
 bandeira: "🇧🇴"
 local: { nome: "Palacio de Justicia, Santa Cruz de la Sierra (Bolívia)", lat: -17.7739, lon: -63.1814 }

@@ -1,6 +1,6 @@
 ---
 titulo: "Advogados pedem ao Tribunal de Haia a prisão de Moraes e o acionamento da Interpol"
-chamada: "Representação de 140 páginas acusa o ministro de crimes contra a humanidade e também pede a investigação de Paulo Gonet"
+chamada: "Representação de 140 páginas acusa Moraes e pede investigação de Paulo Gonet"
 chapeu: "HAIA (HOLANDA):"
 linhaFina: "O pedido é dos advogados Paulo Faria e Filipe de Oliveira; não há decisão do Tribunal Penal Internacional nem mandado expedido."
 data: 2026-12-21T23:50:00-03:00

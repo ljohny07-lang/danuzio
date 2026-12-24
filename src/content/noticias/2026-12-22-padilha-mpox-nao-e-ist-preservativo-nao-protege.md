@@ -1,19 +1,20 @@
 ---
 titulo: "Padilha diz que mpox não é infecção sexualmente transmissível e que preservativo não protege contra a doença"
-chamada: "Brasil soma 3.379 casos confirmados e cinco mortes por mpox em 2026, segundo o Ministério da Saúde"
+chamada: "Brasil soma 3.379 casos e cinco mortes por mpox em 2026, diz Ministério"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Ministro afirma que o contágio ocorre pelo contato direto com lesões na pele; pasta anuncia painel de internações às vésperas das festas de fim de ano e do Carnaval."
 data: 2026-12-22T17:55:00-03:00
-editoria: brasil
-editorias: ["saude", "atualidades", "politica"]
+editoria: saude
+editorias: ["brasil", "atualidades", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
+local: { nome: "Ministério da Saúde, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: confirmado
 breaking: false
 imagem: "/imagens/padilha-ministro-saude-dezembro-2026.jpg"
 imagemCredito: "Imagem: Fabio Rodrigues-Pozzebom/Agência Brasil, arquivo de 16 de dezembro de 2026"
 telegram: "https://t.me/profdanuzioneto/46249"
+fato: "coletiva-padilha-mpox-22-12"
 fontes:
   - nome: "Ministério da Saúde: balanço da mpox, transmissão, casos, mortes, testes e vacinas anunciados nesta terça-feira (22)"
     url: "https://www.gov.br/saude/pt-br/assuntos/noticias/2026/dezembro/mpox-ministerio-da-saude-reforca-prevencao-e-assistencia-para-festas-de-fim-de-ano-e-carnaval"

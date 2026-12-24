@@ -1,11 +1,11 @@
 ---
 titulo: "PF faz buscas em operação contra Flávio Bolsonaro e Willer Tomaz por suspeita de lavagem com bets"
-chamada: "PF cumpre 21 mandados em operação sobre Flávio Bolsonaro e Willer Tomaz e suspeita de lavagem com apostas"
+chamada: "PF cumpre 21 mandados sobre Flávio Bolsonaro e suspeita de lavagem com bets"
 chapeu: "BRASÍLIA:"
 linhaFina: "Operação Aposta Fugaz mira estrutura de ocultação de recursos com empresas, contas de terceiros e plataformas de apostas, segundo a PF."
 data: 2026-12-22T09:24:00-03:00
-editoria: brasil
-editorias: ["politica", "justica", "seguranca"]
+editoria: justica
+editorias: ["brasil", "politica", "seguranca", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }

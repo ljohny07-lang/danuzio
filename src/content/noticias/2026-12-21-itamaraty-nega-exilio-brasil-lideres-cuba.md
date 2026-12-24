@@ -4,8 +4,8 @@ chamada: "Governo chama de sem fundamento reportagem do jornal espanhol ABC"
 chapeu: "BRASÍLIA:"
 linhaFina: "ABC citou Díaz-Canel, Raúl Castro e o neto dele como possíveis beneficiados; EUA não confirmaram a oferta."
 data: 2026-12-21T16:25:00-03:00
-editoria: brasil
-editorias: ["politica", "geopolitica", "mundo"]
+editoria: geopolitica
+editorias: ["brasil", "politica", "mundo"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Itamaraty, Brasília (DF)", lat: -15.8007, lon: -47.8673 }

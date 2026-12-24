@@ -1,14 +1,14 @@
 ---
 titulo: "Kim Jong-un manda expandir as forças nucleares da Coreia do Norte em 2027 e diz que não tolerará pressão externa"
-chamada: "Kim Jong-un ordena expansão nuclear da Coreia do Norte em 2027"
+chamada: "Kim Jong-un ordena expandir forças nucleares da Coreia do Norte em 2027"
 chapeu: "PYONGYANG:"
 linhaFina: "Em reunião do Partido dos Trabalhadores, o líder norte-coreano afirmou que a capacidade militar do país quase atingiu o objetivo final, mas cobrou reforço ainda maior do arsenal."
 data: 2026-12-22T14:50:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "politica"]
 pais: "Coreia do Norte"
 bandeira: "🇰🇵"
-local: { nome: "Pyongyang, Pyongyang (Coreia do Norte)", lat: 39.0392, lon: 125.7543 }
+local: { nome: "Pyongyang (Coreia do Norte)", lat: 39.0392, lon: 125.7543 }
 status: confirmado
 breaking: false
 imagem: "/imagens/kim-jong-un-coreia-do-norte.jpg"

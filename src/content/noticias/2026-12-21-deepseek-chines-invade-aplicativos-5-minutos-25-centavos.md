@@ -1,6 +1,6 @@
 ---
 titulo: "IA chinesa DeepSeek invade aplicativos em menos de 5 minutos por menos de US$ 0,25, diz teste"
-chamada: "Modelo aberto V4.1 Flash explorou vulnerabilidades e roubou dados em avaliação da Thoughtful, segundo o The Information"
+chamada: "Modelo aberto V4.1 Flash explorou falhas e roubou dados em teste, diz avaliação"
 chapeu: "HANGZHOU:"
 linhaFina: "Por ter pesos abertos, o modelo chinês pode rodar localmente e ser modificado para contornar travas de segurança, o que amplia o risco de ataques automatizados em larga escala."
 data: 2026-12-21T18:44:00-03:00

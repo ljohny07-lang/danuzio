@@ -1,11 +1,11 @@
 ---
 titulo: "Cuba terá outra noite de apagões: regime prevê deixar 60% da demanda sem luz no horário de pico"
-chamada: "União Elétrica prevê 1.620 MW afetados nesta segunda-feira (21), com apenas 1.110 MW disponíveis para uma demanda de 2.700 MW"
+chamada: "União Elétrica prevê 1.620 MW afetados e só 1.110 MW para demanda de 2.700 MW"
 chapeu: "HAVANA:"
 linhaFina: "Cinco unidades termoelétricas estão quebradas, duas em manutenção e outra parada por falta de combustível, segundo o parte oficial da estatal de energia."
 data: 2026-12-21T18:40:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "economia", "atualidades"]
+editoria: economia
+editorias: ["mundo", "geopolitica", "atualidades"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Capitólio Nacional, Havana (Cuba)", lat: 23.1355, lon: -82.3595 }

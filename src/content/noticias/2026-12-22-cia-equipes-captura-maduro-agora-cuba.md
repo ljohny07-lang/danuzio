@@ -8,7 +8,7 @@ editoria: geopolitica
 editorias: ["mundo", "defesa", "seguranca", "osint"]
 pais: "Cuba"
 bandeira: "🇨🇺"
-local: { nome: "Havana, Havana (Cuba)", lat: 23.1136, lon: -82.3666 }
+local: { nome: "Havana (Cuba)", lat: 23.1136, lon: -82.3666 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/trump-ratcliffe-rubio-operacao-venezuela.jpg"

@@ -10,7 +10,7 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "São Caetano do Sul (SP)", lat: -23.6227, lon: -46.5489 }
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/casas-bahia-loja-nova-friburgo.svg"
 imagemCredito: "Imagem: Vitorperrut555/Wikimedia Commons (CC BY-SA 4.0), arquivo de loja em Nova Friburgo (RJ)"
 telegram: "https://t.me/profdanuzioneto/46221"

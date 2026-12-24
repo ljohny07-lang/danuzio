@@ -1,11 +1,11 @@
 ---
 titulo: "Com a economia em queda, Díaz-Canel oferece \"ativos estratégicos\" de Cuba à Rússia e a aliados"
-chamada: "Díaz-Canel oferece \"ativos estratégicos\" de Cuba à Rússia e admite queda do comércio com o bloco euroasiático"
+chamada: "Díaz-Canel oferece \"ativos estratégicos\" à Rússia e admite queda do comércio"
 chapeu: "HAVANA (CUBA):"
 linhaFina: "Em discurso por vídeo nesta terça-feira (22), o presidente cubano admitiu que o comércio com a União Econômica Euroasiática, de apenas US$ 185 milhões em 2025, caiu consideravelmente em 2026, ano em que o próprio regime prevê retração de cerca de 12% do PIB."
 data: 2026-12-22T19:55:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "economia"]
+editoria: economia
+editorias: ["mundo", "geopolitica", "politica"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Havana (Cuba)", lat: 23.1136, lon: -82.3666 }

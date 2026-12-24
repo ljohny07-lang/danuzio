@@ -4,12 +4,12 @@ chamada: "Carta bipartidária a Hegseth e Rubio pede pelo menos 17 aeronaves ent
 chapeu: "WASHINGTON (EUA):"
 linhaFina: "Os parlamentares não pedem doação: querem a venda direta a Kiev ou a aliados da Otan, que repassariam os caças à Ucrânia."
 data: 2026-12-22T12:20:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa", "seguranca"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "seguranca", "aviacao", "politica"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "Congresso dos Estados Unidos, Washington (EUA)", lat: 38.8899, lon: -77.0091 }
-status: desenvolvimento
+local: { nome: "Congresso dos Estados Unidos, Washington (Estados Unidos)", lat: 38.8899, lon: -77.0091 }
+status: confirmado
 breaking: false
 imagem: "/imagens/f-16-forca-aerea-eua-arquivo.jpg"
 imagemCredito: "Imagem: Thomas Ireland/Força Aérea dos EUA (domínio público), arquivo"

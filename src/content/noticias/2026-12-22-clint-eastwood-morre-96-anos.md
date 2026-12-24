@@ -4,14 +4,13 @@ chamada: "Clint Eastwood morre aos 96 anos em Carmel, na Califórnia, confirma a
 chapeu: "CARMEL (ESTADOS UNIDOS):"
 linhaFina: "Ator e diretor de \"Três Homens em Conflito\", \"Dirty Harry\", \"Os Imperdoáveis\" e \"Menina de Ouro\" morreu de causas naturais em seu rancho, segundo a porta-voz da família."
 data: 2026-12-22T23:27:00-03:00
-editoria: mundo
-editorias: ["atualidades"]
+editoria: atualidades
+editorias: ["mundo"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Rancho de Clint Eastwood, Carmel (Estados Unidos)", lat: 36.5552, lon: -121.9233 }
 status: confirmado
-breaking: false
-destaque: false
+breaking: true
 imagem: "/imagens/clint-eastwood-1964-por-um-punhado-de-dolares.jpg"
 imagemCredito: "Imagem: Estúdio/Wikimedia Commons (domínio público nos EUA), foto de divulgação de 1964"
 fontes:

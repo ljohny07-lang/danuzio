@@ -1,14 +1,14 @@
 ---
 titulo: "Trabuco fecha a equipe da Fazenda e leva os nomes para aprovação nesta quarta"
-chamada: "Trabuco quer anunciar equipe da Fazenda nesta quarta, com Santoro como número 2, Salto no Tesouro e Pessôa na Política Econômica"
+chamada: "Trabuco quer anunciar equipe da Fazenda com Santoro como número 2 nesta quarta"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Futuro ministro da Fazenda vai a Brasília discutir as indicações com Lula; os nomes já foram convidados, mas ainda não foram oficializados pelo governo."
 data: 2026-12-22T20:10:00-03:00
 editoria: economia
-editorias: ["brasil", "politica"]
+editorias: ["brasil", "politica", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
+local: { nome: "Ministério da Fazenda, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/trabuco-febraban.jpg"

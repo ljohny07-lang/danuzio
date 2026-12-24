@@ -4,8 +4,8 @@ chamada: "Brasil concederá agrément a Daniel Perez e EUA restaurarão visto de
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Decisão foi comunicada nesta terça-feira (22) em telefonema entre Mauro Vieira e Marco Rubio; com a chegada de Perez, os dois países tratarão dos vistos de outras autoridades brasileiras."
 data: 2026-12-22T20:35:00-03:00
-editoria: brasil
-editorias: ["mundo", "geopolitica", "politica"]
+editoria: geopolitica
+editorias: ["brasil", "mundo", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Itamaraty, Brasília (DF)", lat: -15.8007, lon: -47.8673 }

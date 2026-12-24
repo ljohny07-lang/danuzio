@@ -1,14 +1,14 @@
 ---
 titulo: "OMS investiga três casos de MERS sem origem conhecida na China, os primeiros desde 2015"
-chamada: "Três pacientes em Urumqi, um deles morto, não viajaram nem tiveram contato com camelos; nenhum vínculo entre eles foi encontrado"
+chamada: "Três pacientes em Urumqi, um deles morto, sem viagem nem contato com camelos"
 chapeu: "URUMQI (CHINA):"
 linhaFina: "A China notificou os casos à OMS em 18 de dezembro; 367 contatos foram identificados e nenhum caso secundário foi detectado até agora."
 data: 2026-12-21T19:35:00-03:00
-editoria: mundo
-editorias: ["saude"]
+editoria: saude
+editorias: ["mundo", "atualidades"]
 pais: "China"
 bandeira: "🇨🇳"
-local: { nome: "Urumqi, Xinjiang (China)", lat: 43.8225, lon: 87.6125 }
+local: { nome: "Urumqi (China)", lat: 43.8225, lon: 87.6125 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/urumqi-xinjiang-china.webp"

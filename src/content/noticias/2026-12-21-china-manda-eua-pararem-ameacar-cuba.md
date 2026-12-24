@@ -1,11 +1,11 @@
 ---
 titulo: "China manda EUA pararem de ameaçar Cuba com força e promete proteger empresas chinesas"
-chamada: "Pequim reage às sanções de Rubio e defende Havana"
+chamada: "Pequim reage às sanções de Rubio, defende Havana e promete proteger empresas"
 chapeu: "CUBA X EUA:"
 linhaFina: "Porta-voz Guo Jiakun exigiu fim de sanções e bloqueio e disse que a China tomará todas as medidas para proteger interesses de suas empresas na ilha."
 data: 2026-12-21T16:25:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: geopolitica
+editorias: ["mundo", "defesa", "politica"]
 pais: "China"
 bandeira: "🇨🇳"
 local: { nome: "Pequim (China)", lat: 39.9042, lon: 116.4074 }

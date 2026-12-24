@@ -1,11 +1,11 @@
 ---
 titulo: "Justiça ameaça posse de quatro senadores eleitos e pode ajudar Alcolumbre a seguir no comando do Senado"
-chamada: "Quatro senadores eleitos enfrentam questionamentos na Justiça às vésperas da posse e da eleição do comando do Senado"
+chamada: "Quatro senadores eleitos enfrentam contestação na Justiça às vésperas da posse"
 chapeu: "SENADO:"
 linhaFina: "Três dos eleitos contestados são do Novo, partido que apoia Rogério Marinho contra Davi Alcolumbre na disputa pela Presidência da Casa."
 data: 2026-12-22T10:30:00-03:00
-editoria: politica
-editorias: ["brasil", "justica", "atualidades"]
+editoria: justica
+editorias: ["brasil", "politica", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Senado Federal, Brasília (DF)", lat: -15.7998, lon: -47.8645 }

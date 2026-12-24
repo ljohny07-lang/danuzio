@@ -1,11 +1,11 @@
 ---
 titulo: "EUA fazem exercícios anfíbios perto de Cuba e enviam centenas de fuzileiros para Guantánamo"
-chamada: "Comando Sul confirma treinamentos marítimos e anfíbios no Caribe, inclusive perto da base naval de Guantánamo"
+chamada: "Comando Sul confirma treinamentos marítimos e anfíbios perto de Guantánamo"
 chapeu: "GUANTÁNAMO (CUBA):"
 linhaFina: "Segundo a ABC News, os fuzileiros navais serão a força principal das centenas de militares que chegarão à base para treinamentos, em meio à campanha de pressão de Washington contra Havana."
 data: 2026-12-22T11:50:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa", "seguranca"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "seguranca"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Base Naval de Guantánamo, Guantánamo (Cuba)", lat: 19.9175, lon: -75.1600 }

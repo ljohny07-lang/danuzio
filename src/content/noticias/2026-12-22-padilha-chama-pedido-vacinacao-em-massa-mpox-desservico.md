@@ -1,19 +1,20 @@
 ---
 titulo: "Padilha chama de \"desserviço\" e \"desinformação\" o pedido de vacinação em massa contra a mpox"
-chamada: "Com apenas 25 mil frascos recebidos em dezembro, ministro da Saúde de Lula ataca quem cobra vacinação em massa contra a mpox"
+chamada: "Com 25 mil frascos em dezembro, Padilha ataca pedido de vacinação em massa"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Vacina segue restrita a grupos definidos pelo Ministério da Saúde, enquanto o país soma 3.379 casos confirmados e cinco mortes por mpox em 2026 e já registrou fila sem dose em São Paulo (SP)."
 data: 2026-12-22T21:52:00-03:00
-editoria: brasil
-editorias: ["saude", "atualidades", "politica"]
+editoria: saude
+editorias: ["brasil", "atualidades", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Esplanada dos Ministérios, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
+local: { nome: "Ministério da Saúde, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: confirmado
 breaking: false
 imagem: "/imagens/padilha-coletiva-mpox-dezembro-2026.jpg"
 imagemCredito: "Imagem: Fabio Rodrigues-Pozzebom/Agência Brasil, arquivo de 16 de dezembro de 2026"
 telegram: "https://t.me/profdanuzioneto/46257"
+fato: "coletiva-padilha-mpox-22-12"
 fontes:
   - nome: "Ministério da Saúde: balanço da mpox, vacinação restrita a grupos de maior risco e novos lotes anunciados nesta terça-feira (22)"
     url: "https://www.gov.br/saude/pt-br/assuntos/noticias/2026/dezembro/mpox-ministerio-da-saude-reforca-prevencao-e-assistencia-para-festas-de-fim-de-ano-e-carnaval"

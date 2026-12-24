@@ -1,6 +1,6 @@
 ---
 titulo: "Bancos fecham 1.302 agências em apenas 9 meses de 2026, o maior corte desde 1988"
-chamada: "Rede encolheu 9,2% de janeiro a setembro e caiu para 12.908 unidades, o menor número da série do Banco Central"
+chamada: "Rede de agências encolheu 9,2% em nove meses e caiu para 12.908 unidades"
 chapeu: "BRASÍLIA:"
 linhaFina: "Quase metade dos municípios do país, 48,1%, já não tem nenhuma agência bancária."
 data: 2026-12-21T20:05:00-03:00

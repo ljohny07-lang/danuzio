@@ -1,16 +1,16 @@
 ---
 titulo: "PF investiga 31 perfis por ofensas a Lula na campanha; sobrinho de Bolsonaro está entre os alvos"
-chamada: "PF investiga 31 perfis por ofensas a Lula na campanha"
+chamada: "PF investiga 31 perfis por ofensas a Lula durante a campanha eleitoral"
 chapeu: "BRASIL:"
 linhaFina: "O inquérito apura ataques publicados durante a campanha eleitoral. Até a publicação desta matéria, a Polícia Federal não havia divulgado a lista dos perfis nem os crimes investigados."
 data: 2026-12-21T00:10:00-03:00
-editoria: politica
-editorias: ["brasil", "justica", "seguranca", "atualidades"]
+editoria: justica
+editorias: ["brasil", "politica", "seguranca", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
+local: { nome: "Polícia Federal, Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/lula-pf-31-perfis-ofensas.svg"
 imagemCredito: "Imagem: Presidência da República, arquivo"
 telegram: "https://t.me/profdanuzioneto/46219"

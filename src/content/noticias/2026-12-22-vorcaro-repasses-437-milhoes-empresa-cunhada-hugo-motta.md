@@ -4,15 +4,16 @@ chamada: "Vorcaro autorizou repasses de ao menos R$ 43,7 milhões a empresa de c
 chapeu: "CASO MASTER:"
 linhaFina: "Mensagens extraídas pela Polícia Federal do celular do dono do Banco Master indicam que o empréstimo foi negociado diretamente com o presidente da Câmara."
 data: 2026-12-22T12:53:00-03:00
-editoria: politica
-editorias: ["justica", "economia"]
+editoria: justica
+editorias: ["brasil", "politica", "seguranca", "economia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Supremo Tribunal Federal, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
+local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 status: desenvolvimento
 breaking: true
 imagem: "/imagens/hugo-motta-carlos-moura-agencia-senado.jpg"
 imagemCredito: "Imagem: Carlos Moura/Agência Senado"
+fato: "inquerito-motta-master"
 fontes:
   - nome: "O Globo, coluna de Malu Gaspar: apuração exclusiva sobre mensagens do celular de Vorcaro"
 tags: ["Hugo Motta", "Daniel Vorcaro", "Banco Master", "STF", "Polícia Federal"]

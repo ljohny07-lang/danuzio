@@ -1,14 +1,14 @@
 ---
 titulo: "Governo Lula abre caminho para elevar tarifas e limitar a entrada de produtos estrangeiros"
-chamada: "Governo abre consulta para rever regras de 1995 que permitem elevar tarifas e impor cotas a importações"
+chamada: "Consulta do governo pode rever regras para elevar tarifas e impor cotas"
 chapeu: "BRASÍLIA:"
 linhaFina: "Consulta do MDIC não muda nenhuma tarifa por enquanto, mas prepara a revisão do decreto que autoriza salvaguardas contra importados."
 data: 2026-12-22T09:20:00-03:00
 editoria: economia
-editorias: ["brasil", "politica"]
+editorias: ["brasil", "politica", "mundo", "geopolitica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "MDIC, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
+local: { nome: "Ministério do Desenvolvimento, Indústria, Comércio e Serviços, Brasília (DF)", lat: -15.7963, lon: -47.8751 }
 status: confirmado
 breaking: false
 imagem: "/imagens/porto-salvador-conteineres.jpg"

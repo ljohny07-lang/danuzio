@@ -8,7 +8,7 @@ editoria: tecnologia
 editorias: ["mundo", "economia", "geopolitica"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "Starbase, Texas (Estados Unidos)", lat: 25.9970, lon: -97.1545 }
+local: { nome: "Starbase (Estados Unidos)", lat: 25.9970, lon: -97.1545 }
 status: confirmado
 breaking: false
 imagem: "/imagens/elon-musk-cpac-2025.jpg"

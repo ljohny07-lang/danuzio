@@ -1,6 +1,6 @@
 ---
 titulo: "Lula acompanha escalada entre EUA e Cuba e planeja reação a eventual invasão da ilha"
-chamada: "Lula pede atualizações diárias sobre Cuba e prepara crítica a Trump e cobrança à ONU em caso de invasão"
+chamada: "Lula pede atualizações diárias sobre Cuba e prepara reação a eventual invasão"
 chapeu: "BRASÍLIA:"
 linhaFina: "Segundo a CNN Brasil, o petista orientou resposta diplomática caso a ameaça americana se concretize; até agora, não houve ataque dos Estados Unidos."
 data: 2026-12-22T10:53:00-03:00

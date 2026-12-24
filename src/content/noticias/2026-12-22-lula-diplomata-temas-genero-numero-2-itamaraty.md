@@ -1,11 +1,11 @@
 ---
 titulo: "Lula coloca diplomata de temas de gênero como número 2 do Itamaraty"
-chamada: "Vanessa Dolce de Faria, alta representante para temas de gênero desde 2023, será a secretária-geral do Itamaraty"
+chamada: "Vanessa Dolce de Faria será a nova secretária-geral do Itamaraty, número 2"
 chapeu: "BRASÍLIA:"
 linhaFina: "Embaixadora integrará a equipe do futuro chanceler Audo Faleiro e assumirá o segundo posto da hierarquia da pasta."
 data: 2026-12-22T10:55:00-03:00
-editoria: brasil
-editorias: ["politica", "geopolitica"]
+editoria: geopolitica
+editorias: ["brasil", "mundo", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Itamaraty, Brasília (DF)", lat: -15.8007, lon: -47.8673 }

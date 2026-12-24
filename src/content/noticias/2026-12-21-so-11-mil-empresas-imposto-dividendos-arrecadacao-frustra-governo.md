@@ -8,9 +8,9 @@ editoria: economia
 editorias: ["brasil", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
+local: { nome: "Receita Federal, Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/haddad-imposto-dividendos.svg"
 imagemCredito: "Imagem: Marcelo Camargo/Agência Brasil, arquivo"
 telegram: "https://t.me/profdanuzioneto/46224"

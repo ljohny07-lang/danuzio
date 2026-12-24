@@ -1,17 +1,16 @@
 ---
 titulo: "Pelo menos 25 bancos de Bangladesh suspendem ou restringem serviços online após relatos de contas esvaziadas"
-chamada: "Pelo menos 25 bancos de Bangladesh suspendem ou restringem o online após relatos de transferências não autorizadas e temor de ataques com IA"
+chamada: "Ao menos 25 bancos restringem serviços online após relatos de contas esvaziadas"
 chapeu: "DACA (BANGLADESH):"
 linhaFina: "Banco central diz que nenhum banco relatou oficialmente prejuízo e que os serviços só voltam quando houver sinal nacional de que o risco cibernético passou; clientes relatam transferências sem senha de uso único."
 data: 2026-12-22T23:35:00-03:00
-editoria: mundo
-editorias: ["economia", "tecnologia", "seguranca", "atualidades"]
+editoria: economia
+editorias: ["mundo", "tecnologia", "seguranca", "atualidades"]
 pais: "Bangladesh"
 bandeira: "🇧🇩"
-local: { nome: "Banco Central de Bangladesh, Motijheel, Daca (Bangladesh)", lat: 23.7336, lon: 90.4172 }
+local: { nome: "Banco Central de Bangladesh, Daca (Bangladesh)", lat: 23.7336, lon: 90.4172 }
 status: confirmado
 breaking: false
-destaque: false
 imagem: "/imagens/bangladesh-bkash-agente-daca.jpg"
 imagemCredito: "Imagem: Dennis Sylvester Hurd/Wikimedia Commons, clientes em loja de agente bKash em Daca, em arquivo de 24 de fevereiro de 2020"
 telegram: "https://t.me/profdanuzioneto/46258"

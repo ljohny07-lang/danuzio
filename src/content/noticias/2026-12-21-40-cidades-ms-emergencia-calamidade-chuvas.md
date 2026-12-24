@@ -1,11 +1,11 @@
 ---
 titulo: "Chuvas deixam 41 cidades do Mato Grosso do Sul em emergência ou calamidade, com 1.617 pessoas fora de casa"
-chamada: "41 cidades do Mato Grosso do Sul estão em emergência ou calamidade após as chuvas, com 1.617 pessoas fora de casa"
+chamada: "Chuvas deixam 41 cidades de Mato Grosso do Sul em emergência ou calamidade"
 chapeu: "MATO GROSSO DO SUL:"
 linhaFina: "Brasilândia (MS) publicou o decreto nesta segunda-feira (21) e virou o 41º município nessa situação; são 589 desabrigados e 1.028 desalojados."
 data: 2026-12-21T07:55:00-03:00
-editoria: brasil
-editorias: ["desastres", "atualidades"]
+editoria: desastres
+editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Campo Grande (MS)", lat: -20.4697, lon: -54.6201 }

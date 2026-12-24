@@ -1,11 +1,11 @@
 ---
 titulo: "Uber avisa que repassará novos impostos ao passageiro e corridas ficarão mais caras"
-chamada: "Uber avisa que repassará ao passageiro o custo da Cide-Digital e da reforma tributária; empresa estima alta de 95% em sua carga de impostos"
+chamada: "Uber repassará Cide-Digital e reforma tributária ao passageiro nas corridas"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Cide-Digital de 5% sobre a receita de grandes plataformas foi criada pela Lei nº 15.588/2026 e começa a ser cobrada em 1º de abril de 2027; a Uber não informou de quanto será o reajuste em cada corrida."
 data: 2026-12-22T23:40:00-03:00
-editoria: brasil
-editorias: ["economia", "politica", "tecnologia", "atualidades"]
+editoria: economia
+editorias: ["brasil", "politica", "tecnologia", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Congresso Nacional, Brasília (DF)", lat: -15.7998, lon: -47.8645 }

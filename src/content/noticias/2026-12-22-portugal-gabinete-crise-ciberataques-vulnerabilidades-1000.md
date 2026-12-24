@@ -4,8 +4,8 @@ chamada: "Portugal ativa gabinete de crise em modo de alerta após ciberataque a
 chapeu: "LISBOA (PORTUGAL):"
 linhaFina: "Decisão foi tomada nesta terça-feira (22), dois dias depois do ataque à Caixa Geral de Depósitos, cujo aplicativo ainda não voltou; governo português não atribuiu a autoria dos ataques a nenhum país."
 data: 2026-12-22T19:40:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "tecnologia", "economia", "seguranca"]
+editoria: tecnologia
+editorias: ["mundo", "geopolitica", "economia", "seguranca"]
 pais: "Portugal"
 bandeira: "🇵🇹"
 local: { nome: "Lisboa (Portugal)", lat: 38.7223, lon: -9.1393 }

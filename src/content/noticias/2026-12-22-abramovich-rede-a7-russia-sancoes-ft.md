@@ -1,11 +1,11 @@
 ---
 titulo: "Abramovich ajudou rede russa a furar sanções e virar canal principal de pagamentos, diz FT"
-chamada: "FT liga Abramovich à A7, rede russa que os EUA classificaram como organização criminosa transnacional"
+chamada: "FT liga Abramovich à A7, rede russa classificada pelos EUA como criminosa"
 chapeu: "MOSCOU:"
 linhaFina: "Documentos vazados mostram executivos ligados ao bilionário com acesso aos sistemas internos da A7; Abramovich nega qualquer vínculo."
 data: 2026-12-22T09:40:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "economia", "osint"]
+editoria: economia
+editorias: ["mundo", "geopolitica", "osint", "seguranca"]
 pais: "Rússia"
 bandeira: "🇷🇺"
 local: { nome: "Moscou (Rússia)", lat: 55.7558, lon: 37.6173 }

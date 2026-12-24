@@ -1,11 +1,11 @@
 ---
 titulo: "Janones diz que abomina culto evangélico na Câmara e só iria com pregação católica, candomblé e umbanda"
-chamada: "Janones diz que abomina culto evangélico na Câmara e só frequentaria com pregação católica, candomblé e umbanda"
+chamada: "Janones diz que abomina culto evangélico na Câmara e prefere se dizer cristão"
 chapeu: "BRASÍLIA:"
 linhaFina: "Em entrevista ao O Globo publicada na sexta-feira (18), o deputado afirmou que deixou a Igreja Lagoinha e prefere se dizer cristão a evangélico."
 data: 2026-12-22T14:22:00-03:00
-editoria: politica
-editorias: ["brasil", "atualidades"]
+editoria: atualidades
+editorias: ["brasil", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Câmara dos Deputados, Brasília (DF)", lat: -15.7998, lon: -47.8645 }

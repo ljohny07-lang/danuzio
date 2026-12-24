@@ -1,11 +1,11 @@
 ---
 titulo: "STM fará pedido de desculpas à China por nove chineses presos e torturados na ditadura"
-chamada: "Cerimônia nesta terça-feira (22), no gabinete da presidente do STM, trata do caso de 1964, ainda motivo de constrangimento diplomático"
+chamada: "STM fará cerimônia de desculpas à China por nove chineses presos em 1964"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Os nove foram presos três dias depois do golpe de 1964, condenados a dez anos e expulsos do Brasil; a cerimônia foi descrita como homenagem à Embaixada da China."
 data: 2026-12-22T07:10:00-03:00
-editoria: brasil
-editorias: ["justica", "politica", "geopolitica", "mundo"]
+editoria: justica
+editorias: ["brasil", "politica", "geopolitica", "mundo"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Superior Tribunal Militar, Brasília (DF)", lat: -15.8025, lon: -47.8685 }

@@ -1,11 +1,11 @@
 ---
 titulo: "Hackers roubam cerca de 220 milhões de euros de banco francês por falha de fornecedor de tecnologia"
-chamada: "Procuradores de Paris estimam em 220 milhões de euros o roubo digital ao Crédit Mutuel Arkéa, mais que o dobro do valor admitido pelo banco"
+chamada: "Procuradores estimam roubo de 220 milhões de euros ao Crédit Mutuel Arkéa"
 chapeu: "PARIS (FRANÇA):"
 linhaFina: "Dinheiro foi desviado entre 1º e 3 de novembro, passou por contas em outros bancos europeus e foi convertido em criptomoedas; nove pessoas estão sob investigação formal e cinco foram presas preventivamente."
 data: 2026-12-22T21:50:00-03:00
-editoria: mundo
-editorias: ["economia", "tecnologia", "seguranca", "atualidades"]
+editoria: economia
+editorias: ["mundo", "tecnologia", "seguranca", "atualidades", "justica"]
 pais: "França"
 bandeira: "🇫🇷"
 local: { nome: "Sede do Crédit Mutuel Arkéa, Le Relecq-Kerhuon (França)", lat: 48.4083, lon: -4.3958 }

@@ -10,7 +10,7 @@ editoria: geopolitica
 editorias: ["mundo", "politica", "seguranca"]
 pais: "China"
 bandeira: "🇨🇳"
-local: { nome: "Ministério das Relações Exteriores, Pequim (China)", lat: 39.9042, lon: 116.4074 }
+local: { nome: "Ministério das Relações Exteriores da China, Pequim (China)", lat: 39.9042, lon: 116.4074 }
 status: confirmado
 breaking: false
 imagem: "/imagens/rubio-vistos-china-caribe.webp"

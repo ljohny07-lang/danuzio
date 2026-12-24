@@ -1,13 +1,13 @@
 ---
 titulo: "Netanyahu diz que Eisenkot e Lieberman cancelaram ataque maciço ao Irã; governo nega"
-chamada: "Rádio do Exército: ataque ao Irã cogitado por Netanyahu não teve apoio dos EUA nem das Forças Armadas de Israel"
+chamada: "Rádio do Exército diz que ataque ao Irã não teve apoio dos EUA nem das Forças Armadas"
 chapeu: "JERUSALÉM:"
 linhaFina: "Segundo a emissora, o chefe militar Eyal Zamir não apoiou um ataque sem apoio externo, o clima também inviabilizava a operação e nenhuma ordem de ataque foi emitida."
 data: 2026-12-21T22:10:00-03:00
 atualizado: 2026-12-22T10:05:00-03:00
 atualizacoes: [{hora: "2026-12-22T10:05:00-03:00", texto: "Rádio do Exército de Israel diz que o ataque cogitado por Netanyahu não teve apoio dos Estados Unidos nem das Forças Armadas israelenses e que nenhuma ordem de ataque foi emitida, segundo a Reuters"}]
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "politica"]
 pais: "Israel"
 bandeira: "🇮🇱"
 local: { nome: "Knesset, Jerusalém (Israel)", lat: 31.7767, lon: 35.2054 }
