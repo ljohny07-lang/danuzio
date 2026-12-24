@@ -174,14 +174,17 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       txt.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`));
       const fontes = [...new Set(l.map((a) => a.fonte))];
       txt.append(el('small', 'urg-meta', 'Fonte: ' + fontes.slice(0, 2).join('; ') + (fontes.length > 2 ? ' e outras' : '')));
-      const ul = el('ul', 'urg-trechos');
-      for (const a of l) {
-        const ir = destino(a, mats), it = el('li', 'tr-' + (a.sit || 'fechada')), x = el(ir ? 'a' : 'span');
-        if (ir) x.href = ir.u;
-        x.title = a.texto;
-        x.append(el('i', 'tr-dot'), el('b', null, rodDe(a) + kmDe(a.texto)), ' ' + (SITC[a.sit] || 'fechada'));
-        const lg = lugarDe(a); if (lg) x.append(el('small', null, ' · ' + lg));
-        it.append(x); ul.append(it);
+      // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
+      const ul = el('div', 'urg-trechos');
+      for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
+        const da = l.filter((y) => (y.sit || 'fechada') === k); if (!da.length) continue;
+        const lin = el('p', 'tr-' + k); lin.append(el('i', 'tr-dot'), el('b', null, `${rot} (${da.length}): `));
+        da.forEach((y, i) => {
+          const ir = destino(y, mats), z = el(ir ? 'a' : 'span', null, rodDe(y) + kmDe(y.texto));
+          if (ir) z.href = ir.u; z.title = y.texto + (lugarDe(y) ? ' (' + lugarDe(y) + ')' : '');
+          lin.append(z); if (i < da.length - 1) lin.append(' · ');
+        });
+        ul.append(lin);
       }
       txt.append(ul);
       const urls = [...new Set(l.map((a) => a.url).filter((u) => /^https:/.test(u || '')))];

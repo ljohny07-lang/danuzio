@@ -814,15 +814,14 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 /* linha do tempo do Agora (equipe, 24/12): um dia por bloco, urgente no topo, boletim de estradas num cartão só */
 .feed .dia.urgentes .dia-t{color:var(--breaking)}
 .feed li.urg-grupo b,.painel li.urg-grupo b{display:block;-webkit-line-clamp:unset}
-.urg-trechos{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:1px}
-.feed .urg-trechos li,.painel .urg-trechos li{margin:0;border:0;background:none;padding:0}
-.feed .urg-trechos li > a,.feed .urg-trechos li > span,.painel .urg-trechos li > a,.painel .urg-trechos li > span{display:block;grid-template-columns:none;border:0;background:none;margin:0;padding:3px 0;font-size:13.5px;line-height:1.35;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
-.feed .urg-trechos li b,.painel .urg-trechos li b{display:inline;font-size:13.5px;font-weight:800;-webkit-line-clamp:unset}
-.feed .urg-trechos li small,.painel .urg-trechos li small{display:inline;margin:0;font-size:12.5px;color:var(--suave)}
+.urg-trechos{margin:4px 0 2px}
+.feed .urg-trechos p,.painel .urg-trechos p{margin:5px 0 0;font-size:13.5px;line-height:1.55;color:var(--texto)}
+.feed .urg-trechos p > b,.painel .urg-trechos p > b{display:inline;font-size:13.5px;font-weight:800;-webkit-line-clamp:unset}
+.feed .urg-trechos a,.painel .urg-trechos a{display:inline;padding:0;margin:0;border:0;background:none;color:var(--texto);font-weight:600;white-space:nowrap}
+.feed .urg-trechos a:hover,.painel .urg-trechos a:hover{text-decoration:underline;color:var(--azul-claro)}
 .urg-trechos .tr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#E31B23}
 .urg-trechos .tr-restricao .tr-dot{background:#F28C28}
 .urg-trechos .tr-atencao .tr-dot{background:#F2C200}
 .urg-trechos .tr-liberada .tr-dot{background:#16A34A}
-.feed .urg-trechos a:hover b,.painel .urg-trechos a:hover b{text-decoration:underline}
 .painel li.dia-sep{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);padding:12px 0 2px;border:0}
 .painel li.dia-sep.dia-urg{color:var(--breaking)}

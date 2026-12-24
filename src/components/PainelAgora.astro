@@ -160,15 +160,19 @@ const itens = (await breaking()).slice(0, 15);
           const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s1, p1]) => `${n[k]} ${n[k] > 1 ? p1 : s1}`);
           const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
           s.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`));
-          const ul = el('ul', 'urg-trechos');
-          for (const x of l) {
-            const ir = destino(x, mats), it = el('li', 'tr-' + (x.sit || 'fechada')), k = el(ir ? 'a' : 'span');
-            if (ir) k.href = ir; k.title = x.texto;
-            k.append(el('i', 'tr-dot'), el('b', null, rodDe(x) + kmDe(x.texto)), ' ' + (SITC[x.sit] || 'fechada'));
-            const lg = lugarDe(x); if (lg) k.append(el('small', null, ' · ' + lg));
-            it.append(k); ul.append(it);
-          }
-          s.append(ul); a.append(el('span', 'hora num', fmtH(dh)), s); li.append(a);
+      // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
+      const ul = el('div', 'urg-trechos');
+      for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
+        const da = l.filter((y) => (y.sit || 'fechada') === k); if (!da.length) continue;
+        const lin = el('p', 'tr-' + k); lin.append(el('i', 'tr-dot'), el('b', null, `${rot} (${da.length}): `));
+        da.forEach((y, i) => {
+          const ir = destino(y, mats), z = el(ir ? 'a' : 'span', null, rodDe(y) + kmDe(y.texto));
+          if (ir) z.href = ir; z.title = y.texto + (lugarDe(y) ? ' (' + lugarDe(y) + ')' : '');
+          lin.append(z); if (i < da.length - 1) lin.append(' · ');
+        });
+        ul.append(lin);
+      }
+      s.append(ul); a.append(el('span', 'hora num', fmtH(dh)), s); li.append(a);
           li.dataset.t = new Date(dh).toISOString();
           return li;
         };
