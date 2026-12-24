@@ -14,7 +14,9 @@ const LARGOS = new Set(['america-latina', 'america-do-sul', 'cuba', 'brasil', 'e
 
 const texto = (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(6000), cf: { cacheTtl: 900 } }).then((r) => (r.ok ? r.text() : ''));
 const trends = async (geo) => {
-  const x = await texto(`https://trends.google.com/trending/rss?geo=${geo}`).catch(() => '');
+  let x = await texto(`https://trends.google.com/trending/rss?geo=${geo}`).catch(() => '');
+  // o Google às vezes responde vazio no domínio .com para o Brasil; tenta o .com.br
+  if (!/<item>/.test(x) && geo === 'BR') x = await texto('https://trends.google.com.br/trending/rss?geo=BR').catch(() => '');
   return [...x.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>/g)].map((m) => m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim()).filter(Boolean).slice(0, 25);
 };
 const wiki = async (proj) => {
@@ -42,7 +44,8 @@ export async function onRequestGet({ request, waitUntil }) {
   ]);
   const agora = Date.now();
   const mats = base.materias.filter((m) => agora - Date.parse(m.t) <= 72 * H).map((m) => ({ ...m, nx: norm(m.x) }));
-  const alertas = (urg.itens || []).filter((a) => !a.vencido && a.texto).map((a) => ({ ...a, nx: norm(`${a.texto} ${a.local || ''}`) }));
+  // estradas ficam de fora aqui: já entram pelo fixo "Chuvas e enchentes", e palavras como "desvio" puxavam assunto errado
+  const alertas = (urg.itens || []).filter((a) => !a.vencido && a.texto && a.cat !== 'estrada').map((a) => ({ ...a, nx: norm(`${a.texto} ${a.local || ''}`) }));
   const assuntos = new Map(base.assuntos.map((a) => [a.s, a]));
   const pontos = new Map(), deAlerta = new Set();
   const soma = (s, v) => pontos.set(s, (pontos.get(s) || 0) + v);
@@ -58,7 +61,9 @@ export async function onRequestGet({ request, waitUntil }) {
     if (!m && !al) continue;
     for (const s of m ? m.a : base.assuntos.filter((a) => a.t.some((tt) => casa(al.nx, tt))).map((a) => a.s)) soma(s, 3);
     const k = ws.join(' ');
-    if (!usados.has(k) && proprios.length < 2 && !base.assuntos.some((a) => norm(a.n).trim() === k)) {
+    // destaque próprio só para nome de 2 palavras ou mais (pessoa, empresa, lugar), que bata no título da matéria;
+    // palavra solta como "Natal" ou "China" só ajuda o assunto a subir
+    if (ws.length >= 2 && m && bate(norm(m.ti), ws) && !usados.has(k) && proprios.length < 2 && !base.assuntos.some((a) => norm(a.n).trim() === k)) {
       usados.add(k);
       proprios.push({ nome: titulo(t).slice(0, 28), u: m ? m.u : '/agora/', fonte });
     }
