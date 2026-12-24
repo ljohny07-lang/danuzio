@@ -81,10 +81,11 @@ const itens = (await breaking()).slice(0, 15);
       for (const l of g.values()) { if (l.length >= 3) out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: l[0].data, sigla: l[0].sigla || '' }); else out.push(...l); }
       return out;
     };
-    const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*([\d.,]+(?:\s*(?:ao|a|e)\s*[\d.,]+)?)/i); return m ? ' km ' + m[1] : ''; };
+    const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
+    const rodDe = (a) => { if (a.rod) return a.rod; const m = (a.texto || '').match(/\b(?:Ruta\s+)?((?:BR|MS|PY|RS|PR|SC|SP|MT|GO)-?\s?\d{2,3}|D-?\d{2,3})\b/i); return m ? m[1].toUpperCase().replace(/^([A-Z]+)-?\s?(\d)/, '$1$2').replace(/^(BR|MS|RS|PR|SC|SP|MT|GO)(\d)/, '$1-$2') : 'Rodovia'; };
     const lugarDe = (a) => {
-      if (a.trecho) return a.trecho.replace(/,\s*[A-Z]{2}\b/g, '');
-      const p = (a.local || '').split(',').map((s) => s.trim()).filter((s) => s && !/^[A-Z]{2}$/.test(s) && !/^km\b/i.test(s) && !(a.rod && s.includes(a.rod)) && !/^(BR|MS|PY|RS|PR|SP)-?\d/i.test(s));
+      if (a.trecho) return a.trecho.replace(/,\s*([A-Z]{2}|Paraguai|Brasil)\b/g, '');
+      const p = (a.local || '').split(',').map((s) => s.trim()).filter((s) => s && !/^([A-Z]{2}|Paraguai|Brasil)$/.test(s) && !/^km\b/i.test(s) && !(a.rod && s.includes(a.rod)) && !/^(BR|MS|PY|RS|PR|SP)-?\d/i.test(s));
       return p[p.length - 1] || '';
     };
     const SITC = { fechada: 'fechada', restricao: 'com restrição', atencao: 'em atenção', liberada: 'liberada' };
@@ -163,7 +164,7 @@ const itens = (await breaking()).slice(0, 15);
           for (const x of l) {
             const ir = destino(x, mats), it = el('li', 'tr-' + (x.sit || 'fechada')), k = el(ir ? 'a' : 'span');
             if (ir) k.href = ir; k.title = x.texto;
-            k.append(el('i', 'tr-dot'), el('b', null, (x.rod || 'Rodovia') + kmDe(x.texto)), ' ' + (SITC[x.sit] || 'fechada'));
+            k.append(el('i', 'tr-dot'), el('b', null, rodDe(x) + kmDe(x.texto)), ' ' + (SITC[x.sit] || 'fechada'));
             const lg = lugarDe(x); if (lg) k.append(el('small', null, ' · ' + lg));
             it.append(k); ul.append(it);
           }
