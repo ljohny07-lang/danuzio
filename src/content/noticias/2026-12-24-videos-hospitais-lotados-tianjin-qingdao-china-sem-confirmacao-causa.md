@@ -5,18 +5,20 @@ chapeu: "CHINA:"
 linhaFina: "O contexto oficial é de alta de gripe e de outros vírus respiratórios no norte do país, mas não há confirmação de que isso explique as imagens."
 data: 2026-12-24T00:51:00-03:00
 editoria: saude
-editorias: ["mundo"]
+editorias: ["mundo", "videos"]
 pais: "China"
 bandeira: "🇨🇳"
 local: { nome: "Qingdao (China)", lat: 36.0671, lon: 120.3826 }
 status: desenvolvimento
 breaking: false
-atualizado: 2026-12-24T01:20:00-03:00
+atualizado: 2026-12-24T01:42:00-03:00
 atualizacoes:
+  - hora: 2026-12-24T01:42:00-03:00
+    texto: "Capa trocada para frame do vídeo e matéria incluída na editoria de vídeos"
   - hora: 2026-12-24T01:20:00-03:00
     texto: "Vídeos de Qingdao e reportagem com imagens atribuídas a Tianjin incorporados à matéria"
-imagem: "/imagens/hospitais-tianjin-qingdao-mapa.webp"
-imagemCredito: "Imagem: Infográfico Danuzio Neto"
+imagem: "/imagens/hospital-qingdao-video.jpg"
+imagemCredito: "Imagem: frame de vídeo de YiFeng Su (@fe.ng8544), saguão atribuído ao Hospital de Mulheres e Crianças de Qingdao, 23 de dezembro"
 fontes:
   - nome: "Liberty Times (Taiwan), via Creaders: vídeos de hospitais lotados em Qingdao e Tianjin"
     url: "https://news.creaders.net/china/2026/12/23/3080790.html"
@@ -62,4 +64,4 @@ Falta a palavra das autoridades chinesas sobre as imagens de 22 e 23 de dezembro
 
 O caso é separado dos três casos de MERS registrados em Urumqi, em Xinjiang, no noroeste da China, já noticiados neste site. Não há ligação confirmada entre os episódios.
 
-Imagem: Infográfico Danuzio Neto
+Imagem: frame de vídeo de YiFeng Su (@fe.ng8544), saguão atribuído ao Hospital de Mulheres e Crianças de Qingdao, 23 de dezembro
