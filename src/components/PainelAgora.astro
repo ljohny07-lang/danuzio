@@ -87,6 +87,7 @@ const itens = (await breaking()).slice(0, 15);
       if (x.desde) return `${SITN[x.sit] || 'Fechada'} desde ${ehHoje(x.desde) ? '' : diaTxt(x.desde) + ', '}${horaTxt(x.desde)}`;
       const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
+    const legendaFoto = (f) => 'Imagem: ' + f.cred + (f.h ? ` · ${f.pub ? 'publicada às' : 'registro das'} ${ehHoje(f.h) ? '' : diaTxt(f.h) + ', '}${horaTxt(f.h)}` : '');
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     // toque no alerta (equipe, 24/12): com matéria, abre a matéria; com lugar, abre o Mapa no ponto; sem os dois, só o texto
     let matAl = null;
@@ -117,12 +118,15 @@ const itens = (await breaking()).slice(0, 15);
           // cartão curto (equipe, 24/12): texto em até 3 linhas, fonte numa linha, foto do momento em miniatura
           b.textContent = u.texto; b.title = u.texto; sm.className = 'urg-meta'; sm.textContent = [quandoEstrada(u), 'Fonte: ' + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · ');
           s.append(tag);
+          let cr = null;
           if (u.foto && !u.foto.post) {
-            const fo = document.createElement('span'), im = new Image(), cr = document.createElement('small');
-            fo.className = 'urg-foto'; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = 'Imagem: ' + u.foto.cred;
-            im.onerror = () => fo.remove(); im.src = u.foto.u; cr.textContent = u.foto.cred; fo.append(im, cr); s.append(fo);
+            // miniatura ao lado do texto; crédito e hora inteiros numa linha própria (equipe, 24/12)
+            const fo = document.createElement('span'), im = new Image();
+            cr = document.createElement('small'); cr.className = 'urg-cred'; cr.textContent = legendaFoto(u.foto);
+            fo.className = 'urg-foto'; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = legendaFoto(u.foto);
+            im.onerror = () => { fo.remove(); cr.remove(); }; im.src = u.foto.u; fo.append(im); s.append(fo);
           }
-          s.append(b, sm); a.append(h, s); li.append(a);
+          s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a);
           if (!ir) a.addEventListener('click', () => li.classList.toggle('aberto'));
           ol.prepend(li); tem = true;
         }

@@ -794,3 +794,18 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .feed li.urg > .urg-links{right:10px;bottom:10px}
   .feed li.urg b,.painel li.urg b{font-size:15px}
 }
+
+/* topo do Agora numa linha (equipe, 24/12): título e filtros País e Editoria lado a lado; "Ao vivo" no título dos alertas */
+.pg-agora .agora-topo{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.pg-agora .agora-topo .tit{margin:0!important;flex:0 0 auto}
+.pg-agora .agora-topo .filtros{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 auto;min-width:0}
+.pg-agora .agora-topo .filtros select{width:min(190px,34vw);min-height:36px;padding:5px 8px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.feed .dia-t .vivo{float:right;font-size:12px;text-transform:none;letter-spacing:0;font-weight:700}
+/* crédito e hora da foto inteiros numa linha própria; nada embaixo da miniatura */
+.feed li.urg small.urg-cred,.painel li.urg small.urg-cred{display:block;font-size:11.5px;line-height:1.3;margin-top:2px;color:var(--suave)}
+.feed li.urg .urg-foto small,.painel li.urg .urg-foto small{display:none}
+@media(max-width:560px){
+  .pg-agora .agora-topo{gap:6px;margin:0 0 6px}
+  .pg-agora .agora-topo .filtros{display:flex;grid-template-columns:none}
+  .pg-agora .agora-topo .filtros select{width:min(150px,33vw);font-size:16px}
+}
