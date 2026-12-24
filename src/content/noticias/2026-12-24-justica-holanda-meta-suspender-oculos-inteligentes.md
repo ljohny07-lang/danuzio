@@ -11,10 +11,14 @@ bandeira: "🇳🇱"
 local: { nome: "Tribunal Distrital de Amsterdã, Amsterdã (Holanda)", lat: 52.3676, lon: 4.9041 }
 status: confirmado
 breaking: false
-imagem: "/imagens/oculos-meta-ray-ban-ccadio.webp"
-imagemCredito: "Imagem: CCadio/Wikimedia Commons (CC BY 4.0), arquivo de 24/05/2026"
+imagem: "/imagens/oculos-ray-ban-meta-gen2-wayfarer.webp"
+imagemCredito: "Imagem: ItzANormalFioko/Wikimedia Commons (CC BY-SA 3.0), arquivo de 23/04/2026"
 telegram: "https://t.me/profdanuzioneto/46283"
 fato: "meta-oculos-holanda-24-12"
+atualizado: 2026-12-24T13:35:49-03:00
+atualizacoes:
+  - hora: 2026-12-24T13:35:49-03:00
+    texto: "Foto de capa corrigida para mostrar os óculos Ray-Ban Meta Wayfarer de segunda geração, com a câmera visível na armação"
 fontes:
   - nome: "Reuters: tribunal holandês manda Meta interromper imediatamente as vendas e proíbe uso das gravações para treinar IA"
     url: "https://www.reuters.com/pt/tecnologia/75MKG3MIVNI77FLUYBTTYEYWOM-2026-12-24/"
@@ -47,4 +51,4 @@ O tribunal rejeitou as acusações contra a EssilorLuxottica, parceira da Meta n
 
 Segundo a consultoria Omdia, citada pela Reuters, a Meta vende cerca de **18% de seus óculos inteligentes na Europa Ocidental**. A proibição vale só para a Holanda, mas pode levar a uma fiscalização mais rigorosa das regras europeias de privacidade sobre a Meta e seus concorrentes.
 
-Imagem: CCadio/Wikimedia Commons (CC BY 4.0), arquivo de 24/05/2026
+Imagem: ItzANormalFioko/Wikimedia Commons (CC BY-SA 3.0), arquivo de 23/04/2026
