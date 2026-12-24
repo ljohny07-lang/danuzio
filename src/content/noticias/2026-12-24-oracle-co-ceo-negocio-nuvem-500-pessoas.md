@@ -11,12 +11,12 @@ bandeira: "🇺🇸"
 local: { nome: "Austin, Texas (Estados Unidos)", lat: 30.2672, lon: -97.7431 }
 status: desenvolvimento
 breaking: false
-atualizado: 2026-12-24T01:42:00-03:00
+atualizado: 2026-12-24T02:35:00-03:00
 atualizacoes:
-  - hora: 2026-12-24T01:42:00-03:00
-    texto: "Capa trocada de infográfico para foto oficial de Clay Magouyrk"
-imagem: "/imagens/clay-magouyrk-oracle.jpg"
-imagemCredito: "Imagem: Oracle, foto oficial de Clay Magouyrk"
+  - hora: 2026-12-24T02:35:00-03:00
+    texto: "Foto de capa trocada por foto oficial de Clay Magouyrk; infográfico mantido no corpo da matéria"
+imagem: "/imagens/clay-magouyrk-oracle.webp"
+imagemCredito: "Imagem: Oracle"
 telegram: "https://t.me/profdanuzioneto/46281"
 fontes:
   - nome: "Business Insider, 21 de dezembro de 2026: relato de fontes sobre as falas de Clay Magouyrk e a meta interna de quadro"
@@ -39,4 +39,8 @@ O enxugamento ocorre enquanto a Oracle acelera os investimentos em infraestrutur
 
 Magouyrk, que comandava a Oracle Cloud Infrastructure, virou co-CEO em setembro de 2025, ao lado de Mike Sicilia. A fala dos 500 expõe a distância entre o tamanho atual da operação e o modelo enxuto defendido pelo executivo em meio à corrida da IA.
 
-Imagem: Oracle, foto oficial de Clay Magouyrk
+![Infográfico com os números da operação de nuvem e do quadro da Oracle](/imagens/oracle-nuvem-500-pessoas-infografico.webp)
+
+Infográfico: Danuzio Neto, com dados do Business Insider e da Oracle
+
+Imagem: Oracle
