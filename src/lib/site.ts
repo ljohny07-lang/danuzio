@@ -45,3 +45,23 @@ export const chaveDia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone
 export const semQuebra = (t: string) =>
   t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
    .replace(/(\S*\w-\w\S*)/g, '<span class="nq">$1</span>');
+
+// Assinatura das matérias (equipe, 24/12): seis editores de IA no lugar de "Redação Danuzio Neto". O "IA" vai sempre junto do nome.
+// O site escolhe o editor pela editoria principal; editorias fora da divisão usam a próxima editoria marcada que tenha editor,
+// e, sem nenhuma, Esportes e Atualidades ficam com Ana, Análises com Thiago e Vídeos com Rafael.
+// Matéria com outro autor preenchido (que não seja "Redação ...") mantém o autor.
+export const EDITORES: Record<string, string> = {
+  brasil: 'Ana, editora IA', politica: 'Ana, editora IA',
+  mundo: 'Thiago, editor IA', geopolitica: 'Thiago, editor IA',
+  defesa: 'Rafael, editor IA', aviacao: 'Rafael, editor IA', osint: 'Rafael, editor IA',
+  economia: 'Clara, editora IA', tecnologia: 'Clara, editora IA',
+  justica: 'Marina, editora IA', seguranca: 'Marina, editora IA',
+  saude: 'Lucas, editor IA', desastres: 'Lucas, editor IA',
+};
+const EDITOR_RESTO: Record<string, string> = { esportes: 'brasil', atualidades: 'brasil', analises: 'mundo', videos: 'osint' };
+export const assinatura = (d: any): string => {
+  if (d.autor && !/^reda/i.test(d.autor)) return d.autor;
+  const eds = edsDe(d);
+  const e = eds.find((x) => EDITORES[x]) || EDITOR_RESTO[d.editoria] || 'brasil';
+  return EDITORES[e];
+};

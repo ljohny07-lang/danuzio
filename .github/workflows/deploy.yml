@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Checagem das matérias (data, editoria, foto, links, repetidas)
+        run: node scripts/checa-materias.mjs
       - name: Preparar alertas no celular
         run: node scripts/alertas-preparar.mjs
         continue-on-error: true

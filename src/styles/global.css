@@ -749,3 +749,21 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .seg-mini{display:inline-flex;gap:2px;margin:0 4px;vertical-align:middle}
 .seg-mini button{font:inherit;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:inherit;cursor:pointer}
 .seg-mini button[aria-pressed="true"]{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+/* "Atualizado às" (equipe, 24/12): em destaque na matéria e nas listas, com a publicação original à vista */
+.atualizada{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--azul-claro)}
+.atu{font-weight:700;color:var(--azul-claro)}
+.capa-lista .hora small.atu{display:block;font-size:10.5px;letter-spacing:.2px}
+/* lugar da matéria no Mapa */
+.no-mapa{margin:-8px 0 18px}
+.no-mapa a{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--suave)}
+.no-mapa a span{color:var(--azul-claro);font-weight:700}
+.no-mapa a:hover span{text-decoration:underline}
+/* alerta do Agora: o toque leva à matéria ou ao Mapa; o órgão oficial fica num link à parte (24/12) */
+.feed li.urg .urg-acao{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--azul-claro)}
+.feed li.urg > a.urg-fonte,.pg-agora .feed li.urg > a.urg-fonte{display:block;border:0;background:none;padding:0 12px 6px;margin:-4px 0 6px;font-size:12.5px;color:var(--suave);text-align:right}
+.feed li.urg > a.urg-fonte:hover{color:var(--azul-claro);text-decoration:underline}
+/* aviso enquanto o Mapa abre (24/12) */
+.mapa-carregando{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;background:rgba(11,26,43,.88);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mapa-carregando::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-1px;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mapa-carregando::before{animation:none}}

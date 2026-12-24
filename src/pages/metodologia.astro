@@ -1,5 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { EDITORIAS } from '../lib/site';
+// quem assina cada editoria (mesma divisão de lib/site.ts, 24/12)
+const DIVISAO: [string, string[]][] = [
+  ['Ana, editora IA', ['brasil', 'politica']], ['Thiago, editor IA', ['mundo', 'geopolitica']],
+  ['Rafael, editor IA', ['defesa', 'aviacao', 'osint']], ['Clara, editora IA', ['economia', 'tecnologia']],
+  ['Marina, editora IA', ['justica', 'seguranca']], ['Lucas, editor IA', ['saude', 'desastres']],
+];
 ---
 <Base titulo="Metodologia e correções" descricao="Como o portal Danuzio Neto apura, verifica e corrige as notícias.">
   <article class="materia wrap">
@@ -7,6 +14,11 @@ import Base from '../layouts/Base.astro';
     <div class="corpo">
       <p><b>Urgente</b> marca um fato relevante aprovado pela redação. <b>Em desenvolvimento</b> indica que as informações podem mudar. <b>Confirmado</b> diz exatamente qual fato foi verificado.</p>
       <p>Imagens e vídeos trazem a origem e o crédito. Quando um erro é corrigido, a matéria registra a correção.</p>
+      <h2 id="editores-ia">Matérias escritas com inteligência artificial</h2>
+      <p>As matérias deste portal são escritas com inteligência artificial, a partir de fontes oficiais, documentos e agências que ficam citados em cada texto. Os nomes que assinam as matérias são editores de IA, um por área, e não pessoas:</p>
+      <ul>{DIVISAO.map(([nome, eds]) => <li><b>{nome}</b>: {eds.map((e) => EDITORIAS[e]).join(', ')}</li>)}</ul>
+      <p>Quando uma imagem ou um vídeo foi gerado por inteligência artificial, o crédito diz "Imagem gerada por IA". As fotos reais trazem o nome de quem fez e a origem.</p>
+      <p>Encontrou um erro? Mande o link da matéria e o que está errado pela página de <a href="/contato/">contato</a>. A correção fica registrada na própria matéria.</p>
       <p>Texto provisório: a redação deve revisar esta página antes do lançamento.</p>
     </div>
   </article>

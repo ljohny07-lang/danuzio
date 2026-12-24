@@ -1,6 +1,6 @@
 // Mapa de notícias do Google (Google News sitemap): matérias dos últimos 2 dias, até 1.000.
 import type { APIRoute } from 'astro';
-import { todas, link } from '../lib/noticias';
+import { todas, link, atualizadoEm } from '../lib/noticias';
 import { SITE } from '../lib/site';
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
   const lista = (await todas()).filter((n) => !n.data.exemplo && n.data.data.getTime() >= limite).slice(0, 1000);
   const itens = lista.map((n) => `  <url>
     <loc>${esc(new URL(link(n.id), site).href)}</loc>
-    <lastmod>${(n.data.atualizado || n.data.data).toISOString()}</lastmod>
+    <lastmod>${(atualizadoEm(n) || n.data.data).toISOString()}</lastmod>
     <news:news>
       <news:publication><news:name>${esc(SITE.nome)}</news:name><news:language>pt</news:language></news:publication>
       <news:publication_date>${n.data.data.toISOString()}</news:publication_date>
