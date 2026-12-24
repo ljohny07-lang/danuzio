@@ -10,13 +10,14 @@ const norm = (v = '') => ' ' + String(v).normalize('NFD').replace(/[\u0300-\u036
 const casa = (texto, termo) => (termo.endsWith('*') ? texto.includes(' ' + norm(termo.slice(0, -1)).trim()) : texto.includes(norm(termo)));
 const PARADA = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'o', 'a', 'os', 'as', 'the', 'of', 'and', 'in', 'em', 'no', 'na', 'para', 'vs', 'x']);
 // assuntos largos demais para entrar sozinhos (igual ao Em alta da capa)
+const DUPLO = new Set(['natal', 'papa', 'eid', 'pascoa']);
 const LARGOS = new Set(['america-latina', 'america-do-sul', 'cuba', 'brasil', 'eua', 'mapas', 'graficos', 'emergencias']);
 
 const texto = (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(6000), cf: { cacheTtl: 900 } }).then((r) => (r.ok ? r.text() : ''));
 const trends = async (geo) => {
   let x = await texto(`https://trends.google.com/trending/rss?geo=${geo}`).catch(() => '');
   // o Google às vezes responde vazio no domínio .com para o Brasil; tenta o .com.br
-  if (!/<item>/.test(x) && geo === 'BR') x = await texto('https://trends.google.com.br/trending/rss?geo=BR').catch(() => '');
+  if (!/<item>/.test(x)) x = await texto(`https://trends.google.com.br/trending/rss?geo=${geo}`).catch(() => '');
   return [...x.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>/g)].map((m) => m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim()).filter(Boolean).slice(0, 25);
 };
 const wiki = async (proj) => {
@@ -50,7 +51,9 @@ export async function onRequestGet({ request, waitUntil }) {
   const pontos = new Map(), deAlerta = new Set();
   const soma = (s, v) => pontos.set(s, (pontos.get(s) || 0) + v);
   for (const m of mats) for (const s of m.a) soma(s, agora - Date.parse(m.t) <= 24 * H ? 2 : 1);
-  for (const al of alertas) for (const a of base.assuntos) if (a.t.some((t) => casa(al.nx, t))) { soma(a.s, 2); deAlerta.add(a.s); }
+  // palavras com dois sentidos não ligam alerta a assunto ("cessar-fogo de Natal" não é Religiões; Natal também é cidade)
+  const casaAlerta = (txt, t) => !DUPLO.has(t) && casa(txt, t);
+  for (const al of alertas) for (const a of base.assuntos) if (a.t.some((t) => casaAlerta(al.nx, t))) { soma(a.s, 2); deAlerta.add(a.s); }
   // termos em alta lá fora que batem com o que o site publicou: sobem o assunto e podem virar destaque próprio
   const emAlta = [...tBR.map((t) => [t, 'Google BR']), ...tUS.map((t) => [t, 'Google EUA']), ...wPT.map((t) => [t, 'Wikipédia']), ...wEN.map((t) => [t, 'Wikipedia'])];
   const proprios = [], usados = new Set();
@@ -59,7 +62,7 @@ export async function onRequestGet({ request, waitUntil }) {
     const m = mats.find((x) => bate(x.nx, ws));
     const al = !m && alertas.find((x) => bate(x.nx, ws));
     if (!m && !al) continue;
-    for (const s of m ? m.a : base.assuntos.filter((a) => a.t.some((tt) => casa(al.nx, tt))).map((a) => a.s)) soma(s, 3);
+    for (const s of m ? m.a : base.assuntos.filter((a) => a.t.some((tt) => casaAlerta(al.nx, tt))).map((a) => a.s)) soma(s, 3);
     const k = ws.join(' ');
     // destaque próprio só para nome de 2 palavras ou mais (pessoa, empresa, lugar), que bata no título da matéria;
     // palavra solta como "Natal" ou "China" só ajuda o assunto a subir
