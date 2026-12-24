@@ -6,22 +6,13 @@ import { hora, diaLongo, chaveDia, EDITORIAS, STATUS, edsDe } from '../lib/site'
 const lista = await breaking();
 const dias = new Map<string, any[]>();
 for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias.set(k, []); dias.get(k)!.push(n); }
-const paises = [...new Set(lista.map((n) => n.data.pais))].sort();
-const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
+
+
 ---
 <Base titulo="Agora: DN Breaking News" descricao="Os acontecimentos em tempo real, com horário de Brasília, país e status de verificação." ativo="agora">
   <div class="wrap pg-agora" style="max-width:860px;padding-top:24px">
-    <!-- topo curto (equipe, 24/12): título e filtros numa linha só; "Ao vivo" desce para o título dos alertas -->
-    <div class="agora-topo">
-    <h1 class="tit">Agora</h1>
-    <p class="hora agora-intro" style="margin:0 0 16px">Horários de Brasília. Toque em uma chamada para ler a matéria. Os avisos em vermelho são alertas curtos de fontes oficiais: quando há matéria, o toque abre a matéria; quando o alerta tem lugar, abre o Mapa no ponto.</p>
-    <div class="filtros">
-      <label class="sr" for="f-pais">País</label>
-      <select id="f-pais"><option value="">Todos os países</option>{paises.map((p) => <option>{p}</option>)}</select>
-      <label class="sr" for="f-ed">Editoria</label>
-      <select id="f-ed"><option value="">Todas as editorias</option>{eds.map((e) => <option value={e}>{EDITORIAS[e]}</option>)}</select>
-    </div>
-    </div>
+    <!-- topo (equipe, 24/12): sem título visível e sem filtros, para os alertas começarem no alto; "Ao vivo" fica no título da primeira seção -->
+    <h1 class="sr">Agora</h1>
     <button class="novas" id="novas">Novas notícias, toque para ver</button>
     <div class="feed" id="feed">
       {[...dias].map(([k, itens]) => (
@@ -43,18 +34,8 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
   </div>
   <script is:inline>
   {
-    const f = { pais: document.getElementById('f-pais'), ed: document.getElementById('f-ed') };
-    const aplica = () => {
-      document.querySelectorAll('#feed li').forEach((li) => {
-        const ok = (!f.pais.value || li.dataset.pais === f.pais.value) && (!f.ed.value || li.dataset.ed.split(' ').includes(f.ed.value));
-        li.hidden = !ok;
-      });
-      document.querySelectorAll('#feed .dia').forEach((d) => { d.hidden = !d.querySelector('li:not([hidden])'); });
-    };
-    Object.values(f).forEach((s) => s.addEventListener('change', aplica));
-    // no celular os filtros ficam numa linha só, com nomes curtos
-    if (matchMedia('(max-width:560px)').matches) { f.pais.options[0].text = 'País'; f.ed.options[0].text = 'Editoria'; }
-    // novas notícias: no topo entram sozinhas; lendo mais abaixo, aparece o botão
+    // filtros retirados a pedido da equipe (24/12): nada fica escondido
+    const aplica = () => {};
     const novas = document.getElementById('novas');
     // sinal "Ao vivo" ao lado do título dos alertas ativos, ou do primeiro dia quando não há alerta
     const vivo = Object.assign(document.createElement('span'), { className: 'vivo', innerHTML: '<i></i>Ao vivo' });

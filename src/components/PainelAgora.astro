@@ -8,7 +8,7 @@ const itens = (await breaking()).slice(0, 15);
 {itens.length > 0 && <>
   <button class="aba-agora" id="aba-agora" aria-expanded="false" aria-controls="painel-agora"><i></i>Agora</button>
   <aside class="painel" id="painel-agora" aria-label="Agora" hidden data-pagefind-ignore>
-    <div class="painel-t"><b>Agora</b> <span class="vivo" id="vivo"><i></i>Ao vivo</span><button class="ico" id="fecha-agora" aria-label="Fechar lista">×</button></div>
+    <div class="painel-t"><b class="sr">Agora</b><span class="vivo" id="vivo"><i></i>Ao vivo</span><button class="ico" id="fecha-agora" aria-label="Fechar lista">×</button></div>
     <ol id="agora-ol">
       {itens.map((n) => (
         <li data-t={n.data.data.toISOString()}><a href={link(n.id)}><span class="hora num">{hora(n.data.data)}</span><span><b><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /> {n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span></a></li>
