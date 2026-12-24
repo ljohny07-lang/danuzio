@@ -121,9 +121,12 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
       if (a.url && a.url.startsWith('/')) return { u: a.url, acao: '' };
       return null;
     };
+    // foto do momento (equipe, 24/12): imagem com crédito e hora; link quebrado some sem deixar buraco; post de rede social vira link
+    const legendaFoto = (f) => 'Imagem: ' + f.cred + (f.h ? ` · ${f.pub ? 'publicada às' : 'registro das'} ${ehHoje(f.h) ? '' : diaTxt(f.h) + ', '}${horaTxt(f.h)}` : '');
+    const exemplo = /[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '';
     const urg = async () => {
       try {
-        const [r, mats] = await Promise.all([fetch('/api/urgente', { cache: 'no-store' }), materias()]); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente' + exemplo, { cache: 'no-store' }), materias()]); if (!r.ok) return;
         const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
         feed.querySelectorAll('li.urg').forEach((li) => li.remove());
         // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
@@ -138,8 +141,15 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
           const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)), Object.assign(el('span', 'urg-ico'), { innerHTML: icone(a) }));
           const txt = el('span'); const tag = el('i', 'urg-tag', rotulo(a));
           txt.append(tag, el('b', null, a.texto), el('small', null, [quandoEstrada(a), 'Fonte: ' + a.fonte, a.nota].filter(Boolean).join(' · ')));
+          if (a.foto && !a.foto.post) {
+            const fo = el('span', 'urg-foto'), im = new Image();
+            im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = '';
+            im.onerror = () => fo.remove(); im.src = a.foto.u;
+            fo.append(im, el('small', null, legendaFoto(a.foto))); txt.append(fo);
+          }
           if (ir && ir.acao) txt.append(el('span', 'urg-acao', ir.acao));
           box.append(txt); li.append(box);
+          if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte', legendaFoto(a.foto) + ' · Ver a imagem no post ›'); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; li.append(f); }
           if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Ver na fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; li.append(f); }
           topo.querySelector('ol').append(li);
         }

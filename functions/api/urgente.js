@@ -174,6 +174,20 @@ const quando = (s = '') => {
   const [, d, mes, a, h, min] = m;
   return Date.parse(`${a}-${mes.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min}:00-03:00`);
 };
+// Foto do momento (equipe, 24/12). O Gemini só escreve na planilha, então a imagem chega por link:
+// - endereço direto de imagem (órgão oficial, Flickr, Wikimedia...): o site mostra a imagem; se o link quebrar ou expirar, ela some sem deixar buraco
+// - link de post (Instagram, X, Telegram, YouTube, TikTok, Facebook, Threads): o site não copia a imagem de ninguém, mostra só o link do post
+// Sem crédito (ou com "Reprodução" sozinho) a foto não entra. Hora: "24/12/2026 14:10" = registro; "publicada 24/12/2026 14:10" = hora do post.
+const POST = /^https:\/\/(?:[a-z0-9-]+\.)*(?:instagram\.com|x\.com|twitter\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|threads\.net|threads\.com)\//i;
+function fotoDe(u = '', cred = '', h = '') {
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?\/[^\s"'<>\\]{0,480}$/i.test(u)) return null;
+  const c = cred.replace(/^imagem:\s*/i, '').trim().slice(0, 120);
+  if (!c || /^reprodu[cç][aã]o\.?$/i.test(c)) return null;
+  const m = h.match(/^\s*(publicad[oa]|pub\.?|registro|gravad[oa])?\s*(?:às|as|em)?\s*(.*)$/i) || [];
+  const t = m[2] ? quando(m[2]) : NaN;
+  const ok = Number.isFinite(t) && t <= Date.now() + H && t >= Date.now() - 30 * 24 * H;
+  return { u, cred: c, ...(POST.test(u) ? { post: true } : {}), ...(ok ? { h: new Date(t).toISOString() } : {}), ...(ok && /^pub/i.test(m[1] || '') ? { pub: true } : {}) };
+}
 async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
   // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
@@ -188,11 +202,13 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = ''] = c.map((x) => (x || '').trim());
     // colunas M "Ref" e N "Matéria" (24/12, opcionais: linhas antigas sem elas seguem iguais). Ref é o código curto do alerta
     // (ex.: MS-1223-01) que a matéria do Muse repete em "alertaRef"; Matéria = SIM quando o Gemini acha que o fato pede matéria.
     const ref = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(refTxt) ? refTxt.toUpperCase() : '';
     const pedeMateria = /^s(im)?$/i.test(pedeTxt);
+    // colunas O "Foto", P "Crédito da foto" e Q "Hora da foto" (24/12, opcionais): imagem do momento do fato
+    const foto = fotoDe(fotoTxt, credTxt, horaFotoTxt);
     const sit = situacao(situ);
     const cat = sit ? 'estrada' : tipo(categoria(lo) || categoria(texto), texto);
     const rod = cat === 'estrada' ? rodovia(`${texto} ${local} ${trecho}`) : '';
@@ -240,6 +256,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(desde ? { desde } : {}),
       ...(ref ? { ref } : {}),
       ...(pedeMateria ? { pedeMateria: true } : {}),
+      ...(foto ? { foto } : {}),
     };
   }).filter(Boolean);
   // acha o ponto de cada local escrito; vários lugares no mesmo alerta vêm separados por ";" e viram um ponto cada.
@@ -550,7 +567,28 @@ async function guardaLugares(lista) {
   const limpa = Object.fromEntries(Object.entries(lista).filter(([, g]) => agora - g.t < 30 * 864e5).slice(-400));
   await caches.default.put(CHAVE_LUGARES, new Response(JSON.stringify(limpa), { headers: { 'Cache-Control': 'public, max-age=2592000' } }));
 }
+// Alerta de exemplo só na prévia (previa.danuzio.pages.dev/agora/?exemplo=foto): mostra como fica a foto do momento,
+// sem mexer na planilha. No site no ar este endereço não muda nada.
+const EXEMPLO = () => [
+  { id: 'exemplo-foto-1', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 40 * 6e4).toISOString(), horas: 12,
+    texto: 'EXEMPLO (só na prévia): ponte da MS-384 em Antônio João (MS) com passagem interditada', nota: '',
+    fonte: 'Exemplo de teste', url: '', lat: -22.1928, lon: -55.9497, local: 'Antônio João, MS', cat: 'estrada', sit: 'fechada', rod: 'MS-384',
+    foto: { u: '/imagens/ponte-ms384-antonio-joao.svg', cred: 'Reprodução/@marcelope1', h: new Date(Date.now() - 55 * 6e4).toISOString() } },
+  { id: 'exemplo-foto-2', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 50 * 6e4).toISOString(), horas: 12,
+    texto: 'EXEMPLO (só na prévia): alerta com link de foto quebrado, que deve aparecer sem foto e sem buraco', nota: '',
+    fonte: 'Exemplo de teste', url: '', lat: -20.4697, lon: -54.6201, local: 'Campo Grande, MS',
+    foto: { u: 'https://previa.danuzio.pages.dev/imagens/nao-existe-exemplo.jpg', cred: 'Reprodução/Exemplo' } },
+  { id: 'exemplo-foto-3', tipo: 'equipe', nivel: 'alerta', data: new Date(Date.now() - 60 * 6e4).toISOString(), horas: 12,
+    texto: 'EXEMPLO (só na prévia): alerta com a imagem num post de rede social', nota: '',
+    fonte: 'Exemplo de teste', url: '', lat: -21.7, lon: -55.0, local: 'Mato Grosso do Sul',
+    foto: { u: 'https://www.instagram.com/p/EXEMPLO/', cred: 'Reprodução/Instagram @perfil', post: true, pub: true, h: new Date(Date.now() - 70 * 6e4).toISOString() } },
+];
 export async function onRequestGet({ request, env, waitUntil }) {
+  const pedido = new URL(request.url);
+  if (pedido.searchParams.get('exemplo') === 'foto' && /^previa\./.test(pedido.hostname)) {
+    const base = await onRequestGet({ request: new Request(new URL('/api/urgente', request.url).toString()), env, waitUntil }).then((r) => r.json()).catch(() => ({ itens: [] }));
+    return new Response(JSON.stringify({ ...base, itens: [...EXEMPLO(), ...(base.itens || [])] }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
   const cache = caches.default;
   const chave = new Request(new URL('/api/urgente', request.url).toString());
   // o cache da Cloudflare às vezes devolve a cópia depois do prazo: confere a hora em que foi feita

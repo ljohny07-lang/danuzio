@@ -60,8 +60,10 @@ export async function onRequestGet({ request, waitUntil }) {
     const u0 = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch((e) => ({ erro: String(e) }));
     return new Response(JSON.stringify({ amostra, urgente: { atualizado: u0.atualizado, itens: (u0.itens || []).length, planilha: (u0.itens || []).filter((x) => String(x.id).startsWith('pl-')).length, falhas: u0.falhas, erro: u0.erro }, atualizado: d.atualizado, estradas: e.length, comTrecho: e.filter((x) => x.trecho).length, desenhadas: e.filter((x) => x.linha).map((x) => x.rod) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
-  if (salvo) return salvo;
-  const urg = await fetch(new URL('/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
+  // alerta de exemplo com foto, só na prévia (?exemplo=foto): não usa nem grava o cache
+  const demo = new URL(request.url).searchParams.get('exemplo') === 'foto' && /^previa\./.test(new URL(request.url).hostname);
+  if (salvo && !demo) return salvo;
+  const urg = await fetch(new URL(demo ? '/api/urgente?exemplo=foto' : '/api/urgente', request.url)).then((r) => r.json()).catch(() => ({ itens: [] }));
   const alertas = urg.itens || [];
   const [a, b] = await Promise.allSettled([inmet(), gdacs(alertas)]);
   const areas = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])];
@@ -77,6 +79,6 @@ export async function onRequestGet({ request, waitUntil }) {
     atualizado: new Date().toISOString(), pontos, areas: { type: 'FeatureCollection', features: areas },
     falhas: [a.status === 'rejected' && 'inmet', b.status === 'rejected' && 'gdacs'].filter(Boolean),
   }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', 'x-feito': String(Date.now()) } });
-  waitUntil(cache.put(chave, resp.clone()));
+  if (demo) resp.headers.set('Cache-Control', 'no-store'); else waitUntil(cache.put(chave, resp.clone()));
   return resp;
 }
