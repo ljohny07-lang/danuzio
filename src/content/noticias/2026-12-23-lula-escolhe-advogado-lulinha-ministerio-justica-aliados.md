@@ -10,9 +10,10 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Palácio do Planalto, Brasília (DF)", lat: -15.7990, lon: -47.8608 }
 status: desenvolvimento
-breaking: false
-imagem: "/imagens/marco-aurelio-carvalho-prerrogativas-2025.jpg"
-imagemCredito: "Imagem: Divulgação/Grupo Prerrogativas, arquivo de setembro de 2025, recorte"
+breaking: true
+destaque: true
+imagem: "/imagens/marco-aurelio-carvalho-microfone.jpg"
+imagemCredito: "Imagem: Reprodução, autor não confirmado"
 telegram: "https://t.me/profdanuzioneto/46275"
 fontes:
   - nome: "UOL: Marco Aurélio de Carvalho será ministro da Justiça de Lula, dizem aliados, 23 de dezembro de 2026"

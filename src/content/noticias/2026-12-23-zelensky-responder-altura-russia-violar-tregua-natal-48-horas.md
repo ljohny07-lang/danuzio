@@ -10,7 +10,8 @@ pais: "Ucrânia"
 bandeira: "🇺🇦"
 local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }
 status: confirmado
-breaking: true
+breaking: false
+destaque: false
 imagem: "/imagens/zelensky-bandeira-ucrania-londres-2026.jpg"
 imagemCredito: "Imagem: Simon Dawson/No 10 Downing Street (Open Government Licence v3.0), arquivo de 14 de outubro de 2026"
 fontes:
