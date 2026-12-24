@@ -71,6 +71,7 @@ for (const f of arquivos) {
     if (!Number.isFinite(t)) motivos.push(`data inválida ("${d.data ?? ''}")`);
     else if (t > agora + 2 * 3600e3) motivos.push(`data no futuro (${new Date(t).toISOString()})`);
     if (d.atualizado != null && !Number.isFinite(dataDe(d.atualizado))) motivos.push(`"atualizado" inválido ("${d.atualizado}")`);
+    for (const a of Array.isArray(d.atualizacoes) ? d.atualizacoes : []) if (!a || !Number.isFinite(a.hora instanceof Date ? a.hora.getTime() : Date.parse(String(a.hora)))) motivos.push(`hora inválida em "atualizacoes" ("${a?.hora ?? ''}"): use 2026-12-24T18:00:00-03:00`);
   }
   if (motivos.length) { barradas.push({ id, motivos }); continue; }
   lidas.push({ id, d, caminho, texto, t: dataDe(d.data) });
