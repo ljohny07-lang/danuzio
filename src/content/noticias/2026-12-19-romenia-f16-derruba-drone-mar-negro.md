@@ -1,11 +1,11 @@
 ---
 titulo: "Romênia derruba drone com F-16 no Mar Negro após acusar Rússia de atingir 3 navios"
-chamada: "Caças da OTAN interceptaram o drone no sábado à tarde"
+chamada: "Romênia derruba drone com F-16 no Mar Negro após acusar Rússia de atingir 3 navios"
 chapeu: "MAR NEGRO:"
 linhaFina: "Presidente Nicușor Dan diz que drones russos lançados da Crimeia atingiram três navios mercantes na sexta."
 data: 2026-12-19T17:50:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa", "osint", "seguranca"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "osint", "seguranca", "aviacao"]
 pais: "Romênia"
 local: { nome: "Mar Negro (Romênia)", lat: 44.6, lon: 29.6 }
 bandeira: "🇷🇴"

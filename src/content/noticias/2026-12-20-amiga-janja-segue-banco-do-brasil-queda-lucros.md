@@ -1,12 +1,12 @@
 ---
 titulo: "Amiga de Janja segue no comando do Banco do Brasil após queda de cerca de 70% nos lucros em dois anos"
-chamada: "Amiga de Janja permanece na presidência do Banco do Brasil, mesmo com queda de 70% nos lucros em dois anos"
+chamada: "Amiga de Janja segue no comando do Banco do Brasil após queda de 70% nos lucros"
 chapeu: "BRASÍLIA:"
 linhaFina: "Tarciana Medeiros continua presidente do BB, sem anúncio oficial de troca, enquanto o lucro projetado para 2026 fica cerca de 70% abaixo do recorde de 2024."
 data: 2026-12-20T12:05:00-03:00
 atualizado: 2026-12-20T12:55:00-03:00
-editoria: brasil
-editorias: ["economia", "politica"]
+editoria: economia
+editorias: ["brasil", "politica"]
 pais: "Brasil"
 local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"

@@ -4,8 +4,8 @@ chamada: "Moraes aplica Lei da Dosimetria e reduz pena de Débora do Batom para 
 chapeu: "LEI DA DOSIMETRIA:"
 linhaFina: "Decisão desta sexta (18) corta 4 anos e 6 meses da pena, mantém o regime fechado e não manda soltar Débora, que está em prisão domiciliar."
 data: 2026-12-19T09:34:00-03:00
-editoria: politica
-editorias: ["brasil", "justica"]
+editoria: justica
+editorias: ["politica", "brasil"]
 pais: "Brasil"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 bandeira: "🇧🇷"

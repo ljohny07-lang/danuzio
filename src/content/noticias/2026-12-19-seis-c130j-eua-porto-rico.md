@@ -1,17 +1,16 @@
 ---
 titulo: "Seis cargueiros C-130J são registrados entre EUA e Porto Rico após exercício no Caribe"
-chamada: "Seis C-130J entre EUA e Porto Rico em meio à tensão com Cuba"
+chamada: "Seis cargueiros C-130J são registrados entre EUA e Porto Rico após exercício no Caribe"
 chapeu: "CARIBE:"
 linhaFina: "Movimentação ocorre um dia após o fim do exercício Tropic Thunder 2026 e em meio ao aumento de voos de carga para Guantánamo; número de seis aeronaves ainda não foi confirmado por fonte oficial."
 data: 2026-12-19T16:03:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "osint", "defesa", "aviacao"]
+editoria: defesa
+editorias: ["mundo", "geopolitica", "osint", "aviacao"]
 pais: "Porto Rico"
 local: { nome: "San Juan (Porto Rico)", lat: 18.4655, lon: -66.1057 }
 bandeira: "🇵🇷"
 status: desenvolvimento
 breaking: false
-destaque: false
 imagem: "/imagens/c130j-porto-rico.svg"
 imagemCredito: "Imagem: Master Sgt. Rafael Rosa/U.S. Air National Guard/DVIDS (domínio público), foto do exercício Tropic Thunder 2026; mapa: Reprodução/OSINTdefender/Flightradar24"
 telegram: "https://t.me/profdanuzioneto/46208"

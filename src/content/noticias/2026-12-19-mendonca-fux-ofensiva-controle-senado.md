@@ -4,17 +4,17 @@ chamada: "Mendonça e Fux impõem derrota à ala do STF que quer dominar o Senad
 chapeu: "BRASÍLIA:"
 linhaFina: "As decisões dos dois ministros mantiveram Deltan Dallagnol diplomado e o voto dele na disputa pela presidência do Senado, em 1º de fevereiro."
 data: 2026-12-19T18:58:00-03:00
-editoria: brasil
-editorias: ["politica", "justica"]
+editoria: politica
+editorias: ["brasil", "justica"]
 pais: "Brasil"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 bandeira: "🇧🇷"
 status: confirmado
 breaking: true
-destaque: true
 imagem: "/imagens/mendonca-fux-stf.svg"
 imagemCredito: "Imagem: Rosinei Coutinho/STF (domínio público, via Wikimedia Commons; fotos de arquivo de André Mendonça e Luiz Fux)"
 telegram: "https://t.me/profdanuzioneto/46212"
+fato: "dallagnol-diplomacao-stf-tse-19-12"
 fontes:
   - nome: "STF: decisões dos ministros Luiz Fux e André Mendonça"
   - nome: "TSE: julgamento do registro de Deltan Dallagnol"

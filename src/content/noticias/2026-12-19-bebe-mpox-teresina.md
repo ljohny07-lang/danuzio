@@ -4,8 +4,8 @@ chamada: "Bebê de 8 meses é internado com mpox em Teresina; Piauí tem 25 caso
 chapeu: "MPOX:"
 linhaFina: "Criança está em bom estado geral e isolada. Pai também é caso suspeito, e a família, que vive em um abrigo, foi isolada."
 data: 2026-12-19T09:52:00-03:00
-editoria: brasil
-editorias: ["saude"]
+editoria: saude
+editorias: ["brasil"]
 pais: "Brasil"
 local: { nome: "Teresina (PI)", lat: -5.092, lon: -42.8038 }
 bandeira: "🇧🇷"

@@ -1,16 +1,16 @@
 ---
-titulo: "Lula minimiza avanço da mpox e diz que doença é de um “público específico”"
-chamada: "Lula minimiza mpox: “doença de um público específico”"
+titulo: "Lula minimiza avanço da mpox e diz que doença é de um \"público específico\""
+chamada: "Lula minimiza avanço da mpox e diz que doença é de um \"público específico\""
 chapeu: "SAÚDE:"
 linhaFina: "Em live com André Janones, o presidente descartou risco de pandemia como a da covid e prometeu vacina para quem precisar, enquanto os casos de 2026 quase triplicaram e o MPF cobra campanha nacional antes do Carnaval."
 data: 2026-12-20T23:05:00-03:00
-editoria: brasil
-editorias: ["saude", "politica", "atualidades"]
+editoria: saude
+editorias: ["brasil", "politica", "atualidades"]
 pais: "Brasil"
 local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/lula-mpox-publico-especifico.svg"
 imagemCredito: "Imagem: Presidência da República, arquivo"
 telegram: "https://t.me/profdanuzioneto/46218"
@@ -23,19 +23,19 @@ fontes:
     url: "https://www.mpf.mp.br/o-mpf/unidades/pr-ac/noticias/mpf-recomenda-medidas-para-ampliar-vacinacao-e-transparencia-sobre-a-mpox-no-brasil"
 tags: ["Lula", "mpox", "vacina", "Ministério da Saúde", "Alexandre Padilha", "André Janones", "MPF", "Carnaval"]
 ---
-O presidente **Luiz Inácio Lula da Silva** minimizou neste domingo (20) o avanço da mpox no Brasil. Em transmissão ao vivo ao lado do deputado federal **André Janones (Rede-MG)**, Lula afirmou que a doença atinge um **“público específico”** e descartou qualquer comparação com a pandemia de covid-19.
+O presidente **Luiz Inácio Lula da Silva** minimizou neste domingo (20) o avanço da mpox no Brasil. Em transmissão ao vivo ao lado do deputado federal **André Janones (Rede-MG)**, Lula afirmou que a doença atinge um **"público específico"** e descartou qualquer comparação com a pandemia de covid-19.
 
 A fala ocorreu em meio à pressão por mais vacinas. O Brasil já soma **2.932 casos confirmados em 2026**, quase o triplo dos **1.081 registros de 2025**, e **cinco mortes** neste ano.
 
-> “Essa doença aqui é de um público específico. Não é uma coisa que pode chegar como a covid, não tem hipótese disso. É uma doença que tem um público específico mais vulnerável.”
+> "Essa doença aqui é de um público específico. Não é uma coisa que pode chegar como a covid, não tem hipótese disso. É uma doença que tem um público específico mais vulnerável."
 >
 > — Lula, em live com André Janones, neste domingo (20)
 
 ## A promessa de vacina — e o limite dela
 
-Lula disse que o ministro da Saúde, **Alexandre Padilha**, já comprou as vacinas disponíveis e tenta adquirir **mais 100 mil doses**. Segundo o presidente, não faz sentido comprar “milhões e milhões” sem demanda prevista.
+Lula disse que o ministro da Saúde, **Alexandre Padilha**, já comprou as vacinas disponíveis e tenta adquirir **mais 100 mil doses**. Segundo o presidente, não faz sentido comprar "milhões e milhões" sem demanda prevista.
 
-> “A gente não pode comprar milhões e milhões se a gente sabe que não vai utilizar isso. A gente está tendo de comprar para atender todo mundo que precisar. Não vai faltar vacina para atender às pessoas nesse país.”
+> "A gente não pode comprar milhões e milhões se a gente sabe que não vai utilizar isso. A gente está tendo de comprar para atender todo mundo que precisar. Não vai faltar vacina para atender às pessoas nesse país."
 >
 > — Lula, na mesma transmissão
 
@@ -54,7 +54,7 @@ O balanço do Ministério da Saúde divulgado na terça-feira (15) registrou:
 - **Cinco mortes** em 2026 — três no estado do Rio de Janeiro e duas em São Paulo;
 - Em 2025, foram **1.081 casos** e **duas mortes**.
 
-Ou seja: em um ano, os casos confirmados **quase triplicaram** e as mortes **mais que dobraram**. É esse cenário que está por trás da cobrança por vacina e por comunicação pública — e não apenas um “público específico” abstrato.
+Ou seja: em um ano, os casos confirmados **quase triplicaram** e as mortes **mais que dobraram**. É esse cenário que está por trás da cobrança por vacina e por comunicação pública — e não apenas um "público específico" abstrato.
 
 ## Quem pode se vacinar hoje
 
@@ -90,6 +90,6 @@ O Ministério da Saúde tem **15 dias**, a contar do recebimento, para dizer se 
 
 ## O que fica
 
-Lula tem razão num ponto técnico: a mpox **não se transmite como a covid-19** e a OMS não recomenda vacinação em massa. Mas a frase do “público específico”, dita sem citar os **2.932 casos**, as **cinco mortes** e a **fila por vacina restrita**, minimiza um avanço que os próprios dados do governo mostram.
+Lula tem razão num ponto técnico: a mpox **não se transmite como a covid-19** e a OMS não recomenda vacinação em massa. Mas a frase do "público específico", dita sem citar os **2.932 casos**, as **cinco mortes** e a **fila por vacina restrita**, minimiza um avanço que os próprios dados do governo mostram.
 
 Até o fechamento desta matéria, o governo **não havia detalhado** prazo de chegada das 100 mil doses citadas pelo presidente, nem respondido publicamente à recomendação do MPF. A promessa é de que **não faltará vacina para quem precisar**. A pergunta que fica é quem o governo considera que precisa — e se a dose chega antes do Carnaval.

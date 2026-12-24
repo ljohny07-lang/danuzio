@@ -7,7 +7,7 @@ data: 2026-12-20T14:17:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa", "osint"]
 pais: "Ucrânia"
-local: { nome: "Ponte da Crimeia, Estreito de Kerch", lat: 45.3083, lon: 36.5097 }
+local: { nome: "Ponte da Crimeia, Estreito de Kerch (Ucrânia)", lat: 45.3083, lon: 36.5097 }
 bandeira: "🇺🇦"
 status: desenvolvimento
 breaking: true

@@ -4,8 +4,8 @@ chamada: "Temporal com vento de 112,7 km/h no Rio e emergência em Mato Grosso d
 chapeu: "CHUVAS NO BRASIL:"
 linhaFina: "Defesa Civil emitiu 45 alertas severos no Rio; em Angra, 53 pessoas foram atingidas por interdições após deslizamento."
 data: 2026-12-19T23:23:00-03:00
-editoria: brasil
-editorias: ["desastres", "atualidades", "seguranca"]
+editoria: desastres
+editorias: ["brasil", "atualidades", "seguranca"]
 pais: "Brasil"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 bandeira: "🇧🇷"
@@ -39,7 +39,7 @@ O boletim oficial de ventos do COR-Rio, divulgado às 19h25 com dados do Inmet, 
 - **59,6 km/h** na estação Guaratiba, às 18h45;
 - **59,2 km/h** no Aeroporto Santos Dumont, às 18h.
 
-> “Registros de rajadas de ventos muito fortes no Rio”
+> "Registros de rajadas de ventos muito fortes no Rio"
 >
 > COR-Rio, boletim oficial de ventos de 19 de dezembro, às 19h25
 

@@ -6,11 +6,11 @@ linhaFina: "O pacote inclui dezenas de milhares de bombas pesadas e sai dias ant
 data: 2026-12-19T00:00:00-04:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
-pais: "EUA"
-local: { nome: "Washington (EUA)", lat: 38.8977, lon: -77.0365 }
+pais: "Estados Unidos"
+local: { nome: "Washington (Estados Unidos)", lat: 38.8977, lon: -77.0365 }
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/trump-knesset.webp"
 imagemCredito: "Imagem: Reprodução/Casa Branca (domínio público)"
 fontes:

@@ -14,6 +14,7 @@ breaking: false
 imagem: "/imagens/stf-ministros-plenario-2026.svg"
 imagemCredito: "Imagem: Antonio Augusto/STF (domínio público, via Wikimedia Commons; foto de arquivo de 12/02/2026)"
 telegram: "https://t.me/profdanuzioneto/46210"
+fato: "dallagnol-diplomacao-stf-tse-19-12"
 fontes:
   - nome: "Estadão: editorial 'O Judiciário envergonha o Brasil', publicado neste sábado (19)"
     url: "https://portaldasradios.com.br/noticias/o-judiciario-envergonha-o-brasil-1797661413189-935"

@@ -4,8 +4,8 @@ chamada: "Deolane é levada a pronto-socorro após ventilador pegar fogo na peni
 chapeu: "PRESA:"
 linhaFina: "Governo de SP diz que o fogo foi em uma cela vazia e que ninguém se feriu. Família relata tosse, falta de ar e inalação."
 data: 2026-12-19T11:35:00-03:00
-editoria: brasil
-editorias: ["justica"]
+editoria: justica
+editorias: ["brasil"]
 pais: "Brasil"
 local: { nome: "Tupi Paulista (SP)", lat: -21.3806, lon: -51.5706 }
 bandeira: "🇧🇷"

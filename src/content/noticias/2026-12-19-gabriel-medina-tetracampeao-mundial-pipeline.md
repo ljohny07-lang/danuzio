@@ -1,16 +1,16 @@
 ---
 titulo: "Gabriel Medina é tetracampeão mundial em Pipeline e iguala Mark Richards"
-chamada: "Quarto título aos 32 anos, na volta após perder 2025 por lesão"
+chamada: "Gabriel Medina é tetracampeão mundial em Pipeline e iguala Mark Richards"
 chapeu: "SURFE:"
 linhaFina: "Vitória sobre Ethan Ewing nas quartas garantiu o título; é o nono do Brasil em 12 temporadas."
 data: 2026-12-19T22:20:00-03:00
 editoria: esportes
 editorias: ["brasil", "atualidades"]
-pais: "Brasil"
-local: { nome: "Pipeline, Havaí (EUA)", lat: 21.665, lon: -158.053 }
-bandeira: "🇧🇷"
+pais: "Estados Unidos"
+local: { nome: "Pipeline, Havaí (Estados Unidos)", lat: 21.665, lon: -158.053 }
+bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/gabriel-medina-tetra-pipeline.svg"
 imagemCredito: "Imagem: Sam Hopgood/Wikimedia Commons (CC BY-SA 4.0; foto de arquivo de 2019)"
 fontes:

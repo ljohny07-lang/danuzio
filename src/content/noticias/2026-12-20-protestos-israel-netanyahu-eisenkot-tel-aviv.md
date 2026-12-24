@@ -10,7 +10,7 @@ pais: "Israel"
 local: { nome: "Tel Aviv (Israel)", lat: 32.0853, lon: 34.7818 }
 bandeira: "🇮🇱"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/protesto-tel-aviv-kaplan-19-12-2026.svg"
 imagemCredito: "Imagem: Reprodução/X/@JewishWarrior13, protesto em Kaplan, Tel Aviv, 19/12/2026"
 fontes:
@@ -47,13 +47,13 @@ Os números subiram ao longo da madrugada. Nas primeiras horas, a polícia falav
 
 Depois dos discursos, centenas de manifestantes desceram para a **rodovia Ayalon**, principal via de acesso a Tel Aviv. A polícia afirmou que foram atiradas pedras, objetos de metal e pedaços de cerca contra agentes e cavalos, além de fogos e fogueiras acesas no asfalto.
 
-> “Atirando pedras nos policiais, disparando itens pirotécnicos e acendendo fogueiras na estrada”
+> "Atirando pedras nos policiais, disparando itens pirotécnicos e acendendo fogueiras na estrada"
 >
 > Polícia de Israel, em comunicado sobre o bloqueio da Ayalon, citado pela CNN
 
 A polícia respondeu com **canhões de água e granadas de efeito moral**. Vídeos divulgados pela própria corporação mostram manifestantes jogando paletes de madeira, garrafas e entulho na pista, enquanto agentes apagavam um incêndio na rodovia.
 
-Também foram ouvidos gritos racistas, como **“morte aos árabes”**, segundo relatos da imprensa internacional e de jornalistas no local. A semana de protestos já tinha registrado ataques a cidadãos árabes, motoristas, um motorista de ônibus e jornalistas.
+Também foram ouvidos gritos racistas, como **"morte aos árabes"**, segundo relatos da imprensa internacional e de jornalistas no local. A semana de protestos já tinha registrado ataques a cidadãos árabes, motoristas, um motorista de ônibus e jornalistas.
 
 ## Netanyahu por vídeo: protestar até cair
 
@@ -63,25 +63,25 @@ Netanyahu não foi pessoalmente ao ato. Por razões de segurança, segundo os or
 
 *Netanyahu em pronunciamento por vídeo aos manifestantes, publicado por ele no X em 19/12. [Ver post no X](https://x.com/netanyahu/status/2134370377950273606). Imagem: Reprodução/X/@netanyahu.*
 
-> “Lutaremos no Knesset, lutaremos nas ruas, lutaremos nos cruzamentos, lutaremos nas praças. Lutaremos em toda parte pela nossa identidade, pela nossa própria existência”
+> "Lutaremos no Knesset, lutaremos nas ruas, lutaremos nos cruzamentos, lutaremos nas praças. Lutaremos em toda parte pela nossa identidade, pela nossa própria existência"
 >
 > Benjamin Netanyahu, em vídeo aos manifestantes, 19 de dezembro
 
-Netanyahu chama a coalizão de Eisenkot de **“governo da fraude”** e critica a dependência do apoio parlamentar de partidos árabes. Ra'am e Lista Conjunta não ocupam ministérios, mas dão a rede de segurança parlamentar que garante a maioria do governo em votações decisivas.
+Netanyahu chama a coalizão de Eisenkot de **"governo da fraude"** e critica a dependência do apoio parlamentar de partidos árabes. Ra'am e Lista Conjunta não ocupam ministérios, mas dão a rede de segurança parlamentar que garante a maioria do governo em votações decisivas.
 
-Ao mesmo tempo, Netanyahu afirmou que a violência **“precisa parar imediatamente”** e pediu aos apoiadores que não ataquem policiais. Depois dos confrontos, ele também acusou o governo de violência policial contra manifestantes.
+Ao mesmo tempo, Netanyahu afirmou que a violência **"precisa parar imediatamente"** e pediu aos apoiadores que não ataquem policiais. Depois dos confrontos, ele também acusou o governo de violência policial contra manifestantes.
 
 ## Eisenkot e Golan reagem
 
 Neste domingo (20), Eisenkot abriu a reunião de gabinete com uma resposta direta:
 
-> “Não vamos nos render à violência”
+> "Não vamos nos render à violência"
 >
 > Gadi Eisenkot, primeiro-ministro de Israel, neste domingo
 
 O ministro da Segurança Nacional, Yair Golan, responsável pela polícia, acusou Netanyahu de incitação:
 
-> “Ele tem total responsabilidade pública pela violência que varre as ruas. Se sangue for derramado, ele não poderá lavar as mãos”
+> "Ele tem total responsabilidade pública pela violência que varre as ruas. Se sangue for derramado, ele não poderá lavar as mãos"
 >
 > Yair Golan, ministro da Segurança Nacional, no X, citado pela CNN
 

@@ -4,8 +4,8 @@ chamada: "SBT, Estado de Minas e Correio Braziliense somam 567 dos 769 cortes de
 chapeu: "BRASIL:"
 linhaFina: "Levantamento do Poder360 aponta cortes em 13 grupos e veículos após a proibição das bets, que tiraram da TV a categoria que mais anunciava em 2026."
 data: 2026-12-20T09:57:00-03:00
-editoria: brasil
-editorias: ["economia", "atualidades", "politica"]
+editoria: economia
+editorias: ["brasil", "atualidades", "politica"]
 pais: "Brasil"
 local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 bandeira: "🇧🇷"
@@ -83,6 +83,6 @@ A MP 1.394/2026 foi prorrogada por 60 dias pelo Congresso e segue em vigor, com 
 
 ## O que vem a seguir
 
-Com a Record já tendo anunciado 110 cortes e a Globo preparando uma nova rodada sem número divulgado, o total de demissões na mídia deve passar de 769 já no primeiro trimestre de 2027. O levantamento do Poder360 conta apenas os cortes de novembro e dezembro e usa a expressão **“ao menos”** porque nem todos os veículos divulgam os próprios números.
+Com a Record já tendo anunciado 110 cortes e a Globo preparando uma nova rodada sem número divulgado, o total de demissões na mídia deve passar de 769 já no primeiro trimestre de 2027. O levantamento do Poder360 conta apenas os cortes de novembro e dezembro e usa a expressão **"ao menos"** porque nem todos os veículos divulgam os próprios números.
 
 Imagem: Tony Webster/Wikimedia Commons (CC BY 2.0)

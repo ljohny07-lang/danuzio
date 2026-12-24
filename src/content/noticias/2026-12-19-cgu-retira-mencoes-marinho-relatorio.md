@@ -1,6 +1,6 @@
 ---
 titulo: "CGU atende pedido do governo e tira menções a Marinho de relatório sobre contrato de R$ 15,8 milhões"
-chamada: "CGU retira menções ao ministro Luiz Marinho de relatório sobre contrato com ONG ligada a sindicato"
+chamada: "CGU tira menções a Marinho de relatório sobre contrato de R$ 15,8 milhões"
 chapeu: "GOVERNO LULA:"
 linhaFina: "A auditoria apontou risco de conflito de interesses na parceria com a Unisol para retirar lixo da terra Yanomami."
 data: 2026-12-19T08:20:00-04:00

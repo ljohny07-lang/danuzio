@@ -1,13 +1,13 @@
 ---
 titulo: "Militar dos EUA que planejou a captura de Maduro é condenado por lucrar US$ 400 mil com apostas"
-chamada: "Militar das Forças Especiais dos EUA é condenado por lucrar US$ 400 mil apostando na captura de Maduro"
+chamada: "Militar dos EUA lucra US$ 400 mil com apostas na captura de Maduro e é condenado"
 chapeu: "EUA:"
 linhaFina: "Gannon Ken Van Dyke fez 13 apostas na Polymarket antes da operação de 3 de janeiro e foi considerado culpado de fraude eletrônica."
 data: 2026-12-19T07:41:00-04:00
 editoria: mundo
 editorias: ["geopolitica", "defesa", "justica"]
-pais: "EUA"
-local: { nome: "Tribunal Federal, Manhattan, Nova York (EUA)", lat: 40.7136, lon: -74.0008 }
+pais: "Estados Unidos"
+local: { nome: "Tribunal Federal, Manhattan, Nova York (Estados Unidos)", lat: 40.7136, lon: -74.0008 }
 bandeira: "🇺🇸"
 status: confirmado
 breaking: false

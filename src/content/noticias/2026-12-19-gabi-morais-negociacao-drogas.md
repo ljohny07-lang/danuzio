@@ -1,11 +1,11 @@
 ---
 titulo: "Ex-jogadora da Seleção presa em Fortaleza negociava drogas para facção, aponta investigação"
-chamada: "Ex-jogadora da Seleção Gabi Morais negociava drogas e monitorava a polícia para facção em Fortaleza, aponta investigação"
+chamada: "Ex-jogadora da Seleção presa em Fortaleza negociava drogas para facção"
 chapeu: "CEARÁ:"
 linhaFina: "Decisão judicial que mandou prender Gabi Morais cita conversas sobre fornecimento de drogas, apoio a invasões de territórios rivais e repasse de informações sobre viaturas da polícia."
 data: 2026-12-19T15:25:00-03:00
-editoria: brasil
-editorias: ["justica", "seguranca", "esportes"]
+editoria: seguranca
+editorias: ["brasil", "justica", "esportes"]
 pais: "Brasil"
 local: { nome: "Fortaleza (CE)", lat: -3.7319, lon: -38.5267 }
 bandeira: "🇧🇷"

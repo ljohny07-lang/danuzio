@@ -1,6 +1,6 @@
 ---
 titulo: "Taxação de dividendos arrecada só 1/4 do previsto para bancar isenção do IR"
-chamada: "Imposto sobre dividendos arrecada R$ 7,4 bi até novembro, um quarto do previsto no início do ano"
+chamada: "Dividendos arrecadam só 1/4 do previsto para bancar isenção do Imposto de Renda"
 chapeu: "ECONOMIA:"
 linhaFina: "Receita somou R$ 7,397 bilhões de janeiro a novembro. O governo esperava R$ 29 bilhões no ano e já cortou a meta para R$ 10,5 bilhões."
 data: 2026-12-19T09:24:00-03:00

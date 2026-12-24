@@ -1,16 +1,16 @@
 ---
 titulo: "Chanceler Mauro Vieira cai após defender que Lula assinasse declaração do G20, dizem fontes; presidente recusou"
-chamada: "Racha no G20 derruba chanceler de Lula"
+chamada: "Mauro Vieira cai após defender que Lula assinasse declaração do G20; presidente recusou"
 chapeu: "BRASÍLIA:"
 linhaFina: "Lula escolheu Audo Faleiro, número dois de Celso Amorim, para comandar o Itamaraty no quarto mandato; Planalto ainda não anunciou oficialmente."
 data: 2026-12-19T17:48:00-03:00
-editoria: brasil
-editorias: ["politica", "mundo", "geopolitica"]
+editoria: politica
+editorias: ["brasil", "mundo", "geopolitica"]
 pais: "Brasil"
 local: { nome: "Itamaraty, Brasília (DF)", lat: -15.8007, lon: -47.8673 }
 bandeira: "🇧🇷"
 status: desenvolvimento
-breaking: true
+breaking: false
 imagem: "/imagens/lula-mauro-vieira-serios.svg"
 imagemCredito: "Imagem: Marcelo Camargo/Agência Brasil"
 fontes:

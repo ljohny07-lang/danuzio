@@ -4,8 +4,8 @@ chamada: "Motoboy leva celular de repórter do SBT ao vivo no Rio e filma o pró
 chapeu: "RIO DE JANEIRO:"
 linhaFina: "Bruna Carvalho entrava ao vivo no SBT Notícias em frente à sede da emissora quando o motociclista tomou o celular da transmissão; câmera seguiu ligada durante a fuga."
 data: 2026-12-19T18:56:00-03:00
-editoria: brasil
-editorias: ["seguranca", "videos", "atualidades"]
+editoria: seguranca
+editorias: ["brasil", "videos", "atualidades"]
 pais: "Brasil"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 bandeira: "🇧🇷"

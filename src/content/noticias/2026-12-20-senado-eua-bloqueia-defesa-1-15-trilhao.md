@@ -1,16 +1,16 @@
 ---
 titulo: "Senado dos EUA bloqueia pacote de defesa de US$ 1,15 trilhão pela 1ª vez em 65 anos"
-chamada: "Votação de 56 a 42 não alcançou os 60 votos necessários"
+chamada: "Senado dos EUA bloqueia pacote de defesa de US$ 1,15 trilhão pela 1ª vez em 65 anos"
 chapeu: "ESTADOS UNIDOS:"
 linhaFina: "Democratas travaram a lei anual do Pentágono exigindo cortar o financiamento de operações ofensivas contra o Irã."
 data: 2026-12-20T07:20:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa", "politica", "economia"]
 pais: "Estados Unidos"
-local: { nome: "Washington (EUA)", lat: 38.8977, lon: -77.0365 }
+local: { nome: "Washington (Estados Unidos)", lat: 38.8977, lon: -77.0365 }
 bandeira: "🇺🇸"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/pentagono-aereo-arquivo.svg"
 imagemCredito: "Imagem: David B. Gleason/Wikimedia Commons (CC BY-SA 2.0; foto de arquivo do Pentágono)"
 fontes:

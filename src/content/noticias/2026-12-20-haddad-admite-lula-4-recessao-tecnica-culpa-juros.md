@@ -1,6 +1,6 @@
 ---
 titulo: "Haddad admite que governo Lula 4 pode começar em recessão técnica e culpa os juros"
-chamada: "Haddad admite Lula 4 em recessão técnica e culpa os juros"
+chamada: "Haddad admite que governo Lula 4 pode começar em recessão técnica e culpa os juros"
 chapeu: "ECONOMIA:"
 linhaFina: "Fora do próximo ministério, o ex-ministro da Fazenda reconheceu o risco após o PIB cair 0,4% no terceiro trimestre e disse que nenhum país aguenta juro real de 8%."
 data: 2026-12-20T13:32:00-03:00
@@ -10,7 +10,7 @@ pais: "Brasil"
 local: { nome: "Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/haddad-recessao-tecnica.svg"
 imagemCredito: "Imagem: Jefferson Rudy/Agência Senado (CC BY 2.0)"
 fontes:
@@ -25,7 +25,7 @@ O ex-ministro da Fazenda **Fernando Haddad (PT)** admitiu que o quarto governo d
 
 A declaração foi feita em entrevista exclusiva à Folha de S.Paulo, publicada na noite de sábado (19). Perguntado se o Brasil pode começar o novo governo em recessão, ele respondeu sem rodeio.
 
-> “Técnica? Pode. Eu já disse: não precisávamos estar vivendo esse momento. Nenhum país do mundo aguenta uma taxa de juros real de 8%.”
+> "Técnica? Pode. Eu já disse: não precisávamos estar vivendo esse momento. Nenhum país do mundo aguenta uma taxa de juros real de 8%."
 >
 > — Fernando Haddad, ex-ministro da Fazenda, em entrevista exclusiva à Folha de S.Paulo
 
@@ -53,7 +53,7 @@ Haddad comandou a Fazenda por mais de três anos e agora critica o patamar da ta
 
 O ex-ministro também defendeu que o governo deveria ter avançado numa **reforma orçamentária no fim de 2024**, para recuperar o grau de investimento do Brasil e derrubar os juros de longo prazo.
 
-> “O arcabouço [fiscal] não pode ser visto como uma camisa de força permanente, como teme a esquerda. Ele tem que ser visto como uma ponte para a reconstrução das políticas públicas, para derrubar juros longos, recuperar o nosso grau de investimento.”
+> "O arcabouço [fiscal] não pode ser visto como uma camisa de força permanente, como teme a esquerda. Ele tem que ser visto como uma ponte para a reconstrução das políticas públicas, para derrubar juros longos, recuperar o nosso grau de investimento."
 >
 > — Fernando Haddad, na mesma entrevista
 

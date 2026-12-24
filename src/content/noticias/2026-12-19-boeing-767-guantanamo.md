@@ -30,6 +30,7 @@ atualizacoes:
     texto: "Avião rastreado em descida perto de Guantánamo."
   - hora: 2026-12-19T12:40:00-03:00
     texto: "Corrigido: o voo é da Omni Air, fretado pelo Comando de Transporte dos EUA, saiu da base de Cherry Point e pousou em Guantánamo na sexta-feira (18)."
+tags: ["Boeing 767", "Guantánamo", "Cuba", "Estados Unidos", "Omni Air", "Fuzileiros Navais"]
 ---
 
 Um Boeing 767 da Omni Air, fretado pelo Comando de Transporte dos Estados Unidos (USTRANSCOM), **pousou na sexta-feira (18) na Estação Naval de Guantánamo**, em Cuba. O voo saiu direto da Estação Aérea dos Fuzileiros Navais de Cherry Point, na Carolina do Norte.

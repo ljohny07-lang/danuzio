@@ -1,6 +1,6 @@
 ---
 titulo: "Toffoli homologa acordo e reforma tributária é adiada para março de 2027"
-chamada: "Toffoli homologa acordo e empurra cobrança da CBS, do IBS e do Imposto Seletivo para 1º de março de 2027"
+chamada: "Toffoli homologa acordo e reforma tributária é adiada para março de 2027"
 chapeu: "BRASÍLIA:"
 linhaFina: "Decisão desta segunda-feira (21) mantém os tributos atuais até fevereiro e ainda passará pelo plenário virtual do STF, das 18h de hoje às 18h de terça-feira (22)."
 data: 2026-12-19T16:52:00-03:00

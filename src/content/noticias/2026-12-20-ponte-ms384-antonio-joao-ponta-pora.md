@@ -1,6 +1,6 @@
 ---
 titulo: "Ponte cede na MS-384 e corta ligação entre Antônio João (MS) e Ponta Porã (MS)"
-chamada: "Ponte cede na MS-384 e corta ligação entre Antônio João (MS) e Ponta Porã (MS), sem rota alternativa"
+chamada: "Ponte cede na MS-384 e corta ligação entre Antônio João (MS) e Ponta Porã (MS)"
 chapeu: "ANTÔNIO JOÃO (MS):"
 linhaFina: "Estrutura no km 8 cedeu neste domingo (20) com a força da água; Mato Grosso do Sul chegou a 34 pontos de interdição em rodovias."
 data: 2026-12-20T21:11:00-03:00
@@ -10,7 +10,7 @@ pais: "Brasil"
 local: { nome: "Antônio João (MS)", lat: -22.1928, lon: -55.9497 }
 bandeira: "🇧🇷"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/ponte-ms384-antonio-joao.svg"
 imagemCredito: "Imagem: @marcelope1"
 fontes:

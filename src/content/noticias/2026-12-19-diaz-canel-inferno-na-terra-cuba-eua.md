@@ -1,8 +1,8 @@
 ---
-titulo: "Presidente de Cuba promete transformar a ilha em um 'inferno na Terra' se for atacada pelos EUA"
-chamada: "Díaz-Canel promete 'inferno na Terra' a invasor e diz que Cuba não quer confronto"
+titulo: "Presidente de Cuba promete transformar a ilha em um \"inferno na Terra\" se for atacada pelos EUA"
+chamada: "Díaz-Canel promete \"inferno na Terra\" a invasor e diz que Cuba não quer confronto"
 chapeu: "CUBA:"
-linhaFina: "Miguel Díaz-Canel afirmou que o teatro de operações foi preparado para qualquer invasor, um dia após Trump prever algo 'dramático e positivo' para Cuba."
+linhaFina: "Miguel Díaz-Canel afirmou que o teatro de operações foi preparado para qualquer invasor, um dia após Trump prever algo \"dramático e positivo\" para Cuba."
 data: 2026-12-19T18:50:00-03:00
 editoria: mundo
 editorias: ["geopolitica", "defesa"]
@@ -10,14 +10,14 @@ pais: "Cuba"
 local: { nome: "Havana (Cuba)", lat: 23.1136, lon: -82.3666 }
 bandeira: "🇨🇺"
 status: confirmado
-breaking: true
+breaking: false
 imagem: "/imagens/diaz-canel-assembleia-punho.svg"
 imagemCredito: "Imagem: Vanguardia (mídia estatal cubana; foto de arquivo de julho de 2026, Díaz-Canel na Assembleia Nacional)"
 telegram: "https://t.me/profdanuzioneto/46211"
 fontes:
   - nome: "EFE, via OnCubaNews: Díaz-Canel diz que EUA não têm fundamento militar ou de segurança para invasão"
     url: "https://oncubanews.com/cuba/diaz-canel-dice-que-eeuu-no-tiene-fundamento-militar-o-de-seguridad-para-una-invasion/"
-  - nome: "AFP, via Caracol: presidente de Cuba promete 'el infierno en la tierra' após ameaças de Trump"
+  - nome: "AFP, via Caracol: presidente de Cuba promete \"el infierno en la tierra\" após ameaças de Trump"
     url: "https://caracol.com.co/2026/12/19/presidente-de-cuba-promete-el-infierno-en-la-tierra-tras-amenazas-de-donald-trump/"
 tags: ["Cuba", "Miguel Díaz-Canel", "Estados Unidos", "Donald Trump"]
 ---

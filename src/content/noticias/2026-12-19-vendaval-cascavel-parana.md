@@ -4,8 +4,8 @@ chamada: "Vendaval derruba árvores e deixa rastro de destruição em Cascavel (
 chapeu: "CASCAVEL (PR):"
 linhaFina: "Temporal de 10 a 15 minutos, por volta das 22h de sexta-feira (18), arrancou árvores gigantes no centro da cidade."
 data: 2026-12-19T23:38:00-03:00
-editoria: brasil
-editorias: ["desastres", "atualidades", "videos"]
+editoria: desastres
+editorias: ["brasil", "atualidades", "videos"]
 pais: "Brasil"
 local: { nome: "Cascavel (PR)", lat: -24.9555, lon: -53.4552 }
 bandeira: "🇧🇷"

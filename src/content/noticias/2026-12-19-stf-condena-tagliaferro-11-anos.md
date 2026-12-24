@@ -4,8 +4,8 @@ chamada: "STF condena ex-assessor de Moraes Eduardo Tagliaferro a 11 anos e 4 me
 chapeu: "STF:"
 linhaFina: "Primeira Turma condenou o ex-chefe da assessoria de combate à desinformação do TSE por 3 votos a 1; ele mora na Itália, que negou a extradição."
 data: 2026-12-19T17:10:00-03:00
-editoria: brasil
-editorias: ["justica", "politica"]
+editoria: justica
+editorias: ["brasil", "politica"]
 pais: "Brasil"
 local: { nome: "STF, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
 bandeira: "🇧🇷"
@@ -33,7 +33,7 @@ Cármen Lúcia também votou pela condenação, mas tirou o crime de violação 
 
 Para Moraes, **os vazamentos não foram acidentais e serviram de arma contra o STF e o TSE**. Segundo o voto, as mensagens deram:
 
-> “(…) aparência de legitimidade a narrativas fraudulentas (…)”
+> "(…) aparência de legitimidade a narrativas fraudulentas (…)"
 >
 > Alexandre de Moraes, relator, no voto
 
@@ -45,7 +45,7 @@ Tagliaferro chefiou a Assessoria Especial de Enfrentamento à Desinformação do
 
 Em agosto de 2024, mensagens reveladas pela Folha de S.Paulo mostraram **pedidos informais dos gabinetes de Moraes no STF e no TSE** para produzir relatórios contra alvos nas redes sociais e na imprensa. Em uma troca de dezembro de 2022, depois de Tagliaferro dizer que não tinha achado irregularidade em uma publicação, o juiz auxiliar Airton Vieira respondeu:
 
-> “Use a sua criatividade… rsrsrs”
+> "Use a sua criatividade… rsrsrs"
 >
 > Airton Vieira, juiz auxiliar de Moraes, em mensagem de dezembro de 2022
 

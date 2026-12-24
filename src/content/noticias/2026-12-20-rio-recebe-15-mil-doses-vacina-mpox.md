@@ -1,11 +1,11 @@
 ---
 titulo: "Rio de Janeiro recebe apenas 15 mil doses de vacina contra mpox"
-chamada: "Rio de Janeiro recebe apenas 15 mil doses de vacina contra mpox"
+chamada: "Rio de Janeiro recebe apenas 15 mil doses de vacina contra mpox do governo federal"
 chapeu: "RIO DE JANEIRO:"
 linhaFina: "Ministério da Saúde entregou os frascos no sábado (19); com a aplicação intradérmica, cada frasco pode render até cinco doses, e novas remessas estão previstas para janeiro."
 data: 2026-12-20T10:23:00-03:00
-editoria: brasil
-editorias: ["saude", "atualidades"]
+editoria: saude
+editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 bandeira: "🇧🇷"
