@@ -82,12 +82,13 @@ const itens = (await breaking()).slice(0, 15);
       return out;
     };
     const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
-    const rodDe = (a) => { if (a.rod) return a.rod; const m = (a.texto || '').match(/\b(?:Ruta\s+)?((?:BR|MS|PY|RS|PR|SC|SP|MT|GO)-?\s?\d{2,3}|D-?\d{2,3})\b/i); return m ? m[1].toUpperCase().replace(/^([A-Z]+)-?\s?(\d)/, '$1$2').replace(/^(BR|MS|RS|PR|SC|SP|MT|GO)(\d)/, '$1-$2') : 'Rodovia'; };
+    const rodDe = (a) => { if (a.rod) return a.rod; const m = (a.texto || '').match(/\b(?:Ruta\s+)?((?:BR|MS|PY|RS|PR|SC|SP|MT|GO)-?\s?\d{2,3}|D-?\d{2,3})\b/i); return m ? m[1].toUpperCase().replace(/^([A-Z]+)-?\s?(\d)/, '$1$2').replace(/^(BR|MS|RS|PR|SC|SP|MT|GO)(\d)/, '$1-$2') : ((a.texto || '').split(/\s+(?:totalmente|interditad|fechad|bloquead|opera|tem|segue|com)\b/i)[0].slice(0, 32) || 'Rodovia'); };
     const lugarDe = (a) => {
       if (a.trecho) return a.trecho.replace(/,\s*([A-Z]{2}|Paraguai|Brasil)\b/g, '');
       const p = (a.local || '').split(',').map((s) => s.trim()).filter((s) => s && !/^([A-Z]{2}|Paraguai|Brasil)$/.test(s) && !/^km\b/i.test(s) && !(a.rod && s.includes(a.rod)) && !/^(BR|MS|PY|RS|PR|SP)-?\d/i.test(s));
       return p[p.length - 1] || '';
     };
+    const juntaFontes = (l) => { let t = [...new Set(l.flatMap((a) => String(a.fonte || '').split(/\s*,\s*|\s+e\s+|\s*\/\s*|\s*;\s*/)).map((x) => x.trim()).filter(Boolean))]; t = t.filter((x) => !t.some((y) => y !== x && x.startsWith(y + ' '))); return t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' + t[t.length - 1] : t[0] || ''; };
     const SITC = { fechada: 'fechada', restricao: 'com restrição', atencao: 'em atenção', liberada: 'liberada' };
     const rotDia = (k) => {
       const d = new Date(k + 'T12:00:00-03:00'), o = { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' };
@@ -159,7 +160,7 @@ const itens = (await breaking()).slice(0, 15);
           const n = {}; for (const x of l) n[x.sit] = (n[x.sit] || 0) + 1;
           const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s1, p1]) => `${n[k]} ${n[k] > 1 ? p1 : s1}`);
           const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
-          s.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`));
+          s.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`), el('small', 'urg-meta', 'Fonte: ' + juntaFontes(l)));
       // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
       const ul = el('div', 'urg-trechos');
       for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
