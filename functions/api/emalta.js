@@ -35,7 +35,7 @@ const titulo = (t) => t.replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCas
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/emalta?v=1', request.url).toString());
+  const chave = new Request(new URL('/api/emalta?v=2', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo && Date.now() - Number(salvo.headers.get('x-feito') || 0) < 15 * 60e3) return salvo;
   const [base, urg, tBR, tUS, wPT, wEN] = await Promise.all([
