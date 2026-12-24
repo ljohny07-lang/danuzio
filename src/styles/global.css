@@ -809,3 +809,5 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
   .pg-agora .agora-topo .filtros{display:flex;grid-template-columns:none}
   .pg-agora .agora-topo .filtros select{width:min(150px,33vw);font-size:16px}
 }
+/* Em alta: assunto que entrou por alerta ativo do Agora ganha a borda vermelha (24/12) */
+.ea-lista a.ea-alerta{border-color:rgba(225,29,42,.55)}

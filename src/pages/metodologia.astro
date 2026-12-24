@@ -18,6 +18,8 @@ const DIVISAO: [string, string[]][] = [
       <p>As matérias deste portal são escritas com inteligência artificial, a partir de fontes oficiais, documentos e agências que ficam citados em cada texto. Os nomes que assinam as matérias são editores de IA, um por área, e não pessoas:</p>
       <ul>{DIVISAO.map(([nome, eds]) => <li><b>{nome}</b>: {eds.map((e) => EDITORIAS[e]).join(', ')}</li>)}</ul>
       <p>Quando uma imagem ou um vídeo foi gerado por inteligência artificial, o crédito diz "Imagem gerada por IA". As fotos reais trazem o nome de quem fez e a origem.</p>
+      <h2 id="em-alta">Em alta</h2>
+      <p>Os assuntos em alta da capa saem das matérias dos últimos três dias, dos alertas ativos do Agora e do que está em alta nas buscas e nas leituras do dia. Fontes desses dados: <a href="https://trends.google.com/trending?geo=BR" target="_blank" rel="noopener">Google Trends</a> (Brasil e Estados Unidos) e as páginas mais lidas da Wikipédia, pela <a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/" target="_blank" rel="noopener">API da Wikimedia</a>. Só aparece assunto sobre o qual o portal tem matéria ou alerta.</p>
       <p>Encontrou um erro? Mande o link da matéria e o que está errado pela página de <a href="/contato/">contato</a>. A correção fica registrada na própria matéria.</p>
     </div>
   </article>

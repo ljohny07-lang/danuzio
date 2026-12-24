@@ -1,12 +1,32 @@
 ---
-// Faixa fina "Em alta" com os assuntos do momento (EUA x Cuba na frente)
+// Faixa fina "Em alta" com os assuntos do momento (EUA x Cuba na frente).
+// 24/12 (equipe): passa a se atualizar sozinha pelo /api/emalta, que junta matérias, alertas do Agora e o que está em alta
+// no Google Trends e na Wikipédia. A lista abaixo é a da última publicação e fica se a atualização falhar.
 import { todas } from '../lib/noticias';
 import { emAlta } from '../lib/assuntos';
 const itens = emAlta(await todas());
 ---
-<nav class="em-alta" aria-label="Assuntos em alta">
+<nav class="em-alta" aria-label="Assuntos em alta" title="Assuntos do momento no site, pelas matérias, pelos alertas do Agora e pelo que está em alta no Google Trends e na Wikipédia">
   <div class="wrap">
     <span class="ea-rot">Em alta</span>
-    <div class="ea-lista">{itens.map((a) => <a href={`/assunto/${a.slug}/`} class={a.destaque ? 'ea-top' : ''}>{a.destaque && <span class="ea-ponto" aria-hidden="true"></span>}{a.nome}</a>)}</div>
+    <div class="ea-lista" id="ea-lista">{itens.map((a) => <a href={`/assunto/${a.slug}/`} class={a.destaque ? 'ea-top' : ''}>{a.destaque && <span class="ea-ponto" aria-hidden="true"></span>}{a.nome}</a>)}</div>
   </div>
 </nav>
+<script is:inline>
+{
+  const caixa = document.getElementById('ea-lista');
+  const poe = (itens) => {
+    if (!caixa || !Array.isArray(itens) || !itens.length) return;
+    caixa.replaceChildren(...itens.map((i) => {
+      const a = document.createElement('a');
+      a.href = /^\/[a-z0-9/_-]*\/?$/i.test(i.u || '') || /^\/noticia\//.test(i.u || '') ? i.u : '/agora/';
+      if (i.destaque) { a.className = 'ea-top'; const p = document.createElement('span'); p.className = 'ea-ponto'; p.setAttribute('aria-hidden', 'true'); a.append(p); }
+      else if (i.alerta) a.className = 'ea-alerta';
+      a.append(i.nome);
+      return a;
+    }));
+  };
+  const busca = () => fetch('/api/emalta').then((r) => (r.ok ? r.json() : null)).then((d) => d && poe(d.itens)).catch(() => {});
+  busca(); setInterval(busca, 15 * 60e3);
+}
+</script>
