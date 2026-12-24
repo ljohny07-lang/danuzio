@@ -85,7 +85,7 @@ const eds = [...new Set(lista.flatMap((n) => edsDe(n.data)))];
     };
     const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
         // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
-    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n) p.push('ALERTA'); return p.join(' · '); };
+    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
     // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
     // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
