@@ -1,19 +1,19 @@
 ---
 titulo: "Zelensky promete responder à altura se a Rússia violar a trégua de Natal de 48 horas"
-chamada: "Primeira etapa do cessar-fogo começa às 23h de Kiev nesta quarta-feira (23), após ataque russo que deixou ao menos 19 mortos"
+chamada: "Cessar-fogo começa às 23h de Kiev nesta quarta (23), após ataque com ao menos 19 mortos"
 chapeu: "KIEV:"
 linhaFina: "Kremlin diz que também cumprirá a pausa, mas ameaça reagir em larga escala e sem demora a qualquer violação ucraniana."
 data: 2026-12-23T18:25:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: geopolitica
+editorias: ["mundo", "defesa"]
 pais: "Ucrânia"
 bandeira: "🇺🇦"
 local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }
 status: confirmado
 breaking: false
-destaque: false
 imagem: "/imagens/zelensky-bandeira-ucrania-londres-2026.jpg"
 imagemCredito: "Imagem: Simon Dawson/No 10 Downing Street (Open Government Licence v3.0), arquivo de 14 de outubro de 2026"
+fato: "ataque-russo-ucrania-23-12"
 fontes:
   - nome: "Reuters: Kremlin diz que a Rússia cumprirá o cessar-fogo de fim de ano, 23 de dezembro de 2026"
     url: "https://www.reuters.com/world/europe/kremlin-says-russia-will-stick-holiday-ceasefire-2026-12-23/"

@@ -1,6 +1,6 @@
 ---
 titulo: "Rússia manda GRU recrutar agentes mais capazes para sabotagens mais complexas na Europa em 2027, diz Washington Post"
-chamada: "Inteligências europeias esperam intensificação da guerra híbrida russa em 2027, com foco na indústria de defesa"
+chamada: "Inteligências europeias esperam mais guerra híbrida russa em 2027, mirando a defesa"
 chapeu: "MOSCOU (RÚSSIA):"
 linhaFina: "Levantamento do CSIS liga a inteligência russa a cerca de 120 ataques e planos de sabotagem na Europa desde fevereiro de 2022."
 data: 2026-12-23T09:56:00-03:00
@@ -9,7 +9,7 @@ editorias: ["mundo", "defesa", "osint"]
 pais: "Rússia"
 bandeira: "🇷🇺"
 local: { nome: "Moscou (Rússia)", lat: 55.7558, lon: 37.6146 }
-status: confirmado
+status: desenvolvimento
 breaking: false
 imagem: "/imagens/putin-kremlin-fevereiro-2026.jpg"
 imagemCredito: "Imagem: Kremlin.ru/Wikimedia Commons (CC BY 4.0), Vladimir Putin em foto de arquivo de 23 de fevereiro de 2026"

@@ -1,6 +1,6 @@
 ---
 titulo: "Trump pede opções para matar ou capturar líderes de Cuba, e Rubio resiste a ataque sem plano de saída"
-chamada: "Trump avalia ataque a Cuba com opções de matar ou capturar líderes do regime; assessores, incluindo Rubio, veem risco sem plano de transição"
+chamada: "Assessores de Trump, incluindo Rubio, veem risco em ataque a Cuba sem plano de transição"
 chapeu: "CUBA:"
 linhaFina: "Segundo o Wall Street Journal, as propostas ainda estão em estágio inicial, Trump não decidiu usar força militar e o Pentágono, o Comando Sul, o Comando de Operações Especiais Conjuntas e a CIA desenharam ideias de um “tiro de advertência” contra a ilha."
 data: 2026-12-24T00:21:00-03:00

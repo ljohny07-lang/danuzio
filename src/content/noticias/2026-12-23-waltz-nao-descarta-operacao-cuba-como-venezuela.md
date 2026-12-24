@@ -1,6 +1,6 @@
 ---
 titulo: "Waltz não descarta operação em Cuba como a da Venezuela e diz que regime \"tem que mudar\""
-chamada: "Embaixador dos EUA na ONU, a caminho da Casa Branca, afirma que nenhuma opção está fora da mesa para Trump contra Cuba"
+chamada: "Embaixador dos EUA na ONU diz que nenhuma opção de Trump contra Cuba está fora da mesa"
 chapeu: "NOVA YORK (ESTADOS UNIDOS):"
 linhaFina: "Em entrevista exclusiva à Fox News Digital na segunda-feira (21), Mike Waltz afirmou que instalações de inteligência da Rússia e da China em Havana têm energia enquanto cubanos comuns sofrem apagões."
 data: 2026-12-23T10:40:00-03:00

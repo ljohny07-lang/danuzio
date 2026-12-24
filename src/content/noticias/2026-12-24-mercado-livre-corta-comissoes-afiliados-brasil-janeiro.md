@@ -1,11 +1,11 @@
 ---
 titulo: "Mercado Livre corta pela metade a comissão máxima de afiliados no Brasil a partir de 11 de janeiro"
-chamada: "Em moda, beleza e esportes, o teto cai de 16% para até 8%; Itaú BBA estima economia de até US$ 113 milhões em 2027"
+chamada: "Teto de comissão cai de 16% para até 8%; Itaú BBA estima economia de até US$ 113 milhões"
 chapeu: "BRASIL:"
 linhaFina: "A plataforma também permitirá uma janela de atribuição de sete dias, o que pode reduzir a economia estimada pelo banco."
 data: 2026-12-24T00:51:00-03:00
-editoria: brasil
-editorias: ["economia", "tecnologia"]
+editoria: economia
+editorias: ["brasil", "tecnologia"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Osasco (SP)", lat: -23.5329, lon: -46.7917 }

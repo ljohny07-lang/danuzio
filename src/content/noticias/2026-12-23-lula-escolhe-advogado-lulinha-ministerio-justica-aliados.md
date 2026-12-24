@@ -1,6 +1,6 @@
 ---
 titulo: "Lula escolhe advogado de Lulinha para o Ministério da Justiça, dizem aliados; anúncio oficial ainda não saiu"
-chamada: "Marco Aurélio de Carvalho, do Grupo Prerrogativas, defende Fábio Luís, filho do presidente, e substituiria Wellington César Lima e Silva em janeiro de 2027"
+chamada: "Segundo aliados, Marco Aurélio de Carvalho, advogado de Fábio Luís, assumiria em janeiro"
 chapeu: "BRASÍLIA:"
 linhaFina: "Aliados confirmaram a escolha reservadamente ao UOL nesta quarta-feira (23); o Planalto ainda não anunciou o nome."
 data: 2026-12-23T21:21:00-03:00
@@ -10,11 +10,11 @@ pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Palácio do Planalto, Brasília (DF)", lat: -15.7990, lon: -47.8608 }
 status: desenvolvimento
-breaking: true
-destaque: true
+breaking: false
 imagem: "/imagens/marco-aurelio-carvalho-microfone.jpg"
 imagemCredito: "Imagem: Reprodução, autor não confirmado"
 telegram: "https://t.me/profdanuzioneto/46275"
+fato: "reforma-esplanada-lula-23-12"
 fontes:
   - nome: "UOL: Marco Aurélio de Carvalho será ministro da Justiça de Lula, dizem aliados, 23 de dezembro de 2026"
     url: "https://noticias.uol.com.br/politica/ultimas-noticias/2026/12/23/marco-aurelio-de-carvalho-sera-ministro-da-justica-de-lula-dizem-aliados.ghtm"

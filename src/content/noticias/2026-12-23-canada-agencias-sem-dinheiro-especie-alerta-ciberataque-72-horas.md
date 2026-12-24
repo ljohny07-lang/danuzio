@@ -1,11 +1,11 @@
 ---
 titulo: "Canadá manda guardar dinheiro para 72 horas e agências já ficam sem notas pequenas"
-chamada: "Agências no Canadá ficam sem dinheiro em espécie dias depois de o governo mandar guardar reserva para 72 horas contra ciberataques"
+chamada: "Agências ficam sem notas pequenas após governo mandar guardar dinheiro para 72 horas"
 chapeu: "OTTAWA (CANADÁ):"
 linhaFina: "Uma agência do RBC em Ottawa ficou sem dinheiro, outra do TD ficou sem notas de 5 e de 10 dólares canadenses, e o governo diz que a recomendação é preventiva, sem informação de ataque iminente."
 data: 2026-12-23T06:10:00-03:00
-editoria: mundo
-editorias: ["economia", "tecnologia", "atualidades"]
+editoria: economia
+editorias: ["mundo", "tecnologia", "atualidades"]
 pais: "Canadá"
 bandeira: "🇨🇦"
 local: { nome: "Ottawa, Ontário (Canadá)", lat: 45.4215, lon: -75.6972 }

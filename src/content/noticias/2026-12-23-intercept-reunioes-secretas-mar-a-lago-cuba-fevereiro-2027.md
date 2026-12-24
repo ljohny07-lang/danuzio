@@ -1,6 +1,6 @@
 ---
 titulo: "Reuniões secretas em Mar-a-Lago discutem derrubar o regime de Cuba, e operação seria em fevereiro de 2027 ou depois, diz Intercept"
-chamada: "Intercept: cúpula militar discutiu em Mar-a-Lago cenários de mudança de regime em Cuba; operação, se houver, seria em fevereiro de 2027 ou depois"
+chamada: "Intercept: cúpula em Mar-a-Lago discutiu mudar regime de Cuba a partir de fevereiro de 2027"
 chapeu: "PALM BEACH (EUA):"
 linhaFina: "Três autoridades dos EUA falaram sob anonimato; duas ressaltam que nenhuma decisão foi tomada e que não há ataque iminente."
 data: 2026-12-23T08:25:00-03:00
@@ -8,7 +8,7 @@ editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "Mar-a-Lago, Palm Beach (EUA)", lat: 26.6779, lon: -80.0369 }
+local: { nome: "Mar-a-Lago, Palm Beach, Flórida (Estados Unidos)", lat: 26.6779, lon: -80.0369 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/dan-caine-pentagono-arquivo-2026.jpg"

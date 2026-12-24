@@ -1,6 +1,6 @@
 ---
 titulo: "Rússia mata ao menos 14 em ataque com cerca de 30 mísseis balísticos a horas da trégua de Natal na Ucrânia"
-chamada: "Ataque russo com mísseis e drones deixa ao menos 14 mortos na Ucrânia a horas da trégua de Natal"
+chamada: "Ataque russo com mísseis e drones deixa ao menos 14 mortos a horas da trégua de Natal"
 chapeu: "KIEV (UCRÂNIA):"
 linhaFina: "Zelensky fala em mais de 140 drones lançados desde a noite de terça-feira; em Kiev, os mísseis da manhã teriam como alvo preliminar a Ponte do Norte sobre o rio Dnipro."
 data: 2026-12-23T08:55:00-03:00
@@ -13,6 +13,7 @@ status: desenvolvimento
 breaking: true
 imagem: "/imagens/ponte-do-norte-kiev-arquivo-2021.jpg"
 imagemCredito: "Imagem: Fazyl Nalgiev/Wikimedia Commons (CC BY-SA 4.0), Ponte do Norte sobre o rio Dnipro, em Kiev, foto de arquivo de 10 de abril de 2021"
+fato: "ataque-russo-ucrania-23-12"
 fontes:
   - nome: "Reuters, em 23 de dezembro de 2026: Rússia lança mísseis e drones contra Kiev e outras cidades a horas do cessar-fogo de Natal, com ao menos 14 mortos"
     url: "https://www.reuters.com/world/europe/russia-launches-heavy-missile-attack-ukraine-hours-before-christmas-ceasefire-2026-12-23/"

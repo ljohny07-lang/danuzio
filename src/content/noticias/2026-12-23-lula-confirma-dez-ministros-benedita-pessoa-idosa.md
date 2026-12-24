@@ -1,11 +1,11 @@
 ---
 titulo: "Lula incha a Esplanada: confirma mais dez nomes e cria ministério da Pessoa Idosa para Benedita da Silva"
-chamada: "Planalto confirma Camilo na Casa Civil, Gleisi no Desenvolvimento Social e Benedita no novo Ministério dos Direitos e Proteção à Pessoa Idosa"
+chamada: "Camilo vai para a Casa Civil, Gleisi para o Desenvolvimento Social e Benedita, Pessoa Idosa"
 chapeu: "BRASÍLIA:"
 linhaFina: "Lista confirmada nesta quarta-feira (23) também traz nova secretaria de Projetos Estratégicos para Miriam Belchior e mantém Guilherme Boulos na Secretaria-Geral."
 data: 2026-12-23T16:51:00-03:00
-editoria: brasil
-editorias: ["politica", "atualidades"]
+editoria: politica
+editorias: ["brasil", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Palácio do Planalto, Brasília (DF)", lat: -15.7990, lon: -47.8608 }
@@ -13,6 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/benedita-silva-senado-2024.jpg"
 imagemCredito: "Imagem: Pedro França/Agência Senado (CC BY 2.0), arquivo de 17 de abril de 2024"
+fato: "reforma-esplanada-lula-23-12"
 fontes:
   - nome: "Palácio do Planalto, confirmação dos dez nomes em 23 de dezembro de 2026"
 tags: ["Lula", "ministros", "Benedita da Silva", "Camilo Santana", "Gleisi Hoffmann", "quarto governo", "Esplanada"]

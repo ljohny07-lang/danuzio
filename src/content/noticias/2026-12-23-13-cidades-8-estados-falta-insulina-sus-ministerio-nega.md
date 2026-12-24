@@ -1,6 +1,6 @@
 ---
 titulo: "13 cidades de 8 estados relatam falta de insulina do SUS, e ministério de Lula diz que não há falta"
-chamada: "Prefeituras de 8 estados relatam falta de tubetes de insulina do SUS desde novembro; ministério diz que demanda está atendida até o fim de dezembro"
+chamada: "Prefeituras relatam falta de insulina do SUS desde novembro; ministério nega o problema"
 chapeu: "BRASÍLIA:"
 linhaFina: "Queixas envolvem tubetes de 3 ml para canetas aplicadoras usadas no tratamento do diabetes; em São Sebastião do Paraíso (MG), a previsão era receber apenas 25% do volume solicitado."
 data: 2026-12-23T09:10:00-03:00

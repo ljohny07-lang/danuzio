@@ -1,6 +1,6 @@
 ---
 titulo: "Vorcaro planejou assumir o controle da XP e do Inter por US$ 1 bilhão, mostram mensagens"
-chamada: "Mensagens do celular de Vorcaro mostram plano de 2024 para virar o maior acionista da XP e colocar o Inter no mesmo grupo"
+chamada: "Mensagens de 2024 mostram plano para Vorcaro virar maior acionista da XP e unir o Inter"
 chapeu: "CASO MASTER:"
 linhaFina: "XP diz que nunca recebeu proposta formal ou informal de aquisição, e o Inter afirma que Rubens Menin nega categoricamente qualquer negociação de venda."
 data: 2026-12-23T17:21:00-03:00
@@ -8,7 +8,7 @@ editoria: economia
 editorias: ["brasil", "justica", "politica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
-local: { nome: "Supremo Tribunal Federal, Brasília (DF)", lat: -15.8019, lon: -47.8617 }
+local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 status: confirmado
 breaking: false
 imagem: "/imagens/daniel-vorcaro-divulgacao-2024.jpg"

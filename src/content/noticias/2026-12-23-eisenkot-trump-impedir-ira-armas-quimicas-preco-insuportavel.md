@@ -1,11 +1,11 @@
 ---
 titulo: "Eisenkot diz que concordou com Trump em impedir armas químicas do Irã e promete preço insuportável"
-chamada: "Premiê de Israel afirma que objetivo foi somado ao de barrar a arma nuclear iraniana após encontro em Mar-a-Lago"
+chamada: "Eisenkot diz que barrar armas químicas do Irã foi somado ao acordo com Trump"
 chapeu: "MAR-A-LAGO:"
 linhaFina: "Eisenkot citou cerca de 440 quilos de urânio altamente enriquecido e disse que a ameaça química ainda não é iminente."
 data: 2026-12-23T17:51:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: geopolitica
+editorias: ["mundo", "defesa"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Mar-a-Lago, Palm Beach, Flórida (Estados Unidos)", lat: 26.6779, lon: -80.0369 }
@@ -13,6 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/gadi-eisenkot-yahav-trudler-2026.jpg"
 imagemCredito: "Imagem: Yahav Trudler/Wikimedia Commons (CC BY-SA 3.0), arquivo de 7 de junho de 2026"
+fato: "encontro-trump-eisenkot-mar-a-lago-23-12"
 fontes:
   - nome: "Axios: Eisenkot diz que ele e Trump concordaram em frustrar o programa de armas químicas do Irã, 23 de dezembro de 2026"
   - nome: "Associated Press: balanço do primeiro encontro entre Trump e Eisenkot, 23 de dezembro de 2026"

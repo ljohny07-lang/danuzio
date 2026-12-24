@@ -4,8 +4,8 @@ chamada: "Ministra Anita Anand chamou de indefensável qualquer ameaça a missõ
 chapeu: "UCRÂNIA:"
 linhaFina: "Ataque de terça-feira (22) danificou o prédio, mas nenhum funcionário canadense ficou ferido."
 data: 2026-12-23T14:53:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa", "atualidades"]
+editoria: aviacao
+editorias: ["geopolitica", "mundo", "defesa", "atualidades"]
 pais: "Ucrânia"
 bandeira: "🇺🇦"
 local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }

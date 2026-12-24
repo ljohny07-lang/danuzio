@@ -4,13 +4,13 @@ chamada: "Três capelas foram queimadas em dezembro no distrito de Nipepe, na pr
 chapeu: "MOÇAMBIQUE:"
 linhaFina: "Segundo a Ajuda à Igreja que Sofre, o paradeiro dos sequestrados segue desconhecido: \"Não sabemos se estão vivos ou mortos\"."
 data: 2026-12-23T13:22:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "seguranca", "atualidades"]
+editoria: seguranca
+editorias: ["mundo", "geopolitica", "atualidades"]
 pais: "Moçambique"
 bandeira: "🇲🇿"
 local: { nome: "Manlias, Nipepe, Niassa (Moçambique)", lat: -14.0214, lon: 37.8623 }
 status: desenvolvimento
-breaking: false
+breaking: true
 imagem: "/imagens/mocambique-fronteira-vermelha-satelite.jpg"
 imagemCredito: "Imagem: Mapa Danuzio Neto/Esri, Moçambique em vermelho e Manlias, Nipepe (Niassa)"
 fontes:

@@ -1,11 +1,11 @@
 ---
 titulo: "Homem é preso com bomba montada em Diadema em operação contra plano de ataques na posse de Lula"
-chamada: "Operação Ante Impetum cumpre 15 mandados em oito estados contra rede que planejava ações violentas em Brasília"
+chamada: "Operação cumpre 15 mandados em oito estados contra plano de ações violentas em Brasília"
 chapeu: "DIADEMA (SP):"
 linhaFina: "Segundo a Polícia Civil do Distrito Federal, as conversas citavam Congresso, Senado, Planalto, aeroportos e metrô de Brasília como possíveis alvos."
 data: 2026-12-23T12:51:00-03:00
-editoria: brasil
-editorias: ["seguranca", "politica", "justica"]
+editoria: seguranca
+editorias: ["brasil", "politica", "justica"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Diadema (SP)", lat: -23.6863, lon: -46.6228 }

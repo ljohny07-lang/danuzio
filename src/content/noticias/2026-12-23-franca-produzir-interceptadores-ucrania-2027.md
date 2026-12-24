@@ -1,11 +1,11 @@
 ---
 titulo: "França reúne 10 países para produzir na Ucrânia interceptadores contra drones e mísseis russos em 2027"
-chamada: "Ministra das Forças Armadas, Catherine Vautrin, diz que os primeiros testes estão previstos para o início de 2027"
+chamada: "Catherine Vautrin prevê primeiros testes dos interceptadores para o início de 2027"
 chapeu: "PARIS:"
 linhaFina: "Produção será feita na Ucrânia com empresas estrangeiras, inclusive francesas, para reduzir a dependência de interceptadores fornecidos de fora."
 data: 2026-12-23T17:21:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: aviacao
+editorias: ["mundo", "geopolitica", "defesa"]
 pais: "França"
 bandeira: "🇫🇷"
 local: { nome: "Paris (França)", lat: 48.8566, lon: 2.3522 }

@@ -1,6 +1,6 @@
 ---
 titulo: "Equipe da OpenAI recorreu a astróloga e profissionais de empresas de IA buscam bruxas e videntes, diz reportagem"
-chamada: "Business Insider ouviu praticantes que dizem atender funcionários da OpenAI, da Meta e da Salesforce"
+chamada: "Praticantes dizem atender funcionários da OpenAI, da Meta e da Salesforce"
 chapeu: "ESTADOS UNIDOS:"
 linhaFina: "Nenhuma empresa confirmou a contratação, e Sam Altman, da OpenAI, perguntou se a história era notícia falsa."
 data: 2026-12-23T14:22:00-03:00

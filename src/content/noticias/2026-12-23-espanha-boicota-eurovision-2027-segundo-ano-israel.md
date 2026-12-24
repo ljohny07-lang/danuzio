@@ -1,11 +1,11 @@
 ---
 titulo: "Espanha boicota a Eurovision pelo segundo ano seguido por causa da participação de Israel"
-chamada: "Conselho de Administração da RTVE aprova por 10 votos a 5 manter a Espanha fora da edição de 2027 do festival"
+chamada: "RTVE aprova por 10 votos a 5 manter a Espanha fora da Eurovision de 2027"
 chapeu: "MADRI:"
 linhaFina: "Decisão desta quarta-feira (23) confirma a proposta do presidente da RTVE, José Pablo López, e mantém a ausência iniciada na edição de 2026."
 data: 2026-12-23T17:21:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "atualidades"]
+editoria: geopolitica
+editorias: ["mundo", "atualidades"]
 pais: "Espanha"
 bandeira: "🇪🇸"
 local: { nome: "RTVE, Madri (Espanha)", lat: 40.4168, lon: -3.7038 }

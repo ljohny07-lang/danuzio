@@ -4,8 +4,8 @@ chamada: "Empresa afirma que uso foi amplo e passou por terminais comerciais com
 chapeu: "UCRÂNIA:"
 linhaFina: "Limite de cerca de 129 km/h foi retirado das linhas do contrato com a Força Aérea dos EUA, mas segue em áreas controladas pela Rússia."
 data: 2026-12-23T14:24:00-03:00
-editoria: geopolitica
-editorias: ["tecnologia", "defesa", "mundo"]
+editoria: aviacao
+editorias: ["geopolitica", "tecnologia", "defesa", "mundo"]
 pais: "Ucrânia"
 bandeira: "🇺🇦"
 local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }

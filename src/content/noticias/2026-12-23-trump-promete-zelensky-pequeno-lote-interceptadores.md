@@ -1,14 +1,14 @@
 ---
 titulo: "Trump promete a Zelensky só um pequeno lote de interceptadores, insuficiente para um ataque russo"
-chamada: "Trump promete a Zelensky apenas um pequeno lote de interceptadores, e militares ucranianos não confirmam a chegada"
+chamada: "Militares ucranianos não confirmam a chegada do pequeno lote prometido por Trump"
 chapeu: "KIEV (UCRÂNIA):"
 linhaFina: "Autoridade europeia ouvida pela CNN diz que a quantidade é muito menor que a de mísseis russos lançados em uma única noite de ataque."
 data: 2026-12-23T07:25:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "defesa"]
+editoria: defesa
+editorias: ["mundo", "geopolitica"]
 pais: "Ucrânia"
 bandeira: "🇺🇦"
-local: { nome: "Kiev, Ucrânia", lat: 50.4501, lon: 30.5234 }
+local: { nome: "Kiev (Ucrânia)", lat: 50.4501, lon: 30.5234 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/trump-zelensky-casa-branca-ago2025.jpg"

@@ -4,8 +4,8 @@ chamada: "Caças da Finlândia abatem drone não identificado no centro do país
 chapeu: "HAVUKKAMÄKI (FINLÂNDIA):"
 linhaFina: "A aeronave foi acompanhada desde a fronteira e derrubada às 11h55, horário local, em área escolhida para reduzir o risco à população."
 data: 2026-12-23T09:55:00-03:00
-editoria: geopolitica
-editorias: ["mundo", "defesa"]
+editoria: aviacao
+editorias: ["geopolitica", "mundo", "defesa"]
 pais: "Finlândia"
 bandeira: "🇫🇮"
 local: { nome: "Havukkamäki, perto de Pihtipudas (Finlândia)", lat: 63.4982, lon: 25.8994 }

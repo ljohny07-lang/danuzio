@@ -1,11 +1,11 @@
 ---
 titulo: "Vídeos de hospitais lotados em Tianjin e Qingdao circulam na China, sem confirmação oficial da causa"
-chamada: "Imagens de hospital lotado em Qingdao em 23 de dezembro e de outro em Tianjin no dia anterior viralizaram; autoridades não explicaram a lotação"
+chamada: "Vídeos de hospitais lotados em Qingdao e Tianjin viralizaram sem explicação oficial da causa"
 chapeu: "CHINA:"
 linhaFina: "O contexto oficial é de alta de gripe e de outros vírus respiratórios no norte do país, mas não há confirmação de que isso explique as imagens."
 data: 2026-12-24T00:51:00-03:00
-editoria: mundo
-editorias: ["saude"]
+editoria: saude
+editorias: ["mundo"]
 pais: "China"
 bandeira: "🇨🇳"
 local: { nome: "Qingdao (China)", lat: 36.0671, lon: 120.3826 }

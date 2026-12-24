@@ -1,6 +1,6 @@
 ---
 titulo: "Itamaraty sai em defesa de Cuba e repudia declarações dos Estados Unidos sobre o uso da força"
-chamada: "Governo Lula chama exercícios militares americanos perto da ilha de ameaça à paz e culpa o bloqueio pela tragédia humanitária cubana"
+chamada: "Governo Lula chama exercícios dos EUA perto de Cuba de ameaça à paz e critica bloqueio"
 chapeu: "CUBA:"
 linhaFina: "Em nota oficial, o Brasil invocou a não intervenção e a autodeterminação e atacou a paralisia do Conselho de Segurança da ONU."
 data: 2026-12-23T20:51:00-03:00

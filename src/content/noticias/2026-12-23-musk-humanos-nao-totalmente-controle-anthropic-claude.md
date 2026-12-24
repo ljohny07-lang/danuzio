@@ -1,6 +1,6 @@
 ---
 titulo: "Musk diz que humanos não parecem estar totalmente no controle da IA da Anthropic, dona do Claude"
-chamada: "Reação a auditoria externa que achou centenas de milhares de equipes de agentes e instruções humanas abaixo de 3%"
+chamada: "Auditoria achou centenas de milhares de equipes de agentes e instruções humanas abaixo de 3%"
 chapeu: "INTELIGÊNCIA ARTIFICIAL:"
 linhaFina: "Auditoria do instituto METR não achou tentativa estratégica de derrubar o controle humano, mas não conseguiu confirmar que os agentes estejam alinhados."
 data: 2026-12-23T17:51:00-03:00

@@ -1,6 +1,6 @@
 ---
 titulo: "Trump diz que não há plano imediato de ataque ao Irã e cobra \"rendição virtual\" de Teerã"
-chamada: "Após receber Eisenkot em Mar-a-Lago, Trump afirma que os EUA não têm plano imediato contra o Irã, mas decidirão se Teerã não se render virtualmente"
+chamada: "Após receber Eisenkot, Trump diz que EUA decidirão se Teerã não se render virtualmente"
 chapeu: "MAR-A-LAGO, FLÓRIDA:"
 linhaFina: "No primeiro encontro presencial com o novo premiê de Israel, Gadi Eisenkot, o presidente dos Estados Unidos manteve a pressão econômica e o bloqueio naval sobre o regime iraniano."
 data: 2026-12-23T03:55:00-03:00
@@ -8,11 +8,12 @@ editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "Mar-a-Lago, Palm Beach (Estados Unidos)", lat: 26.6779, lon: -80.0369 }
+local: { nome: "Mar-a-Lago, Palm Beach, Flórida (Estados Unidos)", lat: 26.6779, lon: -80.0369 }
 status: confirmado
 breaking: false
 imagem: "/imagens/trump-eisenkot-mar-a-lago.jpg"
 imagemCredito: "Imagem: Casa Branca/Wikimedia Commons e Yahav Trudler/Wikimedia Commons (CC BY-SA 3.0), retratos de arquivo de junho de 2026 no caso de Eisenkot, em montagem"
+fato: "encontro-trump-eisenkot-mar-a-lago-23-12"
 fontes:
   - nome: "CNN: Trump diz que não há plano imediato para o Irã após reunião com Eisenkot"
     url: "https://www.cnn.com/2026/12/22/politics/trump-eisenkot-meeting-iran?cid=external-feeds_iluminar_meta"

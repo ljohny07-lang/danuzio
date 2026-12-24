@@ -1,11 +1,11 @@
 ---
 titulo: "Trump acusa Netanyahu de tentar sabotar o novo governo de Israel, de Eisenkot"
-chamada: "Presidente dos EUA fez a acusação ao Axios horas antes de receber o novo premiê israelense em Mar-a-Lago"
+chamada: "Trump fez a acusação ao Axios horas antes de receber Eisenkot em Mar-a-Lago"
 chapeu: "MAR-A-LAGO:"
 linhaFina: "Netanyahu, agora líder da oposição, critica Eisenkot por supostamente cancelar uma nova ofensiva contra o Irã, o que o premiê nega."
 data: 2026-12-23T18:25:00-03:00
-editoria: mundo
-editorias: ["geopolitica", "politica"]
+editoria: geopolitica
+editorias: ["mundo", "politica"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Mar-a-Lago, Palm Beach, Flórida (Estados Unidos)", lat: 26.6779, lon: -80.0369 }
@@ -13,6 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/trump-netanyahu-casa-branca-2025.jpg"
 imagemCredito: "Imagem: Joyce N. Boghosian/Casa Branca, arquivo de 29 de setembro de 2025"
+fato: "encontro-trump-eisenkot-mar-a-lago-23-12"
 fontes:
   - nome: "Axios: entrevista de Donald Trump horas antes do encontro com Gadi Eisenkot, 22 de dezembro de 2026"
   - nome: "The Media Line: Trump diz que não há plano imediato de ataques ao Irã e acusa Netanyahu de tentar sabotar o governo de Eisenkot, 22 de dezembro de 2026"

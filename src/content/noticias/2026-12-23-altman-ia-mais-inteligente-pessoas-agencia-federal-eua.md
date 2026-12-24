@@ -1,6 +1,6 @@
 ---
 titulo: "Altman diz que a IA já é mais inteligente que as pessoas em pontos importantes e pede agência federal nos Estados Unidos"
-chamada: "Chefe da OpenAI propõe órgão para limitar o quanto a IA pode ficar mais inteligente que os humanos"
+chamada: "Chefe da OpenAI propõe agência federal para limitar o avanço da IA sobre humanos"
 chapeu: "INTELIGÊNCIA ARTIFICIAL:"
 linhaFina: "Sam Altman afirmou que a OpenAI reduziu substancialmente o ritmo de avanço dos modelos para priorizar segurança e cobrou direção clara do governo federal."
 data: 2026-12-23T18:51:00-03:00
@@ -8,7 +8,7 @@ editoria: tecnologia
 editorias: ["mundo", "atualidades"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
-local: { nome: "OpenAI, São Francisco, Califórnia (Estados Unidos)", lat: 37.7749, lon: -122.4194 }
+local: { nome: "Washington (Estados Unidos)", lat: 38.9072, lon: -77.0369 }
 status: confirmado
 breaking: false
 imagem: "/imagens/sam-altman-toquio-2025.jpg"

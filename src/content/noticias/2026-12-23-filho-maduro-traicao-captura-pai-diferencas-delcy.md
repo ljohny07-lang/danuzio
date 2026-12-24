@@ -1,6 +1,6 @@
 ---
 titulo: "Filho de Maduro diz que houve \"algum tipo de traição\" na captura do pai e admite diferenças com Delcy"
-chamada: "Nicolás Maduro Guerra afirmou que os americanos \"sabiam tudo\", mas não apresentou provas nem nomes"
+chamada: "Nicolás Maduro Guerra diz que americanos sabiam tudo, sem apresentar provas ou nomes"
 chapeu: "VENEZUELA:"
 linhaFina: "Deputado chavista disse preferir não tornar públicas as divergências com o governo interino para preservar a unidade."
 data: 2026-12-23T14:53:00-03:00

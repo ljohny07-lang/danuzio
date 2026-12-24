@@ -1,11 +1,11 @@
 ---
 titulo: "Justiça condena dois por rede ligada ao Hezbollah que recrutava brasileiros para atentados contra judeus"
-chamada: "Intermediador de passagens pegou 15 anos por financiamento do terrorismo; operador de criptoativos, 14 anos e 8 meses"
+chamada: "Financiamento do terrorismo rende 15 anos a um réu; outro pega 14 anos e 8 meses"
 chapeu: "BRASIL:"
 linhaFina: "Sentença da Operação Trapiche saiu em 16 de dezembro e foi divulgada pelo MPF na segunda-feira (21); o recrutador da rede continua foragido no exterior."
 data: 2026-12-23T16:21:00-03:00
-editoria: brasil
-editorias: ["justica", "seguranca", "geopolitica", "atualidades"]
+editoria: justica
+editorias: ["brasil", "seguranca", "geopolitica", "atualidades"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Belo Horizonte (MG)", lat: -19.9167, lon: -43.9345 }

@@ -1,6 +1,6 @@
 ---
 titulo: "Projeto no Texas quer impedir que inteligência artificial seja reconhecida como pessoa perante a Justiça"
-chamada: "Texto de Angela Paxton barra casamento, bens, contas e contratos em nome próprio e mantém empresas responsáveis"
+chamada: "Texto de Angela Paxton barra casamento, bens e contratos de IA e mantém empresas responsáveis"
 chapeu: "AUSTIN:"
 linhaFina: "Projeto SB 594 foi protocolado em 18 de dezembro e, se aprovado, entra em vigor em 1º de setembro de 2027."
 data: 2026-12-23T17:51:00-03:00

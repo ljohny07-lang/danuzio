@@ -13,6 +13,7 @@ status: desenvolvimento
 breaking: true
 imagem: "/imagens/zelensky-presidencia-ucrania-novembro-2025.jpg"
 imagemCredito: "Imagem: Presidência da Ucrânia/Wikimedia Commons (CC0), foto de arquivo de 28 de novembro de 2025"
+fato: "ataque-russo-ucrania-23-12"
 fontes:
   - nome: "Reuters, em 23 de dezembro de 2026: ataques russos com mísseis à Ucrânia matam ao menos 19 pessoas a horas do cessar-fogo de Natal"
     url: "https://www.reuters.com/world/europe/russia-launches-heavy-missile-attack-ukraine-hours-before-christmas-ceasefire-2026-12-23/"

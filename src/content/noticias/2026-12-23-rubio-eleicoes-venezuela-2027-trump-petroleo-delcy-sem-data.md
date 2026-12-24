@@ -1,6 +1,6 @@
 ---
 titulo: "Rubio quer eleições na Venezuela em 2027, mas Trump põe o petróleo na frente e Delcy não marca data"
-chamada: "Investigação do New York Times diz que Washington controla decisões e receita do petróleo venezuelano, sem calendário eleitoral fechado"
+chamada: "New York Times diz que Washington controla receita do petróleo venezuelano, sem data eleitoral"
 chapeu: "VENEZUELA:"
 linhaFina: "Rubio condiciona o voto a um novo Tribunal Supremo e a um novo conselho eleitoral; Delcy Rodríguez segue no poder sem anunciar a eleição."
 data: 2026-12-23T20:30:00-03:00

@@ -4,8 +4,8 @@ chamada: "Temperaturas próximas de 40°C no Rio de Janeiro e em Santa Catarina 
 chapeu: "BRASIL:"
 linhaFina: "Segundo a Climatempo, o fenômeno atinge áreas das cinco regiões e deve persistir até 1º de janeiro de 2027."
 data: 2026-12-23T13:21:00-03:00
-editoria: brasil
-editorias: ["atualidades", "desastres", "saude"]
+editoria: desastres
+editorias: ["brasil", "atualidades", "saude"]
 pais: "Brasil"
 bandeira: "🇧🇷"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }

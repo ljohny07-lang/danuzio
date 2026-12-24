@@ -1,6 +1,6 @@
 ---
 titulo: "Carro importado pode ficar até 45% mais caro em 2027 com cobrança de até 25% da receita das importadoras"
-chamada: "Carro importado pode ficar até 45% mais caro em 2027; importadoras estimam que modelo de R$ 200 mil passaria a custar de R$ 266 mil a R$ 290 mil"
+chamada: "Modelo de R$ 200 mil poderia passar a custar de R$ 266 mil a R$ 290 mil em 2027"
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "A estimativa é da Abeifa, diante da minuta do MDIC para o bônus e malus do programa Mover; o texto final da regulamentação ainda não foi localizado em publicação oficial."
 data: 2026-12-23T05:08:00-03:00
