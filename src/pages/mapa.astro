@@ -2,6 +2,10 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base titulo="Mapa: notícias e alertas no mundo" descricao="Onde aconteceu cada notícia, os alertas em tempo real e as áreas de risco, num mapa do mundo." ativo="mapa">
+  {/* abertura mais rápida (24/12): os alertas, as notícias e o servidor do mapa começam a vir junto com o código do mapa */}
+  <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+  <link slot="head" rel="preload" as="fetch" href="/api/mapa" crossorigin="anonymous" />
+  <link slot="head" rel="preload" as="fetch" href="/mapa.json" crossorigin="anonymous" />
   <div class="mapa-pg">
     <div class="mapa-barra">
       <h1>Mapa <span class="vivo"><i></i>Ao vivo</span></h1>
@@ -210,8 +214,14 @@ import Base from '../layouts/Base.astro';
   mqCel.addEventListener('change', arruma); arruma();
 
   const celular = matchMedia('(max-width:700px)').matches;
+  // abertura mais rápida (24/12): vindo do Agora ou de uma matéria com lat e lon, o mapa já nasce no ponto pedido,
+  // sem desenhar o mundo antes e depois voar até lá
+  const linkIni = new URLSearchParams(location.search);
+  const laIni = parseFloat(linkIni.get('lat') || ''), loIni = parseFloat(linkIni.get('lon') || ''), zIni = parseFloat(linkIni.get('z') || '') || 11;
+  const noPonto = Math.abs(laIni) <= 90 && Math.abs(loIni) <= 180;
   const map = new maplibregl.Map({
-    container: 'mapa', style: estiloMapa(), center: [-52, -12], zoom: celular ? 1.6 : 2.4,
+    container: 'mapa', style: estiloMapa(),
+    center: noPonto ? [loIni, laIni] : [-52, -12], zoom: noPonto ? Math.min(15, Math.max(4, zIni)) : (celular ? 1.6 : 2.4),
     attributionControl: { compact: true }, maxPitch: 60,
     // celular: um dedo rola a página, dois dedos mexem o mapa (como o Google Maps dentro de sites); na tela cheia, um dedo volta a mexer
     // um dedo mexe o mapa (equipe, 21/12: dois dedos atrapalhou); o mapa mais baixo deixa espaço para rolar a página
@@ -223,6 +233,12 @@ import Base from '../layouts/Base.astro';
       'FullscreenControl.Enter': 'Tela cheia', 'FullscreenControl.Exit': 'Sair da tela cheia',
     },
   });
+  // aviso enquanto o mapa e os alertas carregam (24/12: no celular a abertura demorava sem nenhum sinal)
+  const avisoCarga = document.createElement('div');
+  avisoCarga.className = 'mapa-carregando'; avisoCarga.setAttribute('role', 'status'); avisoCarga.textContent = 'Carregando o mapa…';
+  map.getContainer().appendChild(avisoCarga);
+  let alertasProntos = false;
+  map.once('load', () => { if (alertasProntos) avisoCarga.remove(); else avisoCarga.textContent = 'Carregando os alertas…'; });
   // × sempre no alto do cartão (teste de 23/12: ficava no fim da rolagem): o botão vai para o começo do conteúdo
   const conteudoOriginal = (maplibregl as any).Popup.prototype.setDOMContent;
   (maplibregl as any).Popup.prototype.setDOMContent = function (n: any) {
@@ -503,6 +519,8 @@ import Base from '../layouts/Base.astro';
     if (/openfreemap/.test(String(map.getStyle().glyphs || ''))) return ['Noto Sans Bold'];
     return fs.find((f: string[]) => /bold|semibold|medium/i.test(f.join(' '))) || fs[0] || ['Noto Sans Bold'];
   };
+  let mundoPronto = false;
+  map.once('idle', () => { mundoPronto = true; if (map.isStyleLoaded()) divisas(); });
   const divisas = () => {
     const sat = fundo !== 'mapa';
     const traco = sat ? 'rgba(255,255,255,.6)' : 'rgba(150,160,172,.65)';
@@ -513,9 +531,10 @@ import Base from '../layouts/Base.astro';
       paint: { 'line-color': sat ? 'rgba(255,255,255,.35)' : 'rgba(150,160,172,.4)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 10, 0.8], 'line-dasharray': [3, 2] } });
     if (!map.getLayer('ufs-linha')) map.addLayer({ id: 'ufs-linha', type: 'line', source: 'ufs',
       paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 8, 1.2], 'line-dasharray': [2, 2] } });
-    if (!map.getSource('mundo-ufs')) map.addSource('mundo-ufs', { type: 'geojson', data: '/api/divisas?mundo=1' });
-    if (!map.getLayer('mundo-linha')) map.addLayer({ id: 'mundo-linha', type: 'line', source: 'mundo-ufs',
-      paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 8, 1.2], 'line-dasharray': [2, 2] } });
+    // divisas dos outros países (284 KB): só depois que o mapa terminou de abrir, logo abaixo das siglas dos estados (24/12)
+    if (mundoPronto && !map.getSource('mundo-ufs')) map.addSource('mundo-ufs', { type: 'geojson', data: '/api/divisas?mundo=1' });
+    if (mundoPronto && !map.getLayer('mundo-linha')) map.addLayer({ id: 'mundo-linha', type: 'line', source: 'mundo-ufs',
+      paint: { 'line-color': traco, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 8, 1.2], 'line-dasharray': [2, 2] } }, map.getLayer('ufs-sigla') ? 'ufs-sigla' : undefined);
     if (!map.getLayer('ufs-sigla')) map.addLayer({ id: 'ufs-sigla', type: 'symbol', source: 'ufs', minzoom: 3, maxzoom: 7,
       layout: { 'text-field': sigla, 'text-font': fonteDoMapa(), 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10, 6, 13], 'symbol-placement': 'point' },
       paint: { 'text-color': sat || preto() ? '#e6e9ec' : '#55606b', 'text-halo-color': sat || preto() ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.85)', 'text-halo-width': 1.2 } });
@@ -1257,51 +1276,70 @@ import Base from '../layouts/Base.astro';
   map.on('zoomend', afasta);
   map.on('moveend', afasta);
 
+  // abertura mais rápida (24/12): antes cada busca esperava a anterior e os alertas vinham por último, depois de 5 buscas.
+  // Agora todas saem juntas e cada camada aparece quando a sua chega; os alertas e as notícias não esperam as outras.
+  const pegaJson = (u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   const carrega = async () => {
-    try {
-      // notícias no mesmo lugar (ex.: várias em Brasília) viram um ponto só, com a lista ao tocar
-      itensNoticias = (await fetch('/mapa.json').then((r) => r.json())).itens;
-      filtra();
-      abreNoticiaDoLink();
-    } catch {}
-    try {
-      const c = await fetch('/api/camadas').then((r) => r.json());
-      ciclones = c.ciclones; sismos = c.terremotos || [];
-      poeAvioes(c.avioes || []);
-      (map.getSource('ciclones') as any)?.setData(ciclones);
-      filtra();
-    } catch {}
+    const tAlertas = (async () => {
+      try {
+        const [m, mats] = await Promise.all([pegaJson('/api/mapa'), pegaJson('/alertas-materias.json').catch(() => ({}))]);
+        matAl = mats.itens || {};
+        areas = m.areas; pontos = m.pontos || [];
+        (map.getSource('areas') as any)?.setData(areas);
+        poeAlertas();
+      } catch {}
+      alertasProntos = true; if (map.loaded()) avisoCarga.remove();
+      // só lugar, sem alerta achado (ex.: o alerta já saiu do ar): centra no ponto do link
+      if (!pedidoFeito && !pedido.get('noticia')) { const c = latLonPedido(); if (c) { pedidoFeito = true; vaiParaLink(c); } }
+    })();
+    const tNoticias = (async () => {
+      try {
+        // notícias no mesmo lugar (ex.: várias em Brasília) viram um ponto só, com a lista ao tocar
+        itensNoticias = (await pegaJson('/mapa.json')).itens;
+        filtra();
+        abreNoticiaDoLink();
+      } catch {}
+    })();
+    const tCamadas = (async () => {
+      try {
+        const c = await pegaJson('/api/camadas');
+        ciclones = c.ciclones; sismos = c.terremotos || [];
+        poeAvioes(c.avioes || []);
+        (map.getSource('ciclones') as any)?.setData(ciclones);
+        filtra();
+      } catch {}
+    })();
+    const tConflitos = (async () => {
+      try {
+        const g = await pegaJson('/api/conflitos');
+        if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
+      } catch {}
+    })();
+    const tTiros = (async () => {
+      try {
+        const ft = await pegaJson('/api/tiroteios');
+        if (ft.ativo) { tiros = ft.pontos || []; document.querySelector<HTMLElement>('[data-cam="tiroteios"]')!.hidden = false; filtra(); }
+      } catch {}
+    })();
+    const tEmerg = (async () => {
+      try {
+        const em = await pegaJson('/emergencias.json');
+        const hoje = Date.now();
+        emerg = { type: 'FeatureCollection', features: em.itens.filter((x: any) => Date.parse(x.fim) >= hoje && Date.parse(x.inicio) <= hoje).flatMap((x: any) =>
+          x.pontos.map((p: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { ...x, pontos: '', lugar: p.nome } }))) };
+        (map.getSource('emerg') as any)?.setData(emerg);
+      } catch {}
+    })();
     carregaRios();
-    setInterval(carregaRios, 15 * 6e4);
     carregaRadarFab();
-    setInterval(() => { if (ligado.radarfab) carregaRadarFab(); if (ligado.radarrv) carregaRadarRv(); }, 10 * 6e4);
-    try {
-      const g = await fetch('/api/conflitos').then((r) => r.json());
-      if (g.ativo) { guerra = g.pontos || []; document.querySelector<HTMLElement>('[data-cam="conflitos"]')!.hidden = false; filtra(); }
-    } catch {}
-    try {
-      const ft = await fetch('/api/tiroteios').then((r) => r.json());
-      if (ft.ativo) { tiros = ft.pontos || []; document.querySelector<HTMLElement>('[data-cam="tiroteios"]')!.hidden = false; filtra(); }
-    } catch {}
-    try {
-      const em = await fetch('/emergencias.json').then((r) => r.json());
-      const hoje = Date.now();
-      emerg = { type: 'FeatureCollection', features: em.itens.filter((x: any) => Date.parse(x.fim) >= hoje && Date.parse(x.inicio) <= hoje).flatMap((x: any) =>
-        x.pontos.map((p: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { ...x, pontos: '', lugar: p.nome } }))) };
-      (map.getSource('emerg') as any)?.setData(emerg);
-    } catch {}
     if (ligado.queimadas) carregaFogo();
-    try {
-      const [m, mats] = await Promise.all([fetch('/api/mapa').then((r) => r.json()), fetch('/alertas-materias.json').then((r) => r.json()).catch(() => ({}))]);
-      matAl = mats.itens || {};
-      areas = m.areas; pontos = m.pontos || [];
-      (map.getSource('areas') as any)?.setData(areas);
-      poeAlertas();
-    } catch {}
-    // só lugar, sem alerta achado (ex.: o alerta já saiu do ar): centra no ponto do link
-    if (!pedidoFeito && !pedido.get('noticia')) { const c = latLonPedido(); if (c) { pedidoFeito = true; vaiParaLink(c); } }
+    await Promise.allSettled([tAlertas, tNoticias, tCamadas, tConflitos, tTiros, tEmerg]);
   };
-  map.on('load', carrega);
+  // começa assim que o estilo do mapa chega (antes esperava também os primeiros pedaços do mapa desenharem)
+  map.once('style.load', carrega);
+  // rios e radar: os relógios ficavam dentro de "carrega" e se somavam a cada 5 minutos
+  setInterval(carregaRios, 15 * 6e4);
+  setInterval(() => { if (ligado.radarfab) carregaRadarFab(); if (ligado.radarrv) carregaRadarRv(); }, 10 * 6e4);
   // aviso do INMET só aparece entre o início e o fim que o INMET marcou; confere a cada minuto e busca avisos novos a cada 10 minutos
   setInterval(noHorario, 60e3);
   setInterval(async () => {
