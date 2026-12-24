@@ -10,8 +10,8 @@ const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SIT
 const canonica = new URL(Astro.url.pathname, Astro.site);
 // prévia do link: foto da matéria em JPG 1200x630 (gerada por scripts/og.mjs), porque o WhatsApp não mostra .webp nem .svg
 const ogArq = imagem?.startsWith('/imagens/') ? `/og/${imagem.slice(9).replace(/\.[a-z0-9]+$/i, '')}.jpg` : imagem;
-const og = new URL(ogArq || '/og-padrao.png', Astro.site).href;  // o Google e as redes pedem endereço completo
-const ogJpg = !!ogArq && ogArq.startsWith('/og/');
+const og = new URL(ogArq || '/og-danuzio.jpg', Astro.site).href;  // padrão: logo do Danuzio em JPG 1200x630 (nome novo para o WhatsApp não usar a antiga guardada)  // o Google e as redes pedem endereço completo
+const ogJpg = !ogArq || ogArq.startsWith('/og/');
 const googleVerif = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const oneSignal = import.meta.env.PUBLIC_ONESIGNAL_APP_ID;

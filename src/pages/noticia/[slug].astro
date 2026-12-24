@@ -31,7 +31,7 @@ const jsonld = {
   headline: d.titulo, description: d.linhaFina || d.titulo, inLanguage: 'pt-BR',
   datePublished: d.data.toISOString(), dateModified: modif,
   mainEntityOfPage: { '@type': 'WebPage', '@id': url }, url,
-  image: [iaImg ? { '@type': 'ImageObject', url: abs(d.imagem), digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource' } : (abs(d.imagem) || abs('/og-padrao.png'))],
+  image: [iaImg ? { '@type': 'ImageObject', url: abs(d.imagem), digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource' } : (abs(d.imagem) || abs('/og-danuzio.jpg'))],
   // texto escrito com IA, em campo do próprio schema.org (digitalSourceType, valores do IPTC): máquina lê que é conteúdo gerado por IA (24/12)
   digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource',
   articleSection: edsDe(d).map((e) => EDITORIAS[e]), keywords: d.tags?.length ? d.tags.join(', ') : undefined,
