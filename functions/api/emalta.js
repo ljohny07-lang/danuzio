@@ -35,7 +35,7 @@ const titulo = (t) => t.replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCas
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request(new URL('/api/emalta?v=2', request.url).toString());
+  const chave = new Request(new URL('/api/emalta?v=3', request.url).toString());
   const salvo = await cache.match(chave);
   if (salvo && Date.now() - Number(salvo.headers.get('x-feito') || 0) < 15 * 60e3) return salvo;
   const [base, urg, tBR, tUS, wPT, wEN] = await Promise.all([
@@ -45,8 +45,9 @@ export async function onRequestGet({ request, waitUntil }) {
   ]);
   const agora = Date.now();
   const mats = base.materias.filter((m) => agora - Date.parse(m.t) <= 72 * H).map((m) => ({ ...m, nx: norm(m.x) }));
+  // alerta com matéria do mesmo fato (campo "mat") fica de fora: a matéria já conta, e o fato não pesa duas vezes
   // estradas ficam de fora aqui: já entram pelo fixo "Chuvas e enchentes", e palavras como "desvio" puxavam assunto errado
-  const alertas = (urg.itens || []).filter((a) => !a.vencido && a.texto && a.cat !== 'estrada').map((a) => ({ ...a, nx: norm(`${a.texto} ${a.local || ''}`) }));
+  const alertas = (urg.itens || []).filter((a) => !a.vencido && a.texto && a.cat !== 'estrada' && !a.mat).map((a) => ({ ...a, nx: norm(`${a.texto} ${a.local || ''}`) }));
   const assuntos = new Map(base.assuntos.map((a) => [a.s, a]));
   const pontos = new Map(), deAlerta = new Set();
   const soma = (s, v) => pontos.set(s, (pontos.get(s) || 0) + v);
