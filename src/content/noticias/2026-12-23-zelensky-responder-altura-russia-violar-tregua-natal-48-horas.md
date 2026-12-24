@@ -1,8 +1,8 @@
 ---
-titulo: "Cessar-fogo de Natal de 48 horas entre Rússia e Ucrânia entra em vigor"
-chamada: "Trégua de 48 horas entre Rússia e Ucrânia entra em vigor após ataque com ao menos 20 mortos"
+titulo: "Zelensky pede estender trégua de Natal por duas semanas; Rússia acusa Ucrânia de 346 violações"
+chamada: "Zelensky pede duas semanas de trégua e Rússia acusa Ucrânia de 346 violações no cessar-fogo de Natal"
 chapeu: "KIEV:"
-linhaFina: "Ministérios da Defesa dos dois países mandaram as tropas parar de atirar; Moscou e Kiev ameaçam responder a qualquer violação."
+linhaFina: "Líderes europeus pedem cessar-fogo contínuo até 8 de janeiro; Força Aérea ucraniana não registrou novos ataques russos após o início da pausa."
 data: 2026-12-23T18:25:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
@@ -15,8 +15,10 @@ imagem: "/imagens/zelensky-bandeira-ucrania-londres-2026.jpg"
 imagemCredito: "Imagem: Simon Dawson/No 10 Downing Street (Open Government Licence v3.0), arquivo de 14 de outubro de 2026"
 fato: "ataque-russo-ucrania-23-12"
 alertaRef: "UA-1224-01"
-atualizado: 2026-12-24T04:53:00-03:00
+atualizado: 2026-12-24T10:25:00-03:00
 atualizacoes:
+  - hora: 2026-12-24T10:25:00-03:00
+    texto: "Zelensky pede estender a trégua por duas semanas; Rússia acusa a Ucrânia de 346 violações, sem apresentar provas"
   - hora: 2026-12-24T04:53:00-03:00
     texto: "Cessar-fogo de 48 horas entra em vigor; balanço do ataque anterior sobe para ao menos 20 mortos"
 fontes:
@@ -24,6 +26,10 @@ fontes:
     url: "https://www.reuters.com/world/europe/kremlin-says-russia-will-stick-holiday-ceasefire-2026-12-23/"
   - nome: "CNN: Rússia lança ataque mortal horas antes do cessar-fogo de Natal na Ucrânia, 23 de dezembro de 2026"
     url: "https://www.cnn.com/2026/12/23/europe/russia-ukraine-attacks-christmas-ceasefire-intl?cid=external-feeds_iluminar_meta"
+  - nome: "Reuters: cessar-fogo de Natal entra em vigor na Ucrânia, 24 de dezembro de 2026"
+    url: "https://www.reuters.com/fr/economie/le-trve-de-nol-entre-en-vigueur-dans-une-ukraine-puise-par-la-guerre-2026-12-24/"
+  - nome: "AFP: cessar-fogo de Natal em vigor entre Rússia e Ucrânia, 24 de dezembro de 2026"
+    url: "https://www.boursorama.com/actualite-economique/actualites/le-cessez-le-feu-de-noel-en-place-entre-la-russie-et-l-ukraine-1fc6cc3532ff46fe30b0f51ded744f50"
 tags: ["Volodymyr Zelensky", "Ucrânia", "Rússia", "trégua de Natal", "cessar-fogo"]
 ---
 
@@ -34,6 +40,14 @@ tags: ["Volodymyr Zelensky", "Ucrânia", "Rússia", "trégua de Natal", "cessar-
 **O presidente da Ucrânia, Volodymyr Zelensky, afirmou que o país fará tudo o que for necessário para respeitar a trégua de Natal de 48 horas, mas avisou que responderá à altura caso a Rússia viole o acordo.** A declaração foi feita no pronunciamento da noite desta quarta-feira (23), horas antes do início da primeira etapa do cessar-fogo.
 
 > "Hoje à noite, às 23h no horário de Kiev, deve começar a primeira etapa do cessar-fogo. Quarenta e oito horas de silêncio no Natal. A segunda etapa é o Ano-Novo, e a terceira é o Natal pelo calendário antigo. No total, três vezes 48 horas. A Ucrânia está pronta para garantir, do seu lado, tudo o que for necessário para o silêncio. Responderemos da mesma forma se houver violações por parte da Rússia", afirmou Zelensky.
+
+## Zelensky pede duas semanas de silêncio
+
+Na manhã desta quinta-feira (24), Zelensky propôs estender as três pausas de 48 horas para cobrir, sem interrupção, todo o período de duas semanas até o Natal ortodoxo, em 7 de janeiro. Segundo ele, seria melhor não voltar à guerra depois dos cessar-fogos.
+
+Líderes de França, Reino Unido, Alemanha, Itália, Polônia e União Europeia pediram, em declaração conjunta, um cessar-fogo total e contínuo em terra, no ar e no mar até 8 de janeiro.
+
+O Ministério da Defesa da Rússia afirmou, ao meio-dia, que a Ucrânia violou o acordo **346 vezes**, com ataques de drones e tiros de artilharia, sem apresentar provas. A Força Aérea ucraniana disse que a Rússia lançou 52 drones de ataque entre 18h e 23h de quarta-feira (23), antes da entrada em vigor da trégua, e não registrou novos ataques depois disso.
 
 ## Três pausas de 48 horas
 
