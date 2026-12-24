@@ -1,13 +1,9 @@
 ---
-titulo: "Trump diz que decidirá em algumas semanas sobre possível ação militar contra Cuba"
-chamada: "Trump decidirá em algumas semanas sobre possível ação militar contra Cuba"
+titulo: "Trump pede opções para matar ou capturar líderes de Cuba, e Rubio resiste a ataque sem plano de saída"
+chamada: "Assessores de Trump, incluindo Rubio, veem risco em ataque a Cuba sem plano de transição"
 chapeu: "CUBA:"
-linhaFina: "À NBC News, Trump disse que o governo vai avaliar nas próximas semanas se uma ação militar é necessária; dois dias antes, ao Politico, ele afirmou que não havia situação imediata e que as armas cubanas não estavam confirmadas."
+linhaFina: "Segundo o Wall Street Journal, as propostas ainda estão em estágio inicial, Trump não decidiu usar força militar e o Pentágono, o Comando Sul, o Comando de Operações Especiais Conjuntas e a CIA desenharam ideias de um “tiro de advertência” contra a ilha."
 data: 2026-12-24T00:21:00-03:00
-atualizado: 2026-12-24T16:45:00-03:00
-atualizacoes:
-  - hora: 2026-12-24T16:45:00-03:00
-    texto: "Trump diz à NBC News que decidirá em algumas semanas sobre possível ação militar contra Cuba"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Cuba"
@@ -18,21 +14,18 @@ breaking: true
 imagem: "/imagens/trump-rubio-cuba-opcoes-militares.jpg"
 imagemCredito: "Imagem: Casa Branca, arquivo de 1º de dezembro de 2026"
 telegram: "https://t.me/profdanuzioneto/46277"
+fato: "trump-cuba-acao-militar-24-12"
+atualizado: 2026-12-24T16:50:00-03:00
+atualizacoes:
+  - hora: 2026-12-24T16:50:00-03:00
+    texto: "Correção: fala de Trump à NBC News separada em matéria própria; título original restaurado"
 fontes:
-  - nome: "NBC News: Trump diz que decidirá em algumas semanas sobre possível ação militar contra Cuba"
-    url: "https://www.threads.com/@nbcnews/post/DhV6_J9FDbk"
   - nome: "Wall Street Journal: Trump avalia ataques militares a Cuba enquanto principais assessores debatem os riscos"
     url: "https://www.wsj.com/politics/national-security/trump-is-weighing-military-strikes-in-cuba-as-top-advisers-debate-risks-10c13f0f?st=zXSWmG"
   - nome: "Danuzio Neto no Telegram: Trump busca opções para forçar mudanças políticas em Cuba"
     url: "https://t.me/profdanuzioneto/46277"
 tags: ["Trump", "Cuba", "Marco Rubio", "Pentágono", "CIA", "Guantánamo"]
 ---
-O presidente dos Estados Unidos, Donald Trump, disse nesta quinta-feira (24) à NBC News que seu governo vai avaliar **nas próximas semanas** se uma ação militar contra Cuba é necessária e então decidir como agir. Trump resumiu o prazo com a frase **"vamos descobrir"** ao longo das próximas semanas.
-
-A declaração sobe o tom em relação ao que Trump disse na terça-feira (22) ao Politico. Naquela entrevista, ele afirmou que **não havia uma situação imediata** que exigisse ação militar, descreveu a abordagem americana como **"meio diplomática"** e condicionou qualquer movimento à confirmação de armas em Cuba: se o país tiver armas de qualquer tipo, os Estados Unidos provavelmente fariam algo, mas isso **não estava confirmado**.
-
-Não há anúncio de operação, ordem de ataque nem data. O que Trump colocou foi um **prazo de decisão de algumas semanas**, enquanto o Pentágono mantém o planejamento e os exercícios perto de Guantánamo descritos abaixo.
-
 O presidente dos Estados Unidos, Donald Trump, pediu **novas opções para forçar uma mudança política em Cuba**, e autoridades americanas passaram a desenhar propostas que vão de **matar ou capturar figuras seniores do regime a destruir parte das armas do país**, segundo o Wall Street Journal, que ouviu pessoas familiarizadas com as deliberações.
 
 As discussões ainda estão em **estágio inicial**. Trump **não decidiu** se usará força militar contra Cuba, e vários de seus principais assessores defendem cautela. Se agir, o presidente sugeriu que um ataque poderia se parecer com a operação rápida na Venezuela ou seguir o caminho de uma campanha de pressão mais prolongada.
@@ -93,3 +86,5 @@ Mike Hammer, principal diplomata de Trump em Havana, disse a associados e diplom
 Agora, a atenção dos Estados Unidos voltou-se novamente para Cuba, alimentando a preocupação crescente em Washington e em Havana de que uma escalada possa ocorrer no próximo ano. Nesta semana, os militares americanos anunciaram exercícios marítimos e anfíbios perto da base naval de Guantánamo, com planos de enviar várias centenas de militares adicionais, principalmente fuzileiros navais, como parte do esforço para aumentar a pressão sobre o regime, segundo pessoas familiarizadas com o planejamento.
 
 **O que falta confirmar:** não há decisão de Trump de atacar, ordem de operação nem data. As propostas relatadas pelo Wall Street Journal são opções em discussão, e o Pentágono não confirmou operação alguma.
+
+Imagem: Casa Branca, arquivo de 1º de dezembro de 2026
