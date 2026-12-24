@@ -10,6 +10,7 @@
 //   Alertas que o Gemini escreve na planilha "Alertas do site Danuzio (Gemini)" do Drive da equipe (21/12).
 //   A planilha só é lida depois de aberta para leitura por link; antes disso esta fonte fica vazia.
 import MUNICIPIOS_MS from '../../config/municipios-ms.json';
+import { mesmoFato } from '../../src/lib/fato-comum.mjs';
 
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
@@ -668,6 +669,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
   itens.forEach((x) => { delete x.localBruto; if (!x.sigla) { const sg = siglaDe(x.local || '', x.texto || ''); if (sg) x.sigla = sg; } });
+  // alerta e matéria do mesmo fato (equipe, 24/12): pelo código Ref ou, sem ele, por hora, lugar e nomes em comum.
+  // O Agora, o painel, o Mapa e o Em alta usam o mesmo campo "mat", para ficarem sincronizados.
+  const mats = await fetch(new URL('/materias-fatos.json', request.url)).then((r) => (r.ok ? r.json() : { itens: [] })).then((d) => d.itens || []).catch(() => []);
+  for (const x of itens) { const m = mesmoFato(x, mats); if (m) x.mat = m; }
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 160), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180', 'x-feito': String(Date.now()) },
   });

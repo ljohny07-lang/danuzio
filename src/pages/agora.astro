@@ -121,7 +121,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     let matAl = null;
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
-      const m = a.ref && mats[a.ref];
+      const m = a.mat || (a.ref && mats[a.ref]);
       if (m) return { u: m.u, acao: 'Ler a matéria ›' };
       if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return { u: `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`, acao: 'Ver no mapa ›' };
       if (a.url && a.url.startsWith('/')) return { u: a.url, acao: '' };
@@ -208,7 +208,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         feed.querySelectorAll('li.urg, .dia.criado, .dia.urgentes').forEach((x) => x.remove());
         feed.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
         // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
-        for (const a of itens) { const m = a.ref && mats[a.ref]; if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        for (const a of itens) { const m = a.mat || (a.ref && mats[a.ref]); if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
         const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a));
         if (topo.length) {
           const bl = el('div', 'dia urgentes'); bl.append(el('h2', 'dia-t', 'Urgente'), el('ol'));

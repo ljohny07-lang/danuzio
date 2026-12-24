@@ -114,7 +114,7 @@ const itens = (await breaking()).slice(0, 15);
     let matAl = null;
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
-      const m = a.ref && mats[a.ref];
+      const m = a.mat || (a.ref && mats[a.ref]);
       if (m) return m.u;
       if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`;
       if (a.url && a.url.startsWith('/')) return a.url;
@@ -127,7 +127,7 @@ const itens = (await breaking()).slice(0, 15);
         ol.querySelectorAll('li.urg, li.dia-sep').forEach((x) => x.remove());
         ol.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
         // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
-        for (const a of itens) { const m = a.ref && mats[a.ref]; if (m) ol.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        for (const a of itens) { const m = a.mat || (a.ref && mats[a.ref]); if (m) ol.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
         const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
         const cartao = (u, comDia) => {
           const ir = destino(u, mats), dh = momento(u);
