@@ -247,7 +247,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = '', siglaTxt = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = '', siglaTxt = '', inicioTxt = ''] = c.map((x) => (x || '').trim());
     // colunas M "Ref" e N "Matéria" (24/12, opcionais: linhas antigas sem elas seguem iguais). Ref é o código curto do alerta
     // (ex.: MS-1223-01) que a matéria do Muse repete em "alertaRef"; Matéria = SIM quando o Gemini acha que o fato pede matéria.
     const ref = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(refTxt) ? refTxt.toUpperCase() : '';
@@ -284,6 +284,10 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
     // Vazia, em formato errado ou no futuro: ignorada, sem afetar a linha
     const td = cat === 'estrada' && desdeTxt ? quando(desdeTxt) : NaN;
     const desde = Number.isFinite(td) && td <= agora + H ? new Date(td).toISOString() : '';
+    // coluna S "Início" (24/12, opcional): hora em que o fato começou, que não muda quando a coluna B é renovada.
+    // O Agora ordena por ela; vazia, errada, no futuro ou depois da coluna B: ignorada
+    const ti = inicioTxt ? quando(inicioTxt) : NaN;
+    const inicio = Number.isFinite(ti) && ti <= t + 60e3 && ti <= agora + H && ti > t - 30 * 24 * H ? new Date(ti).toISOString() : '';
     return {
       id: `pl-${t}-${texto.slice(0, 24).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
       // urgente só para perigo em andamento (equipe, 21/12): retomada, reabertura ou volta ao normal fica como alerta
@@ -299,6 +303,7 @@ async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois =
       ...(trecho && cat === 'estrada' ? { trecho: trecho.slice(0, 240) } : {}),
       ...(vencido ? { vencido: true } : {}),
       ...(desde ? { desde } : {}),
+      ...(inicio ? { inicio } : {}),
       ...(ref ? { ref } : {}),
       ...(pedeMateria ? { pedeMateria: true } : {}),
       ...(foto ? { foto } : {}),

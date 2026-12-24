@@ -37,10 +37,9 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     // filtros retirados a pedido da equipe (24/12): nada fica escondido
     const aplica = () => {};
     const novas = document.getElementById('novas');
-    // sinal "Ao vivo" ao lado do título dos alertas ativos, ou do primeiro dia quando não há alerta
+    // sinal "Ao vivo" no canto do título da primeira seção (Urgente ou Hoje)
     const vivo = Object.assign(document.createElement('span'), { className: 'vivo', innerHTML: '<i></i>Ao vivo' });
-    const poeVivo = () => { const t = document.querySelector('#feed .dia.ativos:not([hidden]) .dia-t') || document.querySelector('#feed .dia:not([hidden]) .dia-t'); if (t && vivo.parentNode !== t) t.append(vivo); };
-    poeVivo();
+    const poeVivo = () => { const t = document.querySelector('#feed .dia:not([hidden]) .dia-t'); if (t && vivo.parentNode !== t) t.append(vivo); };
     const vistos = new Set([...document.querySelectorAll('#feed a')].map((a) => a.getAttribute('href')));
     let pendentes = 0;
     const checa = async () => {
@@ -73,18 +72,38 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
     const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
-    // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
-    // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
-    // Em cada grupo, o mais recente primeiro (estrada usa a hora "Desde", quando o Gemini preenche).
+    // linha do tempo (equipe, 24/12): alertas e matérias misturados pela hora do fato, do mais novo para o mais antigo,
+    // separados por dia. Só o urgente fica no topo por URG_TOPO_H horas (equipe, 22/12).
+    // Hora do fato: estrada usa a coluna L "Desde"; os outros, a coluna S "Início" quando o Gemini preenche; senão, a coluna B.
     const URG_TOPO_H = 6;
-    const momento = (x) => Date.parse(x.desde || x.data) || 0;
-    const grupo = (x) => {
-      if (x.nivel === 'extremo' && Date.now() - Date.parse(x.data) < URG_TOPO_H * 3600e3) return 0;
-      if (x.cat !== 'estrada') return 1;
-      const s = x.sit || 'fechada';
-      return s === 'fechada' ? 2 : s === 'liberada' ? 4 : 3;
+    const momento = (x) => Date.parse((x.cat === 'estrada' && x.desde) || x.inicio || x.data) || 0;
+    const noTopo = (x) => x.nivel === 'extremo' && Date.now() - momento(x) < URG_TOPO_H * 3600e3;
+    // vários trechos do mesmo boletim, sem hora própria do fato: viram um cartão só, com uma linha por trecho (nenhum some)
+    const ORD_SIT = { fechada: 0, restricao: 1, atencao: 2, liberada: 3 };
+    const agrupa = (lista) => {
+      const g = new Map(), out = [];
+      for (const a of lista) {
+        if (a.cat === 'estrada' && !a.desde && !a.inicio && !noTopo(a)) { const k = (a.sigla || '') + '|' + a.data; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
+        else out.push(a);
+      }
+      for (const l of g.values()) { if (l.length >= 3) out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: l[0].data, sigla: l[0].sigla || '' }); else out.push(...l); }
+      return out;
     };
-    const ordena = (l) => [...l].sort((a, b) => grupo(a) - grupo(b) || momento(b) - momento(a));
+    const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
+    const rodDe = (a) => { if (a.rod) return a.rod; const m = (a.texto || '').match(/\b(?:Ruta\s+)?((?:BR|MS|PY|RS|PR|SC|SP|MT|GO)-?\s?\d{2,3}|D-?\d{2,3})\b/i); return m ? m[1].toUpperCase().replace(/^([A-Z]+)-?\s?(\d)/, '$1$2').replace(/^(BR|MS|RS|PR|SC|SP|MT|GO)(\d)/, '$1-$2') : ((a.texto || '').split(/\s+(?:totalmente|interditad|fechad|bloquead|opera|tem|segue|com)\b/i)[0].slice(0, 32) || 'Rodovia'); };
+    const lugarDe = (a) => {
+      if (a.trecho) return a.trecho.replace(/,\s*([A-Z]{2}|Paraguai|Brasil)\b/g, '');
+      const p = (a.local || '').split(',').map((s) => s.trim()).filter((s) => s && !/^([A-Z]{2}|Paraguai|Brasil)$/.test(s) && !/^km\b/i.test(s) && !(a.rod && s.includes(a.rod)) && !/^(BR|MS|PY|RS|PR|SP)-?\d/i.test(s));
+      return p[p.length - 1] || '';
+    };
+    const juntaFontes = (l) => { let t = [...new Set(l.flatMap((a) => String(a.fonte || '').split(/\s*,\s*|\s+e\s+|\s*\/\s*|\s*;\s*/)).map((x) => x.trim()).filter(Boolean))]; t = t.filter((x) => !t.some((y) => y !== x && x.startsWith(y + ' '))); return t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' + t[t.length - 1] : t[0] || ''; };
+    const SITC = { fechada: 'fechada', restricao: 'com restrição', atencao: 'em atenção', liberada: 'liberada' };
+    const rotDia = (k) => {
+      const d = new Date(k + 'T12:00:00-03:00'), o = { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' };
+      if (k === fmtK(Date.now())) return 'Hoje, ' + d.toLocaleDateString('pt-BR', o);
+      if (k === fmtK(Date.now() - 864e5)) return 'Ontem, ' + d.toLocaleDateString('pt-BR', o);
+      return d.toLocaleDateString('pt-BR', { ...o, weekday: 'long' });
+    };
     // estrada: "Fechada desde 21/12, 15h" com a coluna Desde; sem ela, a hora do boletim (coluna Quando)
     const SITN = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Em atenção', liberada: 'Liberada' };
     const hojeSP = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -111,48 +130,100 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     // foto do momento (equipe, 24/12): imagem com crédito e hora; link quebrado some sem deixar buraco; post de rede social vira link
     const legendaFoto = (f) => 'Imagem: ' + f.cred + (f.h ? ` · ${f.pub ? 'publicada às' : 'registro das'} ${ehHoje(f.h) ? '' : diaTxt(f.h) + ', '}${horaTxt(f.h)}` : '');
     const exemplo = /[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '';
+    const cartao = (a, mats, comDia) => {
+      const li = el('li', 'urg urg-' + a.nivel + (sitDe(a) ? ' urg-sit urg-sit-' + sitDe(a) : '')); li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
+      const ir = destino(a, mats);
+      const box = el(ir ? 'a' : 'div');
+      if (ir) box.href = ir.u;
+      // cartão curto (equipe, 24/12): ícone dentro do selo, texto em até 3 linhas, fonte numa linha, links na mesma linha
+      const dh = momento(a); box.append(el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh)));
+      const txt = el('span'); const tag = el('i', 'urg-tag'); tag.innerHTML = icone(a); tag.append(rotulo(a));
+      const tb = el('b', null, a.texto); tb.title = a.texto;
+      // fato que andou depois (coluna B mais nova que a hora do fato): "Atualizado às 15h"
+      const atu = Date.parse(a.data) - dh > 10 * 6e4 && a.cat !== 'estrada' ? `Atualizado ${ehHoje(a.data) ? '' : 'em ' + diaTxt(a.data) + ' '}às ${horaTxt(a.data)}` : '';
+      txt.append(tag, tb, el('small', 'urg-meta', [quandoEstrada(a), atu, 'Fonte: ' + a.fonte, a.foto && a.foto.post ? legendaFoto(a.foto) : '', a.nota].filter(Boolean).join(' · ')));
+      // crédito e hora da foto inteiros, numa linha própria (equipe, 24/12)
+      if (a.foto && !a.foto.post) {
+        const cr = el('small', 'urg-cred', legendaFoto(a.foto)); txt.append(cr);
+        const fo = el('span', 'urg-foto'), im = new Image();
+        im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = '';
+        im.onerror = () => { fo.remove(); cr.remove(); }; im.src = a.foto.u;
+        im.title = legendaFoto(a.foto); fo.append(im); txt.insertBefore(fo, tb);
+      }
+      const temFonte = /^https:/.test(a.url || '') || (a.foto && a.foto.post);
+      if ((ir && ir.acao) || temFonte) txt.append(el('span', 'urg-acao', ir && ir.acao ? ir.acao : '\u00a0'));
+      if (!ir) box.addEventListener('click', () => li.classList.toggle('aberto'));
+      box.append(txt); li.append(box);
+      // links na mesma linha do "Ver no mapa", dentro do cartão
+      const lk = el('span', 'urg-links');
+      if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte urg-post', 'Imagem no post ›'); f.title = legendaFoto(a.foto); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+      if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+      if (lk.childNodes.length) li.append(lk);
+      li.dataset.t = new Date(dh).toISOString();
+      return li;
+    };
+    // cartão do boletim: uma linha por trecho, fechadas primeiro; cada linha abre o trecho no Mapa
+    const cartaoGrupo = (g, mats) => {
+      const l = g.grupo, sit0 = l.every((a) => a.sit === l[0].sit) ? l[0].sit : '';
+      const li = el('li', 'urg urg-alerta urg-grupo' + (sit0 && sit0 !== 'fechada' ? ' urg-sit urg-sit-' + sit0 : ''));
+      const box = el('div'), dh = Date.parse(g.data);
+      box.append(el('span', 'hora num', fmtH(dh)));
+      const txt = el('span'), tag = el('i', 'urg-tag'); tag.innerHTML = SVG.alerta; tag.append([g.sigla, 'ESTRADAS'].filter(Boolean).join(' · '));
+      const n = {}; for (const a of l) n[a.sit] = (n[a.sit] || 0) + 1;
+      const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s, p]) => `${n[k]} ${n[k] > 1 ? p : s}`);
+      const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
+      txt.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`));
+      txt.append(el('small', 'urg-meta', 'Fonte: ' + juntaFontes(l)));
+      // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
+      const ul = el('div', 'urg-trechos');
+      for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
+        const da = l.filter((y) => (y.sit || 'fechada') === k); if (!da.length) continue;
+        const lin = el('p', 'tr-' + k); lin.append(el('i', 'tr-dot'), el('b', null, `${rot} (${da.length}): `));
+        da.forEach((y, i) => {
+          const ir = destino(y, mats), z = el(ir ? 'a' : 'span', null, rodDe(y) + kmDe(y.texto));
+          if (ir) z.href = ir.u; z.title = y.texto + (lugarDe(y) ? ' (' + lugarDe(y) + ')' : '');
+          lin.append(z); if (i < da.length - 1) lin.append(' · ');
+        });
+        ul.append(lin);
+      }
+      txt.append(ul);
+      const urls = [...new Set(l.map((a) => a.url).filter((u) => /^https:/.test(u || '')))];
+      if (urls.length === 1) txt.append(el('span', 'urg-acao', '\u00a0'));
+      box.append(txt); li.append(box);
+      if (urls.length === 1) { const lk = el('span', 'urg-links'), f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = urls[0]; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); li.append(lk); }
+      li.dataset.t = new Date(dh).toISOString();
+      return li;
+    };
+    // dia: acha o bloco do dia ou cria, na ordem (mais novo em cima)
+    const diaDe = (k) => {
+      let d = feed.querySelector(`.dia[data-dia="${k}"]`); if (d) return d;
+      d = el('div', 'dia criado'); d.dataset.dia = k; d.append(el('h2', 'dia-t', rotDia(k)), el('ol'));
+      feed.insertBefore(d, [...feed.querySelectorAll('.dia[data-dia]')].find((x) => x.dataset.dia < k) || null); return d;
+    };
+    const poe = (ol, li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => (Date.parse(x.dataset.t) || 0) < t) || null); };
     const urg = async () => {
       try {
         const [r, mats] = await Promise.all([fetch('/api/urgente' + exemplo, { cache: 'no-store' }), materias()]); if (!r.ok) return;
-        const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
-        feed.querySelectorAll('li.urg').forEach((li) => li.remove());
-        // alertas ativos ficam fixos no topo, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
-        let topo = feed.querySelector('.dia.ativos');
-        if (!topo) { topo = el('div', 'dia ativos'); topo.dataset.dia = 'ativos'; topo.append(el('h2', 'dia-t', 'Alertas ativos'), el('ol')); feed.prepend(topo); }
-        const hoje = fmtK(Date.now());
-        for (const a of itens) {
-          const li = el('li', 'urg urg-' + a.nivel + (sitDe(a) ? ' urg-sit urg-sit-' + sitDe(a) : '')); li.dataset.t = a.data; li.dataset.pais = ''; li.dataset.ed = ''; li.dataset.st = 'urgente';
-          const ir = destino(a, mats);
-          const box = el(ir ? 'a' : 'div');
-          if (ir) box.href = ir.u;
-          // cartão curto (equipe, 24/12): ícone dentro do selo, texto em até 3 linhas, fonte numa linha, links na mesma linha
-          const dh = a.desde || a.data; box.append(el('span', 'hora num', fmtK(dh) === hoje ? fmtH(dh) : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ' + fmtH(dh)));
-          const txt = el('span'); const tag = el('i', 'urg-tag'); tag.innerHTML = icone(a); tag.append(rotulo(a));
-          const tb = el('b', null, a.texto); tb.title = a.texto;
-          txt.append(tag, tb, el('small', 'urg-meta', [quandoEstrada(a), 'Fonte: ' + a.fonte, a.foto && a.foto.post ? legendaFoto(a.foto) : '', a.nota].filter(Boolean).join(' · ')));
-          // crédito e hora da foto inteiros, numa linha própria (equipe, 24/12)
-          if (a.foto && !a.foto.post) {
-            const cr = el('small', 'urg-cred', legendaFoto(a.foto)); txt.append(cr);
-            const fo = el('span', 'urg-foto'), im = new Image();
-            im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = '';
-            im.onerror = () => { fo.remove(); cr.remove(); }; im.src = a.foto.u;
-            im.title = legendaFoto(a.foto); fo.append(im); txt.insertBefore(fo, tb);
-          }
-          const temFonte = /^https:/.test(a.url || '') || (a.foto && a.foto.post);
-          if ((ir && ir.acao) || temFonte) txt.append(el('span', 'urg-acao', ir && ir.acao ? ir.acao : '\u00a0'));
-          if (!ir) box.addEventListener('click', () => li.classList.toggle('aberto'));
-          box.append(txt); li.append(box);
-          // links na mesma linha do "Ver no mapa", dentro do cartão
-          const lk = el('span', 'urg-links');
-          if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte urg-post', 'Imagem no post ›'); f.title = legendaFoto(a.foto); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
-          if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
-          if (lk.childNodes.length) li.append(lk);
-          topo.querySelector('ol').append(li);
+        const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
+        feed.querySelectorAll('li.urg, .dia.criado, .dia.urgentes').forEach((x) => x.remove());
+        feed.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
+        // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
+        for (const a of itens) { const m = a.ref && mats[a.ref]; if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a));
+        if (topo.length) {
+          const bl = el('div', 'dia urgentes'); bl.append(el('h2', 'dia-t', 'Urgente'), el('ol'));
+          for (const a of topo) bl.querySelector('ol').append(cartao(a, mats, true));
+          feed.prepend(bl);
         }
-        topo.hidden = !itens.length;
+        for (const x of agrupa(itens.filter((a) => !noTopo(a)))) {
+          const li = x.grupo ? cartaoGrupo(x, mats) : cartao(x, mats);
+          poe(diaDe(fmtK(Date.parse(li.dataset.t))).querySelector('ol'), li);
+        }
+        feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); d.hidden = !d.querySelector('li:not([hidden])'); });
         aplica(); poeVivo();
       } catch (e) {}
     };
+    feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); }); poeVivo();
     urg(); setInterval(urg, 120000);
     novas.addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
     setInterval(checa, 30000);

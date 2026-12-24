@@ -42,7 +42,7 @@ const itens = (await breaking()).slice(0, 15);
         d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
           const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
           a.href = i.u; h.className = 'hora num'; h.textContent = i.h; if (i.f) { const im = document.createElement('img'); im.className = 'flag'; im.src = `/bandeiras/${i.f}.svg`; im.alt = i.p || ''; im.width = 22; im.height = 16; b.append(im, ' ' + i.t); } else b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
-          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.insertBefore(li, ol.querySelector('li:not(.urg)')); vistos.add(i.u); novas++;
+          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('topo') && !x.classList.contains('dia-urg') && (Date.parse(x.dataset.t) || 0) < (Date.parse(i.dt) || Date.now())) || null); vistos.add(i.u); novas++;
         });
         if (novas && p.hidden) aba.classList.add('nova');
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Sem conexão'; }
@@ -64,18 +64,39 @@ const itens = (await breaking()).slice(0, 15);
         // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
     const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
     const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
-    // ordem (equipe, 22/12): urgente fica no topo por URG_TOPO_H horas contadas da coluna Quando; depois os outros alertas
-    // (e os urgentes mais velhos, que mantêm o selo); depois estradas fechadas; restrição e atenção; liberadas por último.
-    // Em cada grupo, o mais recente primeiro (estrada usa a hora "Desde", quando o Gemini preenche).
+    // linha do tempo (equipe, 24/12): alertas e matérias misturados pela hora do fato, do mais novo para o mais antigo,
+    // separados por dia. Só o urgente fica no topo por URG_TOPO_H horas (equipe, 22/12).
+    // Hora do fato: estrada usa a coluna L "Desde"; os outros, a coluna S "Início" quando o Gemini preenche; senão, a coluna B.
     const URG_TOPO_H = 6;
-    const momento = (x) => Date.parse(x.desde || x.data) || 0;
-    const grupo = (x) => {
-      if (x.nivel === 'extremo' && Date.now() - Date.parse(x.data) < URG_TOPO_H * 3600e3) return 0;
-      if (x.cat !== 'estrada') return 1;
-      const s = x.sit || 'fechada';
-      return s === 'fechada' ? 2 : s === 'liberada' ? 4 : 3;
+    const momento = (x) => Date.parse((x.cat === 'estrada' && x.desde) || x.inicio || x.data) || 0;
+    const noTopo = (x) => x.nivel === 'extremo' && Date.now() - momento(x) < URG_TOPO_H * 3600e3;
+    // vários trechos do mesmo boletim, sem hora própria do fato: viram um cartão só, com uma linha por trecho (nenhum some)
+    const ORD_SIT = { fechada: 0, restricao: 1, atencao: 2, liberada: 3 };
+    const agrupa = (lista) => {
+      const g = new Map(), out = [];
+      for (const a of lista) {
+        if (a.cat === 'estrada' && !a.desde && !a.inicio && !noTopo(a)) { const k = (a.sigla || '') + '|' + a.data; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
+        else out.push(a);
+      }
+      for (const l of g.values()) { if (l.length >= 3) out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: l[0].data, sigla: l[0].sigla || '' }); else out.push(...l); }
+      return out;
     };
-    const ordena = (l) => [...l].sort((a, b) => grupo(a) - grupo(b) || momento(b) - momento(a));
+    const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
+    const rodDe = (a) => { if (a.rod) return a.rod; const m = (a.texto || '').match(/\b(?:Ruta\s+)?((?:BR|MS|PY|RS|PR|SC|SP|MT|GO)-?\s?\d{2,3}|D-?\d{2,3})\b/i); return m ? m[1].toUpperCase().replace(/^([A-Z]+)-?\s?(\d)/, '$1$2').replace(/^(BR|MS|RS|PR|SC|SP|MT|GO)(\d)/, '$1-$2') : ((a.texto || '').split(/\s+(?:totalmente|interditad|fechad|bloquead|opera|tem|segue|com)\b/i)[0].slice(0, 32) || 'Rodovia'); };
+    const lugarDe = (a) => {
+      if (a.trecho) return a.trecho.replace(/,\s*([A-Z]{2}|Paraguai|Brasil)\b/g, '');
+      const p = (a.local || '').split(',').map((s) => s.trim()).filter((s) => s && !/^([A-Z]{2}|Paraguai|Brasil)$/.test(s) && !/^km\b/i.test(s) && !(a.rod && s.includes(a.rod)) && !/^(BR|MS|PY|RS|PR|SP)-?\d/i.test(s));
+      return p[p.length - 1] || '';
+    };
+    const juntaFontes = (l) => { let t = [...new Set(l.flatMap((a) => String(a.fonte || '').split(/\s*,\s*|\s+e\s+|\s*\/\s*|\s*;\s*/)).map((x) => x.trim()).filter(Boolean))]; t = t.filter((x) => !t.some((y) => y !== x && x.startsWith(y + ' '))); return t.length > 1 ? t.slice(0, -1).join(', ') + ' e ' + t[t.length - 1] : t[0] || ''; };
+    const SITC = { fechada: 'fechada', restricao: 'com restrição', atencao: 'em atenção', liberada: 'liberada' };
+    const rotDia = (k) => {
+      const d = new Date(k + 'T12:00:00-03:00'), o = { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' };
+      if (k === fmtK(Date.now())) return 'Hoje, ' + d.toLocaleDateString('pt-BR', o);
+      if (k === fmtK(Date.now() - 864e5)) return 'Ontem, ' + d.toLocaleDateString('pt-BR', o);
+      return d.toLocaleDateString('pt-BR', { ...o, weekday: 'long' });
+    };
+    const fmtK = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d));
     // estrada: "Fechada desde 21/12, 15h" com a coluna Desde; sem ela, a hora do boletim (coluna Quando)
     const SITN = { fechada: 'Fechada', restricao: 'Com restrição', atencao: 'Em atenção', liberada: 'Liberada' };
     const hojeSP = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -102,35 +123,74 @@ const itens = (await breaking()).slice(0, 15);
     const urg = async () => {
       try {
         const [r, mats] = await Promise.all([fetch('/api/urgente' + (/[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '')), materias()]); if (!r.ok) return;
-        const itens = ordena(((await r.json()).itens || []).filter((u) => !u.vencido));
-        ol.querySelectorAll('li.urg').forEach((x) => x.remove());
-        let tem = false;
-        const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-        // alertas ativos ficam fixos no topo da lista, do mais novo para o mais antigo, até vencerem (pedido da equipe, 21/12)
-        for (const u of [...itens].reverse()) {
-          const ir = destino(u, mats);
-          const li = document.createElement('li'), a = document.createElement(ir ? 'a' : 'div');
-          li.className = 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : ''); li.dataset.t = u.data;
+        const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
+        ol.querySelectorAll('li.urg, li.dia-sep').forEach((x) => x.remove());
+        ol.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
+        // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
+        for (const a of itens) { const m = a.ref && mats[a.ref]; if (m) ol.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+        const cartao = (u, comDia) => {
+          const ir = destino(u, mats), dh = momento(u);
+          const li = el('li', 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : '')), a = el(ir ? 'a' : 'div');
           if (ir) a.href = ir;
-          const h = document.createElement('span'); h.className = 'hora num'; const dh = u.desde || u.data; h.textContent = (new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === hoje ? '' : new Date(dh).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ' ') + fmtH(dh);
-          const s = document.createElement('span'), tag = document.createElement('i'), b = document.createElement('b'), sm = document.createElement('small');
-          tag.className = 'urg-tag'; tag.innerHTML = icone(u); tag.append(rotulo(u));
+          const h = el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh));
+          const s = el('span'), tag = el('i', 'urg-tag'), b = el('b', null, u.texto);
+          tag.innerHTML = icone(u); tag.append(rotulo(u)); b.title = u.texto;
+          const atu = Date.parse(u.data) - dh > 10 * 6e4 && u.cat !== 'estrada' ? `Atualizado ${ehHoje(u.data) ? '' : 'em ' + diaTxt(u.data) + ' '}às ${horaTxt(u.data)}` : '';
           // cartão curto (equipe, 24/12): texto em até 3 linhas, fonte numa linha, foto do momento em miniatura
-          b.textContent = u.texto; b.title = u.texto; sm.className = 'urg-meta'; sm.textContent = [quandoEstrada(u), 'Fonte: ' + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · ');
+          const sm = el('small', 'urg-meta', [quandoEstrada(u), atu, 'Fonte: ' + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · '));
           s.append(tag);
           let cr = null;
           if (u.foto && !u.foto.post) {
             // miniatura ao lado do texto; crédito e hora inteiros numa linha própria (equipe, 24/12)
-            const fo = document.createElement('span'), im = new Image();
-            cr = document.createElement('small'); cr.className = 'urg-cred'; cr.textContent = legendaFoto(u.foto);
-            fo.className = 'urg-foto'; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = legendaFoto(u.foto);
+            const fo = el('span', 'urg-foto'), im = new Image();
+            cr = el('small', 'urg-cred', legendaFoto(u.foto));
+            im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = legendaFoto(u.foto);
             im.onerror = () => { fo.remove(); cr.remove(); }; im.src = u.foto.u; fo.append(im); s.append(fo);
           }
           s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a);
           if (!ir) a.addEventListener('click', () => li.classList.toggle('aberto'));
-          ol.prepend(li); tem = true;
+          li.dataset.t = new Date(dh).toISOString();
+          return li;
+        };
+        // vários trechos do mesmo boletim: um cartão, uma linha por trecho (nenhum some)
+        const cartaoGrupo = (g) => {
+          const l = g.grupo, dh = Date.parse(g.data), li = el('li', 'urg urg-alerta urg-grupo'), a = el('div');
+          const s = el('span'), tag = el('i', 'urg-tag'); tag.innerHTML = SVG.alerta; tag.append([g.sigla, 'ESTRADAS'].filter(Boolean).join(' · '));
+          const n = {}; for (const x of l) n[x.sit] = (n[x.sit] || 0) + 1;
+          const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s1, p1]) => `${n[k]} ${n[k] > 1 ? p1 : s1}`);
+          const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
+          s.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`), el('small', 'urg-meta', 'Fonte: ' + juntaFontes(l)));
+      // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
+      const ul = el('div', 'urg-trechos');
+      for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
+        const da = l.filter((y) => (y.sit || 'fechada') === k); if (!da.length) continue;
+        const lin = el('p', 'tr-' + k); lin.append(el('i', 'tr-dot'), el('b', null, `${rot} (${da.length}): `));
+        da.forEach((y, i) => {
+          const ir = destino(y, mats), z = el(ir ? 'a' : 'span', null, rodDe(y) + kmDe(y.texto));
+          if (ir) z.href = ir; z.title = y.texto + (lugarDe(y) ? ' (' + lugarDe(y) + ')' : '');
+          lin.append(z); if (i < da.length - 1) lin.append(' · ');
+        });
+        ul.append(lin);
+      }
+      s.append(ul); a.append(el('span', 'hora num', fmtH(dh)), s); li.append(a);
+          li.dataset.t = new Date(dh).toISOString();
+          return li;
+        };
+        const poe = (li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('topo') && (Date.parse(x.dataset.t) || 0) < t) || null); };
+        for (const x of agrupa(itens.filter((u) => !noTopo(u)))) poe(x.grupo ? cartaoGrupo(x) : cartao(x));
+        // separador de dia (Hoje, Ontem, data), para a hora sozinha não confundir
+        let ult = '';
+        for (const li of [...ol.children]) {
+          if (li.hidden || !li.dataset.t) continue;
+          const k = fmtK(Date.parse(li.dataset.t)); if (k === ult) continue;
+          ult = k; ol.insertBefore(el('li', 'dia-sep', rotDia(k)), li);
         }
-        if (tem && p.hidden && itens.some((u) => u.nivel === 'extremo' && Date.now() - Date.parse(u.data) < 3 * 3600e3)) aba.classList.add('nova');
+        // urgente fica no topo por 6 horas (equipe, 22/12)
+        const topo = itens.filter(noTopo).sort((a, b) => momento(a) - momento(b));
+        for (const u of topo) { const li = cartao(u, true); li.classList.add('topo'); ol.prepend(li); }
+        if (topo.length) ol.prepend(el('li', 'dia-sep dia-urg', 'Urgente'));
+        if (topo.length && p.hidden && topo.some((u) => Date.now() - momento(u) < 3 * 3600e3)) aba.classList.add('nova');
       } catch (e) {}
     };
     urg(); setInterval(urg, 120000);
