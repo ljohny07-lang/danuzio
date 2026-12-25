@@ -32,6 +32,57 @@ export const leBoletim = (txt) => {
   };
 };
 
+
+// Direção das ondas (pedido da equipe, 25/12: "Não dá pra ver a direção das ondas?"). Não é previsão nossa:
+// cada caminho vai do epicentro até um ponto do litoral que o boletim oficial lista, e a onda anda por ele
+// no ritmo da hora prevista de chegada. Por isso a posição no mapa é ESTIMADA. Só entra caminho que vai pelo mar
+// (terra pela Natural Earth 1:110m, domínio público); um caminho por direção (setores de 30 graus), no máximo 12.
+const TERRA = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson';
+let terra = null;
+const pegaTerra = async () => {
+  if (terra) return terra;
+  const g = await fetch(TERRA, { signal: AbortSignal.timeout(9000), cf: { cacheTtl: 2592000, cacheEverything: true } }).then((r) => r.json());
+  terra = [];
+  for (const f of g.features) {
+    const polis = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const pl of polis) {
+      let a = 180, b = 90, c = -180, d = -90;
+      for (const [x, y] of pl[0]) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
+      terra.push({ caixa: [a, b, c, d], aneis: pl });
+    }
+  }
+  return terra;
+};
+const noAnel = (x, y, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d; } return d; };
+const emTerra = (lo, la, T) => T.some((p) => lo >= p.caixa[0] && lo <= p.caixa[2] && la >= p.caixa[1] && la <= p.caixa[3] && noAnel(lo, la, p.aneis[0]) && !p.aneis.slice(1).some((h) => noAnel(lo, la, h)));
+const RAD = Math.PI / 180;
+const vet = (lo, la) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD)];
+const caminho = (lo1, la1, lo2, la2, n) => {
+  const a = vet(lo1, la1), b = vet(lo2, la2), w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, s = Math.sin(w) || 1, k1 = w ? Math.sin((1 - f) * w) / s : 1 - f, k2 = w ? Math.sin(f * w) / s : f;
+    const x = k1 * a[0] + k2 * b[0], y = k1 * a[1] + k2 * b[1], z = k1 * a[2] + k2 * b[2];
+    out.push([Math.round(Math.atan2(y, x) / RAD * 100) / 100, Math.round(Math.atan2(z, Math.hypot(x, y)) / RAD * 100) / 100]);
+  }
+  return out;
+};
+const rumo = (lo1, la1, lo2, la2) => { const y = Math.sin((lo2 - lo1) * RAD) * Math.cos(la2 * RAD), x = Math.cos(la1 * RAD) * Math.sin(la2 * RAD) - Math.sin(la1 * RAD) * Math.cos(la2 * RAD) * Math.cos((lo2 - lo1) * RAD); return (Math.atan2(y, x) / RAD + 360) % 360; };
+export const frentesDe = async (t) => {
+  if (!t.tremor || t.nivel === 'cancelado' || !(t.pontos || []).length) return [];
+  const T = await pegaTerra().catch(() => null); if (!T) return [];
+  const N = 40, t0 = Date.parse(t.tremor), porSetor = new Map();
+  for (const p of t.pontos) {
+    const t1 = Date.parse(p.chega); if (!(t1 > t0)) continue;
+    const rota = caminho(t.lon, t.lat, p.lon, p.lat, N);
+    // pelo mar: perto do epicentro e da costa a linha de 1:110m é grossa, então ali não conta
+    if (rota.slice(Math.ceil(N * 0.08), N - 2).some(([x, y]) => emTerra(x, y, T))) continue;
+    const setor = Math.floor(rumo(t.lon, t.lat, p.lon, p.lat) / 30), velho = porSetor.get(setor);
+    if (!velho || t1 > velho.t1) porSetor.set(setor, { t0, t1, rota });
+  }
+  return [...porSetor.values()].map((f) => ({ ...f, t0: new Date(f.t0).toISOString(), t1: new Date(f.t1).toISOString() }));
+};
+
 const nivelDe = (t) => (/cancel/i.test(t) ? 'cancelado' : /warning/i.test(t) ? 'aviso' : /threat/i.test(t) ? 'ameaca' : /advisory/i.test(t) ? 'atencao' : /watch/i.test(t) ? 'vigilancia' : '');
 
 async function ativos() {
@@ -59,7 +110,9 @@ async function ativos() {
   for (const t of out.sort((a, b) => Date.parse(b.atualizado) - Date.parse(a.atualizado))) {
     const k = `${t.lat.toFixed(0)},${t.lon.toFixed(0)}`; if (!porLugar.has(k)) porLugar.set(k, t);
   }
-  return [...porLugar.values()];
+  const lista = [...porLugar.values()];
+  for (const t of lista) t.frentes = await frentesDe(t).catch(() => []);
+  return lista;
 }
 
 export async function onRequestGet({ request, waitUntil }) {
@@ -71,10 +124,12 @@ export async function onRequestGet({ request, waitUntil }) {
     // as horas são trazidas para hoje: o tremor foi há 40 minutos, para a animação mostrar a onda chegando
     const t0 = Date.parse(b.tremor || '2025-07-29T23:25:00Z'), mexe = Date.now() - 40 * 6e4 - t0;
     b.pontos = b.pontos.map((p) => ({ ...p, chega: new Date(Date.parse(p.chega) + mexe).toISOString() }));
-    return new Response(JSON.stringify({ tsunamis: [{ centro: 'PTWC', nivel: 'ameaca', titulo: 'EXEMPLO: boletim real de Kamchatka (30/07/2025), horas trazidas para hoje', exemplo: true,
-      atualizado: new Date().toISOString(), lat: b.lat ?? 52.2, lon: b.lon ?? 160, mag: b.mag, lugar: b.lugar || 'OFF THE EAST COAST OF KAMCHATKA RUSSIA', tremor: new Date(t0 + mexe).toISOString(), pontos: b.pontos, url: 'https://www.tsunami.gov/' }] }), { headers: head });
+    const ex = { centro: 'PTWC', nivel: 'ameaca', titulo: 'EXEMPLO: boletim real de Kamchatka (30/07/2025), horas trazidas para hoje', exemplo: true,
+      atualizado: new Date().toISOString(), lat: b.lat ?? 52.2, lon: b.lon ?? 160, mag: b.mag, lugar: b.lugar || 'OFF THE EAST COAST OF KAMCHATKA RUSSIA', tremor: new Date(t0 + mexe).toISOString(), pontos: b.pontos, url: 'https://www.tsunami.gov/' };
+    ex.frentes = await frentesDe(ex).catch(() => []);
+    return new Response(JSON.stringify({ tsunamis: [ex] }), { headers: head });
   }
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/tsunami?v=1');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/tsunami?v=2');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && Date.now() - Date.parse(g.em) < 120e3) return new Response(JSON.stringify(g), { headers: head }); }
   const corpo = { em: new Date().toISOString(), tsunamis: await ativos().catch(() => []) };
