@@ -302,6 +302,7 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
+  const creditoSegunda = () => { if (milInfo.segunda && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>'); };
   map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
@@ -405,7 +406,7 @@ import Base from '../layouts/Base.astro';
   // camada Militar (22/12): aviões militares no ar (adsb.lol, a cada 5 min) e navios dos EUA (USNI News, semanal). Só baixa quando liga.
   let milAv: any = { type: 'FeatureCollection', features: [] };
   let milNav: any = { type: 'FeatureCollection', features: [] };
-  let milInfo: { atualizado: string | null; navios: string | null; url: string; falha?: boolean } = { atualizado: null, navios: null, url: '' };
+  let milInfo: { atualizado: string | null; navios: string | null; url: string; falha?: boolean; segunda?: number } = { atualizado: null, navios: null, url: '' };
   let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
@@ -1226,9 +1227,17 @@ import Base from '../layouts/Base.astro';
     return null;
   };
   const marcaAlerta = (b: any) => { const m = alertaDe(b); b.props.alerta = !!m; b.props.movNome = m ? m.nome : ''; };
+  const SEGUNDA_FONTE = location.hostname.startsWith('previa.');
   const carregaMilitar = async () => {
     try {
-      const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
+      // segunda fonte (FlyItalyADSB, 25/12, por enquanto só na prévia): lista separada, com licença própria; o avião que já
+      // veio do adsb.lol não é desenhado de novo, e o que só a FlyItalyADSB tem entra com o crédito dela no cartão
+      const [j1, j2] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json()),
+        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2', { cache: 'no-store' }).then((r) => r.json()).catch(() => null) : null]);
+      const ja = new Set((j1.avioes || []).map((a: any) => a.hex));
+      const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
+      milInfo.segunda = extra.length;
+      const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
       if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
@@ -1247,6 +1256,7 @@ import Base from '../layouts/Base.astro';
         return b;
       });
       milAjusteDe = agora; desenhaMil();
+      creditoSegunda();
       if (avistLista.length) montaAvist();
     } catch {}
     if (exMil && !milInfo.navios) {
@@ -1381,7 +1391,7 @@ import Base from '../layouts/Base.astro';
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
-       <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
+       <p>Fonte: ${p.fonte2 === true || p.fonte2 === 'true' ? '<a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a> (licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '<a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)'}${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p>${/^[0-9a-f]{6}$/.test(String(p.hex)) ? `<a href="https://globe.adsbexchange.com/?icao=${p.hex}" target="_blank" rel="noopener">Ver no ADS-B Exchange ›</a>` : ''}</div>`).addTo(map);
   });
   const NOME_TIPO_NAVIO: Record<string, string> = { 'porta-avioes': 'PORTA-AVIÕES', anfibio: 'NAVIO DE ASSALTO ANFÍBIO', destroier: 'DESTRÓIER', cruzador: 'CRUZADOR',
     litoral: 'NAVIO DE COMBATE LITORÂNEO', submarino: 'SUBMARINO', apoio: 'NAVIO DE APOIO', hospital: 'NAVIO-HOSPITAL', 'guarda-costeira': 'GUARDA COSTEIRA' };
