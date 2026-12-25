@@ -122,6 +122,8 @@ async function inmet() {
   return (j.hoje || [])
     .filter((a) => a.severidade === 'Grande Perigo' && !a.encerrado && hora(a.inicio) <= agora + 6 * H && hora(a.fim) >= agora)
     .map((a) => ({
+      // ícone pelo tipo do evento (pedido da equipe, 25/12): calor ou chuva; os outros tipos seguem com a sirene
+      ...(/calor/i.test(a.descricao) ? { cat: 'calor' } : /chuva|tempestade/i.test(a.descricao) ? { cat: 'chuva' } : {}), evento: a.descricao,
       id: 'inmet-' + a.id, tipo: 'inmet', nivel: 'extremo', data: new Date(Math.min(hora(a.inicio), agora)).toISOString(),
       texto: `Alerta vermelho do INMET: ${a.descricao} em ${String(a.estados || '').split(',').join(', ')}`,
       nota: `até ${String(a.fim).slice(8, 10)}/${String(a.fim).slice(5, 7)} às ${String(a.fim).slice(11, 16)}`,
