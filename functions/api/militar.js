@@ -115,7 +115,7 @@ const pais = (hex) => {
 
 // Aviões que saíram da lista (25/12, equipe: "Deixa eles aparecendo onde pousaram"): só avião que o radar aberto leu de
 // verdade. Visto no solo = "pousou"; última leitura baixa (até 1.500 m) = "provavelmente pousou" (24 h); sumiu no alto =
-// "sinal perdido" (30 min). Sai antes se voltar a aparecer voando. Fica no mesmo registro da leitura, sem gravação a mais.
+// "sinal perdido" (90 min, para quem some no alto, como nas Montanhas Rochosas; só o do movimento é desenhado). Sai antes se voltar a aparecer voando. Fica no mesmo registro da leitura, sem gravação a mais.
 export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.now()) {
   const vivos = new Set(atual.map((a) => a.hex));
   const chao = new Map((bruto?.ac || []).filter((a) => a.alt_baro === 'ground' && Number.isFinite(a.lat) && Number.isFinite(a.lon)).map((a) => [String(a.hex).toLowerCase(), a]));
@@ -128,7 +128,7 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
     const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
     lista.push({ hex: p.hex, reg: p.reg || '', voo: p.voo || '', tipo: p.tipo || '', desc: p.desc || '', grupo: p.grupo || '', forma: p.forma || 'outro', pais: p.pais || '',
       lat: g ? +g.lat.toFixed(3) : p.lat, lon: g ? +g.lon.toFixed(3) : p.lon, alt: g ? 0 : p.alt, rumo: p.rumo ?? null,
-      t: g ? new Date(agora).toISOString() : p.t, estado, ate: new Date(agora + (estado === 'perdido' ? 30 * 6e4 : 24 * 36e5)).toISOString() });
+      t: g ? new Date(agora).toISOString() : p.t, estado, ate: new Date(agora + (estado === 'perdido' ? 90 * 6e4 : 24 * 36e5)).toISOString() });
   }
   return lista.slice(-300);
 }
@@ -142,6 +142,8 @@ export function enxuga(j, agoraMs) {
     if (!Number.isFinite(a.lat) && Number.isFinite(a.lastPosition?.lat) && Number.isFinite(a.lastPosition?.lon)) a = { ...a, lat: a.lastPosition.lat, lon: a.lastPosition.lon, seen_pos: a.lastPosition.seen_pos };
     if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) continue;
     if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
+    // torre, veículo de solo e obstáculo não são avião (25/12: torre "TWR" PHXT01 aparecia na lista); categoria C0 a C7 do ADS-B
+    if (a.t === 'TWR' || a.r === 'TWR' || /^C[0-7]$/.test(a.category || '')) continue;
     const hex = String(a.hex || '').toLowerCase(), pres = PRESIDENCIAIS[hex], voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
     // o KC-46 vem como B762 (25/12: DECOR70, matrícula 22-46100); a matrícula 'AA-46NNN' separa ele do 767 de transporte
     const kc46 = a.t === 'B762' && /^\d{2}-46\d{3}$/.test(a.r || '');
