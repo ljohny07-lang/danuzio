@@ -738,6 +738,9 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 
 .mil-filtro-mapa{background:var(--card);color:var(--texto);border-radius:8px;padding:4px 8px;font:700 12px "DM Sans";box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .mil-filtro-mapa[hidden]{display:none}
+.credito-avioes{background:rgba(0,0,0,.55);color:#e5e7eb;border-radius:6px;padding:2px 7px;font:500 10.5px/1.4 "DM Sans";max-width:72vw}
+.credito-avioes a{color:#fff;text-decoration:underline}
+.credito-avioes[hidden]{display:none}
 .mil-filtro-mapa select{font:inherit;margin-left:4px;background:var(--fundo2);color:var(--texto);border:1px solid var(--linha);border-radius:6px;padding:2px 4px}
 
 .agora-chips.mais{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}

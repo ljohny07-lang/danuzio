@@ -295,6 +295,11 @@ import Base from '../layouts/Base.astro';
   map.dragPan.enable({ linearity: 0.25, easing: (t: number) => 1 - Math.pow(1 - t, 3), deceleration: 4500, maxSpeed: 600 });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   // tela cheia (defeito visto pela equipe em 25/12): antes só o quadro do mapa ia para a tela cheia e a busca e as opções ficavam de fora
+  // crédito visível dos dados de aviões (ODbL 1.0 do adsb.lol, 25/12): aparece sempre que alguma camada de avião está ligada
+  const creditoAvioes = document.createElement('div');
+  creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
+  creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
+  map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
   map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
@@ -638,6 +643,7 @@ import Base from '../layouts/Base.astro';
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
+    creditoAvioes.hidden = !(ligado.militar || ligado.emergencias || ligado.avioes || ligado.civis);
     for (const [cam, ls] of Object.entries(CAMADAS_RISCO)) {
       ls.forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v((ligado as any)[cam])));
       const leg = document.getElementById(`legenda-${cam}`); if (leg) leg.hidden = !(ligado as any)[cam];
@@ -909,7 +915,7 @@ import Base from '../layouts/Base.astro';
          <b>${esc(p.voo || p.reg || 'Sem identificação')}${p.desc || p.tipo ? ' · ' + esc(p.desc || p.tipo) : ''}</b>
          <p>O piloto transmite o código de ${esc(p.motivo)}. Isso nem sempre quer dizer perigo: pode ser um aviso de rotina ou erro no rádio.</p>
          <span>${p.alt != null ? `${p.alt.toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null ? ' · ' + KMH(p.vel) : ''}</span>
-         <p>Fonte: adsb.lol (dados abertos ODbL)</p></div>`);
+         <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)</p></div>`);
       // gira junto com o mapa (rumo real do adsb.lol), não com a tela
       marcasAviao.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0, rotationAlignment: 'map', rotation: p.rumo ?? 0 } as any).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
     }
@@ -1332,7 +1338,7 @@ import Base from '../layouts/Base.astro';
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
-       <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
+       <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
   map.on('click', 'mil-nav', (e) => {
     const p: any = e.features![0].properties;
@@ -2131,7 +2137,7 @@ import Base from '../layouts/Base.astro';
         <p class="vp-linha">${sobe}${d.reg ? ' · matrícula ' + esc(d.reg) : ''}${msg ? ' · ' + esc(msg) : ''}</p>
         <div class="vp-acoes"><button type="button" class="vp-seguir" aria-pressed="${seguirVoo}">${seguirVoo ? 'Seguindo o voo' : 'Seguir o voo'}</button><button type="button" class="vp-comp">Compartilhar</button>
           ${link ? `<a class="vp-fr24" href="${link}" target="_blank" rel="noopener">Ver no Flightradar24</a>` : ''}</div>
-        <p class="vp-fonte"><span class="vp-visto"></span> · Posição: adsb.lol (ODbL)${r ? ' · rota de costume: Virtual Radar Server' : ''}</p>`;
+        <p class="vp-fonte"><span class="vp-visto"></span> · Posição: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>${r ? ' · rota de costume: Virtual Radar Server' : ''}</p>`;
       painelVoo.querySelector('.vp-seguir')!.addEventListener('click', () => { seguirVoo = !seguirVoo; mostraVoo(msg); if (seguirVoo) { const p = posVoo(); if (p) map.easeTo({ center: p as any, duration: 600 }); } });
       painelVoo.querySelector('.vp-comp')!.addEventListener('click', () => compartilha(`Voo ${d.vooIata || d.codigo} ao vivo no Mapa do Danuzio`, linkVoo()));
     }

@@ -47,7 +47,9 @@ const TIPOS = {
   S22T: 'Cirrus SR22', PC12: 'Pilatus PC-12', BE20: 'King Air', CL60: 'Challenger 600', GLF6: 'Gulfstream G650', E550: 'Embraer Praetor 600',
 };
 
-const json = (corpo, seg = 0) => new Response(JSON.stringify(corpo), {
+// fonte e licença em toda resposta (ODbL 1.0, ver /metodologia/#dados-abertos); a rota de costume tem a fonte dela no campo rota
+const LICENCA_ADSB = { fonte: 'adsb.lol', fonteUrl: 'https://www.adsb.lol/', licenca: 'ODbL 1.0', licencaUrl: 'https://opendatacommons.org/licenses/odbl/1.0/' };
+const json = (corpo, seg = 0) => new Response(JSON.stringify({ ...corpo, ...LICENCA_ADSB }), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': seg ? `public, max-age=${seg}` : 'no-store' },
 });
 // Cota do adsb.lol (25/12): a chave grátis dá 1.000 consultas por dia, numa janela de 24 h que vira à meia-noite UTC
