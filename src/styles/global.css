@@ -893,6 +893,8 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .feed li:not(.urg){position:relative}
 .feed .zap-n{position:absolute;right:12px;bottom:8px}
 .feed li:not(.urg) > a{padding-right:96px}
-.tr-ver{display:inline-block;margin:6px 0 2px;padding:5px 12px;border-radius:999px;border:1px solid var(--linha,#2c4a66);background:transparent;color:var(--azul-claro,#7fb4e6);font:700 13px/1.2 inherit;cursor:pointer}
+.tr-ver{display:inline-block;margin:6px 0 2px;padding:5px 12px;border-radius:999px;border:1px solid var(--linha,#2c4a66);background:transparent;color:var(--azul-claro,#7fb4e6);cursor:pointer}
 .urg-trechos[hidden]{display:none}
 .painel .urg-zap{margin-left:6px}
+.feed li.urg > .urg-links{position:static;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:16px;padding:0 12px 10px;margin-top:-6px}
+.tr-ver{font-family:inherit;font-size:13px;font-weight:700;line-height:1.2}
