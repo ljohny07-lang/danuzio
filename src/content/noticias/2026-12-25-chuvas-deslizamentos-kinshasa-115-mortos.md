@@ -9,8 +9,8 @@ editorias: ["mundo", "saude"]
 pais: "República Democrática do Congo"
 bandeira: "🇨🇩"
 local: { nome: "Kinshasa (República Democrática do Congo)", lat: -4.3276, lon: 15.3136 }
-status: desenvolvimento
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/kinshasa-enchente-bairro-alagado-unicef-2024.webp"
 imagemCredito: "Imagem: Reprodução/Josue Mulala/UNICEF (arquivo, 2024)"
 fato: "enchentes-kinshasa-25-12"
