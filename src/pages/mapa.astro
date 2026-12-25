@@ -98,6 +98,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-milg="bomb" aria-pressed="false"><i style="background:#FB923C"></i>Bombardeiros</button>
         </span>
         <span>Aviões no ar com o sinal ligado, lidos a cada 3 a 5 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
+        <span>Avistamentos: <i class="r" style="background:#16A34A"></i>oficial <i class="r" style="background:#2563EB"></i>OSINT com prova <i class="r" style="background:#EAB308"></i>suspeita, não confirmado</span>
       </span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
@@ -633,7 +634,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav-sombra', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -1027,6 +1028,15 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+    // avistamentos com selo (25/12): oficial verde, OSINT azul, suspeita amarela; mais de 48 h fica apagado ("posição antiga")
+    if (!map.getSource('avist')) map.addSource('avist', { type: 'geojson', data: avistGeo });
+    const corSelo = ['match', ['get', 'selo'], 'oficial', '#16A34A', 'osint', '#2563EB', '#EAB308'];
+    if (!map.getLayer('avist')) map.addLayer({ id: 'avist', type: 'circle', source: 'avist',
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 6, 7, 10], 'circle-color': corSelo as any, 'circle-opacity': ['case', ['get', 'velho'], 0.4, 0.95],
+        'circle-stroke-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#1f2937', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'selo'], 'suspeita'], 2.5, 2] } });
+    if (!map.getLayer('avist-nome')) map.addLayer({ id: 'avist-nome', type: 'symbol', source: 'avist', minzoom: 4,
+      layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 14 },
+      paint: { 'text-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#FDE68A', '#fff'], 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'text-opacity': ['case', ['get', 'velho'], 0.6, 1] } });
     const rot = { 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map' };
     if (!map.getLayer('mil-av-sombra')) map.addLayer({ id: 'mil-av-sombra', type: 'symbol', source: 'mil-av',
       layout: { 'icon-image': imgAviao(true) as any, ...rot, 'icon-size': tamAviao as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
@@ -1161,9 +1171,45 @@ import Base from '../layouts/Base.astro';
     return `<figure class="pop-foto"><img src="${esc(f.foto)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.parentNode.remove()">`
       + `<figcaption>${esc(rotulo)} · ${esc(f.credito || 'Wikimedia Commons')}, ${esc(f.licenca || '')}${pag ? ` · <a href="${esc(pag)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</figcaption></figure>`;
   };
+  let avistGeo: any = { type: 'FeatureCollection', features: [] }, avistLista: any[] = [], avistEm = 0;
+  const SELO: Record<string, string> = { oficial: 'OFICIAL', osint: 'OSINT COM PROVA', suspeita: 'SUSPEITA · NÃO CONFIRMADO' };
+  const montaAvist = () => {
+    const agora = Date.now();
+    avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
+      const t = Date.parse(a.quando), h = (agora - t) / 36e5;
+      const vale = a.tipo === 'treinamento' && a.selo === 'oficial' ? 7 * 24 : a.tipo === 'sirene' ? 2 : 7 * 24;
+      if (a.status !== 'ATIVO' || !(h >= 0) || h > vale) return null;
+      const velho = a.tipo !== 'treinamento' && h > 48;
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
+        properties: { i, selo: a.selo, velho, rotulo: `${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+    }).filter(Boolean) };
+    (map.getSource('avist') as any)?.setData(avistGeo);
+  };
+  const carregaAvist = async () => {
+    if (Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now();
+    try { const j = await fetch('/avistamentos.json', { cache: 'no-store' }).then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
+  };
+  setInterval(() => { if (ligado.militar && avistLista.length) montaAvist(); }, 6e4);
+  const quantoTempo = (h: number) => h < 1 ? `há ${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `há ${Math.round(h)} h` : `há ${Math.round(h / 24)} dias`;
+  map.on('click', 'avist', (e: any) => {
+    const a = avistLista[e.features[0].properties.i]; if (!a) return;
+    const h = (Date.now() - Date.parse(a.quando)) / 36e5, velho = a.tipo !== 'treinamento' && h > 48;
+    const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
+      `<div class="pop-a"><small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${esc(a.nome)}</b>
+       <span>${esc(visto)} · ${esc(a.local)}</span>
+       <p>${esc(a.texto)}</p>
+       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>
+       <p>Fonte: ${esc(a.fonte)}</p>
+       ${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}</div>`).addTo(map);
+  });
+  map.on('mouseenter', 'avist', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'avist', () => (map.getCanvas().style.cursor = ''));
   const ligaMilitar = () => {
+    if (ligado.militar) carregaAvist();
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
-    if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 3e4); }
+    if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => { if (ligado.militar && !document.hidden) { carregaMilitar(); carregaAvist(); } }, 3e4); }
   };
   // camada Militar ligada no padrão: os desenhos, as fotos e a lista só carregam depois que o mapa já apareceu, para abrir leve
   map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) ligaMilitar(); }, 300));
