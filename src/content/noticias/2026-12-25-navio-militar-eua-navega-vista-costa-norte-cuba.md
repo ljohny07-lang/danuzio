@@ -5,11 +5,15 @@ chapeu: "CUBA:"
 linhaFina: "O USS Hershel \"Woody\" Williams, base flutuante de 239 metros, foi rastreado navegando para sudeste, paralelo à costa cubana, com helicópteros dos Fuzileiros Navais a bordo."
 data: 2026-12-25T17:02:00-03:00
 editoria: geopolitica
-editorias: ["mundo", "defesa", "osint"]
+editorias: ["mundo", "defesa", "osint", "videos"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Costa norte, Puerto Padre (Cuba)", lat: 21.3500, lon: -76.6000 }
 status: desenvolvimento
+atualizado: 2026-12-25T18:02:00-03:00
+atualizacoes:
+  - hora: 2026-12-25T18:02:00-03:00
+    texto: "Fotos mostram helicópteros de operações especiais no convés; vídeo incluído"
 breaking: false
 imagem: "/imagens/uss-hershel-woody-williams.webp"
 imagemCredito: "Imagem: Reprodução/Dylan Murakami/Força Aérea dos EUA/DVIDS (arquivo, 2022)"
@@ -21,6 +25,8 @@ fontes:
     url: "https://www.cubaheadlines.com/articles/349087"
   - nome: "DVIDS: foto oficial do USS Hershel \"Woody\" Williams"
     url: "https://www.dvidshub.net/image/7341943/uss-hershel-woody-williams-and-uss-lewis-b-puller-sail-side-side"
+  - nome: "OSINTdefender: fotos do navio entre Cuba e Haiti com helicópteros no convés"
+    url: "https://www.instagram.com/p/DhYoShNv0vg/"
 tags: ["Cuba", "Estados Unidos", "Marinha dos EUA", "Guantánamo", "Caribe"]
 ---
 Um navio militar dos Estados Unidos foi rastreado navegando **à vista da costa norte de Cuba** na quinta-feira (24). A embarcação é o USS Hershel "Woody" Williams (ESB-4), uma base flutuante da Marinha americana com helicópteros dos Fuzileiros Navais a bordo.
@@ -30,6 +36,20 @@ Uma imagem de satélite Sentinel-2 feita em 24 de dezembro mostrou o navio naveg
 <iframe src="https://www.instagram.com/p/DhYg69Jo-RE/embed/" title="Post do Instagram" width="100%" height="720" style="max-width:540px;border:0;display:block;margin:0 auto" loading="lazy"></iframe>
 
 [Ver post no Instagram](https://www.instagram.com/p/DhYg69Jo-RE/)
+
+Fotos feitas na quinta-feira (24), entre Cuba e Haiti, mostram no convés pelo menos **4 helicópteros MH-60M Black Hawk** dos "Night Stalkers", do 160º Regimento de Aviação de Operações Especiais do Exército americano, e **2 UH-1Y Venom** dos Fuzileiros Navais. A conta OSINTdefender avalia que o navio e as aeronaves devem participar de exercícios na próxima semana na base naval de Guantánamo.
+
+<iframe src="https://www.instagram.com/p/DhYoShNv0vg/embed/" title="Post do Instagram" width="100%" height="720" style="max-width:540px;border:0;display:block;margin:0 auto" loading="lazy"></iframe>
+
+[Ver post no Instagram](https://www.instagram.com/p/DhYoShNv0vg/)
+
+## Vídeo do navio perto da costa cubana
+
+O vídeo abaixo, feito de um cruzeiro, mostra o navio de guerra americano navegando perto da costa de Cuba, com helicópteros no convés.
+
+<video controls playsinline preload="metadata" style="width:100%;max-width:540px;display:block;margin:0 auto" src="/videos/navio-eua-cuba-danuzio.mp4"></video>
+
+Vídeo: Scott Sanfilippo
 
 ## Base flutuante de 239 metros
 
