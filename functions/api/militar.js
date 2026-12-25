@@ -4,11 +4,31 @@
 // O adsb.lol libera 500 consultas por dia por IP sem chave: aqui é 1 consulta a cada 3 minutos no máximo por data center
 // (480 por dia, mesmo com a camada ligada o dia inteiro), mais a lista dos presidenciais a cada 30 min (48 por dia),
 // e só quando alguém liga a camada. Se a fonte recusar, a camada mostra a última lista boa, com a hora dela. Entre as leituras, o mapa
-// estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
+// estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa só se tiver até 10 min, com a hora dela; depois disso, "sem sinal".
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
 let CHAVE_ADSB = '';
 const cab = (url) => (CHAVE_ADSB && url.includes('api.adsb.lol') ? { ...UA, 'x-api-key': CHAVE_ADSB } : UA);
-const TRES = 180;
+let TRES = 180;
+// Chave grátis do adsb.lol (ADSBLOL_KEY, posta pela equipe no Cloudflare): a mesma cota diária de 1.000 consultas da busca de voo.
+// Sem chave, o adsb.lol conta 500 por dia por IP, e o IP de saída do Cloudflare é dividido com outros sites, por isso o 429 de 25/12.
+// Com chave: a lista militar é lida a cada 5 min (288 por dia) enquanto sobrarem mais de 200 consultas no dia; abaixo disso,
+// a camada volta a tentar sem chave, e as últimas 200 ficam para quem está seguindo um voo. As contas são as mesmas do /api/voo.
+const VOO = (q) => new Request(`https://danuzio.pages.dev/api/voo?${q}`);
+const diaUTC = () => new Date().toISOString().slice(0, 10);
+const viraEm = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime(); };
+const lerNum = async (k) => { const h = await caches.default.match(VOO(k)); return h ? Number(await h.text()) || 0 : 0; };
+const gravaNum = (k, n, w) => w(caches.default.put(VOO(k), new Response(String(n), { headers: { 'Cache-Control': `public, max-age=${Math.max(60, Math.round((viraEm() - Date.now()) / 1000))}` } })));
+const podeChave = async () => {
+  const [restam, usadas, bloqueio] = await Promise.all([lerNum(`restam-${diaUTC()}`), lerNum(`usadas-${diaUTC()}`), lerNum('bloqueio')]);
+  if (bloqueio > Date.now()) return false;
+  return (restam || Math.max(0, 1000 - usadas)) > 200;
+};
+const conta = async (r, w) => {
+  if (!CHAVE_ADSB) return;
+  const resta = Number(r.headers.get('x-ratelimit-remaining'));
+  if (r.headers.has('x-ratelimit-remaining') && Number.isFinite(resta)) gravaNum(`restam-${diaUTC()}`, Math.max(1, resta), w);
+  gravaNum(`usadas-${diaUTC()}`, (await lerNum(`usadas-${diaUTC()}`)) + 1, w);
+};
 // o site no ar e a prévia usam a mesma cópia guardada, para não consultar o adsb.lol em dobro
 const CHAVE = (q) => new Request(`https://danuzio.pages.dev/api/militar?${q}`);
 
@@ -113,6 +133,7 @@ async function presidenciais(request, waitUntil) {
   // a validade vai dentro da cópia: a chave é do endereço do site no ar e o cache dele pode não expirar sozinho
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) return g.lista; }
   const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(9000) });
+  await conta(r, waitUntil);
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ate: Date.now() + 1800e3, lista }), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
@@ -128,17 +149,21 @@ const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new D
 });
 
 export async function onRequestGet({ request, waitUntil, env }) {
-  // a camada Militar não usa a chave: a cota da chave fica toda para a busca de voo (25/12)
   const cache = caches.default;
-  const chave = CHAVE('v=6');
-  const reserva = CHAVE('reserva=3');
+  const chave = CHAVE('v=7');
+  // sem sinal novo, a lista anterior só vale por 10 min (equipe, 25/12: "Tem que ser em tempo real")
+  const reserva = CHAVE('reserva=4');
   // ?teste=1 (só na prévia): ignora a cópia guardada, para conferir a resposta do adsb.lol na hora
   const teste = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.has('teste');
   const salvo = teste ? null : await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
+  CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
+  TRES = CHAVE_ADSB ? 300 : 180;
   try {
     // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
     const r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    await conta(r, waitUntil);
+    if (r.status === 429 && CHAVE_ADSB) gravaNum('bloqueio', Date.now() + 15 * 6e4, waitUntil);
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });
@@ -151,12 +176,13 @@ export async function onRequestGet({ request, waitUntil, env }) {
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
     const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
-    waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 2 * 3600e3 }, 2 * 3600))]));
+    waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     return aoLeitor(corpo);
   } catch (e) {
     const velha = await cache.match(reserva);
     let corpo = velha ? await velha.json().catch(() => null) : null;
     if (!corpo || !(corpo.ate > Date.now())) corpo = { atualizado: null, avioes: [] };
+    corpo.semSinal = !corpo.avioes?.length;
     delete corpo.ate;
     corpo.falha = String(e?.message || e).slice(0, 120);
     waitUntil(cache.put(chave, responde({ ...corpo, ate: Date.now() + (e?.espera || 120) * 1000 }, e?.espera || 120)));

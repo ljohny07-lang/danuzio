@@ -97,7 +97,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-milg="reabast" aria-pressed="false"><i style="background:#22D3EE"></i>Reabastecedores</button>
           <button type="button" data-milg="bomb" aria-pressed="false"><i style="background:#FB923C"></i>Bombardeiros</button>
         </span>
-        <span>Aviões no ar com o sinal ligado, lidos a cada 3 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
+        <span>Aviões no ar com o sinal ligado, lidos a cada 3 a 5 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
       </span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
@@ -996,7 +996,7 @@ import Base from '../layouts/Base.astro';
     b.props.mod = mod || '';
     b.props.tam = mod ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[mod]) / 48 : 0.72;
   };
-  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
+  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
   const imgAviao = (sombra: boolean) => ['case', ['!=', ['get', 'mod'], ''], ['concat', sombra ? 'sombra-eua-' : 'eua-', ['get', 'mod']],
     sombra ? ['concat', 'sombra-', ['get', 'forma']] : ['step', ['zoom'], ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor'], '-s'], 4, ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']]]];
   const tamAviao = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.78, ['coalesce', ['get', 'tam'], 0.72]], 6, ['coalesce', ['get', 'tam'], 0.72]];
@@ -1046,7 +1046,8 @@ import Base from '../layouts/Base.astro';
     const el = document.getElementById('militar-conta'); if (!el) return;
     const n = milAv.features.length;
     const h = milInfo.atualizado ? new Date(milInfo.atualizado).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
-    el.textContent = !milInfo.atualizado ? '· aviões indisponíveis agora: a fonte não respondeu; os navios continuam no mapa'
+    el.textContent = exMil ? '· EXEMPLO: os principais modelos e navios dos EUA parados entre a Flórida e Cuba, só para conferir os desenhos'
+      : !milInfo.atualizado ? '· aviões sem sinal agora: a fonte não respondeu; o mapa tenta de novo sozinho; os navios continuam'
       : milInfo.falha ? `· ${n} ${n === 1 ? 'avião' : 'aviões'} na última lista, das ${h}; a fonte não respondeu agora`
       : `· ${n} ${n === 1 ? 'avião' : 'aviões'} às ${h}`;
   };
@@ -1055,6 +1056,7 @@ import Base from '../layouts/Base.astro';
   // Quando chega leitura nova, o ponto vai até a posição nova em 3 s, sem salto. Atualiza 2 vezes por segundo,
   // só com a camada ligada e a aba à vista.
   const PROJ_MAX = 5 * 6e4, AJUSTE = 3000;
+  let milSemSinalAvisado = false;
   let milBase: any[] = [], milDesvio = 0, milAjusteDe = 0, milRelogio = 0;
   const projeta = (a: any, agora: number) => {
     const t0 = Date.parse(a.t);
@@ -1073,9 +1075,35 @@ import Base from '../layouts/Base.astro';
     (map.getSource('mil-av') as any)?.setData(milAv);
   };
   setInterval(() => { if (ligado.militar && !document.hidden && mapaVisivel && milBase.length) desenhaMil(); }, 500);
+  // exemplo só na prévia (?exemplo=militar, pedido de 25/12): os principais modelos e navios dos EUA parados em posições
+  // fixas entre a Flórida e Cuba, marcados como exemplo, para conferir os desenhos sem depender da fonte
+  const exMil = location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'militar';
+  const EX_AV: [string, string, string, string][] = [
+    ['B742', 'pres', 'VC-25A (Air Force One atual)', 'adfdf8'], ['B748', 'pres', 'VC-25B (novo Air Force One)', 'ex02'], ['S61', 'pres', 'VH-3D (Marine One)', 'ex03'],
+    ['H92', 'pres', 'VH-92A (Marine One novo)', 'ex04'], ['F35', '', 'F-35 Lightning II, caça', 'ex05'], ['F22', '', 'F-22 Raptor, caça', 'ex06'],
+    ['F16', '', 'F-16, caça', 'ex07'], ['F15', '', 'F-15, caça', 'ex08'], ['F18S', '', 'F/A-18 Super Hornet, caça', 'ex09'], ['A10', '', 'A-10, avião de ataque', 'ex10'],
+    ['B2', 'bomb', 'B-2 Spirit, bombardeiro', 'ex11'], ['B52', 'bomb', 'B-52, bombardeiro', 'ex12'], ['B1', 'bomb', 'B-1 Lancer, bombardeiro', 'ex13'],
+    ['V22', '', 'V-22 Osprey, convertiplano', 'ex14'], ['C17', '', 'C-17 Globemaster, cargueiro', 'ex15'], ['C5M', '', 'C-5 Galaxy, cargueiro', 'ex16'],
+    ['C30J', '', 'C-130J Hercules, cargueiro', 'ex17'], ['K35R', 'reabast', 'KC-135, reabastecimento', 'ex18'], ['KC46', 'reabast', 'KC-46 Pegasus, reabastecimento', 'ex19'],
+    ['E3TF', 'espiao', 'E-3 Sentry (AWACS), avião-radar', 'ex20'], ['R135', 'espiao', 'RC-135, espionagem eletrônica', 'ex21'], ['P8', 'espiao', 'P-8 Poseidon, patrulha marítima', 'ex22'],
+    ['U2', 'espiao', 'U-2, avião espião', 'ex23'], ['E4B', 'juizo', 'E-4B Nightwatch, posto de comando aéreo', 'ex24'], ['Q9', '', 'MQ-9 Reaper, drone', 'ex25'],
+    ['Q4', 'espiao', 'RQ-4 Global Hawk, drone de vigilância', 'ex26'], ['H60', '', 'UH-60 Black Hawk, helicóptero', 'ex27'], ['H64', '', 'AH-64 Apache, helicóptero de ataque', 'ex28'],
+    ['H47', '', 'CH-47 Chinook, helicóptero', 'ex29'],
+  ];
+  const EX_NAV: [string, string][] = [['USS Gerald R. Ford', 'ford'], ['USS Nimitz', 'nimitz'], ['USS America', 'america'], ['USS San Antonio', 'sanantonio'],
+    ['USS Arleigh Burke', 'burke'], ['USS Gettysburg', 'tico'], ['USS Zumwalt', 'zumwalt'], ['USS Freedom', 'lcs'], ['USS Ohio', 'ohio'],
+    ['USS Virginia', 'virginia'], ['USNS Mercy', 'mercy'], ['USCGC Bertholf', 'cutter'], ['USNS Supply', 'suprimento']];
+  const exemploMilitar = () => {
+    const agora = new Date().toISOString();
+    return { atualizado: agora, agora, avioes: EX_AV.map(([tipo, grupo, desc, hex], i) => ({ hex, tipo, grupo, desc, forma: /^H|S61|V22/.test(tipo) ? 'heli' : 'grande',
+      pais: 'EUA', presPais: grupo === 'pres' ? 'EUA' : undefined, presAviao: grupo === 'pres' ? desc : undefined, funcao: '', exemplo: true, voo: 'EXEMPLO', reg: '',
+      lat: 29.6 - Math.floor(i / 6) * 1.35, lon: -88.5 + (i % 6) * 2.3, alt: 9000, vel: 0, rumo: 45, t: agora })) };
+  };
   const carregaMilitar = async () => {
     try {
-      const j = await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
+      const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
+      if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar) { milSemSinalAvisado = true; aviso('Aviões militares sem sinal agora: a fonte não respondeu. O mapa tenta de novo sozinho; os navios continuam.'); }
+      if (!j.semSinal) milSemSinalAvisado = false;
       milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;
       // diferença entre o relógio do celular e o do servidor, para a hora da posição valer nos dois
       if (j.agora) milRelogio = Date.now() - Date.parse(j.agora);
@@ -1089,6 +1117,12 @@ import Base from '../layouts/Base.astro';
       });
       milAjusteDe = agora; desenhaMil();
     } catch {}
+    if (exMil && !milInfo.navios) {
+      milInfo.navios = 'exemplo'; milInfo.url = '';
+      milNav = { type: 'FeatureCollection', features: EX_NAV.map(([nome, classe], i) => { const x: any = { nome, classeEx: classe, exemplo: true, lat: 21.3 - Math.floor(i / 5) * 1.6, lon: -79 + (i % 5) * 2.6 }; marcaNavio(x);
+        return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x }; }) };
+      (map.getSource('mil-nav') as any)?.setData(milNav);
+    }
     if (!milInfo.navios) try {
       // navios da aba "Navios" da planilha do Gemini, conferidos no servidor; se a função falhar, a lista do código
       const n = await fetch('/api/navios').then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => fetch('/navios-eua.json').then((r) => r.json()));
@@ -1114,6 +1148,7 @@ import Base from '../layouts/Base.astro';
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 3e4); }
   };
+  if (exMil) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click(); map.jumpTo({ center: [-80, 25], zoom: 4.6 }); });
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ligado.militar) carregaMilitar(); });
   map.on('click', 'mil-av', (e) => {
@@ -1121,7 +1156,7 @@ import Base from '../layouts/Base.astro';
     const nome = [p.voo, p.reg].filter(Boolean).join(' · ') || 'Sem identificação';
     const quem = [p.desc || p.tipo, p.dono].filter(Boolean).map((x: string) => esc(x)).join(' · ');
     const pres = p.cor === 'pres', chefe = pres && (p.chefe === true || p.chefe === 'true');
-    const tag = pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`;
+    const tag = (pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`) + (p.exemplo === true || p.exemplo === 'true' ? ' · EXEMPLO' : '');
     const extra = pres
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
       : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
@@ -1137,6 +1172,11 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'mil-nav', (e) => {
     const p: any = e.features![0].properties;
     const fn = fotosMil?.navios?.[p.nome];
+    if (p.exemplo === true || p.exemplo === 'true') {
+      new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(`<div class="pop-a"><small class="tag alerta">NAVIO DOS EUA · EXEMPLO</small><b>${esc(p.nome)}</b>
+        <p>Exemplo só na prévia, para conferir o desenho. Não é posição real.</p></div>`).addTo(map);
+      return;
+    }
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
        <span>${esc(p.onde)} · posição de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
