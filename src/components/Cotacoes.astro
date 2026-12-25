@@ -69,6 +69,9 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v 
   pista.addEventListener('pointerup', solta);
   pista.addEventListener('pointercancel', solta);
   pista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); moveu = false; } }, true);
-  carrega(); setInterval(() => { if (!document.hidden) carrega(); }, 300000);
+  // 25/12 (cota grátis do servidor): as cotações só são lidas quando o bloco Mercado chega perto da tela
+  let lendo = false;
+  const comeca = () => { if (lendo) return; lendo = true; carrega(); setInterval(() => { if (!document.hidden) carrega(); }, 300000); };
+  if ('IntersectionObserver' in window && pista) { const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); comeca(); } }, { rootMargin: '400px 0px' }); ob.observe(pista); } else comeca();
 }
 </script>

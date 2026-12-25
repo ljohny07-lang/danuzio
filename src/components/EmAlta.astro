@@ -27,6 +27,7 @@ const itens = emAlta(await todas());
     }));
   };
   const busca = () => fetch('/api/emalta').then((r) => (r.ok ? r.json() : null)).then((d) => d && poe(d.itens)).catch(() => {});
-  busca(); setInterval(() => { if (!document.hidden) busca(); }, 15 * 60e3);
+  // a lista do Em alta já vem pronta na página; a primeira atualização espera 1 min com a página na tela (cota grátis do servidor)
+  setTimeout(() => { if (!document.hidden) busca(); }, 60e3); setInterval(() => { if (!document.hidden) busca(); }, 15 * 60e3);
 }
 </script>
