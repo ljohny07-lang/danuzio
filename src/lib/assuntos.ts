@@ -143,7 +143,7 @@ export const ASSUNTOS: Assunto[] = [
   { slug: 'mar-negro', nome: 'Mar Negro', grupo: 'Conflitos', termos: ['mar negro', 'crimeia', 'odessa'] },
   { slug: 'copa-do-mundo', nome: 'Copa do Mundo 2026', grupo: 'Sociedade', termos: ['copa do mundo', 'copa 2026', 'selecao brasileira', 'ancelotti'] },
   // Outros
-  { slug: 'religioes', nome: 'Religiões', grupo: 'Sociedade', termos: ['religiao', 'religioes', 'religios*', 'igreja*', 'cristao*', 'cristianismo', 'evangelic*', 'catolic*', 'papa', 'pascoa', 'natal', 'islam*', 'muculman*', 'judeu*', 'judaism*', 'pessach', 'eid'] },
+  { slug: 'religioes', nome: 'Religiões', grupo: 'Sociedade', termos: ['religiao', 'religioes', 'religios*', 'igreja*', 'cristao*', 'cristianismo', 'evangelic*', 'catolic*', 'papa', 'pascoa', 'missa do galo', 'culto', 'cultos', 'templo', 'templos', 'islam*', 'muculman*', 'judeu*', 'judaism*', 'pessach', 'eid'] },
   { slug: 'viagens', nome: 'Viagens', grupo: 'Sociedade', termos: ['viagem', 'viagens', 'turismo', 'turista*', 'passaporte', 'visto'] },
   { slug: 'famosos', nome: 'Famosos', grupo: 'Sociedade', termos: ['neymar', 'deolane', 'famoso*', 'celebridade*', 'influenciador*'] },
   { slug: 'direitos-humanos', nome: 'Direitos humanos', grupo: 'Sociedade', termos: ['direitos humanos', 'aborto', 'conanda', 'liberdade de expressao', 'censura'] },
