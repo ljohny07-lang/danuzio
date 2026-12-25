@@ -313,7 +313,7 @@ export function svgModelo(id, caixa = 80, { sombra = false } = {}) {
 export const POR_ICAO = {
   F35: 'f35', F22: 'f22', F16: 'f16', F15: 'f15', F18S: 'f18', F18H: 'f18', F18: 'f18', A10: 'a10',
   B2: 'b2', B52: 'b52', B1: 'b1', V22: 'v22', C17: 'c17', C5M: 'c5', C5: 'c5', C130: 'c130', C30J: 'c130', H30J: 'c130',
-  K35R: 'kc135', K35E: 'kc135', C135: 'kc135', KC46: 'kc46', R135: 'rc135', E3TF: 'e3', E3CF: 'e3', P8: 'p8', U2: 'u2',
+  K35R: 'kc135', K35E: 'kc135', K35T: 'kc135', C135: 'kc135', KC46: 'kc46', R135: 'rc135', E3TF: 'e3', E3CF: 'e3', P8: 'p8', U2: 'u2',
   E4B: 'e4b', E4: 'e4b', Q9: 'mq9', MQ9: 'mq9', Q4: 'rq4', GLHK: 'rq4', H60: 'uh60', UH60: 'uh60', H64: 'ah64', H47: 'ch47',
 };
 export const PRESIDENTE = { B742: 'vc25a', B748: 'vc25b', S61: 'vh3d', H3: 'vh3d', H60: 'vh60n', S92: 'vh92', H92: 'vh92' };
@@ -321,7 +321,8 @@ export function modeloDe(a) {
   const t = (a.tipo || '').toUpperCase();
   if (a.grupo === 'pres' && a.pais === 'EUA') return PRESIDENTE[t] || null;
   if (a.pais !== 'EUA') return null;
-  if (t === 'B762' && /KC-46|reabaste/i.test(a.desc || '')) return 'kc46';
+  // o KC-46 vem como B762 nesta fonte (25/12: DECOR70, matrícula 22-46100): vale pela descrição ou pela matrícula 'AA-46NNN'
+  if (t === 'B762' && (/KC-46|reabaste/i.test(a.desc || '') || /^\d{2}-46\d{3}$/.test(a.reg || ''))) return 'kc46';
   if (t === 'B742') return 'e4b';
   return POR_ICAO[t] || null;
 }
