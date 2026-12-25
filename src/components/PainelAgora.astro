@@ -62,8 +62,11 @@ const itens = (await breaking()).slice(0, 15);
     };
     const sitDe = (x) => (x.cat === 'estrada' && SITS[x.sit] ? x.sit : '');
         // selo (equipe, 24/12): sigla do lugar + tipo; "ALERTA" sai porque o triângulo já diz; URGENTE continua na frente
-    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
-    const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : SVG[x.nivel] || SVG.alerta);
+    const rotulo = (x) => { const s = sitDe(x), n = s ? SITS[s][0] : x.tipo === 'inmet' && x.evento ? String(x.evento).toUpperCase() : CATN[x.cat]; const p = [x.nivel === 'extremo' && s !== 'liberada' ? 'URGENTE' : '', x.sigla || '', n || ''].filter(Boolean); if (p.length < 2 && !n && x.nivel !== 'extremo') p.push('ALERTA'); return p.join(' · '); };
+    // alerta vermelho do INMET: ícone pelo tipo do evento, no círculo vermelho de urgente (pedido da equipe, 25/12)
+    const TEMPO = { calor: '<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', chuva: '<path d="M6.8 13.6a3.7 3.7 0 0 1-.3-7.4 5.2 5.2 0 0 1 9.9-.5 3.9 3.9 0 0 1 .9 7.9z" fill="currentColor"/><path d="M7.6 16.6l-1.3 3.4M17.6 16.6l-1.3 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.2 15.2l-2.5 3.6h2.6l-1.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' };
+    const icoTempo = (c) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#E31B23"/><g transform="translate(4.2 4.2) scale(.65)" color="#fff">${TEMPO[c]}</g></svg>`;
+    const icone = (x) => (sitDe(x) ? SITS[sitDe(x)][1] : x.tipo === 'inmet' && TEMPO[x.cat] ? icoTempo(x.cat) : SVG[x.nivel] || SVG.alerta);
     // linha do tempo (equipe, 24/12): alertas e matérias misturados pela hora do fato, do mais novo para o mais antigo,
     // separados por dia. Só o urgente fica no topo por URG_TOPO_H horas (equipe, 22/12).
     // Hora do fato: estrada usa a coluna L "Desde"; os outros, a coluna S "Início" quando o Gemini preenche; senão, a coluna B.
