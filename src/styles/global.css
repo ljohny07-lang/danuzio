@@ -887,3 +887,12 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .pop-a .sentido{font-weight:700;color:var(--texto)}
 
 .vp-visto.sem{color:#F5B83D}
+/* Agora, 25/12: compartilhar no WhatsApp, estradas recolhidas */
+.feed li.urg > .urg-links a.urg-zap,.feed .zap-n,.painel .urg-zap{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#25D366;font-weight:700;text-decoration:none}
+.feed li.urg > .urg-links a.urg-zap:hover,.feed .zap-n:hover,.painel .urg-zap:hover{text-decoration:underline}
+.feed li:not(.urg){position:relative}
+.feed .zap-n{position:absolute;right:12px;bottom:8px}
+.feed li:not(.urg) > a{padding-right:96px}
+.tr-ver{display:inline-block;margin:6px 0 2px;padding:5px 12px;border-radius:999px;border:1px solid var(--linha,#2c4a66);background:transparent;color:var(--azul-claro,#7fb4e6);font:700 13px/1.2 inherit;cursor:pointer}
+.urg-trechos[hidden]{display:none}
+.painel .urg-zap{margin-left:6px}

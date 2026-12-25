@@ -48,7 +48,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         const d = await r.json(); vivo.classList.remove('off'); vivo.lastChild.textContent = 'Ao vivo';
         const n = d.itens.filter((i) => !vistos.has(i.u)).length;
         if (!n) return;
-        if (scrollY < 200) location.reload(); else { pendentes = n; novas.textContent = `${n} ${n > 1 ? 'novas notícias' : 'nova notícia'}, toque para ver`; novas.style.display = 'block'; }
+        if (scrollY < 200) location.reload(); else { pendentes = n; novas.textContent = `${n} ${n > 1 ? 'novas' : 'nova'}`; novas.style.display = 'block'; }
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Última sincronização: ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     };
     // alertas curtos de fontes oficiais (USGS, GDACS, tsunami, INMET, mercado e equipe), por ordem de horário
@@ -86,10 +86,11 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     const agrupa = (lista) => {
       const g = new Map(), out = [];
       for (const a of lista) {
-        if (a.cat === 'estrada' && !a.desde && !a.inicio && !noTopo(a)) { const k = (a.sigla || '') + '|' + a.data; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
+        // estradas (25/12): todas as do mesmo estado ou país num cartão só, recolhido, com o resumo e "Ver trechos"
+        if (a.cat === 'estrada') { const k = a.sigla || ''; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
         else out.push(a);
       }
-      for (const l of g.values()) { if (l.length >= 3) out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: l[0].data, sigla: l[0].sigla || '' }); else out.push(...l); }
+      for (const l of g.values()) { if (l.length >= 2) { const ult = l.reduce((m, a) => Math.max(m, Date.parse(a.data) || 0), 0); out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: new Date(ult).toISOString(), sigla: l[0].sigla || '' }); } else out.push(...l); }
       return out;
     };
     const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
@@ -119,6 +120,20 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       const h = horaTxt(x.data), um = /^[01]h/.test(h); return ehHoje(x.data) ? `Boletim ${um ? 'da' : 'das'} ${h}` : `Boletim de ${diaTxt(x.data)}, ${um ? 'à' : 'às'} ${h}`;
     };
     const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    // "Fonte oficial" só para órgão público ou internacional oficial; o resto é "Fonte" (25/12)
+    const oficial = (u) => { try { const h = new URL(u).hostname; return /\.(gov|gob|mil|gouv|go)(\.[a-z]{2})?$|\.(gov|leg|jus|mp|mil|def)\.br$|(^|\.)(gdacs\.org|un\.org|who\.int|europa\.eu|copernicus\.eu|wmo\.int|reliefweb\.int|unicef\.org|ifrc\.org)$/.test(h); } catch { return false; } };
+    // compartilhar cada item no WhatsApp (25/12)
+    const ZAP = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+    const zap = (texto, u) => { const z = el('a', 'urg-zap'); z.innerHTML = ZAP + '<span>WhatsApp</span>'; z.href = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + new URL(u || '/agora/', location.origin).href); z.target = '_blank'; z.rel = 'noopener'; z.setAttribute('aria-label', 'Compartilhar no WhatsApp'); z.addEventListener('click', (e) => e.stopPropagation()); return z; };
+    // "há 5 min" na primeira hora; depois, a hora (25/12)
+    const relativas = () => {
+      document.querySelectorAll('#feed li[data-t] > a > .hora, #feed li[data-t] > div > .hora').forEach((h) => {
+        const t = Date.parse(h.closest('li').dataset.t); if (!t) return;
+        if (!h.dataset.h) h.dataset.h = h.textContent;
+        const min = Math.floor((Date.now() - t) / 6e4);
+        h.textContent = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : h.dataset.h;
+      });
+    };
     // para onde vai o toque no alerta (equipe, 24/12): alerta com matéria abre a matéria; sem matéria e com lugar,
     // abre o Mapa já no ponto com o cartão aberto; sem os dois, fica só o texto. O link do órgão oficial fica em "Ver na fonte".
     let matAl = null;
@@ -141,7 +156,8 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       // cartão curto (equipe, 24/12): ícone dentro do selo, texto em até 3 linhas, fonte numa linha, links na mesma linha
       const dh = momento(a); box.append(el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh)));
       const txt = el('span'); const tag = el('i', 'urg-tag'); tag.innerHTML = icone(a); tag.append(rotulo(a));
-      const tb = el('b', null, a.texto); tb.title = a.texto;
+      const mt = a.mat || (a.ref && mats[a.ref]); const titulo = (mt && mt.t) || a.texto;
+      const tb = el('b', null, titulo); tb.title = a.texto;
       // fato que andou depois (coluna B mais nova que a hora do fato): "Atualizado às 15h"
       const atu = Date.parse(a.data) - dh > 10 * 6e4 && a.cat !== 'estrada' ? `Atualizado ${ehHoje(a.data) ? '' : 'em ' + diaTxt(a.data) + ' '}às ${horaTxt(a.data)}` : '';
       txt.append(tag, tb, el('small', 'urg-meta', [quandoEstrada(a), atu, 'Fonte: ' + a.fonte, a.foto && a.foto.post ? legendaFoto(a.foto) : '', a.nota].filter(Boolean).join(' · ')));
@@ -154,14 +170,15 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         im.title = legendaFoto(a.foto); fo.append(im); txt.insertBefore(fo, tb);
       }
       const temFonte = /^https:/.test(a.url || '') || (a.foto && a.foto.post);
-      if ((ir && ir.acao) || temFonte) txt.append(el('span', 'urg-acao', ir && ir.acao ? ir.acao : '\u00a0'));
+      txt.append(el('span', 'urg-acao', ir && ir.acao ? ir.acao : '\u00a0'));
       if (!ir) box.addEventListener('click', () => li.classList.toggle('aberto'));
       box.append(txt); li.append(box);
       // links na mesma linha do "Ver no mapa", dentro do cartão
       const lk = el('span', 'urg-links');
       if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte urg-post', 'Imagem no post ›'); f.title = legendaFoto(a.foto); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
-      if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
-      if (lk.childNodes.length) li.append(lk);
+      if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', oficial(a.url) ? 'Fonte oficial ›' : 'Fonte ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+      lk.append(zap(titulo, ir ? ir.u : '/agora/'));
+      li.append(lk);
       li.dataset.t = new Date(dh).toISOString();
       return li;
     };
@@ -175,7 +192,8 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       const n = {}; for (const a of l) n[a.sit] = (n[a.sit] || 0) + 1;
       const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s, p]) => `${n[k]} ${n[k] > 1 ? p : s}`);
       const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
-      txt.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`));
+      const resumo = `${l.length} trechos: ${fim}`;
+      txt.append(tag, el('b', null, resumo), el('small', 'urg-meta', `Atualizado ${ehHoje(dh) ? '' : 'em ' + diaTxt(dh) + ' '}às ${horaTxt(dh)}`));
       txt.append(el('small', 'urg-meta', 'Fonte: ' + juntaFontes(l)));
       // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
       const ul = el('div', 'urg-trechos');
@@ -189,11 +207,15 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         });
         ul.append(lin);
       }
-      txt.append(ul);
+      ul.hidden = true;
+      const ver = el('button', 'tr-ver', `Ver trechos (${l.length})`); ver.type = 'button';
+      ver.addEventListener('click', (e) => { e.preventDefault(); ul.hidden = !ul.hidden; ver.textContent = ul.hidden ? `Ver trechos (${l.length})` : 'Esconder trechos'; });
+      txt.append(ver, ul);
       const urls = [...new Set(l.map((a) => a.url).filter((u) => /^https:/.test(u || '')))];
-      if (urls.length === 1) txt.append(el('span', 'urg-acao', '\u00a0'));
+      txt.append(el('span', 'urg-acao', '\u00a0'));
       box.append(txt); li.append(box);
-      if (urls.length === 1) { const lk = el('span', 'urg-links'), f = el('a', 'urg-fonte', 'Fonte oficial ›'); f.href = urls[0]; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); li.append(lk); }
+      { const lk = el('span', 'urg-links'); if (urls.length === 1) { const f = el('a', 'urg-fonte', oficial(urls[0]) ? 'Fonte oficial ›' : 'Fonte ›'); f.href = urls[0]; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+        lk.append(zap(`Estradas${g.sigla ? ' de ' + g.sigla : ''}: ${resumo}`, '/estradas/')); li.append(lk); }
       li.dataset.t = new Date(dh).toISOString();
       return li;
     };
@@ -212,21 +234,25 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         feed.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
         // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
         for (const a of itens) { const m = a.mat || (a.ref && mats[a.ref]); if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
-        const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a));
+        // um fato fixado só (25/12): o urgente mais recente das últimas 6 h; os outros seguem na linha do tempo
+        const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a)).slice(0, 1);
         if (topo.length) {
           const bl = el('div', 'dia urgentes'); bl.append(el('h2', 'dia-t', 'Urgente'), el('ol'));
           for (const a of topo) bl.querySelector('ol').append(cartao(a, mats, true));
           feed.prepend(bl);
         }
-        for (const x of agrupa(itens.filter((a) => !noTopo(a)))) {
+        for (const x of agrupa(itens.filter((a) => !topo.includes(a)))) {
           const li = x.grupo ? cartaoGrupo(x, mats) : cartao(x, mats);
           poe(diaDe(fmtK(Date.parse(li.dataset.t))).querySelector('ol'), li);
         }
         feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); d.hidden = !d.querySelector('li:not([hidden])'); });
-        aplica(); poeVivo();
+        aplica(); poeVivo(); relativas();
       } catch (e) {}
     };
     feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); }); poeVivo();
+    // WhatsApp nas notícias da lista
+    document.querySelectorAll('#feed li:not(.urg) > a').forEach((a) => { const t = a.querySelector('b')?.textContent?.trim() || ''; const z = zap(t, a.getAttribute('href')); z.classList.add('zap-n'); a.parentNode.append(z); });
+    relativas(); setInterval(relativas, 30000);
     urg(); setInterval(urg, 120000);
     novas.addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
     setInterval(checa, 30000);
