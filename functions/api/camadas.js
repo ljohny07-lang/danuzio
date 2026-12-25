@@ -153,7 +153,7 @@ async function terremotos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=7') // site no ar e prévia dividem a mesma cópia;
+  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=8') // site no ar e prévia dividem a mesma cópia;
   const salvo = await cache.match(chave);
   // a validade (10 min) é conferida pela hora dentro da cópia, porque a chave é do endereço do site no ar
   if (salvo) { const g = await salvo.clone().json().catch(() => null); if (g && Date.now() - Date.parse(g.atualizado) < 600e3) return salvo; }
@@ -162,7 +162,7 @@ export async function onRequestGet({ request, waitUntil }) {
   const corpo = {
     atualizado: new Date().toISOString(),
     ciclones: { type: 'FeatureCollection', features: [...ok(a), ...ok(b)] },
-    avioes: ok(c), terremotos: ok(d),
+    avioes: ok(c), avioesFonte: { fonte: 'adsb.lol', fonteUrl: 'https://www.adsb.lol/', licenca: 'ODbL 1.0', licencaUrl: 'https://opendatacommons.org/licenses/odbl/1.0/' }, terremotos: ok(d),
     falhas: [['gdacs', a], ['nhc', b], ['avioes', c], ['terremotos', d]].filter(([, r]) => r.status === 'rejected').map(([n, r]) => `${n}: ${String(r.reason?.message || r.reason).slice(0, 120)}`),
   };
   const resp = new Response(JSON.stringify(corpo), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });

@@ -153,7 +153,9 @@ async function presidenciais(request, waitUntil) {
 const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${segundos}` },
 });
-const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new Date().toISOString() }), {
+// fonte e licença em toda resposta (ODbL 1.0: atribuição e lista derivada aberta sob a mesma licença, ver /metodologia/#dados-abertos)
+export const LICENCA_ADSB = { fonte: 'adsb.lol', fonteUrl: 'https://www.adsb.lol/', licenca: 'ODbL 1.0', licencaUrl: 'https://opendatacommons.org/licenses/odbl/1.0/' };
+const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, ...LICENCA_ADSB, agora: new Date().toISOString() }), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
