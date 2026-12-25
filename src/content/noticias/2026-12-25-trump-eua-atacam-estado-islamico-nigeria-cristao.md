@@ -11,7 +11,7 @@ bandeira: "🇳🇬"
 local: { nome: "Sokoto (Nigéria)", lat: 13.0059, lon: 5.2476 }
 status: confirmado
 breaking: true
-imagem: "/imagens/trump-retrato-oficial-casa-branca-2512.webp"
+imagem: "/imagens/trump-retrato-oficial-casa-branca-2512-v2.webp"
 imagemCredito: "Imagem: Reprodução/Daniel Torok/Casa Branca (domínio público, arquivo, 2025)"
 fontes:
   - nome: "Reuters: EUA atacam militantes do Estado Islâmico no noroeste da Nigéria"

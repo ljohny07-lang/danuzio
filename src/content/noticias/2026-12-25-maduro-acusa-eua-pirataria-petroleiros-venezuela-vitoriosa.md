@@ -11,7 +11,7 @@ bandeira: "🇻🇪"
 local: { nome: "Caracas (Venezuela)", lat: 10.4806, lon: -66.9036 }
 status: confirmado
 breaking: false
-imagem: "/imagens/maduro-stuckert-pr-arquivo-2512.webp"
+imagem: "/imagens/maduro-stuckert-pr-arquivo-2512-v2.webp"
 imagemCredito: "Imagem: Reprodução/Ricardo Stuckert/PR (arquivo, 2023)"
 fontes:
   - nome: "Reuters: Maduro acusa EUA de pirataria contra petroleiros"
