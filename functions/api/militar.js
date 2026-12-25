@@ -113,7 +113,7 @@ const pais = (hex) => {
   return '';
 };
 
-function enxuga(j, agoraMs) {
+export function enxuga(j, agoraMs) {
   // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
   const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
   const out = [];

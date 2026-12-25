@@ -2,7 +2,7 @@
 // Sirenes de alerta aéreo da Ucrânia em tempo real (pedido da equipe, 25/12), pela API do alerts.in.ua.
 // Regras deles: token pessoal (variável ALERTS_UA_TOKEN no Cloudflare, pedido grátis em https://alerts.in.ua/api-request),
 // no máximo 8 a 10 consultas por minuto por IP e, em site público, o visitante nunca consulta a API direto: passa por aqui.
-// Aqui é 1 consulta por minuto por data center. Fica de fora o que não é sirene tocando agora: alertas fixos que duram
+// Aqui é 1 consulta a cada 3 min no site inteiro (KV LEITURAS). Fica de fora o que não é sirene tocando agora: alertas fixos que duram
 // desde 2022 (Crimeia e Luhansk), registro com mais de 14 dias e o que não é área da Ucrânia.
 // Israel: o Comando da Frente Interna não tem acesso oficial aberto e bloqueia quem está fora de Israel; não entra.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
@@ -47,18 +47,26 @@ export async function onRequestGet({ request, env, waitUntil }) {
   }
   const token = env?.ALERTS_UA_TOKEN;
   if (!token) return new Response(JSON.stringify({ lido: null, semChave: true, regioes: [] }), { headers: head });
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/sirenes?v=1');
+  // 1 leitura a cada 3 min no site inteiro (25/12, como declarado à alerts.in.ua): a última leitura fica no KV LEITURAS,
+  // dividida por todos os data centers, e numa cópia local de cada um. Só há leitura enquanto alguém está com a camada ligada.
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/sirenes?v=2'), TRES = 180e3;
   const salvo = await cache.match(chave);
-  if (salvo) { const g = await salvo.json().catch(() => null); if (g && agora - Date.parse(g.lido) < 60e3) return new Response(JSON.stringify(g), { headers: head }); }
+  if (salvo) { const g = await salvo.json().catch(() => null); if (g && agora - Date.parse(g.lido) < TRES) return new Response(JSON.stringify(g), { headers: head }); }
+  let kv = null;
+  if (env?.LEITURAS) try { kv = await env.LEITURAS.get('sirenes:v1', { type: 'json', cacheTtl: 30 }); } catch {}
+  const guarda = (corpo) => waitUntil(cache.put(chave, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': 'public, max-age=180' } })));
+  if (kv?.lido && agora - Date.parse(kv.lido) < TRES) { guarda(kv); return new Response(JSON.stringify(kv), { headers: head }); }
   try {
     const r = await fetch('https://api.alerts.in.ua/v1/alerts/active.json', { headers: { ...UA, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(String(r.status));
     const j = await r.json();
-    const corpo = { lido: new Date().toISOString(), pais: 'Ucrânia', fonte: 'alerts.in.ua', regioes: agrupa(j.alerts, agora) };
-    waitUntil(cache.put(chave, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': 'public, max-age=60' } })));
+    const corpo = { lido: new Date().toISOString(), pais: 'Ucrânia', fonte: 'alerts.in.ua', fonteUrl: 'https://alerts.in.ua/', regioes: agrupa(j.alerts, agora) };
+    guarda(corpo);
+    if (env?.LEITURAS) waitUntil(env.LEITURAS.put('sirenes:v1', JSON.stringify(corpo), { expirationTtl: 3600 }).catch(() => {}));
     return new Response(JSON.stringify(corpo), { headers: head });
   } catch (e) {
-    // sem sinal: nunca devolve sirene velha como se estivesse tocando
+    // sem sinal: a leitura de outro data center vale até 7 min; mais velha, nunca volta como se estivesse tocando
+    if (kv?.lido && agora - Date.parse(kv.lido) < 7 * 6e4) return new Response(JSON.stringify(kv), { headers: head });
     return new Response(JSON.stringify({ lido: null, falha: String(e?.message || e).slice(0, 60), regioes: [] }), { headers: head });
   }
 }

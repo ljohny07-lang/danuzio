@@ -1927,12 +1927,13 @@ import Base from '../layouts/Base.astro';
   const minDesde = (iso: string) => Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 6e4));
   const tocaHa = (m: number) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim();
   const poeSirenes = () => {
-    const vivo = sirInfo?.lido && Date.now() - Date.parse(sirInfo.lido) < 5 * 6e4;
+    const vivo = sirInfo?.lido && Date.now() - Date.parse(sirInfo.lido) < 7 * 6e4;
     sirenes = { type: 'FeatureCollection', features: vivo ? sirInfo.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
       properties: { i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : [] };
     (map.getSource('sirenes') as any)?.setData(sirenes);
     const leg = document.getElementById('sirenes-conta');
     if (leg) leg.textContent = !ligado.sirenes ? '' : sirInfo?.semChave ? '· aguardando a chave grátis do alerts.in.ua' : !vivo ? '· sem sinal agora' : sirInfo.regioes.length ? `· ${sirInfo.regioes.length} ${sirInfo.regioes.length === 1 ? 'região' : 'regiões'} com sirene${sirInfo.exemplo ? ' (EXEMPLO)' : ''}` : '· nenhuma sirene tocando agora';
+    if (leg && ligado.sirenes && vivo) { const m = Math.floor((Date.now() - Date.parse(sirInfo.lido)) / 6e4); leg.textContent += m < 1 ? ' · atualizado há menos de 1 min' : ` · atualizado há ${m} min`; }
   };
   const lerSirenes = async () => {
     sirInfo = await fetch('/api/sirenes' + (exSir ? '?exemplo=1' : ''), { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ lido: null, regioes: [] }));
