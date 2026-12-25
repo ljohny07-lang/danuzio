@@ -1213,7 +1213,7 @@ import Base from '../layouts/Base.astro';
   };
   const carregaMilitar = async () => {
     try {
-      const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
+      const j = exMil ? exemploMilitar() : await fetch('/api/militar').then((r) => r.json());
       if (!exMil && Array.isArray(j.pousados)) milPousos = j.pousados;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
@@ -1621,11 +1621,12 @@ import Base from '../layouts/Base.astro';
   // começa assim que o estilo do mapa chega (antes esperava também os primeiros pedaços do mapa desenharem)
   map.once('style.load', carrega);
   // rios e radar: os relógios ficavam dentro de "carrega" e se somavam a cada 5 minutos
-  setInterval(carregaRios, 15 * 6e4);
+  setInterval(() => { if (!document.hidden) carregaRios(); }, 15 * 6e4);
   setInterval(() => { if (ligado.radarfab) carregaRadarFab(); if (ligado.radarrv) carregaRadarRv(); }, 10 * 6e4);
   // aviso do INMET só aparece entre o início e o fim que o INMET marcou; confere a cada minuto e busca avisos novos a cada 10 minutos
   setInterval(noHorario, 60e3);
   setInterval(async () => {
+    if (document.hidden) return;
     try {
       const m = await fetch('/api/mapa').then((r) => r.json());
       areas = m.areas; pontos = m.pontos || [];
@@ -1740,7 +1741,7 @@ import Base from '../layouts/Base.astro';
     window.dispatchEvent(new Event('esri-pronta'));
     if (fundo === 'mapa') map.setStyle(estiloMapa());
   }).catch(() => {});
-  setInterval(carrega, 5 * 60e3);
+  setInterval(() => { if (!document.hidden) carrega(); }, 5 * 60e3);
 
   // busca de lugares, como no Google Maps: sugestões enquanto digita e o mapa vai até o lugar (busca pelo /api/busca)
   const bTxt = document.getElementById('busca-txt') as HTMLInputElement;
@@ -1939,7 +1940,7 @@ import Base from '../layouts/Base.astro';
     tsunamis = j.tsunamis || []; poeTsunami(); animaSeguir();
   };
   map.on('style.load', () => { try { montaTsunami(); } catch (e) { console.error('tsunami', e); } });
-  map.once('style.load', () => { lerTsunami(); setInterval(() => { lerTsunami(); }, 5 * 60e3); setInterval(poeTsunami, 60e3); });
+  map.once('style.load', () => { lerTsunami(); setInterval(() => { if (!document.hidden) lerTsunami(); }, 5 * 60e3); setInterval(poeTsunami, 60e3); });
   map.on('click', 'tsu-epi', (e: any) => {
     const t = tsunamis[e.features[0].properties.i]; if (!t) return;
     const prox = (t.pontos || []).filter((p: any) => Date.parse(p.chega) > Date.now()).slice(0, 3);

@@ -179,8 +179,11 @@ const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
 });
 // fonte e licença em toda resposta (ODbL 1.0: atribuição e lista derivada aberta sob a mesma licença, ver /metodologia/#dados-abertos)
 export const LICENCA_ADSB = { fonte: 'adsb.lol', fonteUrl: 'https://www.adsb.lol/', licenca: 'ODbL 1.0', licencaUrl: 'https://opendatacommons.org/licenses/odbl/1.0/' };
-const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, ...LICENCA_ADSB, agora: new Date().toISOString() }), {
-  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+// 25/12 (site vai ser divulgado; plano grátis = 100 mil chamadas de Function por dia na conta): o navegador guarda a
+// resposta até a próxima leitura esperada (até 4 min), e o mapa pede de novo sem gastar chamada enquanto isso vale
+let SEG_LEITOR = 60;
+const aoLeitor = (corpo, seg = SEG_LEITOR) => new Response(JSON.stringify({ ...corpo, ...LICENCA_ADSB, agora: new Date().toISOString() }), {
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': `private, max-age=${Math.max(20, Math.min(240, Math.round(seg)))}` },
 });
 
 export async function onRequestGet({ request, waitUntil, env }) {
@@ -191,12 +194,12 @@ export async function onRequestGet({ request, waitUntil, env }) {
   // ?teste=1 (só na prévia): ignora a cópia guardada, para conferir a resposta do adsb.lol na hora
   const teste = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.has('teste');
   const salvo = teste ? null : await cache.match(chave);
-  if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
+  if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { const s = (g.ate - Date.now()) / 1000; delete g.ate; return aoLeitor(g, s); } }
   const kv = teste ? null : await lerKV(env), idadeKV = kv?.lidoEm ? Date.now() - kv.lidoEm : Infinity;
   if (kv?.corpo?.avioes?.length && idadeKV < KV_FRESCA) {
     const seg = Math.max(30, Math.round((KV_FRESCA - idadeKV) / 1000));
     waitUntil(cache.put(chave, responde({ ...kv.corpo, ate: Date.now() + seg * 1000 }, seg)));
-    return aoLeitor(kv.corpo);
+    return aoLeitor(kv.corpo, seg);
   }
   CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
   TRES = CHAVE_ADSB ? 300 : 180;
@@ -223,7 +226,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
-    return aoLeitor(corpo);
+    return aoLeitor(corpo, TRES);
   } catch (e) {
     const velha = await cache.match(reserva);
     let corpo = velha ? await velha.json().catch(() => null) : null;

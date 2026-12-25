@@ -27,6 +27,6 @@ const itens = emAlta(await todas());
     }));
   };
   const busca = () => fetch('/api/emalta').then((r) => (r.ok ? r.json() : null)).then((d) => d && poe(d.itens)).catch(() => {});
-  busca(); setInterval(busca, 15 * 60e3);
+  busca(); setInterval(() => { if (!document.hidden) busca(); }, 15 * 60e3);
 }
 </script>

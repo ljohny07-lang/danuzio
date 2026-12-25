@@ -104,6 +104,10 @@ const { slug } = Astro.props;
     } catch (e) { aviso(e.message, true); }
     bt.disabled = false;
   });
-  carregar();
+  // 25/12 (cota grátis do servidor): os comentários só são lidos quando o leitor chega perto deles na página
+  if ('IntersectionObserver' in window) {
+    const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); carregar(); } }, { rootMargin: '600px 0px' });
+    ob.observe(box);
+  } else carregar();
 })();
 </script>
