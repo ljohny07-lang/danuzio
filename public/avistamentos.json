@@ -25,8 +25,8 @@
     "kc135",
     "kc46"
    ],
-   "quantos": 15,
-   "relato": "pelo menos 10 KC-135 (HIFI50 a HIFI59) e pelo menos 5 KC-46 (um deles o DECOR70)",
+   "quantos": 7,
+   "relato": "a DefenceGeek fala em pelo menos 10 KC-135 e estima ao menos 5 KC-46",
    "hexes": [
     "ae07a9",
     "ae0598",
@@ -36,30 +36,6 @@
     "ae07a5",
     "af3b45"
    ]
-  },
-  {
-   "codigo": "AV-261225-02",
-   "quando": "2026-12-25T17:31:00-03:00",
-   "nome": "Reabastecedores relatados saindo da Base Aérea Fairchild",
-   "pais": "EUA",
-   "tipo": "aviao",
-   "local": "Base Aérea Fairchild, Spokane, Washington (EUA), ponto de saída informado",
-   "lat": 47.62,
-   "lon": -117.66,
-   "selo": "osint",
-   "texto": "Contas de OSINT relatam a saída de reabastecedores desta base, no estado de Washington, com destino à Base Aérea MacDill, na Flórida, no Natal. O DefenceGeek fala em pelo menos 10 KC-135 (indicativos HIFI50 a HIFI59) e no KC-46 DECOR70, que seria 1 de pelo menos 5. O Pentágono não confirmou.",
-   "fonte": "DefenceGeek e OSINTdefender no X",
-   "link": "https://x.com/DefenceGeek/status/2136560579892629670",
-   "link2": "https://x.com/sentdefender/status/2136571560794505624",
-   "status": "ATIVO",
-   "etiqueta": "MOVIMENTO INCOMUM",
-   "relatado": true,
-   "modelos": [
-    "kc135",
-    "kc46"
-   ],
-   "quantos": 15,
-   "relato": "pelo menos 10 KC-135 (HIFI50 a HIFI59) e pelo menos 5 KC-46, segundo o DefenceGeek"
   },
   {
    "codigo": "AV-261224-01",
