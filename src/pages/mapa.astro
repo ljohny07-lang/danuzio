@@ -1102,7 +1102,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('mil-pouso')) map.addLayer({ id: 'mil-pouso', type: 'symbol', source: 'mil-pouso',
       layout: { 'icon-image': imgAviao(false) as any, 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map', 'icon-size': tamAviao as any,
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true } as any,
-      paint: { 'icon-opacity': ['case', ['==', ['get', 'perdido'], true], 0.35, 0.55], 'text-color': '#e5e7eb', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
+      paint: { 'icon-opacity': ['case', ['==', ['get', 'perdido'], true], 0.3, 0.55], 'text-color': '#e5e7eb', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av-alerta')) map.addLayer({ id: 'mil-av-alerta', type: 'circle', source: 'mil-av', filter: ['==', ['get', 'alerta'], true],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 12, 7, 24], 'circle-color': 'rgba(227,27,35,.15)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2 } });
     if (!map.getLayer('mil-av-sombra')) map.addLayer({ id: 'mil-av-sombra', type: 'symbol', source: 'mil-av',
@@ -1419,7 +1419,7 @@ import Base from '../layouts/Base.astro';
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([g.lon, g.lat]).setHTML(
       `<div class="pop-a"><small class="tag extremo">MOVIMENTO INCOMUM</small> <small class="tag alerta">${g.estado === 'perdido' ? 'SINAL PERDIDO' : g.itens.length > 1 ? `${g.itens.length} AVIÕES POUSADOS` : 'AVIÃO POUSADO'}</small>
        <ul>${linhas}</ul>
-       <p>O ícone fica parado na última posição lida pelo radar aberto. Sai em 24 horas (sinal perdido: 30 min) ou quando o avião volta a aparecer voando.</p>
+       <p>O ícone fica parado na última posição lida pelo radar aberto. Sai em 24 horas (sinal perdido: 90 min) ou quando o avião volta a aparecer voando.</p>
        <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)</p></div>`).addTo(map);
   });
   map.on('mouseenter', 'mil-pouso', () => (map.getCanvas().style.cursor = 'pointer'));
