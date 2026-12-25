@@ -70,4 +70,4 @@ export async function onRequestGet({ request, waitUntil }) {
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ...corpo, ate: Date.now() + 180e3 }), { headers: { 'Cache-Control': 'public, max-age=180' } })));
   return resp(corpo);
 }
-const resp = (c) => new Response(JSON.stringify(c), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const resp = (c) => new Response(JSON.stringify(c), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=120' } });

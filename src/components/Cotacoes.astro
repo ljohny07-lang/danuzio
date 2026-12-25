@@ -28,7 +28,7 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v 
   const pct = (x) => `${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`;
   const carrega = async () => {
     try {
-      const r = await fetch('/api/cotacoes', { cache: 'no-store' }); if (!r.ok) return;
+      const r = await fetch('/api/cotacoes'); if (!r.ok) return;
       const { atualizado, dados } = await r.json();
       document.querySelectorAll('#cot-l li').forEach((li) => {
         const d = dados[li.dataset.y]; if (!d || d.v == null) { li.querySelector('.v').textContent = 'Ver ao vivo ›'; li.querySelector('.p').textContent = ''; return; }
@@ -69,6 +69,6 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v 
   pista.addEventListener('pointerup', solta);
   pista.addEventListener('pointercancel', solta);
   pista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); moveu = false; } }, true);
-  carrega(); setInterval(carrega, 300000);
+  carrega(); setInterval(() => { if (!document.hidden) carrega(); }, 300000);
 }
 </script>

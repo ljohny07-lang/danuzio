@@ -206,7 +206,15 @@ const itens = (await breaking()).slice(0, 15);
         relativas();
       } catch (e) {}
     };
-    urg(); setInterval(urg, 120000); setInterval(relativas, 30000);
+    // 25/12: cota grátis de chamadas do servidor. A primeira leitura espera 15 s com a página na tela (ou a aba aberta);
+    // depois, a cada 2 min só com a página visível. O navegador reaproveita a leitura entre páginas por até 3 min.
+    let jaLeu = false;
+    const leSe = () => { if (!document.hidden) { jaLeu = true; urg(); } };
+    setTimeout(() => { if (!jaLeu) leSe(); }, 15000);
+    aba.addEventListener('click', () => { if (!jaLeu) leSe(); });
+    setInterval(() => { if (jaLeu) leSe(); }, 120000);
+    document.addEventListener('visibilitychange', () => { if (jaLeu && !document.hidden) urg(); });
+    setInterval(relativas, 30000);
   }
 }
 </script>

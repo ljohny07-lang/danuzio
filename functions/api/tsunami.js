@@ -117,7 +117,7 @@ async function ativos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const u = new URL(request.url);
-  const head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  const head = { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=120' };
   if (u.searchParams.has('exemplo') && u.hostname.startsWith('previa.')) {
     const txt = await pega('https://www.tsunami.gov/events/PHEB/2025/07/29/25210002/2/WEPA40/WEPA40.txt').catch(() => '');
     const b = leBoletim(txt);

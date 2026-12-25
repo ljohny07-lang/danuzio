@@ -228,7 +228,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     const poe = (ol, li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => (Date.parse(x.dataset.t) || 0) < t) || null); };
     const urg = async () => {
       try {
-        const [r, mats] = await Promise.all([fetch('/api/urgente' + exemplo, { cache: 'no-store' }), materias()]); if (!r.ok) return;
+        const [r, mats] = await Promise.all([fetch('/api/urgente' + exemplo), materias()]); if (!r.ok) return;
         const itens = ((await r.json()).itens || []).filter((u) => !u.vencido);
         feed.querySelectorAll('li.urg, .dia.criado, .dia.urgentes').forEach((x) => x.remove());
         feed.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
@@ -253,7 +253,8 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     // WhatsApp nas notícias da lista
     document.querySelectorAll('#feed li:not(.urg) > a').forEach((a) => { const t = a.querySelector('b')?.textContent?.trim() || ''; const z = zap(t, a.getAttribute('href')); z.classList.add('zap-n'); a.parentNode.append(z); });
     relativas(); setInterval(relativas, 30000);
-    urg(); setInterval(urg, 120000);
+    urg(); setInterval(() => { if (!document.hidden) urg(); }, 120000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) urg(); });
     novas.addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
     setInterval(checa, 30000);
   }

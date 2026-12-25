@@ -37,7 +37,7 @@ export function agrupa(alertas, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {
-  const u = new URL(request.url), head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  const u = new URL(request.url), head = { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=60' };
   const agora = Date.now();
   if (u.searchParams.has('exemplo') && u.hostname.startsWith('previa.')) {
     const h = (m) => new Date(agora - m * 6e4).toISOString();
