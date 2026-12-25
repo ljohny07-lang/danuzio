@@ -9,8 +9,8 @@ editorias: ["mundo", "defesa", "economia"]
 pais: "Arábia Saudita"
 bandeira: "🇸🇦"
 local: { nome: "Mar do Golfo, a nordeste de Jubail (Arábia Saudita)", lat: 27.7878, lon: 50.5230 }
-status: desenvolvimento
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/petroleiro-golfo-persico-arquivo-2007.webp"
 imagemCredito: "Imagem: Reprodução/Ron Reeves/Marinha dos Estados Unidos (arquivo, 2007)"
 fato: "petroleiro-projetil-jubail-25-12"

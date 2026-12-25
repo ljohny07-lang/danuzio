@@ -9,8 +9,8 @@ editorias: ["mundo", "defesa"]
 pais: "Kuwait"
 bandeira: "🇰🇼"
 local: { nome: "Cidade do Kuwait (Kuwait)", lat: 29.3759, lon: 47.9774 }
-status: confirmado
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/kuwait-patriot-sky-shield-2025.webp"
 imagemCredito: "Imagem: Reprodução/U.S. Central Command Public Affairs/DVIDS (arquivo, 2025)"
 fato: "ataque-drones-kuwait-24-12"

@@ -9,8 +9,8 @@ editorias: ["mundo", "defesa", "osint"]
 pais: "Irã"
 bandeira: "🇮🇷"
 local: { nome: "Estreito de Ormuz, Khasab (Omã)", lat: 26.1860, lon: 56.2480 }
-status: desenvolvimento
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/petroleiro-estreito-ormuz-navcent-arquivo-2023.webp"
 imagemCredito: "Imagem: Reprodução/NAVCENT/Marinha dos Estados Unidos (arquivo, 2023)"
 fato: "petroleiros-minas-ormuz-25-12"

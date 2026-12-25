@@ -9,8 +9,8 @@ editorias: ["mundo", "defesa", "aviacao"]
 pais: "Finlândia"
 bandeira: "🇫🇮"
 local: { nome: "Haapajärvi (Finlândia)", lat: 63.7497, lon: 25.3097 }
-status: confirmado
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/alexander-stubb-otan-arquivo-2025.webp"
 imagemCredito: "Imagem: Reprodução/Floris de Bijl (arquivo, 2025)"
 fato: "missil-russo-finlandia-23-12"

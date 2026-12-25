@@ -9,8 +9,8 @@ editorias: ["desastres", "seguranca"]
 pais: "Nigéria"
 bandeira: "🇳🇬"
 local: { nome: "Calabar (Nigéria)", lat: 4.9757, lon: 8.3417 }
-status: confirmado
-breaking: true
+status: normal
+breaking: false
 fato: "tumulto-arroz-calabar-25-12"
 fontes:
   - nome: "Polícia do estado de Cross River, porta-voz Sunday Akata: 19 mortos e 12 feridos em Calabar"
