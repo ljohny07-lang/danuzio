@@ -78,10 +78,10 @@ const itens = (await breaking()).slice(0, 15);
     const agrupa = (lista) => {
       const g = new Map(), out = [];
       for (const a of lista) {
-        if (a.cat === 'estrada' && !a.desde && !a.inicio && !noTopo(a)) { const k = (a.sigla || '') + '|' + a.data; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
+        if (a.cat === 'estrada') { const k = a.sigla || ''; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
         else out.push(a);
       }
-      for (const l of g.values()) { if (l.length >= 3) out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: l[0].data, sigla: l[0].sigla || '' }); else out.push(...l); }
+      for (const l of g.values()) { if (l.length >= 2) { const ult = l.reduce((m, a) => Math.max(m, Date.parse(a.data) || 0), 0); out.push({ grupo: l.sort((a, b) => (ORD_SIT[a.sit] ?? 0) - (ORD_SIT[b.sit] ?? 0)), data: new Date(ult).toISOString(), sigla: l[0].sigla || '' }); } else out.push(...l); }
       return out;
     };
     const kmDe = (t) => { const m = (t || '').match(/\bkms?\s*(\d[\d.,]*(?:\s*(?:ao|a|e)\s*\d[\d.,]*)?)/i); return m ? ' km ' + m[1].replace(/[.,]+$/, '') : ''; };
@@ -115,6 +115,10 @@ const itens = (await breaking()).slice(0, 15);
     const fmtH = (d) => new Date(d).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     // toque no alerta (equipe, 24/12): com matéria, abre a matéria; com lugar, abre o Mapa no ponto; sem os dois, só o texto
     let matAl = null;
+    const oficial = (u) => { try { const h = new URL(u).hostname; return /\.(gov|gob|mil|gouv|go)(\.[a-z]{2})?$|\.(gov|leg|jus|mp|mil|def)\.br$|(^|\.)(gdacs\.org|un\.org|who\.int|europa\.eu|copernicus\.eu|wmo\.int|reliefweb\.int|unicef\.org|ifrc\.org)$/.test(h); } catch (e) { return false; } };
+    const ZAP = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
+    const zapEl = (texto, u) => { const z = document.createElement('a'); z.className = 'urg-zap'; z.innerHTML = ZAP + '<span>WhatsApp</span>'; z.href = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + new URL(u || '/agora/', location.origin).href); z.target = '_blank'; z.rel = 'noopener'; z.setAttribute('aria-label', 'Compartilhar no WhatsApp'); z.addEventListener('click', (e) => e.stopPropagation()); return z; };
+    const relativas = () => ol.querySelectorAll('li[data-t] > a > .hora, li[data-t] > div > .hora').forEach((h) => { const t = Date.parse(h.closest('li').dataset.t); if (!t) return; if (!h.dataset.h) h.dataset.h = h.textContent; const min = Math.floor((Date.now() - t) / 6e4); h.textContent = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : h.dataset.h; });
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
       const m = a.mat || (a.ref && mats[a.ref]);
@@ -137,11 +141,12 @@ const itens = (await breaking()).slice(0, 15);
           const li = el('li', 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : '')), a = el(ir ? 'a' : 'div');
           if (ir) a.href = ir;
           const h = el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh));
-          const s = el('span'), tag = el('i', 'urg-tag'), b = el('b', null, u.texto);
+          const mt = u.mat || (u.ref && mats[u.ref]), titulo = (mt && mt.t) || u.texto;
+          const s = el('span'), tag = el('i', 'urg-tag'), b = el('b', null, titulo);
           tag.innerHTML = icone(u); tag.append(rotulo(u)); b.title = u.texto;
           const atu = Date.parse(u.data) - dh > 10 * 6e4 && u.cat !== 'estrada' ? `Atualizado ${ehHoje(u.data) ? '' : 'em ' + diaTxt(u.data) + ' '}às ${horaTxt(u.data)}` : '';
           // cartão curto (equipe, 24/12): texto em até 3 linhas, fonte numa linha, foto do momento em miniatura
-          const sm = el('small', 'urg-meta', [quandoEstrada(u), atu, 'Fonte: ' + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · '));
+          const sm = el('small', 'urg-meta', [quandoEstrada(u), atu, (/^https:/.test(u.url || '') && oficial(u.url) ? 'Fonte oficial: ' : 'Fonte: ') + u.fonte, u.foto && u.foto.post ? 'Imagem no post: ' + u.foto.cred : ''].filter(Boolean).join(' · '));
           s.append(tag);
           let cr = null;
           if (u.foto && !u.foto.post) {
@@ -151,7 +156,7 @@ const itens = (await breaking()).slice(0, 15);
             im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = legendaFoto(u.foto);
             im.onerror = () => { fo.remove(); cr.remove(); }; im.src = u.foto.u; fo.append(im); s.append(fo);
           }
-          s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a);
+          s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a); sm.append(zapEl(titulo, ir || '/agora/'));
           if (!ir) a.addEventListener('click', () => li.classList.toggle('aberto'));
           li.dataset.t = new Date(dh).toISOString();
           return li;
@@ -163,7 +168,8 @@ const itens = (await breaking()).slice(0, 15);
           const n = {}; for (const x of l) n[x.sit] = (n[x.sit] || 0) + 1;
           const partes = [['fechada', 'fechado', 'fechados'], ['restricao', 'com restrição', 'com restrição'], ['atencao', 'em atenção', 'em atenção'], ['liberada', 'liberado', 'liberados']].filter(([k]) => n[k]).map(([k, s1, p1]) => `${n[k]} ${n[k] > 1 ? p1 : s1}`);
           const fim = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
-          s.append(tag, el('b', null, `${l.length} trechos no boletim ${quandoEstrada(l[0]).replace(/^Boletim /, '')}: ${fim}`), el('small', 'urg-meta', 'Fonte: ' + juntaFontes(l)));
+          const resumo = `${l.length} trechos: ${fim}`, sm = el('small', 'urg-meta', `Atualizado ${ehHoje(dh) ? '' : 'em ' + diaTxt(dh) + ' '}às ${horaTxt(dh)} · Fonte: ` + juntaFontes(l));
+          sm.append(zapEl(`Estradas${g.sigla ? ' de ' + g.sigla : ''}: ${resumo}`, '/estradas/')); s.append(tag, el('b', null, resumo), sm);
       // uma linha corrida por situação, com todos os trechos (nenhum some); cada nome abre o trecho no Mapa
       const ul = el('div', 'urg-trechos');
       for (const [k, rot] of [['fechada', 'Fechadas'], ['restricao', 'Com restrição'], ['atencao', 'Em atenção'], ['liberada', 'Liberadas']]) {
@@ -176,12 +182,16 @@ const itens = (await breaking()).slice(0, 15);
         });
         ul.append(lin);
       }
-      s.append(ul); a.append(el('span', 'hora num', fmtH(dh)), s); li.append(a);
+      ul.hidden = true; const ver = el('button', 'tr-ver', `Ver trechos (${l.length})`); ver.type = 'button';
+      ver.addEventListener('click', (e) => { e.preventDefault(); ul.hidden = !ul.hidden; ver.textContent = ul.hidden ? `Ver trechos (${l.length})` : 'Esconder trechos'; });
+      s.append(ver, ul); a.append(el('span', 'hora num', fmtH(dh)), s); li.append(a);
           li.dataset.t = new Date(dh).toISOString();
           return li;
         };
         const poe = (li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('topo') && (Date.parse(x.dataset.t) || 0) < t) || null); };
-        for (const x of agrupa(itens.filter((u) => !noTopo(u)))) poe(x.grupo ? cartaoGrupo(x) : cartao(x));
+        // um fato fixado só (25/12): o urgente mais recente das últimas 6 h
+        const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a)).slice(0, 1);
+        for (const x of agrupa(itens.filter((u) => !topo.includes(u)))) poe(x.grupo ? cartaoGrupo(x) : cartao(x));
         // separador de dia (Hoje, Ontem, data), para a hora sozinha não confundir
         let ult = '';
         for (const li of [...ol.children]) {
@@ -190,13 +200,13 @@ const itens = (await breaking()).slice(0, 15);
           ult = k; ol.insertBefore(el('li', 'dia-sep', rotDia(k)), li);
         }
         // urgente fica no topo por 6 horas (equipe, 22/12)
-        const topo = itens.filter(noTopo).sort((a, b) => momento(a) - momento(b));
         for (const u of topo) { const li = cartao(u, true); li.classList.add('topo'); ol.prepend(li); }
         if (topo.length) ol.prepend(el('li', 'dia-sep dia-urg', 'Urgente'));
         if (topo.length && p.hidden && topo.some((u) => Date.now() - momento(u) < 3 * 3600e3)) aba.classList.add('nova');
+        relativas();
       } catch (e) {}
     };
-    urg(); setInterval(urg, 120000);
+    urg(); setInterval(urg, 120000); setInterval(relativas, 30000);
   }
 }
 </script>

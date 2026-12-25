@@ -46,9 +46,14 @@ const traduz = (s = '') => {
 };
 
 async function terremotos() {
-  const j = await pega('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson');
+  // regra da equipe (25/12), a mesma do Mapa: magnitude 6 ou mais, e de 4 a 5,9 quando forem rasos (até 30 km) com tremor forte
+  // (intensidade 6 ou mais, ou alerta de impacto amarelo, laranja ou vermelho do USGS)
+  const de = new Date(Date.now() - 36 * H).toISOString().slice(0, 16);
+  const j = await pega(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake&minmagnitude=4&starttime=${de}`);
+  const forteRaso = (f) => f.properties.mag >= 6 || (f.properties.mag >= 4 && (f.geometry?.coordinates?.[2] ?? 999) <= 30
+    && ((f.properties.mmi ?? 0) >= 6 || ['yellow', 'orange', 'red'].includes(f.properties.alert)));
   return j.features
-    .filter((f) => f.properties.mag >= 6 && Date.now() - f.properties.time < 36 * H && f.properties.type === 'earthquake')
+    .filter((f) => forteRaso(f) && Date.now() - f.properties.time < 36 * H && f.properties.type === 'earthquake')
     .map((f) => {
       const p = f.properties, m = p.mag.toFixed(1).replace('.', ',');
       const forte = p.mag >= 7 || ['orange', 'red'].includes(p.alert);
