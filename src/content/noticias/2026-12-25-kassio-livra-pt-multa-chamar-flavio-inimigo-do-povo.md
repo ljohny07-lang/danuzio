@@ -4,6 +4,10 @@ chamada: "Kassio livra PT de multa por chamar Flávio de \"inimigo do povo\""
 chapeu: "BRASÍLIA (DF):"
 linhaFina: "Ministro do Tribunal Superior Eleitoral contrariou parecer do Ministério Público Eleitoral e arquivou a ação do senador."
 data: 2026-12-25T14:38:00-03:00
+atualizado: 2026-12-25T14:50:00-03:00
+atualizacoes:
+  - hora: 2026-12-25T14:50:00-03:00
+    texto: "Foto de capa corrigida: a imagem anterior não mostrava Kassio Nunes Marques"
 editoria: justica
 editorias: ["politica", "brasil"]
 pais: "Brasil"
@@ -11,8 +15,8 @@ bandeira: "🇧🇷"
 local: { nome: "TSE, Brasília (DF)", lat: -15.7939, lon: -47.8828 }
 status: confirmado
 breaking: false
-imagem: "/imagens/kassio-nunes-marques-tse-arquivo-2024.webp"
-imagemCredito: "Imagem: Reprodução/Lula Oficial/Wikimedia Commons (arquivo, 2024)"
+imagem: "/imagens/kassio-nunes-marques-flavio-bolsonaro-montagem.webp"
+imagemCredito: "Montagem: Reprodução/Alejandro Zambrana/Secom/TSE (arquivo, 2025) e Agência Senado (arquivo, 2019)"
 fontes:
   - nome: "Decisão do ministro Kassio Nunes Marques no Tribunal Superior Eleitoral (TSE), assinada em 14/12/2026"
   - nome: "Metrópoles, coluna de Manoela Alcântara: Kassio livra PT de multa por chamar Flávio de \"inimigo do povo\""
@@ -34,4 +38,4 @@ O ministro reconheceu que a publicação do PT **não descrevia com precisão** 
 
 Sobre a expressão "inimigo do povo", o ministro avaliou que, apesar do tom hostil, a manifestação tinha caráter opinativo e fazia parte do embate político-eleitoral.
 
-Imagem: Reprodução/Lula Oficial/Wikimedia Commons (arquivo, 2024)
+Montagem: Reprodução/Alejandro Zambrana/Secom/TSE (arquivo, 2025) e Agência Senado (arquivo, 2019)
