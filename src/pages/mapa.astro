@@ -1080,7 +1080,7 @@ import Base from '../layouts/Base.astro';
   // Quando chega leitura nova, o ponto vai até a posição nova em 3 s, sem salto. Atualiza 2 vezes por segundo,
   // só com a camada ligada e a aba à vista.
   const PROJ_MAX = 5 * 6e4, AJUSTE = 3000;
-  let milSemSinalAvisado = false;
+  let milSemSinalAvisado = false, milBoaEm = 0;
   // a camada abre ligada: sem sinal, o aviso flutuante só aparece se a pessoa ligar pelo botão; ao abrir, fica só a linha discreta da legenda
   let milPeloBotao = false;
   document.querySelector('[data-cam="militar"]')?.addEventListener('click', (ev) => { if ((ev as MouseEvent).isTrusted) milPeloBotao = true; });
@@ -1129,6 +1129,10 @@ import Base from '../layouts/Base.astro';
   const carregaMilitar = async () => {
     try {
       const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
+      // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
+      // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
+      if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
+      if (!exMil && !j.semSinal && (j.avioes || []).length) milBoaEm = Date.now();
       if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar && milPeloBotao) { milSemSinalAvisado = true; aviso('Aviões militares sem sinal agora: a fonte não respondeu. O mapa tenta de novo sozinho; os navios continuam.'); }
       if (!j.semSinal) milSemSinalAvisado = false;
       milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;

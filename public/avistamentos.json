@@ -1,20 +1,68 @@
 {
-  "nota": "Avistamentos militares com selo (oficial, osint, suspeita). Lista do código até o Gemini criar a aba Avistamentos.",
-  "itens": [
-    { "codigo": "AV-261224-01", "quando": "2026-12-24T12:00:00-03:00", "nome": "USS Hershel \"Woody\" Williams (ESB 4)", "pais": "EUA", "tipo": "apoio",
-      "local": "Mar ao norte de Puerto Padre, Las Tunas (Cuba)", "lat": 21.45, "lon": -76.55, "selo": "osint",
-      "texto": "Base flutuante da Marinha dos EUA vista navegando para sudeste, paralela à costa norte de Cuba, com helicópteros dos Fuzileiros Navais a bordo. Aparece em imagem do satélite Sentinel-2 de 24/12, apontada pelo analista MoloMonitor, e em vídeo de um passageiro do cruzeiro Volendam. A Marinha não divulgou a missão.",
-      "fonte": "Defence Blog, MoloMonitor (imagem Sentinel-2) e vídeo de Scott Sanfilippo", "link": "https://defence-blog.com/u-s-navy-sea-base-with-marine-helicopters-spotted-off-cuba/",
-      "materia": "/noticia/2026-12-25-navio-militar-eua-navega-vista-costa-norte-cuba/", "status": "ATIVO" },
-    { "codigo": "AV-261224-02", "quando": "2026-12-24T12:00:00-03:00", "nome": "USS Minneapolis-Saint Paul (LCS 21)", "pais": "EUA", "tipo": "litoral",
-      "local": "Mar ao norte de Puerto Padre, Las Tunas (Cuba)", "lat": 21.5, "lon": -76.8, "selo": "suspeita",
-      "texto": "Navio de combate litorâneo que contas de rastreio naval colocam no mesmo trecho da costa norte de Cuba, perto do USS Hershel \"Woody\" Williams. Não há imagem que confirme.",
-      "fonte": "Contas de rastreio naval, citadas pelo Defence Blog", "link": "https://defence-blog.com/u-s-navy-sea-base-with-marine-helicopters-spotted-off-cuba/",
-      "materia": "/noticia/2026-12-25-navio-militar-eua-navega-vista-costa-norte-cuba/", "status": "ATIVO" },
-    { "codigo": "AV-261221-01", "quando": "2026-12-21T12:00:00-03:00", "nome": "Treinamentos marítimos e anfíbios dos EUA", "pais": "EUA", "tipo": "treinamento",
-      "local": "Mar ao sul da Base Naval de Guantánamo (Cuba)", "lat": 19.72, "lon": -75.15, "selo": "oficial",
-      "texto": "O Comando Sul dos EUA confirmou em 21/12 uma série de treinamentos marítimos e anfíbios no Caribe, inclusive perto da base de Guantánamo: interdição marítima, resgate de pessoal e retirada de feridos. A confirmação não diz se os treinos estão acontecendo agora.",
-      "fonte": "Comando Sul dos EUA, via Reuters", "link": "https://www.usnews.com/news/world/articles/2026-12-22/us-military-holds-drills-near-guantanamo-bay-in-cuba-as-tension-rises",
-      "materia": "/noticia/2026-12-22-eua-exercicios-anfibios-guantanamo-centenas-fuzileiros-cuba/", "status": "ATIVO" }
-  ]
+ "nota": "Avistamentos militares com selo (oficial, osint, suspeita). Lista do código até o Gemini criar a aba Avistamentos.",
+ "itens": [
+  {
+   "codigo": "AV-261225-01",
+   "quando": "2026-12-25T19:36:00-03:00",
+   "nome": "Reabastecedores KC-135 e KC-46 da Força Aérea dos EUA",
+   "pais": "EUA",
+   "tipo": "aviao",
+   "local": "Base Aérea MacDill, Tampa, Flórida (destino informado)",
+   "lat": 27.85,
+   "lon": -82.52,
+   "selo": "osint",
+   "texto": "Pelo menos 7 aviões-tanque KC-135R, com o indicativo HIFI, saíram ou estavam saindo da Base Aérea Fairchild, no estado de Washington, com destino informado à Base Aérea MacDill, na Flórida. Contas de OSINT falam depois em pelo menos 10 KC-135 nesse código e em KC-46 no código DECOR. Às 19h36 de 25/12, o rastreio aberto do adsb.lol mostrava 6 KC-135 no ar, 4 deles indo para sudeste. A Força Aérea não explicou o deslocamento.",
+   "fonte": "OSINTdefender e DefenceGeek no X; posições do adsb.lol (ODbL)",
+   "link": "https://x.com/sentdefender/status/2136571560794505624",
+   "status": "ATIVO"
+  },
+  {
+   "codigo": "AV-261224-01",
+   "quando": "2026-12-24T12:00:00-03:00",
+   "nome": "USS Hershel \"Woody\" Williams (ESB 4)",
+   "pais": "EUA",
+   "tipo": "apoio",
+   "local": "Mar ao norte de Puerto Padre, Las Tunas (Cuba)",
+   "lat": 21.45,
+   "lon": -76.55,
+   "selo": "osint",
+   "texto": "Base flutuante da Marinha dos EUA vista navegando para sudeste, paralela à costa norte de Cuba, com helicópteros dos Fuzileiros Navais a bordo. Aparece em imagem do satélite Sentinel-2 de 24/12, apontada pelo analista MoloMonitor, e em vídeo de um passageiro do cruzeiro Volendam. A Marinha não divulgou a missão.",
+   "fonte": "Defence Blog, MoloMonitor (imagem Sentinel-2) e vídeo de Scott Sanfilippo",
+   "link": "https://defence-blog.com/u-s-navy-sea-base-with-marine-helicopters-spotted-off-cuba/",
+   "materia": "/noticia/2026-12-25-navio-militar-eua-navega-vista-costa-norte-cuba/",
+   "status": "ATIVO"
+  },
+  {
+   "codigo": "AV-261224-02",
+   "quando": "2026-12-24T12:00:00-03:00",
+   "nome": "USS Minneapolis-Saint Paul (LCS 21)",
+   "pais": "EUA",
+   "tipo": "litoral",
+   "local": "Mar ao norte de Puerto Padre, Las Tunas (Cuba)",
+   "lat": 21.5,
+   "lon": -76.8,
+   "selo": "suspeita",
+   "texto": "Navio de combate litorâneo que contas de rastreio naval colocam no mesmo trecho da costa norte de Cuba, perto do USS Hershel \"Woody\" Williams. Não há imagem que confirme.",
+   "fonte": "Contas de rastreio naval, citadas pelo Defence Blog",
+   "link": "https://defence-blog.com/u-s-navy-sea-base-with-marine-helicopters-spotted-off-cuba/",
+   "materia": "/noticia/2026-12-25-navio-militar-eua-navega-vista-costa-norte-cuba/",
+   "status": "ATIVO"
+  },
+  {
+   "codigo": "AV-261221-01",
+   "quando": "2026-12-21T12:00:00-03:00",
+   "nome": "Treinamentos marítimos e anfíbios dos EUA",
+   "pais": "EUA",
+   "tipo": "treinamento",
+   "local": "Mar ao sul da Base Naval de Guantánamo (Cuba)",
+   "lat": 19.72,
+   "lon": -75.15,
+   "selo": "oficial",
+   "texto": "O Comando Sul dos EUA confirmou em 21/12 uma série de treinamentos marítimos e anfíbios no Caribe, inclusive perto da base de Guantánamo: interdição marítima, resgate de pessoal e retirada de feridos. A confirmação não diz se os treinos estão acontecendo agora.",
+   "fonte": "Comando Sul dos EUA, via Reuters",
+   "link": "https://www.usnews.com/news/world/articles/2026-12-22/us-military-holds-drills-near-guantanamo-bay-in-cuba-as-tension-rises",
+   "materia": "/noticia/2026-12-22-eua-exercicios-anfibios-guantanamo-centenas-fuzileiros-cuba/",
+   "status": "ATIVO"
+  }
+ ]
 }
