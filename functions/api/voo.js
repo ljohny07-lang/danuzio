@@ -9,6 +9,9 @@
 // O adsb.lol libera cerca de 500 consultas por dia por IP sem chave: cada voo fica guardado 15 s e cada área 30 s
 // no data center, para quem acompanha o mesmo voo ou a mesma região dividir a mesma consulta.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
+// chave gratuita do adsb.lol (quando houver): a equipe põe no Cloudflare como ADSBLOL_KEY; sem ela, vale o limite por endereço
+let CHAVE_ADSB = '';
+const cab = (url) => (CHAVE_ADSB && url.includes('api.adsb.lol') ? { ...UA, 'x-api-key': CHAVE_ADSB } : UA);
 const CHAVE = (q) => new Request(`https://danuzio.pages.dev/api/voo?${q}`);
 
 // código da companhia: o número que o passageiro vê (IATA) para o código de rádio (ICAO)
@@ -48,7 +51,7 @@ const json = (corpo, seg = 0) => new Response(JSON.stringify(corpo), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': seg ? `public, max-age=${seg}` : 'no-store' },
 });
 const busca = async (url, ms = 9000) => {
-  const r = await fetch(url, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(ms) });
+  const r = await fetch(url, { headers: cab(url), cache: 'no-store', signal: AbortSignal.timeout(ms) });
   if (r.status === 429) throw Object.assign(new Error('limite'), { limite: true });
   if (!r.ok) throw new Error(`fonte respondeu ${r.status}`);
   return r.json();
@@ -115,7 +118,8 @@ const rota = async (cs, waitUntil) => guardado(`rota=${cs}`, 6 * 3600, waitUntil
   } catch { return { aeroportos: [] }; }
 });
 
-export async function onRequestGet({ request, waitUntil }) {
+export async function onRequestGet({ request, waitUntil, env }) {
+  CHAVE_ADSB = env?.ADSBLOL_KEY || '';
   const u = new URL(request.url), q = (u.searchParams.get('q') || '').trim();
   try {
     if (q) {
@@ -123,11 +127,11 @@ export async function onRequestGet({ request, waitUntil }) {
       if (!c) return json({ erro: 'Digite o número do voo, como LA 3794, ou a matrícula, como PR-XMR.' });
       let achado = null, cs = '';
       if (c.reg) {
-        const j = await guardado(`reg=${c.reg}`, 15, waitUntil, () => busca(`https://api.adsb.lol/v2/reg/${c.reg}`));
+        const j = await guardado(`reg=${c.reg}`, 8, waitUntil, () => busca(`https://api.adsb.lol/v2/reg/${c.reg}`));
         achado = (j.ac || [])[0] || null; cs = (achado?.flight || '').trim();
       } else {
         for (const x of c.cs) {
-          const j = await guardado(`cs=${x}`, 15, waitUntil, () => busca(`https://api.adsb.lol/v2/callsign/${x}`));
+          const j = await guardado(`cs=${x}`, 8, waitUntil, () => busca(`https://api.adsb.lol/v2/callsign/${x}`));
           const a = (j.ac || []).find((v) => Number.isFinite(v.lat));
           if (a) { achado = a; cs = x; break; }
         }

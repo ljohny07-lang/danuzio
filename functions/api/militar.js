@@ -6,6 +6,9 @@
 // e só quando alguém liga a camada. Se a fonte recusar, a camada mostra a última lista boa, com a hora dela. Entre as leituras, o mapa
 // estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
+// chave gratuita do adsb.lol (quando houver): a equipe põe no Cloudflare como ADSBLOL_KEY; sem ela, vale o limite por endereço
+let CHAVE_ADSB = '';
+const cab = (url) => (CHAVE_ADSB && url.includes('api.adsb.lol') ? { ...UA, 'x-api-key': CHAVE_ADSB } : UA);
 const TRES = 180;
 // o site no ar e a prévia usam a mesma cópia guardada, para não consultar o adsb.lol em dobro
 const CHAVE = (q) => new Request(`https://danuzio.pages.dev/api/militar?${q}`);
@@ -110,7 +113,7 @@ async function presidenciais(request, waitUntil) {
   const salvo = await cache.match(chave);
   // a validade vai dentro da cópia: a chave é do endereço do site no ar e o cache dele pode não expirar sozinho
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) return g.lista; }
-  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(9000) });
+  const r = await fetch(`https://api.adsb.lol/v2/hex/${Object.keys(PRESIDENCIAIS).join(',')}`, { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(9000) });
   if (!r.ok) throw new Error(`adsb.lol respondeu ${r.status}`);
   const lista = enxuga(await r.json(), Date.now());
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ate: Date.now() + 1800e3, lista }), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
@@ -125,7 +128,8 @@ const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new D
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
-export async function onRequestGet({ request, waitUntil }) {
+export async function onRequestGet({ request, waitUntil, env }) {
+  CHAVE_ADSB = env?.ADSBLOL_KEY || '';
   const cache = caches.default;
   const chave = CHAVE('v=6');
   const reserva = CHAVE('reserva=3');
@@ -135,7 +139,7 @@ export async function onRequestGet({ request, waitUntil }) {
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
   try {
     // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
-    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });

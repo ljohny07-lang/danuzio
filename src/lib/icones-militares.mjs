@@ -7,7 +7,7 @@
 const UID = { n: 0 };
 const grad = (id, claro = '#f7f8f9', meio = '#d6dade', escuro = '#a2a9b0') => `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">
 <stop offset="0" stop-color="${claro}"/><stop offset=".5" stop-color="${meio}"/><stop offset="1" stop-color="${escuro}"/></linearGradient>`;
-const svg = (w, h, defs, corpo) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${corpo}</svg>`;
+const svg = (w, h, defs, corpo, vx = 0) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vx} 0 ${w} ${h}"><defs>${defs}</defs>${corpo}</svg>`;
 const anel = (cor) => (cor ? `<circle cx="40" cy="40" r="35" fill="none" stroke="${cor}" stroke-width="2.6" opacity=".95"/>` : '');
 
 // ---------- aviões (bico para cima, caixa 80 x 80) ----------
@@ -45,7 +45,7 @@ function aviao(forma, { simples = false, cor = '', sombra = false } = {}) {
     `<path d="${d}" fill="#000" opacity=".55" filter="url(#s)"/>`);
   const id = `a${++UID.n}`;
   const defs = grad(`${id}m`) + `<linearGradient id="${id}e" x1="0" x2="1"><stop offset="0" stop-color="#7a838b"/><stop offset="1" stop-color="#2f363c"/></linearGradient>`;
-  return svg(80, 80, defs, `${anel(cor)}<path d="${d}" fill="url(#${id}m)" stroke="#111518" stroke-width=".85" stroke-linejoin="round"/>${simples ? '' : detalhes(forma, id)}`);
+  return svg(80, 80, defs, `${anel(cor)}<path d="${d}" fill="url(#${id}m)" stroke="#4a535b" stroke-opacity=".85" stroke-width=".6" stroke-linejoin="round"/>${simples ? '' : detalhes(forma, id)}`);
 }
 
 // ---------- helicóptero (bico para cima) ----------
@@ -71,24 +71,24 @@ const CASCO = {
 };
 function navio(tipo, { simples = false, sombra = false } = {}) {
   const d = CASCO[tipo] || CASCO.anfibio;
-  if (sombra) return svg(160, 60, '<filter id="s" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>',
-    `<path d="${d}" fill="#000" opacity=".6" filter="url(#s)"/>`);
+  if (sombra) return svg(320, 60, '<filter id="s" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>',
+    `<path d="${d}" fill="#000" opacity=".6" filter="url(#s)"/>`, -80);
   const id = `n${++UID.n}`;
   const defs = `<linearGradient id="${id}r" x1="1" x2="0"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="${id}d" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".55" stop-color="#7c8389"/><stop offset="1" stop-color="#5d646a"/></linearGradient>
 <linearGradient id="${id}c" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ced3d8"/><stop offset="1" stop-color="#99a1a8"/></linearGradient>`;
-  const rastro = `<path d="M24 24 L0 14 L0 46 L24 38 Z" fill="url(#${id}r)" opacity=".7"/>`;
+  const rastro = `<path d="M22 25 L-70 8 L-70 52 L22 36 Z" fill="url(#${id}r)" opacity=".55"/>`;
   if (tipo === 'porta-avioes') {
     const det = simples ? '' : `<path d="M28 37 L80 16.5 M32 40 L84 19.5" stroke="#f3f5f7" stroke-width="1"/><path d="M30 38.5 L82 18" stroke="#f3f5f7" stroke-width=".8" stroke-dasharray="3.5 2.6"/>
 <path d="M92 30 L144 30" stroke="#f3f5f7" stroke-width=".8" stroke-dasharray="4 2.6"/><path d="M92 26.5 L140 26.5" stroke="#f3f5f7" stroke-width=".7"/>
 ${[0, 1, 2, 3, 4].map((i) => JATO(44 + i * 7, 37.5, -60)).join('')}${[0, 1, 2, 3].map((i) => JATO(96 + i * 7, 18.5, -100)).join('')}${JATO(128, 26.5, 90)}`;
-    return svg(160, 60, defs, `${rastro}<path d="${d}" fill="url(#${id}d)" stroke="#0d0f11" stroke-width="1"/>${det}
-<rect x="102" y="34.5" width="14" height="6" rx="1" fill="#f4f6f8" stroke="#0d0f11" stroke-width=".7"/>${simples ? '' : '<rect x="105" y="36" width="5" height="3" fill="#3d444a"/>'}`);
+    return svg(320, 60, defs, `${rastro}<path d="${d}" fill="url(#${id}d)" stroke="#4a535b" stroke-opacity=".85" stroke-width=".6"/>${det}
+<rect x="102" y="34.5" width="14" height="6" rx="1" fill="#f4f6f8" stroke="#4a535b" stroke-width=".5"/>${simples ? '' : '<rect x="105" y="36" width="5" height="3" fill="#3d444a"/>'}`, -80);
   }
-  return svg(160, 60, defs, `${rastro}<path d="${d}" fill="url(#${id}c)" stroke="#0d0f11" stroke-width="1"/>
-<path d="M64 25.5 L104 25.5 L106 30 L104 34.5 L64 34.5 Z" fill="#f4f6f8" stroke="#0d0f11" stroke-width=".7"/>
+  return svg(320, 60, defs, `${rastro}<path d="${d}" fill="url(#${id}c)" stroke="#4a535b" stroke-opacity=".85" stroke-width=".6"/>
+<path d="M64 25.5 L104 25.5 L106 30 L104 34.5 L64 34.5 Z" fill="#f4f6f8" stroke="#4a535b" stroke-width=".5"/>
 ${simples ? '' : '<rect x="70" y="27.5" width="6" height="5" fill="#3d444a"/><rect x="80" y="27" width="4.5" height="6" fill="#59626b"/><rect x="88" y="27.5" width="8" height="5" fill="#3d444a"/><circle cx="122" cy="30" r="2.4" fill="#3d444a"/>'}
-<circle cx="38" cy="30" r="5.4" fill="none" stroke="#f4f6f8" stroke-width="1.1"/>`);
+<circle cx="38" cy="30" r="5.4" fill="none" stroke="#f4f6f8" stroke-width="1.1"/>`, -80);
 }
 
 // forma do mapa: caca, grande, radar, b2, heli, drone, outro

@@ -885,3 +885,5 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .tempestades button i{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
 .mapa-caixa:has(.voo-painel:not([hidden])) .tempestades{display:none}
 .pop-a .sentido{font-weight:700;color:var(--texto)}
+
+.vp-visto.sem{color:#F5B83D}

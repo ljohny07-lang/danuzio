@@ -632,7 +632,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -943,71 +943,96 @@ import Base from '../layouts/Base.astro';
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
   // ícones desenhados aqui mesmo (sem imagem de fora): silhuetas vistas de cima, feitas para o site (22/12)
-  const ICONES: any = {"avioes": {"caca": "M32 1 L34 8 L35 18 L36.5 25 L58 42 L58 47 L37 44 L36.5 51 L48 59 L48 63 L34.5 61 L33 63.5 L31 63.5 L29.5 61 L16 63 L16 59 L27.5 51 L27 44 L6 47 L6 42 L27.5 25 L29 18 L30 8 L32 1 Z", "grande": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z M42.5 23.5 L46 23.5 L46 33 L42.5 33 Z M51.5 28 L55 28 L55 37.5 L51.5 37.5 Z M18 23.5 L21.5 23.5 L21.5 33 L18 33 Z M9 28 L12.5 28 L12.5 37.5 L9 37.5 Z", "radar": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z", "b2": "M32 12 L36 14 L63.5 40 L61 45.5 L52 41.5 L44 48 L38.5 43.5 L32 49.5 L32 49.5 L25.5 43.5 L20 48 L12 41.5 L3 45.5 L0.5 40 L28 14 L32 12 Z", "heli": "M32 12 L37.5 15 L39.5 24 L38 33 L34.6 39 L34 53 L41 53 L41 58 L33.6 58 L33 63 L31 63 L30.4 58 L23 58 L23 53 L30 53 L29.4 39 L26 33 L24.5 24 L26.5 15 L32 12 Z M46.6 7.0 L50.0 10.4 L10.4 50.0 L7.0 46.6 Z M14.0 10.4 L17.4 7.0 L57.0 46.6 L53.6 50.0 Z", "drone": "M32 6 L34.4 9 L34.8 24 L63.5 26.5 L63.5 30.5 L34.8 30.5 L34.2 50 L46 59 L44.5 62 L33.4 56 L32.6 60 L31.4 60 L30.6 56 L19.5 62 L18 59 L29.8 50 L29.2 30.5 L0.5 30.5 L0.5 26.5 L29.2 24 L29.6 9 L32 6 Z", "outro": "M32 6 L34.4 9 L34.8 21 L57 27 L57 31.5 L34.8 30 L34.2 48 L43 52.5 L43 56 L33.5 54.5 L33 58 L31 58 L30.5 54.5 L21 56 L21 52.5 L29.8 48 L29.2 30 L7 31.5 L7 27 L29.2 21 L29.6 9 L32 6 Z"}, "disco": "M41.5 43.0 L41.2 45.5 L40.2 47.8 L38.7 49.7 L36.8 51.2 L34.5 52.2 L32.0 52.5 L29.5 52.2 L27.2 51.2 L25.3 49.7 L23.8 47.8 L22.8 45.5 L22.5 43.0 L22.8 40.5 L23.8 38.2 L25.3 36.3 L27.2 34.8 L29.5 33.8 L32.0 33.5 L34.5 33.8 L36.8 34.8 L38.7 36.3 L40.2 38.2 L41.2 40.5 Z", "cores": {"mil": "#A3E635", "juizo": "#F43F5E", "espiao": "#C084FC", "reabast": "#22D3EE", "bomb": "#FB923C", "pres": "#FACC15", "outro": "#D4D4D8"}, "navios": {"porta-avioes": {"casco": "M8 14 L20 14 L52 3 L66 3 L80 12 L110 12 L124 20 L124 29 L110 36.5 L8 36.5 Z", "escuro": "M84 28 L98 28 L98 35 L84 35 Z", "linhas": "M14 31 L62 7 M70 18 L120 18 M70 26.5 L120 26.5", "aneis": []}, "anfibio": {"casco": "M6 13 L100 13 L124 24 L100 35 L6 35 L6 29 L14 29 L14 19 L6 19 Z", "escuro": "M56 27.5 L78 27.5 L78 34.5 L56 34.5 Z", "linhas": "M20 29 L110 29", "aneis": [[22, 21.5], [40, 21.5], [86, 21.5], [104, 23.5]]}}};
-  // 25/12: desenho no estilo da arte da equipe: vistos de cima, cinza-claro com contorno escuro e sombra no mar.
-  // A cor do grupo (presidencial, bombardeiro...) vira só o contorno, para o filtro continuar fazendo sentido.
-  const CINZA = '#DDE2E7', TRACO = '#3E4A55';
-  const desenhaAviao = (forma: string, cor: string) => {
-    const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d')!;
-    g.translate(8, 6); const p = new Path2D(ICONES.avioes[forma]); g.lineJoin = 'round';
-    const especial = cor !== ICONES.cores.mil && cor !== ICONES.cores.outro;
-    if (forma === 'heli') { g.beginPath(); g.arc(32, 30, 30, 0, 2 * Math.PI); g.fillStyle = 'rgba(11,22,34,.35)'; g.fill(); g.strokeStyle = 'rgba(223,228,232,.55)'; g.lineWidth = 1.5; g.stroke(); }
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
-    g.fillStyle = cor === ICONES.cores.pres ? '#F6E7A6' : CINZA; g.fill(p); g.restore();
-    g.strokeStyle = especial ? cor : TRACO; g.lineWidth = especial ? 3.2 : 1.8; g.stroke(p);
-    if (forma === 'radar') { const d = new Path2D(ICONES.disco); g.fillStyle = '#8E99A3'; g.fill(d); g.strokeStyle = TRACO; g.lineWidth = 1.4; g.stroke(d); }
-    return c;
+  const ICONES: any = { cores: {"mil": "#A3E635", "juizo": "#F43F5E", "espiao": "#C084FC", "reabast": "#22D3EE", "bomb": "#FB923C", "pres": "#FACC15", "outro": "#D4D4D8"} };
+  // 25/12: desenhos no estilo da arte da equipe (prata com degradê, contorno fino, sombra deslocada para baixo e à direita).
+  // Os principais modelos dos EUA têm desenho próprio, nas medidas reais (src/lib/modelos-eua.mjs); os outros usam o
+  // desenho geral do tipo (src/lib/icones-militares.mjs). Os dois arquivos só carregam quando a camada Militar liga.
+  // A sombra é uma camada à parte, deslocada na tela, para ficar sempre para baixo e à direita, seja qual for o rumo.
+  // De longe (zoom menor que 4) vale a versão simples, sem detalhes.
+  const CORES_GRUPO: Record<string, string> = ICONES.cores;
+  let icoMil: any = null, icoMilPromessa: Promise<any> | null = null;
+  const svgImg = (svg: string) => new Promise<HTMLImageElement>((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const poeImg = async (nome: string, svg: string, esc = 2) => {
+    if (map.hasImage(nome)) return;
+    const i = await svgImg(svg), c = document.createElement('canvas'); c.width = i.width * esc; c.height = i.height * esc;
+    const g = c.getContext('2d')!; g.drawImage(i, 0, 0, c.width, c.height);
+    if (!map.hasImage(nome)) map.addImage(nome, g.getImageData(0, 0, c.width, c.height), { pixelRatio: esc * 2 });
   };
-  const desenhaNavio = (tipo: string) => {
-    const n = ICONES.navios[tipo], c = document.createElement('canvas'); c.width = 136; c.height = 52; const g = c.getContext('2d')!;
-    g.translate(4, 4); const casco = new Path2D(n.casco), escuro = new Path2D(n.escuro); g.lineJoin = 'round';
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4; g.fillStyle = '#C3CAD1'; g.fill(casco); g.restore();
-    g.strokeStyle = TRACO; g.lineWidth = 2; g.stroke(casco);
-    if (n.linhas) { g.strokeStyle = '#F1F4F6'; g.lineWidth = 1.4; g.setLineDash([5, 3]); g.stroke(new Path2D(n.linhas)); g.setLineDash([]); }
-    g.fillStyle = '#7B868F'; g.fill(escuro);
-    g.strokeStyle = '#F1F4F6'; g.lineWidth = 1.6; for (const [x, y] of n.aneis) { g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.stroke(); }
-    return c;
-  };
-  const corMil = (grupo: string, forma: string) => ICONES.cores[grupo || (forma === 'outro' ? 'outro' : 'mil')];
-  const montaMilitar = () => {
-    for (const forma of Object.keys(ICONES.avioes)) for (const grupo of Object.keys(ICONES.cores)) {
-      const nome = `mil-${forma}-${grupo}`;
-      if (!map.hasImage(nome)) map.addImage(nome, desenhaAviao(forma, ICONES.cores[grupo]).getContext('2d')!.getImageData(0, 0, 80, 80), { pixelRatio: 2 });
+  const CLASSES: Record<string, string> = { 'Gerald R. Ford': 'ford', 'John F. Kennedy': 'ford', America: 'america', Tripoli: 'america', Bougainville: 'america',
+    Wasp: 'america', Essex: 'america', Kearsarge: 'america', Boxer: 'america', Bataan: 'america', 'Iwo Jima': 'america', 'Makin Island': 'america' };
+  const classeNavio = (x: any) => { const n = String(x.nome || '').replace(/^USS\s+/, ''); return CLASSES[n] || (x.tipo === 'porta-avioes' ? 'nimitz' : x.tipo === 'anfibio' ? (/^(San Antonio|New Orleans|Mesa Verde|Green Bay|New York|San Diego|Anchorage|Arlington|Somerset|John P\. Murtha|Portland|Fort Lauderdale|Richard M\. McCool|Harrisburg|Pittsburgh|Philadelphia|Whidbey Island|Germantown|Gunston Hall|Tortuga|Rushmore|Ashland|Harpers Ferry|Carter Hall|Oak Hill|Pearl Harbor|Fort McHenry|Comstock)/.test(n) ? 'sanantonio' : 'america') : 'burke'); };
+  const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
+    const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
+    const tarefas: Promise<any>[] = [];
+    for (const forma of g.FORMAS) {
+      tarefas.push(poeImg(`sombra-${forma}`, g.svgMilitar(forma, { sombra: true })));
+      for (const grupo of Object.keys(CORES_GRUPO)) {
+        const anel = grupo === 'mil' || grupo === 'outro' ? '' : CORES_GRUPO[grupo];
+        tarefas.push(poeImg(`mil-${forma}-${grupo}`, g.svgMilitar(forma, { cor: anel })), poeImg(`mil-${forma}-${grupo}-s`, g.svgMilitar(forma, { cor: anel, simples: true })));
+      }
     }
-    for (const tipo of Object.keys(ICONES.navios)) if (!map.hasImage(`mil-nav-${tipo}`))
-      map.addImage(`mil-nav-${tipo}`, desenhaNavio(tipo).getContext('2d')!.getImageData(0, 0, 136, 52), { pixelRatio: 2 });
+    for (const id of Object.keys(e.MODELOS)) {
+      const m = e.MODELOS[id], cx = m.navio ? 160 : 96;
+      tarefas.push(poeImg(`eua-${id}`, e.svgModelo(id, cx)), poeImg(`sombra-eua-${id}`, e.svgModelo(id, cx, { sombra: true })));
+    }
+    await Promise.all(tarefas.map((t) => t.catch(() => {})));
+    icoMil = { g, e };
+    // legenda com os mesmos desenhos
+    document.querySelectorAll<HTMLElement>('[data-milico]').forEach((el) => {
+      try {
+        const v = el.dataset.milico!, i = v.indexOf('-'), forma = v.slice(0, i), grupo = v.slice(i + 1);
+        const svg = forma === 'navio' ? e.svgModelo(grupo === 'porta-avioes' ? 'nimitz' : 'america', 64) : g.svgMilitar(forma, { cor: grupo === 'mil' || grupo === 'outro' ? '' : CORES_GRUPO[grupo] });
+        const im = document.createElement('img'); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); im.alt = ''; im.className = forma === 'navio' ? 'mil-ico navio' : 'mil-ico'; el.replaceWith(im);
+      } catch {}
+    });
+    // aplica o modelo e o tamanho nos aviões e navios que já estão na lista
+    milBase.forEach(marcaModelo); if (milBase.length) desenhaMil();
+    milNav.features.forEach((f: any) => marcaNavio(f.properties)); (map.getSource('mil-nav') as any)?.setData(milNav);
+    return icoMil;
+  })());
+  // modelo próprio dos EUA (mod) e tamanho no mapa (tam, em relação aos 48 px da caixa)
+  const marcaModelo = (b: any) => {
+    const mod = icoMil ? icoMil.e.modeloDe(b) : null;
+    b.props.mod = mod || '';
+    b.props.tam = mod ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[mod]) / 48 : 0.72;
+  };
+  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
+  const imgAviao = (sombra: boolean) => ['case', ['!=', ['get', 'mod'], ''], ['concat', sombra ? 'sombra-eua-' : 'eua-', ['get', 'mod']],
+    sombra ? ['concat', 'sombra-', ['get', 'forma']] : ['step', ['zoom'], ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor'], '-s'], 4, ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']]]];
+  const tamAviao = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.78, ['coalesce', ['get', 'tam'], 0.72]], 6, ['coalesce', ['get', 'tam'], 0.72]];
+  const montaMilitar = () => {
     if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
+    const tamNav = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['coalesce', ['get', 'tam'], 0.6]], 6, ['coalesce', ['get', 'tam'], 0.6]];
+    const imgNav = (sombra: boolean) => ['concat', sombra ? 'sombra-eua-' : 'eua-', ['coalesce', ['get', 'classe'], 'nimitz']];
+    if (!map.getLayer('mil-nav-sombra')) map.addLayer({ id: 'mil-nav-sombra', type: 'symbol', source: 'mil-nav',
+      layout: { 'icon-image': imgNav(true) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      paint: { 'icon-translate': [3, 4], 'icon-translate-anchor': 'viewport' } });
     if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
-      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': 0.85, 'icon-allow-overlap': true } });
+      layout: { 'icon-image': imgNav(false) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true } });
     if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+    const rot = { 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map' };
+    if (!map.getLayer('mil-av-sombra')) map.addLayer({ id: 'mil-av-sombra', type: 'symbol', source: 'mil-av',
+      layout: { 'icon-image': imgAviao(true) as any, ...rot, 'icon-size': tamAviao as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
+      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [3, 4]], 7, ['literal', [6, 8]]] as any, 'icon-translate-anchor': 'viewport' } });
     if (!map.getLayer('mil-av')) map.addLayer({ id: 'mil-av', type: 'symbol', source: 'mil-av',
-      layout: { 'icon-image': ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.62, 6, 0.85], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      layout: { 'icon-image': imgAviao(false) as any, ...rot, 'icon-size': tamAviao as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'symbol-sort-key': ['match', ['get', 'cor'], 'pres', 3, 'juizo', 2, 'mil', 0, 'outro', -1, 1],
-        'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
+        'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true } as any,
       paint: { 'text-color': '#FACC15', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
     filtraMil();
+    if (ligado.militar) carregaIcones();
   };
   let grupoMil = 'todos';
   const filtraMil = () => {
     if (!map.getLayer('mil-av')) return;
-    map.setFilter('mil-av', grupoMil === 'todos' ? null : ['==', ['get', 'cor'], grupoMil]);
+    const f = grupoMil === 'todos' ? null : ['==', ['get', 'cor'], grupoMil];
+    map.setFilter('mil-av', f as any); if (map.getLayer('mil-av-sombra')) map.setFilter('mil-av-sombra', f as any);
     document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.milg === grupoMil)));
     const sm = document.querySelector<HTMLSelectElement>('.mil-filtro-mapa select'); if (sm) sm.value = grupoMil;
   };
-  // a legenda usa os mesmos desenhos do mapa
-  // o nome vem como "forma-grupo"; "navio-porta-avioes" tem hífen no tipo, então corta só no primeiro hífen.
-  // Um desenho que falhe nunca pode parar o resto do mapa.
-  document.querySelectorAll<HTMLElement>('[data-milico]').forEach((el) => {
-    try {
-      const v = el.dataset.milico!, i = v.indexOf('-'), forma = v.slice(0, i), grupo = v.slice(i + 1);
-      const c = forma === 'navio' ? desenhaNavio(grupo) : desenhaAviao(forma, ICONES.cores[grupo]);
-      c.className = forma === 'navio' ? 'mil-ico navio' : 'mil-ico'; el.replaceWith(c);
-    } catch {}
-  });
   document.querySelectorAll<HTMLButtonElement>('[data-milg]').forEach((b) => b.addEventListener('click', () => { grupoMil = b.dataset.milg!; filtraMil(); }));
   // filtro da camada Militar também dentro do mapa, para não precisar rolar a página até a legenda (teste de 22/12)
   const filtroMilMapa = document.createElement('div');
@@ -1057,7 +1082,7 @@ import Base from '../layouts/Base.astro';
       const antes = new Map(milAv.features.map((f: any) => [f.properties.hex, f.geometry.coordinates]));
       const agora = Date.now();
       milBase = (j.avioes || []).map((a: any) => {
-        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } };
+        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } }; marcaModelo(b);
         const v: any = antes.get(a.hex);
         if (v) { const n = projeta(b, agora); const d = [v[0] - n[0], v[1] - n[1]]; if (Math.abs(d[0]) < 5 && Math.abs(d[1]) < 5) b._de = d; }
         return b;
@@ -1070,7 +1095,7 @@ import Base from '../layouts/Base.astro';
       // posição semanal: depois de 14 dias sem edição nova, os navios saem do mapa para não parecer atual
       if (Date.now() - Date.parse(n.edicao + 'T12:00:00Z') < 14 * 864e5) {
         milInfo.navios = n.edicao; milInfo.url = n.url;
-        milNav = { type: 'FeatureCollection', features: n.navios.map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x })) };
+        milNav = { type: 'FeatureCollection', features: n.navios.map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: (marcaNavio(x), x) })) };
         (map.getSource('mil-nav') as any)?.setData(milNav);
       }
     } catch {}
@@ -1086,7 +1111,7 @@ import Base from '../layouts/Base.astro';
       + `<figcaption>${esc(rotulo)} · ${esc(f.credito || 'Wikimedia Commons')}, ${esc(f.licenca || '')}${pag ? ` · <a href="${esc(pag)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</figcaption></figure>`;
   };
   const ligaMilitar = () => {
-    if (ligado.militar) carregaFotos();
+    if (ligado.militar) { carregaFotos(); carregaIcones(); }
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 3e4); }
   };
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
@@ -1806,7 +1831,8 @@ import Base from '../layouts/Base.astro';
   };
   const posVoo = () => {
     if (!vooD) return null;
-    const dt = Math.min(60, (Date.now() - vooEm) / 1000 + (vooD.visto || 0));
+    // sinal novo a cada 10 s; entre um e outro o avião anda pela velocidade e pelo rumo, por no máximo 30 s sem sinal (pedido da equipe: tem que ser em tempo real)
+    const dt = Math.min(30, (Date.now() - vooEm) / 1000 + (vooD.visto || 0));
     if (vooD.noChao || !vooD.vel || vooD.rumo == null) return [vooD.lon, vooD.lat];
     return anda(vooD.lon, vooD.lat, vooD.rumo, (vooD.vel * dt) / 3600);
   };
@@ -1851,7 +1877,7 @@ import Base from '../layouts/Base.astro';
         <p class="vp-linha">${sobe}${d.reg ? ' · matrícula ' + esc(d.reg) : ''}${msg ? ' · ' + esc(msg) : ''}</p>
         <div class="vp-acoes"><button type="button" class="vp-seguir" aria-pressed="${seguirVoo}">${seguirVoo ? 'Seguindo o voo' : 'Seguir o voo'}</button><button type="button" class="vp-comp">Compartilhar</button>
           ${link ? `<a class="vp-fr24" href="${link}" target="_blank" rel="noopener">Ver no Flightradar24</a>` : ''}</div>
-        <p class="vp-fonte">Posição: adsb.lol (ODbL)${r ? ' · rota de costume: Virtual Radar Server' : ''}</p>`;
+        <p class="vp-fonte"><span class="vp-visto"></span> · Posição: adsb.lol (ODbL)${r ? ' · rota de costume: Virtual Radar Server' : ''}</p>`;
       painelVoo.querySelector('.vp-seguir')!.addEventListener('click', () => { seguirVoo = !seguirVoo; mostraVoo(msg); if (seguirVoo) { const p = posVoo(); if (p) map.easeTo({ center: p as any, duration: 600 }); } });
       painelVoo.querySelector('.vp-comp')!.addEventListener('click', () => compartilha(`Voo ${d.vooIata || d.codigo} ao vivo no Mapa do Danuzio`, linkVoo()));
     }
@@ -1881,9 +1907,11 @@ import Base from '../layouts/Base.astro';
   };
   const abreVoo = (q: string) => {
     fechaVoo(); vooQ = q.trim(); seguirVoo = true; mostraVoo();
-    lerVoo(true); vooRelogio = setInterval(() => { if (mapaVisivel && !document.hidden) lerVoo(false); }, 15e3);
+    lerVoo(true); vooRelogio = setInterval(() => { if (mapaVisivel && !document.hidden) lerVoo(false); }, 10e3);
     // entre as leituras o avião anda pela velocidade e pelo rumo, de 1 em 1 segundo
     vooAnda = setInterval(() => {
+      const v = painelVoo.querySelector<HTMLElement>('.vp-visto');
+      if (v && vooD) { const sem = Math.round((Date.now() - vooEm) / 1000 + (vooD.visto || 0)); v.textContent = sem > 30 ? `Sem sinal novo há ${sem} s; o avião parou no último ponto` : `Visto há ${sem} s`; v.classList.toggle('sem', sem > 30); }
       const p = posVoo(); if (!p || !vooMarca) return;
       vooMarca.setLngLat(p as any); desenhaRota(p);
       if (seguirVoo && !map.isMoving()) map.easeTo({ center: p as any, duration: 900, easing: (t) => t });
