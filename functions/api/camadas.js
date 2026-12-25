@@ -14,7 +14,7 @@ const CAT = { TD: 'Depressão tropical', TS: 'Tempestade tropical', HU: 'Furacã
 async function gdacs() {
   const de = new Date(Date.now() - 7 * 24 * H).toISOString().slice(0, 10), ate = new Date(Date.now() + 24 * H).toISOString().slice(0, 10);
   // sem ciclone no período, o GDACS responde vazio (sem JSON): conta como nenhum
-  const txt = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromdate=${de}&todate=${ate}`, 'text');
+  const txt = await pega(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&alertlevel=green;orange;red&fromdate=${de}&todate=${ate}`, 'text');
   const j = txt.trim().startsWith('{') ? JSON.parse(txt) : { features: [] };
   const atuais = (j.features || []).filter((f) => String(f.properties?.iscurrent) === 'true').slice(0, 6);
   const out = [];
@@ -153,7 +153,7 @@ async function terremotos() {
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=6') // site no ar e prévia dividem a mesma cópia;
+  const chave = new Request('https://danuzio.pages.dev/api/camadas?v=7') // site no ar e prévia dividem a mesma cópia;
   const salvo = await cache.match(chave);
   // a validade (10 min) é conferida pela hora dentro da cópia, porque a chave é do endereço do site no ar
   if (salvo) { const g = await salvo.clone().json().catch(() => null); if (g && Date.now() - Date.parse(g.atualizado) < 600e3) return salvo; }

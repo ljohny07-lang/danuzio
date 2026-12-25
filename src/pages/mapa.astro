@@ -1124,8 +1124,10 @@ import Base from '../layouts/Base.astro';
   });
   map.on('click', 'sismos', (e) => {
     const p: any = e.features![0].properties;
-    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small>Terremoto · USGS</small><b>Magnitude ${(+p.mag).toFixed(1)}</b><span>${hora(p.t)}</span><p>${esc(p.lugar)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag ${p.recente === true || p.recente === 'true' ? 'extremo' : ''}">TERREMOTO · USGS${p.exemplo ? ' · EXEMPLO' : ''}</small><b>Magnitude ${(+p.mag).toFixed(1).replace('.', ',')}</b><span>${horaCurta(p.t)} (Brasília)</span><p>${esc(p.lugar)}</p>
+       ${p.prof != null ? `<p class="sentido">Profundidade de ${p.prof} km${p.raio ? ` · sentido até cerca de ${(+p.raio).toLocaleString('pt-BR')} km${p.raioFonte === 'estimado' ? ' (estimado pela magnitude)' : p.raioFonte === 'shakemap+' ? ' ou mais (mapa de tremor do USGS)' : ' (mapa de tremor do USGS)'}` : ''}</p>` : ''}
+       ${p.exemplo ? '<p>Exemplo só na prévia: tremor real da Turquia (19/12) com a hora trocada para agora, para mostrar as ondas.</p>' : ''}<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
   });
   map.on('click', 'rios', (e) => {
     const p: any = e.features![0].properties;
@@ -1275,7 +1277,12 @@ import Base from '../layouts/Base.astro';
     const tCamadas = (async () => {
       try {
         const c = await pegaJson('/api/camadas');
-        ciclones = preparaCiclones(c.ciclones || { type: "FeatureCollection", features: [] }); sismos = c.terremotos || []; mostraTempestades(); animaSeguir();
+        ciclones = preparaCiclones(c.ciclones || { type: "FeatureCollection", features: [] }); sismos = c.terremotos || [];
+        // exemplo só na prévia (?exemplo=terremoto): um tremor real com a hora trocada para agora, para ver as ondas
+        if (location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'terremoto') {
+          const q = sismos.find((x: any) => /Turkey/.test(x.lugar)) || sismos[0];
+          if (q) sismos.push({ ...q, t: new Date(Date.now() - 20 * 6e4).toISOString(), exemplo: true });
+        } mostraTempestades(); animaSeguir();
         poeAvioes(c.avioes || []);
         (map.getSource('ciclones') as any)?.setData(ciclones);
         filtra();
