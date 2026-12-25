@@ -32,7 +32,8 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="chuva" aria-pressed="false" data-cheias><i class="pt pt-chuva"></i>Chuva prevista por cidade (MS)</button>
           <button type="button" data-cam="radarfab" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (FAB)</button>
           <button type="button" data-cam="radarrv" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (RainViewer)</button>
-          <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
+          <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Furacões e ciclones</button>
+          <button type="button" data-cam="chuvasat" aria-pressed="false"><i class="pt pt-chuva"></i>Chuva por satélite (NASA)</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="civis" aria-pressed="false"><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
           <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
@@ -55,7 +56,7 @@ import Base from '../layouts/Base.astro';
         <button type="button" class="agora-seta" id="agora-seta" aria-label="Ver mais avisos" hidden>›</button>
         <div class="agora-lista" id="agora-lista" hidden></div>
       </div>
-      <form class="mapa-busca" id="busca" role="search" autocomplete="off">
+      <form class="mapa-busca aberta" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="busca-txt" type="search" placeholder="Buscar lugar ou voo (ex.: LA 3794)" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
         <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
@@ -387,7 +388,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -571,18 +572,27 @@ import Base from '../layouts/Base.astro';
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     for (const [id, dado] of [['ciclones', ciclones], ['sismos', vazio], ['guerra', vazio], ['tiros', vazio]] as const)
       if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: dado as any });
-    const corC = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
-    if (!map.getLayer('cic-area')) map.addLayer({ id: 'cic-area', type: 'fill', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'fill-color': corC as any, 'fill-opacity': 0.18 } });
-    if (!map.getLayer('cic-borda')) map.addLayer({ id: 'cic-borda', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'area'], paint: { 'line-color': corC as any, 'line-width': 1 } });
-    if (!map.getLayer('cic-passou')) map.addLayer({ id: 'cic-passou', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'trajeto'], paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': 0.8 } });
-    if (!map.getLayer('cic-vai')) map.addLayer({ id: 'cic-vai', type: 'line', source: 'ciclones', filter: ['==', ['get', 'parte'], 'previsto'], paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [2, 1.5] } });
-    if (!map.getLayer('cic-centro')) map.addLayer({ id: 'cic-centro', type: 'circle', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
-      paint: { 'circle-color': corC as any, 'circle-radius': 9, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } });
+    // furacões (25/12, no nível do Windy): de longe só o ícone; o caminho, o cone e os pontos aparecem ao aproximar
+    const corCat: any = ['match', ['get', 'cat'], 'HU', '#E31B23', 'MH', '#E31B23', 'TS', '#F28C28', 'STS', '#F28C28', '#4fa3e8'];
+    if (!map.hasImage('furacao')) map.addImage('furacao', imgFuracao('#F28C28'), { pixelRatio: 2 });
+    if (!map.hasImage('furacao-forte')) map.addImage('furacao-forte', imgFuracao('#E31B23'), { pixelRatio: 2 });
+    const perto = 2.6;
+    if (!map.getLayer('cic-area')) map.addLayer({ id: 'cic-area', type: 'fill', source: 'ciclones', minzoom: perto, filter: ['==', ['get', 'parte'], 'area'], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.14 } });
+    if (!map.getLayer('cic-borda')) map.addLayer({ id: 'cic-borda', type: 'line', source: 'ciclones', minzoom: perto, filter: ['==', ['get', 'parte'], 'area'], paint: { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': 1.5, 'line-dasharray': [3, 2] } });
+    if (!map.getLayer('cic-passou')) map.addLayer({ id: 'cic-passou', type: 'line', source: 'ciclones', minzoom: perto, filter: ['==', ['get', 'parte'], 'trajeto'], layout: { 'line-cap': 'round' }, paint: { 'line-color': corCat, 'line-width': 4 } });
+    if (!map.getLayer('cic-vai')) map.addLayer({ id: 'cic-vai', type: 'line', source: 'ciclones', minzoom: perto, filter: ['==', ['get', 'parte'], 'previsto'], paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-dasharray': [2, 1.5] } });
+    if (!map.getLayer('cic-ponto')) map.addLayer({ id: 'cic-ponto', type: 'circle', source: 'ciclones', minzoom: perto + 1, filter: ['==', ['get', 'parte'], 'ponto'],
+      paint: { 'circle-radius': 4.5, 'circle-color': ['case', ['get', 'previsto'], 'rgba(0,0,0,0)', '#ffffff'], 'circle-stroke-color': ['case', ['get', 'previsto'], '#ffffff', '#152C41'], 'circle-stroke-width': 2 } });
+    if (!map.getLayer('cic-ponto-dia')) map.addLayer({ id: 'cic-ponto-dia', type: 'symbol', source: 'ciclones', minzoom: perto + 2, filter: ['==', ['get', 'parte'], 'ponto'],
+      layout: { 'text-field': ['get', 'dia'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0.8, 0], 'text-anchor': 'left' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
+    if (!map.getLayer('cic-centro')) map.addLayer({ id: 'cic-centro', type: 'symbol', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
+      layout: { 'icon-image': ['case', ['>=', ['coalesce', ['get', 'vento'], 0], 119], 'furacao-forte', 'furacao'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 6, 1], 'icon-allow-overlap': true } });
     if (!map.getLayer('cic-nome')) map.addLayer({ id: 'cic-nome', type: 'symbol', source: 'ciclones', filter: ['==', ['get', 'parte'], 'centro'],
-      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
+      layout: { 'text-field': ['get', 'nomeCurto'], 'text-font': fonteDoMapa(), 'text-size': 12, 'text-offset': [0, 1.6], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 } });
     if (!map.getLayer('sismos')) map.addLayer({ id: 'sismos', type: 'circle', source: 'sismos',
-      paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
+      paint: { 'circle-color': ['case', ['get', 'recente'], '#E31B23', '#7a4dd8'], 'circle-opacity': 0.9, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 4, 4, 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
     poeRadarFab();
@@ -620,7 +630,7 @@ import Base from '../layouts/Base.astro';
     ['grupos', 'grupos-n', 'noticia', 'noticia-n'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.noticias)));
     ['areas-fill', 'areas-linha', 'areas-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.areas)));
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
-    ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
+    ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
@@ -805,7 +815,7 @@ import Base from '../layouts/Base.astro';
       ponto(g[0].lon, g[0].lat, { ...g[0], n: g.length, s: g.some((x) => x.s === 'urgente') ? 'urgente' : g[0].s, lista: JSON.stringify(g) })) };
     (map.getSource('noticias') as any)?.setData(noticias);
     (map.getSource('sismos') as any)?.setData({ type: 'FeatureCollection', features: sismos
-      .filter((q) => { const t = Date.parse(q.t); return t >= desde && t < ha24; }).map((q) => ponto(q.lon, q.lat, q)) });
+      .filter((q) => { const t = Date.parse(q.t); return t >= desde && (t < ha24 || Date.now() - t < 6 * 36e5); }).map((q) => ponto(q.lon, q.lat, { ...q, recente: Date.now() - Date.parse(q.t) < 6 * 36e5 })) });
     // o UCDP publica com um mês de atraso: conta o período a partir do dia mais recente que ele tem
     const ultimo = guerra.reduce((m, g) => Math.max(m, Date.parse(g.t) || 0), 0);
     (map.getSource('guerra') as any)?.setData({ type: 'FeatureCollection', features: guerra
@@ -873,10 +883,8 @@ import Base from '../layouts/Base.astro';
   });
   const KMH = (n: number | null) => (n == null ? '' : `${n} km/h`);
   map.on('click', 'cic-centro', (e) => {
-    const p: any = e.features![0].properties;
-    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small class="tag ${p.nivel >= 3 ? 'extremo' : 'alerta'}">CICLONE</small><b>${esc(p.nome)}</b>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
-       <p>Linha cheia: por onde passou. Tracejada: trajeto previsto. Mancha: área que ele pode atingir.</p><p>Fonte: ${esc(p.fonte)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+    const p: any = e.features![0].properties, c = (e.features![0].geometry as any).coordinates;
+    abreFuracao(p, c);
   });
   const AVIAO = (cor: string) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5c.9 0 1.5 1 1.5 2.3v5.4l8 4.6v2.2l-8-2.4v5.1l2.6 2v1.8L12 21.4l-4.1 1.1v-1.8l2.6-2v-5.1l-8 2.4v-2.2l8-4.6V3.8c0-1.3.6-2.3 1.5-2.3z" fill="${cor}" stroke="#1d1d1d" stroke-width="1" stroke-linejoin="round"/></svg>`;
   const poeAvioes = (lista: any[]) => {
@@ -1170,6 +1178,11 @@ import Base from '../layouts/Base.astro';
         `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small>${a.foto && !a.foto.post ? `<figure class="pop-foto"><img data-src="${esc(a.foto.u)}" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption>${esc(legendaFoto(a.foto))}</figcaption></figure>` : ''}<b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}${a.aprox ? `<p>Posição aproximada: o ponto está no centro de ${esc(a.aprox)}; o lugar exato está no texto do boletim.</p>` : ''}
          ${a.foto && a.foto.post ? `<p>${esc(legendaFoto(a.foto))} · <a href="${esc(a.foto.u)}" target="_blank" rel="noopener">Ver a imagem no post ›</a></p>` : ''}<p>Fonte: ${esc(a.fonte)}</p>${(a.mat || (a.ref && matAl[a.ref])) ? `<a class="pop-mat" href="${esc((a.mat || matAl[a.ref]).u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
+      if (a.tipo === 'terremoto') pop.on('open', () => {
+        const q = sismos.find((x: any) => Math.abs(x.lat - a.lat) < 0.3 && Math.abs(x.lon - a.lon) < 0.3 && Math.abs(Date.parse(x.t) - Date.parse(a.data)) < 36e5);
+        const c = pop.getElement()?.querySelector('.pop-a'); if (!q || !c || c.querySelector('.sentido')) return;
+        c.querySelector('b')?.insertAdjacentHTML('afterend', `<p class="sentido">Profundidade de ${q.prof} km · sentido até cerca de ${q.raio.toLocaleString('pt-BR')} km${q.raioFonte === 'estimado' ? ' (estimado pela magnitude)' : q.raioFonte === 'shakemap+' ? ' ou mais (mapa de tremor do USGS)' : ' (mapa de tremor do USGS)'}</p>`);
+      });
       // a foto só começa a carregar quando o cartão abre, para o Mapa não ficar mais lento; link quebrado some sem buraco
       if (a.foto && !a.foto.post) pop.on('open', () => pop.getElement()?.querySelectorAll('img[data-src]').forEach((i: any) => {
         i.onerror = () => i.closest('.pop-foto')?.remove(); i.src = i.dataset.src; i.removeAttribute('data-src'); }));
@@ -1262,7 +1275,7 @@ import Base from '../layouts/Base.astro';
     const tCamadas = (async () => {
       try {
         const c = await pegaJson('/api/camadas');
-        ciclones = c.ciclones; sismos = c.terremotos || [];
+        ciclones = preparaCiclones(c.ciclones || { type: "FeatureCollection", features: [] }); sismos = c.terremotos || []; mostraTempestades(); animaSeguir();
         poeAvioes(c.avioes || []);
         (map.getSource('ciclones') as any)?.setData(ciclones);
         filtra();
@@ -1427,6 +1440,10 @@ import Base from '../layouts/Base.astro';
   bForm.classList.add('aberta');
   const abreBusca = (sim: boolean) => { if (sim) setTimeout(() => bTxt.focus(), 30); };
   bForm.addEventListener('click', () => { if (!bForm.classList.contains('aberta')) abreBusca(true); });
+  // número de voo de companhia conhecida (para "BR 163" continuar sendo a rodovia), código de rádio ou matrícula
+  const CIAS2 = new Set('LA JJ G3 AD 2Z H2 AR AA UA DL AF KL LH BA IB TP CM AV EK QR TK UX LX AZ AC AM ET EY QF NH JL KE CA SQ CX AT MS SV WN B6 FR U2 H3 XL JA'.split(' '));
+  const pareceVoo = (q: string) => { const t = q.toUpperCase().replace(/\s+/g, '');
+    return /^P[PRSTU]-?[A-Z]{3}$/.test(t) || /^[A-Z]{3}\d{1,4}[A-Z]?$/.test(t) || (/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(t) && CIAS2.has(t.slice(0, 2))); };
   type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any; voo?: string };
   let sugestoes: Lugar[] = [];
   let marcaBusca: maplibregl.Marker | null = null;
@@ -1463,7 +1480,7 @@ import Base from '../layouts/Base.astro';
     if (par) return mostra([{ text: `Coordenadas ${par[1]}, ${par[2]}`, lat: parseFloat(par[1].replace(',', '.')), lon: parseFloat(par[2].replace(',', '.')) }]);
     if (q.length < 3) return mostra([]);
     // número de voo (LA 3794, TAM3794) ou matrícula (PR-XMR): primeira sugestão é acompanhar o voo ao vivo
-    const ehVoo = /^\s*([A-Z0-9]{2}\s?\d{1,4}[A-Z]?|[A-Z]{3}\s?\d{1,4}[A-Z]?|P[PRSTU]-?[A-Z]{3})\s*$/i.test(q);
+    const ehVoo = pareceVoo(q);
     const sv: Lugar[] = ehVoo ? [{ text: `Voo ${q.toUpperCase()} · acompanhar ao vivo`, voo: q }] : [];
     if (ehVoo && document.activeElement === bTxt) mostra(sv);
     const c = map.getCenter();
@@ -1488,7 +1505,7 @@ import Base from '../layouts/Base.astro';
     const q = bTxt.value.trim(); if (!q) return;
     clearTimeout(tBusca); nBusca++;
     if (sugestoes[0] && sugestoes[0].text !== 'Nada encontrado') escolhe(sugestoes[0]);
-    else if (/^\s*([A-Z0-9]{2}\s?\d{1,4}[A-Z]?|[A-Z]{3}\s?\d{1,4}[A-Z]?|P[PRSTU]-?[A-Z]{3})\s*$/i.test(q)) { mostra([]); bTxt.blur(); abreVoo(q); }
+    else if (pareceVoo(q)) { mostra([]); bTxt.blur(); abreVoo(q); }
     else acha(q);
   });
 
@@ -1520,6 +1537,181 @@ import Base from '../layouts/Base.astro';
   }));
 
 
+
+  // ---------- furacões, terremotos e tsunami (pedidos da equipe, 25/12) ----------
+  // Tudo leve: dados que o mapa já baixa; animação só com o fenômeno na tela, parada se o celular pede menos movimento.
+  const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const horaCurta = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+  const imgFuracao = (cor: string) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
+    g.translate(32, 32);
+    g.fillStyle = cor + '44'; g.beginPath(); g.arc(0, 0, 30, 0, 2 * Math.PI); g.fill();
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+    g.fillStyle = cor; g.beginPath(); g.arc(0, 0, 18, 0, 2 * Math.PI); g.fill(); g.restore();
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 18, 0, 2 * Math.PI); g.stroke();
+    g.lineWidth = 3.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, -6); g.bezierCurveTo(9, -12, 16, -5, 13, 6); g.stroke();
+    g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-9, 12, -16, 5, -13, -6); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 4.5, 0, 2 * Math.PI); g.fill();
+    return g.getImageData(0, 0, 64, 64);
+  };
+  const preparaCiclones = (fc: any) => {
+    for (const f of fc?.features || []) {
+      const p = f.properties || {};
+      p.nomeCurto = String(p.nome || '').replace(/-\d+$/, '');
+      if (p.parte === 'ponto' && p.quando) p.dia = p.previsto ? `${horaCurta(p.quando)} (previsão)` : horaCurta(p.quando);
+    }
+    return fc;
+  };
+  const NIVEL_TXT = (v: number | null) => (v == null ? '' : v >= 178 ? 'Furacão muito forte' : v >= 119 ? 'Furacão' : v >= 63 ? 'Tempestade tropical' : 'Depressão tropical');
+  let furacaoSel: { c: number[]; vento: number } | null = null;
+  const abreFuracao = (p: any, c: number[]) => {
+    const vento = +p.vento || 0, cat = NIVEL_TXT(vento || null) || p.texto || 'Ciclone';
+    const pop = new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c as any).setHTML(
+      `<div class="pop-a"><small class="tag ${vento >= 119 ? 'extremo' : 'alerta'}">${esc(cat.toUpperCase())}</small><b>${esc(p.nomeCurto || p.nome)}${p.pais ? ' · ' + esc(p.pais) : ''}</b>
+       <span>${p.agora ? 'Posição de ' + horaCurta(p.agora.endsWith('Z') ? p.agora : p.agora + 'Z') : ''}</span>
+       <p>${vento ? `Vento máximo de <b>${vento} km/h</b>` : esc(p.texto || '')}${p.indo ? `, indo para ${esc(p.indo)}` : ''}.${p.foiFuracao === true || p.foiFuracao === 'true' ? ' Já foi furacão neste caminho.' : ''}</p>
+       <p>Linha colorida: por onde passou (vermelho furacão, laranja tempestade, azul depressão). Tracejada: previsão. Mancha clara: área onde o centro pode passar. O giro em volta é ilustração do vento, não medição.</p>
+       <p>Fonte: ${esc(p.fonte)}</p><a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
+    furacaoSel = { c, vento: vento || 90 }; animaSeguir();
+    pop.on('close', () => { furacaoSel = null; });
+    if (map.getZoom() < 4.5) map.flyTo({ center: c as any, zoom: 5, duration: 1400 });
+  };
+  // lista de tempestades ativas: um botão por tempestade leva o mapa até ela
+  const caixaTemp = document.createElement('div'); caixaTemp.className = 'tempestades'; caixaTemp.hidden = true;
+  document.querySelector('.mapa-caixa')!.appendChild(caixaTemp);
+  const mostraTempestades = () => {
+    const cs = (ciclones?.features || []).filter((f: any) => f.properties?.parte === 'centro');
+    caixaTemp.hidden = !cs.length || !ligado.ciclones;
+    caixaTemp.innerHTML = cs.length ? `<b>${cs.length === 1 ? '1 tempestade ativa' : cs.length + ' tempestades ativas'}</b>` + cs.map((f: any, i: number) =>
+      `<button type="button" data-tem="${i}"><i style="background:${(+f.properties.vento || 0) >= 119 ? '#E31B23' : '#F28C28'}"></i>${esc(f.properties.nomeCurto)}${f.properties.vento ? ' · ' + f.properties.vento + ' km/h' : ''}</button>`).join('') : '';
+    caixaTemp.querySelectorAll<HTMLButtonElement>('[data-tem]').forEach((b) => b.addEventListener('click', () => { const f = cs[+b.dataset.tem!]; abreFuracao(f.properties, f.geometry.coordinates); }));
+  };
+  document.querySelector('[data-cam="ciclones"]')?.addEventListener('click', mostraTempestades);
+
+  // tsunami: só com alerta oficial (tsunami.gov). Pontos do litoral com a hora prevista da primeira onda.
+  let tsunamis: any[] = [];
+  const montaTsunami = () => {
+    if (!map.getSource('tsunami')) map.addSource('tsunami', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    if (!map.getLayer('tsu-eta')) map.addLayer({ id: 'tsu-eta', type: 'circle', source: 'tsunami', filter: ['==', ['get', 'parte'], 'eta'],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3, 6, 6], 'circle-color': ['case', ['get', 'chegou'], '#E31B23', '#ffffff'], 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2 } });
+    if (!map.getLayer('tsu-eta-hora')) map.addLayer({ id: 'tsu-eta-hora', type: 'symbol', source: 'tsunami', minzoom: 3.5, filter: ['==', ['get', 'parte'], 'eta'],
+      layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0.9, 0], 'text-anchor': 'left' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
+    if (!map.getLayer('tsu-epi')) map.addLayer({ id: 'tsu-epi', type: 'circle', source: 'tsunami', filter: ['==', ['get', 'parte'], 'epi'],
+      paint: { 'circle-radius': 9, 'circle-color': ['case', ['==', ['get', 'nivel'], 'cancelado'], '#8a97a5', '#E31B23'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    poeTsunami();
+  };
+  const NIVEL_TSU: any = { aviso: 'AVISO DE TSUNAMI', ameaca: 'AMEAÇA DE TSUNAMI', atencao: 'ALERTA DE TSUNAMI', vigilancia: 'VIGILÂNCIA DE TSUNAMI', cancelado: 'TSUNAMI: ALERTA CANCELADO' };
+  const poeTsunami = () => {
+    const agora = Date.now(), f: any[] = [];
+    tsunamis.forEach((t, i) => {
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [t.lon, t.lat] }, properties: { parte: 'epi', i, nivel: t.nivel } });
+      if (t.nivel !== 'cancelado') for (const p of t.pontos || []) f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+        properties: { parte: 'eta', i, nome: p.nome, regiao: p.regiao, chega: p.chega, chegou: Date.parse(p.chega) <= agora, rotulo: `${p.nome.charAt(0) + p.nome.slice(1).toLowerCase()} ${horaCurta(p.chega).slice(-5)}` } });
+    });
+    (map.getSource('tsunami') as any)?.setData({ type: 'FeatureCollection', features: f });
+  };
+  const lerTsunami = async () => {
+    const ex = location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'tsunami';
+    const j = await fetch(`/api/tsunami${ex ? '?exemplo=1' : ''}`).then((r) => r.json()).catch(() => null);
+    if (!j) return;
+    tsunamis = j.tsunamis || []; poeTsunami(); animaSeguir();
+  };
+  map.on('style.load', () => { try { montaTsunami(); } catch (e) { console.error('tsunami', e); } });
+  map.once('style.load', () => { lerTsunami(); setInterval(() => { lerTsunami(); }, 5 * 60e3); setInterval(poeTsunami, 60e3); });
+  map.on('click', 'tsu-epi', (e: any) => {
+    const t = tsunamis[e.features[0].properties.i]; if (!t) return;
+    const prox = (t.pontos || []).filter((p: any) => Date.parse(p.chega) > Date.now()).slice(0, 3);
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([t.lon, t.lat]).setHTML(
+      `<div class="pop-a"><small class="tag ${t.nivel === 'cancelado' ? '' : 'extremo'}">${NIVEL_TSU[t.nivel] || 'TSUNAMI'}${t.exemplo ? ' · EXEMPLO' : ''}</small>
+       <b>${t.mag ? 'Terremoto de magnitude ' + String(t.mag).replace('.', ',') : 'Tsunami'}${t.lugar ? ' · ' + esc(t.lugar.toLowerCase()) : ''}</b>
+       <span>Boletim de ${horaCurta(t.atualizado)} · centro ${esc(t.centro)}</span>
+       ${t.nivel === 'cancelado' ? '<p>O alerta foi cancelado pelo centro oficial.</p>' : `<p>Pontos vermelhos: a primeira onda já deve ter chegado. Brancos: hora prevista de chegada (Brasília). A onda pode chegar antes ou depois e a primeira nem sempre é a maior.</p>
+       ${prox.length ? `<p>Próximas chegadas: ${prox.map((p: any) => `${esc(p.nome.charAt(0) + p.nome.slice(1).toLowerCase())} às ${horaCurta(p.chega).slice(-5)}`).join(', ')}.</p>` : ''}`}
+       <p><b>Siga sempre a orientação da Defesa Civil e das autoridades locais.</b></p>${t.exemplo ? `<p>${esc(t.titulo)}.</p>` : ''}
+       <a href="${esc(t.url)}" target="_blank" rel="noopener">Ver no tsunami.gov ›</a></div>`).addTo(map);
+  });
+  map.on('click', 'tsu-eta', (e: any) => {
+    const p = e.features[0].properties;
+    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag extremo">TSUNAMI · CHEGADA PREVISTA</small><b>${esc(p.nome)} (${esc(p.regiao)})</b><span>${horaCurta(p.chega)} (Brasília)</span>
+       <p>${p.chegou === true || p.chegou === 'true' ? 'A hora prevista da primeira onda já passou.' : 'Hora estimada da primeira onda.'} Siga a orientação das autoridades locais.</p><p>Fonte: boletim oficial do tsunami.gov</p></div>`).addTo(map);
+  });
+  ['tsu-epi', 'tsu-eta', 'cic-centro'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
+
+  // chuva por satélite (NASA GPM IMERG, pelo GIBS; domínio público): só baixa quando liga; atraso de 4 a 6 horas
+  const poeChuvaSat = () => {
+    if (!ligado.chuvasat) { map.getLayer('chuvasat') && map.setLayoutProperty('chuvasat', 'visibility', 'none'); return; }
+    if (!map.getSource('chuvasat')) map.addSource('chuvasat', { type: 'raster', tileSize: 256, maxzoom: 6, attribution: 'Chuva: NASA GPM IMERG / GIBS',
+      tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png'] });
+    if (!map.getLayer('chuvasat')) map.addLayer({ id: 'chuvasat', type: 'raster', source: 'chuvasat', paint: { 'raster-opacity': 0.75 } }, map.getLayer('areas-fill') ? 'areas-fill' : undefined);
+    map.setLayoutProperty('chuvasat', 'visibility', 'visible');
+    aviso('Chuva por satélite da NASA: mostra a chuva de 4 a 6 horas atrás, não a de agora.');
+  };
+  document.querySelector('[data-cam="chuvasat"]')?.addEventListener('click', poeChuvaSat);
+  map.on('style.load', () => { if (ligado.chuvasat) poeChuvaSat(); });
+
+  // camada de animação por cima do mapa: ondas do terremoto (6 h), giro do furacão escolhido e pulso do tsunami
+  const tela = document.createElement('canvas'); tela.className = 'mapa-anima'; tela.setAttribute('aria-hidden', 'true');
+  map.getContainer().appendChild(tela);
+  const ctx = tela.getContext('2d')!;
+  let animando = false;
+  const pxDe = (lo: number, la: number, km: number) => {
+    const a = map.project([lo, la] as any), b = map.project(anda(lo, la, 90, km) as any);
+    return { x: a.x, y: a.y, r: Math.hypot(b.x - a.x, b.y - a.y) };
+  };
+  const dentro = (x: number, y: number, r: number, w: number, h: number) => x + r > 0 && y + r > 0 && x - r < w && y - r < h;
+  const quadro = (t: number) => {
+    const dpr = devicePixelRatio || 1, w = tela.clientWidth, h = tela.clientHeight;
+    if (tela.width !== Math.round(w * dpr)) { tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    let algo = false;
+    // terremotos das últimas 6 horas: anéis vermelhos indo do epicentro até onde foi sentido (escala real do mapa)
+    for (const q of sismos) {
+      if (Date.now() - Date.parse(q.t) > 6 * 36e5 || !q.raio) continue;
+      const p = pxDe(q.lon, q.lat, q.raio); if (!dentro(p.x, p.y, p.r, w, h) || p.r < 6) continue;
+      algo = true;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(227,27,35,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < 3; i++) {
+        const f = poucoMovimento ? (i + 1) / 3.5 : ((t / 2600 + i / 3) % 1);
+        ctx.strokeStyle = `rgba(227,27,35,${(1 - f) * 0.9})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, f * p.r), 0, 2 * Math.PI); ctx.stroke();
+      }
+      if (p.r > 70) { ctx.font = '700 12px "DM Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 3; ctx.textAlign = 'center';
+        const txt = `sentido até ~${q.raio.toLocaleString('pt-BR')} km${q.raioFonte === 'estimado' ? ' (estimado)' : ''}`; ctx.strokeText(txt, p.x, p.y - p.r - 6); ctx.fillText(txt, p.x, p.y - p.r - 6); }
+    }
+    // furacão escolhido: giro do vento só em volta dele (horário no hemisfério sul, anti-horário no norte)
+    if (furacaoSel && map.getZoom() >= 3) {
+      const [lo, la] = furacaoSel.c, p = pxDe(lo, la, 450);
+      if (dentro(p.x, p.y, p.r, w, h)) {
+        algo = true;
+        const sent = la < 0 ? 1 : -1, vel = (furacaoSel.vento / 120) * (poucoMovimento ? 0 : 1);
+        const g = ctx.createRadialGradient(p.x, p.y, p.r * 0.15, p.x, p.y, p.r);
+        g.addColorStop(0, 'rgba(230,243,255,.9)'); g.addColorStop(0.7, 'rgba(230,243,255,.45)'); g.addColorStop(1, 'rgba(230,243,255,0)');
+        ctx.strokeStyle = g; ctx.lineCap = 'round';
+        for (let i = 0; i < 90; i++) {
+          const rr = p.r * (0.12 + ((i * 37) % 88) / 100), a0 = ((i * 53) % 360) * Math.PI / 180 + sent * (t / 1000) * vel * (0.9 / Math.max(0.3, rr / p.r));
+          ctx.lineWidth = 1.2 + (i % 3) * 0.5; ctx.beginPath(); ctx.arc(p.x, p.y, rr, a0, a0 + sent * (24 / rr), sent < 0); ctx.stroke();
+        }
+      }
+    }
+    // tsunami: pulso no epicentro
+    for (const ts of tsunamis) {
+      if (ts.nivel === 'cancelado') continue;
+      const a = map.project([ts.lon, ts.lat] as any); if (!dentro(a.x, a.y, 60, w, h)) continue;
+      algo = true;
+      for (let i = 0; i < 2; i++) { const f = poucoMovimento ? 0.5 : ((t / 1800 + i / 2) % 1); ctx.strokeStyle = `rgba(227,27,35,${1 - f})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(a.x, a.y, 10 + f * 40, 0, 2 * Math.PI); ctx.stroke(); }
+    }
+    return algo;
+  };
+  const passo = (t: number) => {
+    if (!mapaVisivel || document.hidden) { animando = false; return; }
+    const algo = quadro(t);
+    if (algo && !poucoMovimento) requestAnimationFrame(passo); else animando = false;
+  };
+  const animaSeguir = () => { if (!animando) { animando = true; requestAnimationFrame(passo); } };
+  map.on('move', () => { if (poucoMovimento) quadro(0); else animaSeguir(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) animaSeguir(); });
   // ---------- voos (pedido da equipe, 25/12): buscar um voo e acompanhar como a tela de bordo; "Todos os aviões" na área ----------
   // Fonte: adsb.lol (ODbL) pelo /api/voo. Origem e destino só aparecem quando a posição do avião combina com a rota de costume.
   const CIVIL = 'M0,-15 C1.3,-15 1.8,-13 1.8,-10 L1.8,-3 L13,3 L13,5 L1.8,2 L1.5,9 L5,11.5 L5,13 L0,12 L-5,13 L-5,11.5 L-1.5,9 L-1.8,2 L-13,5 L-13,3 L-1.8,-3 L-1.8,-10 C-1.8,-13 -1.3,-15 0,-15 Z';
