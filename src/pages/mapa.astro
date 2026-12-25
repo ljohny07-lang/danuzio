@@ -997,8 +997,13 @@ import Base from '../layouts/Base.astro';
     b.props.tam = mod ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[mod]) / 48 : 0.72;
   };
   const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
-  const imgAviao = (sombra: boolean) => ['case', ['!=', ['get', 'mod'], ''], ['concat', sombra ? 'sombra-eua-' : 'eua-', ['get', 'mod']],
-    sombra ? ['concat', 'sombra-', ['get', 'forma']] : ['step', ['zoom'], ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor'], '-s'], 4, ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']]]];
+  // o MapLibre só aceita ['zoom'] no topo da expressão: o "step" do zoom fica por fora e o "case" do modelo dentro
+  // (25/12: com o zoom dentro do "case", a camada dos aviões não entrava no mapa e só a sombra e os navios apareciam)
+  const imgAviao = (sombra: boolean) => {
+    const comModelo = (resto: any) => ['case', ['!=', ['coalesce', ['get', 'mod'], ''], ''], ['concat', sombra ? 'sombra-eua-' : 'eua-', ['get', 'mod']], resto];
+    return sombra ? comModelo(['concat', 'sombra-', ['get', 'forma']])
+      : ['step', ['zoom'], comModelo(['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor'], '-s']), 4, comModelo(['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']])];
+  };
   const tamAviao = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.78, ['coalesce', ['get', 'tam'], 0.72]], 6, ['coalesce', ['get', 'tam'], 0.72]];
   const montaMilitar = () => {
     if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
