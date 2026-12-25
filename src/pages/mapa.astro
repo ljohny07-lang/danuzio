@@ -103,7 +103,7 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (desligada no início): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: porta-aviões e navios de assalto anfíbio dos EUA na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Submarinos e tropas não aparecem, porque a posição não é divulgada. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (ligada ao abrir): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 a 5 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: navios militares dos EUA (porta-aviões, anfíbios, destróieres, cruzadores, submarinos, apoio, hospital e Guarda Costeira) na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Escoltas ficam no mesmo ponto do navio principal e aparecem em volta dele ao aproximar. Submarino só aparece quando o resumo dá o nome e o lugar; tropas não aparecem. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -633,7 +633,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav-sombra', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -969,7 +969,38 @@ import Base from '../layouts/Base.astro';
   };
   const CLASSES: Record<string, string> = { 'Gerald R. Ford': 'ford', 'John F. Kennedy': 'ford', America: 'america', Tripoli: 'america', Bougainville: 'america',
     Wasp: 'america', Essex: 'america', Kearsarge: 'america', Boxer: 'america', Bataan: 'america', 'Iwo Jima': 'america', 'Makin Island': 'america' };
-  const classeNavio = (x: any) => { const n = String(x.nome || '').replace(/^USS\s+/, ''); return CLASSES[n] || (x.tipo === 'porta-avioes' ? 'nimitz' : x.tipo === 'anfibio' ? (/^(San Antonio|New Orleans|Mesa Verde|Green Bay|New York|San Diego|Anchorage|Arlington|Somerset|John P\. Murtha|Portland|Fort Lauderdale|Richard M\. McCool|Harrisburg|Pittsburgh|Philadelphia|Whidbey Island|Germantown|Gunston Hall|Tortuga|Rushmore|Ashland|Harpers Ferry|Carter Hall|Oak Hill|Pearl Harbor|Fort McHenry|Comstock)/.test(n) ? 'sanantonio' : 'america') : 'burke'); };
+  // desenho pelo nome e pelo tipo (25/12: o Gemini passa a mandar destróier, cruzador, litoral, submarino, apoio, hospital e Guarda Costeira)
+  const OHIO = /^(Ohio|Michigan|Florida|Georgia|Henry M\. Jackson|Alabama|Alaska|Nevada|Tennessee|Pennsylvania|West Virginia|Kentucky|Maryland|Nebraska|Rhode Island|Maine|Wyoming|Louisiana)$/;
+  const classeNavio = (x: any) => {
+    const n = String(x.nome || '').replace(/^(USS|USNS|USCGC)\s+/, ''), t = x.tipo;
+    if (CLASSES[n]) return CLASSES[n];
+    if (t === 'porta-avioes') return 'nimitz';
+    if (t === 'anfibio') return /^(San Antonio|New Orleans|Mesa Verde|Green Bay|New York|San Diego|Anchorage|Arlington|Somerset|John P\. Murtha|Portland|Fort Lauderdale|Richard M\. McCool|Harrisburg|Pittsburgh|Philadelphia|Whidbey Island|Germantown|Gunston Hall|Tortuga|Rushmore|Ashland|Harpers Ferry|Carter Hall|Oak Hill|Pearl Harbor|Fort McHenry|Comstock)/.test(n) ? 'sanantonio' : 'america';
+    if (t === 'destroier') return /^(Zumwalt|Michael Monsoor|Lyndon B\. Johnson)$/.test(n) ? 'zumwalt' : 'burke';
+    if (t === 'cruzador') return 'tico';
+    if (t === 'litoral') return 'lcs';
+    if (t === 'submarino') return OHIO.test(n) ? 'ohio' : 'virginia';
+    if (t === 'hospital') return 'mercy';
+    if (t === 'apoio') return 'suprimento';
+    if (t === 'guarda-costeira') return 'cutter';
+    return 'burke';
+  };
+  // escoltas vêm no mesmo ponto do navio principal: de longe só o principal; de perto (zoom 5) as escoltas em volta dele
+  const IMPORTANCIA = ['porta-avioes', 'anfibio', 'cruzador', 'destroier', 'litoral', 'submarino', 'hospital', 'apoio', 'guarda-costeira'];
+  const separaEscoltas = (lista: any[]) => {
+    const grupos = new Map<string, any[]>();
+    for (const x of lista) { const k = `${(+x.lat).toFixed(2)},${(+x.lon).toFixed(2)}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k)!.push(x); }
+    for (const g of grupos.values()) {
+      g.sort((a, b) => IMPORTANCIA.indexOf(a.tipo) - IMPORTANCIA.indexOf(b.tipo));
+      g.forEach((x, i) => {
+        x.esc = i > 0;
+        if (!x.esc) return;
+        const ang = -Math.PI / 2 + ((i - 1) * 2 * Math.PI) / (g.length - 1);
+        x.dx = Math.round(Math.cos(ang) * 120); x.dy = Math.round(Math.sin(ang) * 62); // em pixels de tela
+      });
+    }
+    return lista;
+  };
   const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
     const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
     const tarefas: Promise<any>[] = [];
@@ -1005,7 +1036,7 @@ import Base from '../layouts/Base.astro';
     b.props.mod = mod || '';
     b.props.tam = mod ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[mod]) / 48 : 0.72;
   };
-  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
+  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; x.off = x.esc ? [Math.round(x.dx / x.tam), Math.round(x.dy / x.tam)] : [0, 0]; };
   // o MapLibre só aceita ['zoom'] no topo da expressão: o "step" do zoom fica por fora e o "case" do modelo dentro
   // (25/12: com o zoom dentro do "case", a camada dos aviões não entrava no mapa e só a sombra e os navios apareciam)
   const imgAviao = (sombra: boolean) => {
@@ -1019,12 +1050,20 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
     const tamNav = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['coalesce', ['get', 'tam'], 0.6]], 6, ['coalesce', ['get', 'tam'], 0.6]];
     const imgNav = (sombra: boolean) => ['concat', sombra ? 'sombra-eua-' : 'eua-', ['coalesce', ['get', 'classe'], 'nimitz']];
-    if (!map.getLayer('mil-nav-sombra')) map.addLayer({ id: 'mil-nav-sombra', type: 'symbol', source: 'mil-nav',
+    // navio principal sempre; escoltas (mesmo ponto do principal) só de perto, em volta dele, deslocadas em pixels de tela
+    const principal = ['!=', ['get', 'esc'], true], escolta = ['==', ['get', 'esc'], true];
+    const offNav = ['coalesce', ['get', 'off'], ['literal', [0, 0]]];
+    if (!map.getLayer('mil-nav-sombra')) map.addLayer({ id: 'mil-nav-sombra', type: 'symbol', source: 'mil-nav', filter: principal as any,
       layout: { 'icon-image': imgNav(true) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-translate': [3, 4], 'icon-translate-anchor': 'viewport' } });
-    if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
+    if (!map.getLayer('mil-nav-esc-sombra')) map.addLayer({ id: 'mil-nav-esc-sombra', type: 'symbol', source: 'mil-nav', minzoom: 5, filter: escolta as any,
+      layout: { 'icon-image': imgNav(true) as any, 'icon-size': tamNav as any, 'icon-offset': offNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      paint: { 'icon-translate': [3, 4], 'icon-translate-anchor': 'viewport' } });
+    if (!map.getLayer('mil-nav-esc')) map.addLayer({ id: 'mil-nav-esc', type: 'symbol', source: 'mil-nav', minzoom: 5, filter: escolta as any,
+      layout: { 'icon-image': imgNav(false) as any, 'icon-size': tamNav as any, 'icon-offset': offNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav', filter: principal as any,
       layout: { 'icon-image': imgNav(false) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true } });
-    if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
+    if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5, filter: principal as any,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     const rot = { 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map' };
@@ -1136,8 +1175,10 @@ import Base from '../layouts/Base.astro';
     } catch {}
     if (exMil && !milInfo.navios) {
       milInfo.navios = 'exemplo'; milInfo.url = '';
-      milNav = { type: 'FeatureCollection', features: EX_NAV.map(([nome, classe], i) => { const x: any = { nome, classeEx: classe, exemplo: true, lat: 21.3 - Math.floor(i / 5) * 1.6, lon: -79 + (i % 5) * 2.6 }; marcaNavio(x);
-        return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x }; }) };
+      // o Ford vem com 2 escoltas no mesmo ponto, como o Gemini vai mandar: aparecem em volta dele ao aproximar
+      const lista: any[] = EX_NAV.map(([nome, classe], i) => ({ nome, classeEx: classe, tipo: i === 0 ? 'porta-avioes' : 'outro', exemplo: true, lat: 21.3 - Math.floor(i / 5) * 1.6, lon: -79 + (i % 5) * 2.6 }));
+      lista.push({ nome: 'USS Mahan', classeEx: 'burke', tipo: 'destroier', exemplo: true, lat: 21.3, lon: -79 }, { nome: 'USS Normandy', classeEx: 'tico', tipo: 'cruzador', exemplo: true, lat: 21.3, lon: -79 });
+      milNav = { type: 'FeatureCollection', features: separaEscoltas(lista).map((x: any) => { marcaNavio(x); return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x }; }) };
       (map.getSource('mil-nav') as any)?.setData(milNav);
     }
     if (!milInfo.navios) try {
@@ -1146,7 +1187,7 @@ import Base from '../layouts/Base.astro';
       // posição semanal: depois de 14 dias sem edição nova, os navios saem do mapa para não parecer atual
       if (Date.now() - Date.parse(n.edicao + 'T12:00:00Z') < 14 * 864e5) {
         milInfo.navios = n.edicao; milInfo.url = n.url;
-        milNav = { type: 'FeatureCollection', features: n.navios.map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: (marcaNavio(x), x) })) };
+        milNav = { type: 'FeatureCollection', features: separaEscoltas(n.navios).map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: (marcaNavio(x), x) })) };
         (map.getSource('mil-nav') as any)?.setData(milNav);
       }
     } catch {}
@@ -1189,7 +1230,9 @@ import Base from '../layouts/Base.astro';
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
        <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
-  map.on('click', 'mil-nav', (e) => {
+  const NOME_TIPO_NAVIO: Record<string, string> = { 'porta-avioes': 'PORTA-AVIÕES', anfibio: 'NAVIO DE ASSALTO ANFÍBIO', destroier: 'DESTRÓIER', cruzador: 'CRUZADOR',
+    litoral: 'NAVIO DE COMBATE LITORÂNEO', submarino: 'SUBMARINO', apoio: 'NAVIO DE APOIO', hospital: 'NAVIO-HOSPITAL', 'guarda-costeira': 'GUARDA COSTEIRA' };
+  const abreNavio = (e: any) => {
     const p: any = e.features![0].properties;
     const fn = fotosMil?.navios?.[p.nome];
     if (p.exemplo === true || p.exemplo === 'true') {
@@ -1198,12 +1241,15 @@ import Base from '../layouts/Base.astro';
       return;
     }
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
+      `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${NOME_TIPO_NAVIO[p.tipo] || 'NAVIO'} · EUA</small><b>${esc(p.nome)}</b>
        <span>${esc(p.onde)} · posição de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${p.porto === true || p.porto === 'true' ? 'Atracado nesta data.' : 'Ponto aproximado na região, não é a posição exata nem ao vivo.'} A Marinha não divulga a posição em tempo real; o USNI News publica um resumo uma vez por semana.</p>
+       ${p.esc === true || p.esc === 'true' ? '<p>Navega com o grupo do navio principal: o desenho fica ao lado dele só para não ficar um em cima do outro.</p>' : ''}
        <p>Fonte: USNI News Fleet and Marine Tracker</p><a href="${esc(milInfo.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
-  });
-  ['mil-av', 'mil-nav'].forEach((l) => {
+  };
+  map.on('click', 'mil-nav', abreNavio);
+  map.on('click', 'mil-nav-esc', abreNavio);
+  ['mil-av', 'mil-nav', 'mil-nav-esc'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
