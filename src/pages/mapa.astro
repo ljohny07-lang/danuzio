@@ -893,7 +893,6 @@ import Base from '../layouts/Base.astro';
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'aviao-pin';
       el.innerHTML = AVIAO(p.militar ? '#E31B23' : '#FFC400');
-      (el.firstElementChild as HTMLElement).style.transform = `rotate(${p.rumo ?? 0}deg)`;
       el.setAttribute('aria-label', `${p.militar ? 'Avião militar' : 'Avião'} com código ${p.codigo}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
         `<div class="pop-a"><small class="tag ${p.codigo === '7500' || p.militar ? 'extremo' : 'alerta'}">${p.militar ? 'AVIÃO MILITAR' : 'AVIÃO'} · CÓDIGO ${esc(p.codigo)}</small>
@@ -901,7 +900,8 @@ import Base from '../layouts/Base.astro';
          <p>O piloto transmite o código de ${esc(p.motivo)}. Isso nem sempre quer dizer perigo: pode ser um aviso de rotina ou erro no rádio.</p>
          <span>${p.alt != null ? `${p.alt.toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null ? ' · ' + KMH(p.vel) : ''}</span>
          <p>Fonte: adsb.lol (dados abertos ODbL)</p></div>`);
-      marcasAviao.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
+      // gira junto com o mapa (rumo real do adsb.lol), não com a tela
+      marcasAviao.push(new maplibregl.Marker({ element: el, opacityWhenCovered: 0, rotationAlignment: 'map', rotation: p.rumo ?? 0 } as any).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map));
     }
     visivel();
   };
@@ -1171,6 +1171,7 @@ import Base from '../layouts/Base.astro';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a">${foto}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
+       ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
        <p>Fonte: adsb.lol (dados abertos ODbL)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
   });
