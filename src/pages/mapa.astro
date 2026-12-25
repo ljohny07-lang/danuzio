@@ -1283,6 +1283,11 @@ import Base from '../layouts/Base.astro';
           const q = sismos.find((x: any) => /Turkey/.test(x.lugar)) || sismos[0];
           if (q) sismos.push({ ...q, t: new Date(Date.now() - 20 * 6e4).toISOString(), exemplo: true });
         } mostraTempestades(); animaSeguir();
+        // exemplo só na prévia (?exemplo=terremoto): um tremor real com a hora trocada para agora, para ver as ondas
+        if (location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'terremoto') {
+          const q = sismos.find((x: any) => /Turkey/.test(x.lugar)) || sismos[0];
+          if (q) { sismos.push({ ...q, t: new Date(Date.now() - 20 * 6e4).toISOString(), exemplo: true }); map.flyTo({ center: [q.lon, q.lat], zoom: 5.5 }); animaSeguir(); }
+        }
         poeAvioes(c.avioes || []);
         (map.getSource('ciclones') as any)?.setData(ciclones);
         filtra();
