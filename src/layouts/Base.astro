@@ -5,7 +5,7 @@ import '../styles/global.css';
 import BreakingBar from '../components/BreakingBar.astro';
 import PainelAgora from '../components/PainelAgora.astro';
 import { SITE, EDITORIAS, MENU } from '../lib/site';
-const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '', semIndice = false } = Astro.props;
+const { titulo, descricao = SITE.descricao, imagem, tipo = 'website', ativo = '', semIndice = false, corpo = '' } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.slogan}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 // prévia do link: foto da matéria em JPG 1200x630 (gerada por scripts/og.mjs), porque o WhatsApp não mostra .webp nem .svg
@@ -60,7 +60,7 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   {oneSignal && <script is:inline src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>}
   {oneSignal && <script is:inline define:vars={{ oneSignal }}>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async o=>{await o.init({appId:oneSignal})});</script>}
 </head>
-<body>
+<body class={corpo || undefined}>
   <header class="topo">
     <div class="wrap">
       <div class="linha1">

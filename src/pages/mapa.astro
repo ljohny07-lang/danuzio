@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base titulo="Mapa: notícias e alertas no mundo" descricao="Onde aconteceu cada notícia, os alertas em tempo real e as áreas de risco, num mapa do mundo." ativo="mapa">
+<Base titulo="Mapa: notícias e alertas no mundo" descricao="Onde aconteceu cada notícia, os alertas em tempo real e as áreas de risco, num mapa do mundo." ativo="mapa" corpo="pg-mapa">
   {/* abertura mais rápida (24/12): os alertas, as notícias e o servidor do mapa começam a vir junto com o código do mapa */}
   <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   <link slot="head" rel="preload" as="fetch" href="/api/mapa" crossorigin="anonymous" />
@@ -32,12 +32,9 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="chuva" aria-pressed="false" data-cheias><i class="pt pt-chuva"></i>Chuva prevista por cidade (MS)</button>
           <button type="button" data-cam="radarfab" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (FAB)</button>
           <button type="button" data-cam="radarrv" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (RainViewer)</button>
-          <button type="button" data-cam="nuvens" aria-pressed="false"><i class="pt pt-nuv"></i>Nuvens agora (GOES, NASA)</button>
-          <button type="button" data-cam="queimadas" aria-pressed="false"><i class="pt pt-f"></i>Queimadas</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
-          <button type="button" data-cam="espaco" aria-pressed="false"><i class="pt" style="background:#A855F7"></i>Espaço aéreo de risco</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -49,14 +46,14 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
     </div>
-    <div class="mapa-agora" id="mapa-agora" hidden>
-      <b id="agora-uf">Brasil agora</b>
-      <div class="agora-chips" id="agora-chips"></div>
-      <button type="button" class="agora-seta" id="agora-seta" aria-label="Ver mais avisos" hidden>›</button>
-      <div class="agora-lista" id="agora-lista" hidden></div>
-    </div>
     <div class="mapa-caixa">
       <div id="mapa" class="mapa" aria-label="Mapa com notícias e alertas"></div>
+      <div class="mapa-agora" id="mapa-agora" hidden>
+        <b id="agora-uf">Brasil agora</b>
+        <div class="agora-chips" id="agora-chips"></div>
+        <button type="button" class="agora-seta" id="agora-seta" aria-label="Ver mais avisos" hidden>›</button>
+        <div class="agora-lista" id="agora-lista" hidden></div>
+      </div>
       <form class="mapa-busca" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
@@ -80,7 +77,6 @@ import Base from '../layouts/Base.astro';
       <span><i class="f"></i>Foco de queimada (últimas 24 h)</span>
       <span><i class="c"></i>Ciclone: área e trajeto previsto</span>
       <span><i class="v"></i>Avião em emergência</span>
-      <span id="legenda-espaco" hidden><i class="r" style="background:#A855F7"></i>Espaço aéreo de risco para aviões (alerta da EASA) <b id="espaco-fonte"></b></span>
       <span id="legenda-gps" hidden><i class="r" style="background:#FDE047"></i><i class="r" style="background:#F97316"></i><i class="r" style="background:#DC2626"></i>Interferência de GPS (10%, 25% e 50% ou mais dos aviões afetados) <b id="gps-fonte"></b></span>
       <span id="legenda-agua" class="longa" hidden><i class="r" style="background:#0B63CE"></i><i class="r" style="background:#7FB0F0"></i>Água encostando / ao lado da estrada, vista por satélite (indício, não é interdição). Dados: <a href="https://cheias.com.br/" target="_blank" rel="noopener">Cheias MS (cheias.com.br)</a></span>
       <span id="legenda-alagada" class="longa" hidden><i class="r" style="background:#18E2F5"></i>Água da cheia nos rios principais, vista por radar fora do nível normal · Sentinel-1, Copernicus (GFM), <b id="alagada-dia"></b>. O radar não enxerga dentro das cidades nem em mata fechada e não confirma se uma ponte ou casa está coberta; não é alerta oficial</span>
@@ -214,6 +210,9 @@ import Base from '../layouts/Base.astro';
     else { abreGaveta(false); if (ops.parentElement !== barra) barra.appendChild(ops); ops.classList.remove('em-gaveta'); }
   };
   mqCel.addEventListener('change', arruma); arruma();
+  // 25/12: mapa quase em tela inteira; legendas e explicação ficam no fim da gaveta de camadas
+  const legGav = document.createElement('div'); legGav.className = 'gav-legenda'; legGav.setAttribute('data-titulo', 'Legenda');
+  document.querySelectorAll('.mapa-legenda, #mapa-nota').forEach((el) => legGav.appendChild(el)); corpo.appendChild(legGav);
 
   const celular = matchMedia('(max-width:700px)').matches;
   // abertura mais rápida (24/12): vindo do Agora ou de uma matéria com lat e lon, o mapa já nasce no ponto pedido,
@@ -292,7 +291,8 @@ import Base from '../layouts/Base.astro';
   // arraste mais calmo: o mapa desliza menos depois de soltar o dedo
   map.dragPan.enable({ linearity: 0.25, easing: (t: number) => 1 - Math.pow(1 - t, 3), deceleration: 4500, maxSpeed: 600 });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-  map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+  // tela cheia (defeito visto pela equipe em 25/12): antes só o quadro do mapa ia para a tela cheia e a busca e as opções ficavam de fora
+  map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
   // A posição fica só no aparelho: o site não envia nem guarda.
@@ -386,8 +386,8 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, queimadas: false, rios: true, estradas: true, nuvens: false, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, espaco: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
-  const CAMADAS_RISCO: Record<string, string[]> = { espaco: ['espaco-fill', 'espaco-linha'], gps: ['gps-fill'] };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
+  const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
   const marcasAviao: maplibregl.Marker[] = [];
@@ -398,16 +398,6 @@ import Base from '../layouts/Base.astro';
   let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
-  // nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA GIBS, domínio público), a mais recente já publicada (~40 min)
-  const horaNuvens = () => { const d = new Date(Date.now() - 40 * 6e4); d.setUTCMinutes(Math.floor(d.getUTCMinutes() / 10) * 10, 0, 0); return d.toISOString().replace('.000Z', 'Z'); };
-  let nuvensHora = horaNuvens();
-  const poeNuvens = () => {
-    if (map.getLayer('nuvens')) map.removeLayer('nuvens');
-    if (map.getSource('nuvens')) map.removeSource('nuvens');
-    map.addSource('nuvens', { type: 'raster', tileSize: 256, maxzoom: 6, attribution: 'Nuvens: NASA GIBS / NOAA GOES',
-      tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/${nuvensHora}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`] });
-    map.addLayer({ id: 'nuvens', type: 'raster', source: 'nuvens', layout: { visibility: ligado.nuvens ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.5 } }, map.getLayer('areas-fill') ? 'areas-fill' : undefined);
-  };
   // radar de chuva: duas opções, as duas desligadas no início (pedido da equipe, 22/12)
   // FAB (REDEMET): só aparece quando a chave da API estiver no Cloudflare. RainViewer: só liga com a autorização deles para uso no site.
   const RAINVIEWER_LIBERADO = false;
@@ -480,8 +470,6 @@ import Base from '../layouts/Base.astro';
   let itensNoticias: any[] = [];
   const vazio = { type: 'FeatureCollection', features: [] as any[] };
   let emerg: any = { type: 'FeatureCollection', features: [] };
-  let fogo: any = { type: 'FeatureCollection', features: [] };
-  let fogoCarregado = false;
   let noticias: any = { type: 'FeatureCollection', features: [] };
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
@@ -573,13 +561,6 @@ import Base from '../layouts/Base.astro';
       layout: { 'text-field': ['to-string', ['get', 'total']], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     if (!map.getLayer('noticia')) map.addLayer({ id: 'noticia', type: 'circle', source: 'noticias', filter: ['!', ['has', 'point_count']],
       paint: { 'circle-color': ['match', ['get', 's'], 'urgente', '#E31B23', '#2f6fb5'], 'circle-radius': ['step', ['get', 'n'], 6, 2, 10, 10, 13], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
-    if (!map.getSource('fogo')) map.addSource('fogo', { type: 'geojson', data: fogo });
-    if (!map.getLayer('fogo-calor')) map.addLayer({ id: 'fogo-calor', type: 'heatmap', source: 'fogo', maxzoom: 8,
-      paint: { 'heatmap-weight': 0.35, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 2, 4, 6, 7, 12], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.25, 4, 0.6, 7, 1.2],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,140,0,0)', 0.2, 'rgba(255,190,0,.45)', 0.5, 'rgba(255,110,0,.7)', 0.85, 'rgba(230,30,0,.85)', 1, 'rgba(170,0,0,.95)'],
-        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.8, 6, 0.9, 8, 0] } });
-    if (!map.getLayer('fogo')) map.addLayer({ id: 'fogo', type: 'circle', source: 'fogo', minzoom: 6,
-      paint: { 'circle-color': '#FF5A00', 'circle-radius': 4, 'circle-stroke-width': 1, 'circle-stroke-color': '#FFE08A' } });
     if (!map.getSource('emerg')) map.addSource('emerg', { type: 'geojson', data: emerg });
     if (!map.getLayer('emerg')) map.addLayer({ id: 'emerg', type: 'circle', source: 'emerg',
       paint: { 'circle-color': ['match', ['get', 'nivel'], 'calamidade', '#B3001B', '#F28C28'], 'circle-radius': 7,
@@ -603,7 +584,6 @@ import Base from '../layouts/Base.astro';
       paint: { 'circle-color': '#7a4dd8', 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 6, 6, 8, 14], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#fff' } });
     if (!map.getLayer('guerra')) map.addLayer({ id: 'guerra', type: 'circle', source: 'guerra',
       paint: { 'circle-color': '#8B0000', 'circle-opacity': 0.7, 'circle-radius': ['interpolate', ['linear'], ['get', 'mortos'], 1, 3, 20, 7, 100, 12], 'circle-stroke-width': 0.8, 'circle-stroke-color': '#fff' } });
-    poeNuvens();
     poeRadarFab();
     poeRadarRv();
     // trecho da estrada pintado pela situação: fechada em linha cheia, as outras tracejadas (como no Alerta Sul e nos boletins)
@@ -639,7 +619,6 @@ import Base from '../layouts/Base.astro';
     ['grupos', 'grupos-n', 'noticia', 'noticia-n'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.noticias)));
     ['areas-fill', 'areas-linha', 'areas-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.areas)));
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
-    ['fogo-calor', 'fogo'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.queimadas)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
     ['mil-nav', 'mil-nav-nome', 'mil-av'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
@@ -654,7 +633,6 @@ import Base from '../layouts/Base.astro';
     ['tiros'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.tiroteios)));
     ['rios', 'rios-nivel'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.rios)));
     ['trechos-borda', 'trechos-cheia', 'trechos-listra', 'trechos-pontos'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.estradas)));
-    ['nuvens'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.nuvens)));
     radarFab.forEach((_, i) => map.getLayer(`radarfab-${i}`) && map.setLayoutProperty(`radarfab-${i}`, 'visibility', v(ligado.radarfab)));
     ['radarrv'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.radarrv)));
     legendaRadar();
@@ -892,13 +870,6 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a"><small class="tag ${p.nivel === 'calamidade' ? 'extremo' : ''}">${p.nivel === 'calamidade' ? 'CALAMIDADE PÚBLICA' : 'SITUAÇÃO DE EMERGÊNCIA'}</small><b>${esc(p.titulo)}</b>
        <span>${esc(p.lugar)} · em vigor até ${esc(ate)}</span><p>${esc(p.resumo)}</p><p>Fonte: ${esc(p.fonte)}</p>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na fonte ›</a>` : ''}</div>`).addTo(map);
   });
-  map.on('click', 'fogo', (e) => {
-    const p: any = e.features![0].properties;
-    new maplibregl.Popup({ maxWidth: '280px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small>Foco de queimada · INPE</small><b>${esc(p.m)}${p.e ? ' (' + esc(p.e) + ')' : ''}, ${esc(p.p)}</b>
-       <span>${hora(p.t)} · satélite ${esc(p.s)}</span>${p.r ? `<p>Risco de fogo: ${esc(p.r)}</p>` : ''}
-       <a href="https://terrabrasilis.dpi.inpe.br/queimadas/situacao-atual/" target="_blank" rel="noopener">Ver no INPE ›</a></div>`).addTo(map);
-  });
   const KMH = (n: number | null) => (n == null ? '' : `${n} km/h`);
   map.on('click', 'cic-centro', (e) => {
     const p: any = e.features![0].properties;
@@ -927,12 +898,12 @@ import Base from '../layouts/Base.astro';
   };
   // camadas de risco (22/12): arquivos montados a cada publicação do site (scripts/camadas-risco.mjs). Só baixam quando ligadas.
   const vazioFC = () => ({ type: 'FeatureCollection', features: [] as any[] });
-  const dadosRisco: Record<string, any> = { espaco: vazioFC(), gps: vazioFC() };
+  const dadosRisco: Record<string, any> = { gps: vazioFC() };
   const carregado: Record<string, boolean> = {};
   const dataBr = (iso: string) => (iso ? new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso).toLocaleDateString('pt-BR') : '');
   const carregaRisco = async (cam: string) => {
     if (carregado[cam]) return; carregado[cam] = true;
-    const arq = ({ espaco: 'espaco-aereo', gps: 'gps' } as any)[cam];
+    const arq = ({ gps: 'gps' } as any)[cam];
     try {
       const j = await fetch(`/camadas/${arq}.json`).then((r) => r.json());
       const fonte = document.getElementById(`${cam}-fonte`);
@@ -946,27 +917,19 @@ import Base from '../layouts/Base.astro';
     } catch { carregado[cam] = false; }
   };
   const montaRiscos = () => {
-    for (const nome of ['espaco', 'gps']) if (!map.getSource(nome)) map.addSource(nome, { type: 'geojson', data: dadosRisco[nome] });
+    for (const nome of ['gps']) if (!map.getSource(nome)) map.addSource(nome, { type: 'geojson', data: dadosRisco[nome] });
     const antes = map.getLayer('grupos') ? 'grupos' : undefined;
-    if (!map.getLayer('espaco-fill')) map.addLayer({ id: 'espaco-fill', type: 'fill', source: 'espaco', paint: { 'fill-color': '#A855F7', 'fill-opacity': 0.12 } }, antes);
-    if (!map.getLayer('espaco-linha')) map.addLayer({ id: 'espaco-linha', type: 'line', source: 'espaco', paint: { 'line-color': '#A855F7', 'line-width': 1.6, 'line-dasharray': [3, 2] } }, antes);
     if (!map.getLayer('gps-fill')) map.addLayer({ id: 'gps-fill', type: 'fill', source: 'gps',
       paint: { 'fill-color': ['step', ['get', 'p'], '#FDE047', 25, '#F97316', 50, '#DC2626'], 'fill-opacity': 0.45 } }, antes);
   };
   const popRisco = (e: any, html: string) => new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(`<div class="pop-a">${html}</div>`).addTo(map);
-  map.on('click', 'espaco-fill', (e) => {
-    const p: any = e.features![0].properties;
-    popRisco(e, `<small class="tag alerta">ESPAÇO AÉREO DE RISCO</small><b>${esc(p.pais)}</b><span>Válido até ${dataBr(p.ate)}, se não for revisto antes</span>
-      <p>${esc(p.aviso)}. A agência europeia de aviação recomenda que as companhias aéreas evitem voar nesta área.${p.parcial === true || p.parcial === 'true' ? ' O alerta cobre só parte desta área; o desenho do país inteiro é aproximado.' : ''}</p>
-      <p>Fonte: EASA (Agência da União Europeia para a Segurança da Aviação)</p><a href="https://www.easa.europa.eu/en/domains/air-operations/czibs" target="_blank" rel="noopener">Ver os alertas ›</a>`);
-  });
   map.on('click', 'gps-fill', (e) => {
     const p: any = e.features![0].properties;
     popRisco(e, `<small class="tag alerta">INTERFERÊNCIA DE GPS</small><b>${p.p}% dos aviões com sinal de GPS afetado</b>
       <p>É um sinal forte de bloqueio ou falsificação do GPS, comum perto de zonas de guerra, mas não é prova.</p>
       <p>Fonte: GPSInterference.com, com dados do adsb.lol (ODbL)</p><a href="https://gpsinterference.com/" target="_blank" rel="noopener">Ver na fonte ›</a>`);
   });
-  ['espaco-fill', 'gps-fill'].forEach((l) => {
+  ['gps-fill'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -1167,37 +1130,11 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a"><small class="tag extremo">CONFLITO ARMADO</small><b>${esc(p.lugar)}</b><span>${new Date(p.t + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
        <p>${esc(p.tipo)}${p.lado ? ': ' + esc(p.lado) : ''}. Mortes estimadas: ${esc(String(p.mortos))}.</p><p>Fonte: UCDP, Universidade de Uppsala (CC BY 4.0)</p></div>`).addTo(map);
   });
-  ['emerg', 'fogo', 'cic-centro', 'sismos', 'guerra', 'tiros', 'rios'].forEach((l) => {
+  ['emerg', 'cic-centro', 'sismos', 'guerra', 'tiros', 'rios'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
 
-  // queimadas: focos do INPE na América do Sul nas últimas 24 horas (arquivo diário, grátis e aberto). Só baixa quando liga.
-  const carregaFogo = async () => {
-    const dia = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
-    const agora = Date.now(), base = 'https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/America_Sul/focos_diario_';
-    const textos = await Promise.all([new Date(agora - 864e5), new Date(agora)].map((d) => fetch(`${base}${dia(d)}.csv`).then((r) => (r.ok ? r.text() : '')).catch(() => '')));
-    const vistos = new Set<string>(), feats: any[] = [];
-    for (const t of textos) {
-      const linhas = t.split('\n');
-      for (let i = 1; i < linhas.length; i++) {
-        const c = linhas[i].split(',');
-        if (c.length < 8) continue;
-        const quando = Date.parse(c[3].replace(' ', 'T') + 'Z');
-        if (!(agora - quando <= 864e5) || vistos.has(c[0])) continue;
-        vistos.add(c[0]);
-        const lat = +c[1], lon = +c[2];
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-        feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] },
-          properties: { t: new Date(quando).toISOString(), s: c[4], m: c[5], e: c[6], p: c[7], r: c[13] && c[13] !== '' && +c[13] >= 0 ? `${Math.round(+c[13] * 100)}%` : '' } });
-      }
-    }
-    fogo = { type: 'FeatureCollection', features: feats };
-    (map.getSource('fogo') as any)?.setData(fogo);
-    fogoCarregado = true;
-    const nota = document.getElementById('mapa-nota');
-    if (nota) nota.dataset.focos = String(feats.length);
-  };
 
   // tocar no traço pintado da estrada abre o mesmo cartão do ícone da estrada (teste de 22/12)
   map.on('click', 'trechos-borda', (e: any) => {
@@ -1345,7 +1282,6 @@ import Base from '../layouts/Base.astro';
     })();
     carregaRios();
     carregaRadarFab();
-    if (ligado.queimadas) carregaFogo();
     await Promise.allSettled([tAlertas, tNoticias, tCamadas, tConflitos, tTiros, tEmerg]);
   };
   // começa assim que o estilo do mapa chega (antes esperava também os primeiros pedaços do mapa desenharem)
@@ -1478,7 +1414,9 @@ import Base from '../layouts/Base.astro';
   const bLimpa = document.getElementById('busca-limpa') as HTMLButtonElement;
   const bForm = document.getElementById('busca') as HTMLFormElement;
   // celular: só a lupa; ao tocar abre a barra, e fecha no X ou ao sair dela vazia
-  const abreBusca = (sim: boolean) => { bForm.classList.toggle('aberta', sim); if (sim) setTimeout(() => bTxt.focus(), 30); };
+  // 25/12: a barra de busca fica sempre à vista (mapa quase em tela inteira); tocar nela só põe o cursor
+  bForm.classList.add('aberta');
+  const abreBusca = (sim: boolean) => { if (sim) setTimeout(() => bTxt.focus(), 30); };
   bForm.addEventListener('click', () => { if (!bForm.classList.contains('aberta')) abreBusca(true); });
   type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
   let sugestoes: Lugar[] = [];
@@ -1554,13 +1492,11 @@ import Base from '../layouts/Base.astro';
   document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.cam as keyof typeof ligado; ligado[k] = !ligado[k];
     b.setAttribute('aria-pressed', String(ligado[k])); visivel();
-    if (k === 'queimadas' && ligado.queimadas && !fogoCarregado) carregaFogo();
     if (k === 'militar') ligaMilitar();
     if (k === 'agua' || k === 'alagada' || k === 'chuva') ligaCheias(k);
     if (k in CAMADAS_RISCO && (ligado as any)[k]) carregaRisco(k);
     if (k === 'radarfab' && ligado.radarfab && Date.now() - radarFabEm > 5 * 6e4) carregaRadarFab();
     if (k === 'radarrv' && ligado.radarrv) carregaRadarRv();
-    if (k === 'nuvens' && ligado.nuvens && nuvensHora !== horaNuvens()) { nuvensHora = horaNuvens(); poeNuvens(); }
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-per]').forEach((b) => b.addEventListener('click', () => {
     periodo = +b.dataset.per!; filtra();

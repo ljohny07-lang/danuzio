@@ -825,3 +825,29 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .urg-trechos .tr-liberada .tr-dot{background:#16A34A}
 .painel li.dia-sep{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);padding:12px 0 2px;border:0}
 .painel li.dia-sep.dia-urg{color:var(--breaking)}
+
+/* Mapa quase em tela inteira (pedido da equipe, 25/12): parecido com o Google Earth. O menu do site fica;
+   faixa de breaking, título e rodapé saem; o mapa ocupa o resto da tela e não rola a página */
+body.pg-mapa{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.pg-mapa>main{flex:1;min-height:0;display:flex;flex-direction:column}
+body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
+.pg-mapa .mapa-pg{flex:1;min-height:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;background:#0b1a2b}
+.pg-mapa .mapa-barra{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.pg-mapa .mapa-caixa{flex:1;min-height:0}
+.pg-mapa .mapa,.pg-mapa .mapa-pg:fullscreen .mapa{height:100%;min-height:0;border-radius:0;border:0}
+.mapa-pg:fullscreen{width:100vw;height:100vh;max-width:none;padding:0;margin:0;display:flex;flex-direction:column;background:#0b1a2b}
+.mapa-pg:fullscreen .mapa-caixa{flex:1;min-height:0}
+/* busca sempre aberta, em cima à esquerda; botões do mapa à direita */
+.pg-mapa .mapa-busca{top:12px;left:12px;width:min(460px,calc(100% - 76px));height:48px;padding:0 12px 0 16px;border-radius:26px;justify-content:flex-start;cursor:auto;background:rgba(21,44,65,.94);border-color:#4172A7;color:#fff}
+.pg-mapa .mapa-busca input{color:#fff}.pg-mapa .mapa-busca input::placeholder{color:#b8cde3}
+.pg-mapa .mapa-busca>svg{stroke:#cfe0f2}
+/* faixa "Brasil agora" por cima do mapa, logo abaixo da busca */
+.pg-mapa .mapa-agora{position:absolute;top:70px;left:12px;right:62px;z-index:3;margin:0;max-width:640px;background:rgba(21,44,65,.94);border-color:#4172A7}
+/* legenda e explicação no fim da gaveta de camadas */
+.gav-legenda{margin-top:16px;border-top:1px solid var(--linha);padding-top:10px}
+.gav-legenda::before{content:attr(data-titulo);display:block;font:800 13px "DM Sans";color:var(--suave);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.gav-legenda .mapa-nota{font-size:12px;line-height:1.45}
+/* botões do mapa um pouco maiores no toque */
+.pg-mapa .maplibregl-ctrl-top-right{top:6px;right:4px}
+.pg-mapa .maplibregl-ctrl-group button{width:40px;height:40px}
+@media(max-width:700px){.pg-mapa .mapa{height:100%;min-height:0}.pg-mapa .mapa-agora{top:68px;right:58px}}
