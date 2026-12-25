@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>teste</title><pre id="o">...</pre>
+<script>
+const o = document.getElementById('o'), log = (t) => (o.textContent += '\n' + t);
+(async () => {
+  for (const u of ['https://api.adsb.lol/v2/callsign/TAM3180', 'https://api.adsb.lol/v2/point/-23/-46/200', 'https://api.adsb.lol/v2/mil', 'https://vrs-standing-data.adsb.lol/routes/TA/TAM3180.json', 'https://api.adsb.lol/api/0/me']) {
+    try { const r = await fetch(u); const t = await r.text(); log(u + ' -> ' + r.status + ' ' + t.length + ' ' + t.slice(0, 80)); } catch (e) { log(u + ' -> ERRO ' + e); }
+  }
+  log('fim');
+})();
+</script>
