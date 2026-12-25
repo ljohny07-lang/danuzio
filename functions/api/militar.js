@@ -13,6 +13,13 @@ let TRES = 180;
 // Sem chave, o adsb.lol conta 500 por dia por IP, e o IP de saída do Cloudflare é dividido com outros sites, por isso o 429 de 25/12.
 // Com chave: a lista militar é lida a cada 5 min (288 por dia) enquanto sobrarem mais de 200 consultas no dia; abaixo disso,
 // a camada volta a tentar sem chave, e as últimas 200 ficam para quem está seguindo um voo. As contas são as mesmas do /api/voo.
+// Leitura dividida entre os pontos do Cloudflare (25/12): com o KV "danuzio-leituras" (ligação LEITURAS, criada no deploy),
+// a última lista boa fica guardada para todos os data centers. Quem chega primeiro depois de 4 min lê a fonte e grava;
+// os outros usam a mesma lista. Assim a fonte recebe no máximo ~1 leitura a cada 4 min no site inteiro (~360 gravações
+// por dia, dentro das 1.000 do plano grátis do KV). Sem o KV, tudo segue como antes, cada data center por conta própria.
+const KV_MIL = 'militar:v1', KV_FRESCA = 240e3, KV_RESERVA = 600e3;
+const lerKV = async (env) => { if (!env?.LEITURAS) return null; try { return await env.LEITURAS.get(KV_MIL, { type: 'json', cacheTtl: 30 }); } catch { return null; } };
+const gravaKV = (env, corpo, w) => { if (env?.LEITURAS) w(env.LEITURAS.put(KV_MIL, JSON.stringify({ lidoEm: Date.now(), corpo }), { expirationTtl: 3600 }).catch(() => {})); };
 const VOO = (q) => new Request(`https://danuzio.pages.dev/api/voo?${q}`);
 const diaUTC = () => new Date().toISOString().slice(0, 10);
 const viraEm = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime(); };
@@ -159,6 +166,12 @@ export async function onRequestGet({ request, waitUntil, env }) {
   const teste = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.has('teste');
   const salvo = teste ? null : await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return aoLeitor(g); } }
+  const kv = teste ? null : await lerKV(env), idadeKV = kv?.lidoEm ? Date.now() - kv.lidoEm : Infinity;
+  if (kv?.corpo?.avioes?.length && idadeKV < KV_FRESCA) {
+    const seg = Math.max(30, Math.round((KV_FRESCA - idadeKV) / 1000));
+    waitUntil(cache.put(chave, responde({ ...kv.corpo, ate: Date.now() + seg * 1000 }, seg)));
+    return aoLeitor(kv.corpo);
+  }
   CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
   TRES = CHAVE_ADSB ? 300 : 180;
   try {
@@ -179,11 +192,14 @@ export async function onRequestGet({ request, waitUntil, env }) {
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
     const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
+    if (avioes.length) gravaKV(env, corpo, waitUntil);
     return aoLeitor(corpo);
   } catch (e) {
     const velha = await cache.match(reserva);
     let corpo = velha ? await velha.json().catch(() => null) : null;
     if (!corpo || !(corpo.ate > Date.now())) corpo = { atualizado: null, avioes: [] };
+    // a fonte recusou aqui, mas outro data center leu há menos de 10 min: vale a lista dele
+    if (!corpo.avioes?.length && kv?.corpo?.avioes?.length && idadeKV < KV_RESERVA) corpo = { ...kv.corpo };
     corpo.semSinal = !corpo.avioes?.length;
     delete corpo.ate;
     corpo.falha = String(e?.message || e).slice(0, 120);
