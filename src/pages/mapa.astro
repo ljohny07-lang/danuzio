@@ -34,6 +34,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="radarrv" aria-pressed="false" hidden><i class="pt pt-chuva"></i>Radar de chuva (RainViewer)</button>
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Ciclones</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
+          <button type="button" data-cam="civis" aria-pressed="false"><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
           <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
@@ -56,7 +57,7 @@ import Base from '../layouts/Base.astro';
       </div>
       <form class="mapa-busca" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="busca-txt" type="search" placeholder="Buscar país, cidade, lugar ou endereço" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
+        <input id="busca-txt" type="search" placeholder="Buscar lugar ou voo (ex.: LA 3794)" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
         <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
         <ul id="busca-lista" role="listbox" hidden></ul>
       </form>
@@ -386,7 +387,7 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
+  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, avioes: true, militar: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -935,40 +936,48 @@ import Base from '../layouts/Base.astro';
   });
   // ícones desenhados aqui mesmo (sem imagem de fora): silhuetas vistas de cima, feitas para o site (22/12)
   const ICONES: any = {"avioes": {"caca": "M32 1 L34 8 L35 18 L36.5 25 L58 42 L58 47 L37 44 L36.5 51 L48 59 L48 63 L34.5 61 L33 63.5 L31 63.5 L29.5 61 L16 63 L16 59 L27.5 51 L27 44 L6 47 L6 42 L27.5 25 L29 18 L30 8 L32 1 Z", "grande": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z M42.5 23.5 L46 23.5 L46 33 L42.5 33 Z M51.5 28 L55 28 L55 37.5 L51.5 37.5 Z M18 23.5 L21.5 23.5 L21.5 33 L18 33 Z M9 28 L12.5 28 L12.5 37.5 L9 37.5 Z", "radar": "M32 1 L34.6 4 L35.4 10 L35.4 22 L63 38 L63 42.5 L35.4 34 L35 52 L48 58.5 L48 62 L34 60.5 L33 63.5 L31 63.5 L30 60.5 L16 62 L16 58.5 L29 52 L28.6 34 L1 42.5 L1 38 L28.6 22 L28.6 10 L29.4 4 L32 1 Z", "b2": "M32 12 L36 14 L63.5 40 L61 45.5 L52 41.5 L44 48 L38.5 43.5 L32 49.5 L32 49.5 L25.5 43.5 L20 48 L12 41.5 L3 45.5 L0.5 40 L28 14 L32 12 Z", "heli": "M32 12 L37.5 15 L39.5 24 L38 33 L34.6 39 L34 53 L41 53 L41 58 L33.6 58 L33 63 L31 63 L30.4 58 L23 58 L23 53 L30 53 L29.4 39 L26 33 L24.5 24 L26.5 15 L32 12 Z M46.6 7.0 L50.0 10.4 L10.4 50.0 L7.0 46.6 Z M14.0 10.4 L17.4 7.0 L57.0 46.6 L53.6 50.0 Z", "drone": "M32 6 L34.4 9 L34.8 24 L63.5 26.5 L63.5 30.5 L34.8 30.5 L34.2 50 L46 59 L44.5 62 L33.4 56 L32.6 60 L31.4 60 L30.6 56 L19.5 62 L18 59 L29.8 50 L29.2 30.5 L0.5 30.5 L0.5 26.5 L29.2 24 L29.6 9 L32 6 Z", "outro": "M32 6 L34.4 9 L34.8 21 L57 27 L57 31.5 L34.8 30 L34.2 48 L43 52.5 L43 56 L33.5 54.5 L33 58 L31 58 L30.5 54.5 L21 56 L21 52.5 L29.8 48 L29.2 30 L7 31.5 L7 27 L29.2 21 L29.6 9 L32 6 Z"}, "disco": "M41.5 43.0 L41.2 45.5 L40.2 47.8 L38.7 49.7 L36.8 51.2 L34.5 52.2 L32.0 52.5 L29.5 52.2 L27.2 51.2 L25.3 49.7 L23.8 47.8 L22.8 45.5 L22.5 43.0 L22.8 40.5 L23.8 38.2 L25.3 36.3 L27.2 34.8 L29.5 33.8 L32.0 33.5 L34.5 33.8 L36.8 34.8 L38.7 36.3 L40.2 38.2 L41.2 40.5 Z", "cores": {"mil": "#A3E635", "juizo": "#F43F5E", "espiao": "#C084FC", "reabast": "#22D3EE", "bomb": "#FB923C", "pres": "#FACC15", "outro": "#D4D4D8"}, "navios": {"porta-avioes": {"casco": "M8 14 L20 14 L52 3 L66 3 L80 12 L110 12 L124 20 L124 29 L110 36.5 L8 36.5 Z", "escuro": "M84 28 L98 28 L98 35 L84 35 Z", "linhas": "M14 31 L62 7 M70 18 L120 18 M70 26.5 L120 26.5", "aneis": []}, "anfibio": {"casco": "M6 13 L100 13 L124 24 L100 35 L6 35 L6 29 L14 29 L14 19 L6 19 Z", "escuro": "M56 27.5 L78 27.5 L78 34.5 L56 34.5 Z", "linhas": "M20 29 L110 29", "aneis": [[22, 21.5], [40, 21.5], [86, 21.5], [104, 23.5]]}}};
+  // 25/12: desenho no estilo da arte da equipe: vistos de cima, cinza-claro com contorno escuro e sombra no mar.
+  // A cor do grupo (presidencial, bombardeiro...) vira só o contorno, para o filtro continuar fazendo sentido.
+  const CINZA = '#DDE2E7', TRACO = '#3E4A55';
   const desenhaAviao = (forma: string, cor: string) => {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
-    const p = new Path2D(ICONES.avioes[forma]); g.lineJoin = 'round';
-    g.strokeStyle = '#111'; g.lineWidth = 4.4; g.stroke(p); g.fillStyle = cor; g.fill(p);
-    if (forma === 'radar') { const d = new Path2D(ICONES.disco); g.fillStyle = '#111'; g.fill(d); g.strokeStyle = cor; g.lineWidth = 1.6; g.stroke(d); }
+    const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d')!;
+    g.translate(8, 6); const p = new Path2D(ICONES.avioes[forma]); g.lineJoin = 'round';
+    const especial = cor !== ICONES.cores.mil && cor !== ICONES.cores.outro;
+    if (forma === 'heli') { g.beginPath(); g.arc(32, 30, 30, 0, 2 * Math.PI); g.fillStyle = 'rgba(11,22,34,.35)'; g.fill(); g.strokeStyle = 'rgba(223,228,232,.55)'; g.lineWidth = 1.5; g.stroke(); }
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+    g.fillStyle = cor === ICONES.cores.pres ? '#F6E7A6' : CINZA; g.fill(p); g.restore();
+    g.strokeStyle = especial ? cor : TRACO; g.lineWidth = especial ? 3.2 : 1.8; g.stroke(p);
+    if (forma === 'radar') { const d = new Path2D(ICONES.disco); g.fillStyle = '#8E99A3'; g.fill(d); g.strokeStyle = TRACO; g.lineWidth = 1.4; g.stroke(d); }
     return c;
   };
   const desenhaNavio = (tipo: string) => {
-    const n = ICONES.navios[tipo], c = document.createElement('canvas'); c.width = 128; c.height = 48; const g = c.getContext('2d')!;
-    const casco = new Path2D(n.casco), escuro = new Path2D(n.escuro); g.lineJoin = 'round';
-    g.strokeStyle = '#111'; g.lineWidth = 4.8; g.stroke(casco); g.fillStyle = '#7DB7F5'; g.fill(casco);
-    if (n.linhas) { g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke(new Path2D(n.linhas)); }
-    g.fillStyle = '#1E3A8A'; g.fill(escuro);
-    g.strokeStyle = '#fff'; g.lineWidth = 1.8; for (const [x, y] of n.aneis) { g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.stroke(); }
+    const n = ICONES.navios[tipo], c = document.createElement('canvas'); c.width = 136; c.height = 52; const g = c.getContext('2d')!;
+    g.translate(4, 4); const casco = new Path2D(n.casco), escuro = new Path2D(n.escuro); g.lineJoin = 'round';
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4; g.fillStyle = '#C3CAD1'; g.fill(casco); g.restore();
+    g.strokeStyle = TRACO; g.lineWidth = 2; g.stroke(casco);
+    if (n.linhas) { g.strokeStyle = '#F1F4F6'; g.lineWidth = 1.4; g.setLineDash([5, 3]); g.stroke(new Path2D(n.linhas)); g.setLineDash([]); }
+    g.fillStyle = '#7B868F'; g.fill(escuro);
+    g.strokeStyle = '#F1F4F6'; g.lineWidth = 1.6; for (const [x, y] of n.aneis) { g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.stroke(); }
     return c;
   };
   const corMil = (grupo: string, forma: string) => ICONES.cores[grupo || (forma === 'outro' ? 'outro' : 'mil')];
   const montaMilitar = () => {
     for (const forma of Object.keys(ICONES.avioes)) for (const grupo of Object.keys(ICONES.cores)) {
       const nome = `mil-${forma}-${grupo}`;
-      if (!map.hasImage(nome)) map.addImage(nome, desenhaAviao(forma, ICONES.cores[grupo]).getContext('2d')!.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
+      if (!map.hasImage(nome)) map.addImage(nome, desenhaAviao(forma, ICONES.cores[grupo]).getContext('2d')!.getImageData(0, 0, 80, 80), { pixelRatio: 2 });
     }
     for (const tipo of Object.keys(ICONES.navios)) if (!map.hasImage(`mil-nav-${tipo}`))
-      map.addImage(`mil-nav-${tipo}`, desenhaNavio(tipo).getContext('2d')!.getImageData(0, 0, 128, 48), { pixelRatio: 2 });
+      map.addImage(`mil-nav-${tipo}`, desenhaNavio(tipo).getContext('2d')!.getImageData(0, 0, 136, 52), { pixelRatio: 2 });
     if (!map.getSource('mil-nav')) map.addSource('mil-nav', { type: 'geojson', data: milNav });
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
     if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
-      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': 0.75, 'icon-allow-overlap': true } });
+      layout: { 'icon-image': ['concat', 'mil-nav-', ['get', 'tipo']], 'icon-size': 0.85, 'icon-allow-overlap': true } });
     if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av')) map.addLayer({ id: 'mil-av', type: 'symbol', source: 'mil-av',
       layout: { 'icon-image': ['concat', 'mil-', ['get', 'forma'], '-', ['get', 'cor']], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map',
-        'icon-size': 0.7, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.62, 6, 0.85], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'symbol-sort-key': ['match', ['get', 'cor'], 'pres', 3, 'juizo', 2, 'mil', 0, 'outro', -1, 1],
         'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
       paint: { 'text-color': '#FACC15', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
@@ -1418,7 +1427,7 @@ import Base from '../layouts/Base.astro';
   bForm.classList.add('aberta');
   const abreBusca = (sim: boolean) => { if (sim) setTimeout(() => bTxt.focus(), 30); };
   bForm.addEventListener('click', () => { if (!bForm.classList.contains('aberta')) abreBusca(true); });
-  type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any };
+  type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any; voo?: string };
   let sugestoes: Lugar[] = [];
   let marcaBusca: maplibregl.Marker | null = null;
   let tBusca = 0, nBusca = 0;
@@ -1443,6 +1452,7 @@ import Base from '../layouts/Base.astro';
   };
   const escolhe = (x: Lugar) => {
     if (x.text === 'Nada encontrado') return;
+    if (x.voo) { bTxt.value = x.voo.toUpperCase(); mostra([]); bTxt.blur(); return abreVoo(x.voo); }
     bTxt.value = x.text;
     if (x.lon != null && x.lat != null) return vaiPara(x);
     acha(x.text, x.k);
@@ -1452,9 +1462,13 @@ import Base from '../layouts/Base.astro';
     const par = q.match(/^\s*(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/);
     if (par) return mostra([{ text: `Coordenadas ${par[1]}, ${par[2]}`, lat: parseFloat(par[1].replace(',', '.')), lon: parseFloat(par[2].replace(',', '.')) }]);
     if (q.length < 3) return mostra([]);
+    // número de voo (LA 3794, TAM3794) ou matrícula (PR-XMR): primeira sugestão é acompanhar o voo ao vivo
+    const ehVoo = /^\s*([A-Z0-9]{2}\s?\d{1,4}[A-Z]?|[A-Z]{3}\s?\d{1,4}[A-Z]?|P[PRSTU]-?[A-Z]{3})\s*$/i.test(q);
+    const sv: Lugar[] = ehVoo ? [{ text: `Voo ${q.toUpperCase()} · acompanhar ao vivo`, voo: q }] : [];
+    if (ehVoo && document.activeElement === bTxt) mostra(sv);
     const c = map.getCenter();
     const r = await fetch(`/api/busca?q=${encodeURIComponent(q)}&lon=${c.lng.toFixed(1)}&lat=${c.lat.toFixed(1)}`).then((r) => r.json()).catch(() => []);
-    if (n === nBusca && document.activeElement === bTxt) mostra(r);
+    if (n === nBusca && document.activeElement === bTxt) mostra([...sv, ...r]);
   };
   bTxt.addEventListener('input', () => {
     bLimpa.hidden = !bTxt.value;
@@ -1473,7 +1487,9 @@ import Base from '../layouts/Base.astro';
     e.preventDefault();
     const q = bTxt.value.trim(); if (!q) return;
     clearTimeout(tBusca); nBusca++;
-    if (sugestoes[0] && sugestoes[0].text !== 'Nada encontrado') escolhe(sugestoes[0]); else acha(q);
+    if (sugestoes[0] && sugestoes[0].text !== 'Nada encontrado') escolhe(sugestoes[0]);
+    else if (/^\s*([A-Z0-9]{2}\s?\d{1,4}[A-Z]?|[A-Z]{3}\s?\d{1,4}[A-Z]?|P[PRSTU]-?[A-Z]{3})\s*$/i.test(q)) { mostra([]); bTxt.blur(); abreVoo(q); }
+    else acha(q);
   });
 
   // botões
@@ -1502,6 +1518,189 @@ import Base from '../layouts/Base.astro';
     periodo = +b.dataset.per!; filtra();
     document.querySelectorAll('[data-per]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
+
+
+  // ---------- voos (pedido da equipe, 25/12): buscar um voo e acompanhar como a tela de bordo; "Todos os aviões" na área ----------
+  // Fonte: adsb.lol (ODbL) pelo /api/voo. Origem e destino só aparecem quando a posição do avião combina com a rota de costume.
+  const CIVIL = 'M0,-15 C1.3,-15 1.8,-13 1.8,-10 L1.8,-3 L13,3 L13,5 L1.8,2 L1.5,9 L5,11.5 L5,13 L0,12 L-5,13 L-5,11.5 L-1.5,9 L-1.8,2 L-13,5 L-13,3 L-1.8,-3 L-1.8,-10 C-1.8,-13 -1.3,-15 0,-15 Z';
+  const svgAviao = (cor: string, t = 26) => `<svg viewBox="-16 -16 32 32" width="${t}" height="${t}" aria-hidden="true"><path d="${CIVIL}" fill="${cor}" stroke="#3E4A55" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  const imgCivil = (cor: string) => {
+    const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d')!;
+    g.translate(24, 24); g.scale(1.35, 1.35); const p = new Path2D(CIVIL); g.lineJoin = 'round';
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3; g.shadowOffsetX = 1.5; g.shadowOffsetY = 2; g.fillStyle = cor; g.fill(p); g.restore();
+    g.strokeStyle = '#3E4A55'; g.lineWidth = 0.9; g.stroke(p);
+    return g.getImageData(0, 0, 48, 48);
+  };
+  let civis: any = { type: 'FeatureCollection', features: [] };
+  const vooRotaGeo = () => ({ type: 'FeatureCollection', features: [] as any[] });
+  let vooGeo: any = vooRotaGeo();
+  const montaVoos = () => {
+    if (!map.hasImage('civil')) map.addImage('civil', imgCivil('#F3C64A'), { pixelRatio: 2 });
+    if (!map.getSource('civis')) map.addSource('civis', { type: 'geojson', data: civis });
+    if (!map.getLayer('civis')) map.addLayer({ id: 'civis', type: 'symbol', source: 'civis', layout: { 'icon-image': 'civil', 'icon-rotate': ['coalesce', ['get', 'ru'], 0],
+      'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.55, 9, 0.9],
+      visibility: ligado.civis ? 'visible' : 'none' } });
+    if (!map.getSource('voo')) map.addSource('voo', { type: 'geojson', data: vooGeo });
+    if (!map.getLayer('voo-feito')) map.addLayer({ id: 'voo-feito', type: 'line', source: 'voo', filter: ['==', ['get', 'p'], 'feito'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ED1D2B', 'line-width': 4 } });
+    if (!map.getLayer('voo-falta')) map.addLayer({ id: 'voo-falta', type: 'line', source: 'voo', filter: ['==', ['get', 'p'], 'falta'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 3, 'line-dasharray': [2, 2] } });
+    if (!map.getLayer('voo-ap')) map.addLayer({ id: 'voo-ap', type: 'circle', source: 'voo', filter: ['==', ['get', 'p'], 'ap'],
+      paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#152C41', 'circle-stroke-width': 3 } });
+    if (!map.getLayer('voo-ap-nome')) map.addLayer({ id: 'voo-ap-nome', type: 'symbol', source: 'voo', filter: ['==', ['get', 'p'], 'ap'],
+      layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 13, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.5 } });
+  };
+  map.on('style.load', () => { try { montaVoos(); } catch (e) { console.error('voos', e); } });
+  // Todos os aviões: só com o mapa perto (zoom 5 ou mais) e só a área da tela, a cada 30 s
+  let civisT = 0, civisRelogio: any = null;
+  const pedeCivis = async () => {
+    if (!ligado.civis || !mapaVisivel) return;
+    if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); aviso('Aproxime o mapa para ver todos os aviões da área.'); return; }
+    const c = map.getCenter();
+    const j = await fetch(`/api/voo?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
+    if (j.erro) { aviso(j.erro); return; }
+    civis = { type: 'FeatureCollection', features: (j.avioes || []).filter((a: any) => !a.m).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lo, a.la] }, properties: a })) };
+    (map.getSource('civis') as any)?.setData(civis);
+  };
+  map.on('moveend', () => { if (!ligado.civis) return; clearTimeout(civisT); civisT = window.setTimeout(pedeCivis, 700); });
+  document.querySelector('[data-cam="civis"]')?.addEventListener('click', () => {
+    map.getLayer('civis') && map.setLayoutProperty('civis', 'visibility', ligado.civis ? 'visible' : 'none');
+    clearInterval(civisRelogio);
+    if (ligado.civis) { pedeCivis(); civisRelogio = setInterval(pedeCivis, 30e3); }
+  });
+  map.on('click', 'civis', (e: any) => { const p = e.features?.[0]?.properties; if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); });
+  map.on('mouseenter', 'civis', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'civis', () => (map.getCanvas().style.cursor = ''));
+
+  // painel do voo
+  const painelVoo = document.createElement('div');
+  painelVoo.className = 'voo-painel'; painelVoo.hidden = true; painelVoo.setAttribute('role', 'dialog'); painelVoo.setAttribute('aria-label', 'Voo');
+  document.querySelector('.mapa-caixa')!.appendChild(painelVoo);
+  let vooQ = '', vooD: any = null, vooEm = 0, vooRelogio: any = null, vooAnda: any = null, vooMarca: maplibregl.Marker | null = null, seguirVoo = true;
+  const vooEl = document.createElement('div'); vooEl.className = 'voo-marca'; vooEl.innerHTML = svgAviao('#fff', 40);
+  const RADV = Math.PI / 180;
+  // ponto a "km" de distância no rumo "r" (para estimar a posição entre as leituras)
+  const anda = (lo: number, la: number, r: number, km: number) => {
+    const d = km / 6371, a = r * RADV, f1 = la * RADV, l1 = lo * RADV;
+    const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(a));
+    const l2 = l1 + Math.atan2(Math.sin(a) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2));
+    return [l2 / RADV, f2 / RADV];
+  };
+  // linha curva (grande círculo) entre dois pontos
+  const arco = (a: number[], b: number[], n = 40) => {
+    const [l1, f1, l2, f2] = [a[0] * RADV, a[1] * RADV, b[0] * RADV, b[1] * RADV];
+    const d = 2 * Math.asin(Math.sqrt(Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin((l2 - l1) / 2) ** 2));
+    if (!d) return [a, b];
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, A = Math.sin((1 - t) * d) / Math.sin(d), B = Math.sin(t * d) / Math.sin(d);
+      const x = A * Math.cos(f1) * Math.cos(l1) + B * Math.cos(f2) * Math.cos(l2), y = A * Math.cos(f1) * Math.sin(l1) + B * Math.cos(f2) * Math.sin(l2), z = A * Math.sin(f1) + B * Math.sin(f2);
+      pts.push([Math.atan2(y, x) / RADV, Math.atan2(z, Math.sqrt(x * x + y * y)) / RADV]);
+    }
+    return pts;
+  };
+  const posVoo = () => {
+    if (!vooD) return null;
+    const dt = Math.min(60, (Date.now() - vooEm) / 1000 + (vooD.visto || 0));
+    if (vooD.noChao || !vooD.vel || vooD.rumo == null) return [vooD.lon, vooD.lat];
+    return anda(vooD.lon, vooD.lat, vooD.rumo, (vooD.vel * dt) / 3600);
+  };
+  const desenhaRota = (pos: number[]) => {
+    const r = vooD?.rota, f: any[] = [];
+    if (r) {
+      const o = [r.origem.lon, r.origem.lat], d = [r.destino.lon, r.destino.lat];
+      f.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: arco(o, pos) }, properties: { p: 'feito' } });
+      f.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: arco(pos, d) }, properties: { p: 'falta' } });
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: o }, properties: { p: 'ap', nome: `${r.origem.iata} ${r.origem.cidade}` } });
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: d }, properties: { p: 'ap', nome: `${r.destino.iata} ${r.destino.cidade}` } });
+    }
+    vooGeo = { type: 'FeatureCollection', features: f }; (map.getSource('voo') as any)?.setData(vooGeo);
+  };
+  const km = (n: number) => n.toLocaleString('pt-BR');
+  const linkVoo = () => `${location.origin}/mapa?voo=${encodeURIComponent(vooD?.codigo || vooQ)}`;
+  const compartilha = async (titulo: string, url: string) => {
+    try { if (navigator.share) { await navigator.share({ title: titulo, url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(url); aviso('Link copiado. É só colar no WhatsApp.'); } catch { aviso(url); }
+  };
+  const fr24 = () => {
+    const v = (vooD?.vooIata || '').replace(/\s+/g, '').toLowerCase();
+    if (v) return `https://www.flightradar24.com/data/flights/${v}`;
+    if (vooD?.reg) return `https://www.flightradar24.com/data/aircraft/${vooD.reg.toLowerCase()}`;
+    return '';
+  };
+  const mostraVoo = (msg = '') => {
+    painelVoo.hidden = false;
+    if (!vooD) {
+      painelVoo.innerHTML = `<div class="vp-topo"><b>Voo ${esc(vooQ.toUpperCase())}</b><button type="button" class="vp-x" aria-label="Fechar">×</button></div><p class="vp-msg">${esc(msg || 'Procurando o voo…')}</p>`;
+    } else {
+      const d = vooD, r = d.rota, prog = r ? Math.round(r.progresso * 100) : 0;
+      const sobe = d.noChao ? 'No chão' : d.sobe > 500 ? 'Subindo' : d.sobe < -500 ? 'Descendo' : 'Em voo nivelado';
+      const titulo = [d.cia, d.vooIata ? `voo ${d.vooIata}` : d.codigo || d.reg].filter(Boolean).join(' · ');
+      const link = fr24();
+      painelVoo.innerHTML = `<div class="vp-topo"><b>${esc(titulo.toUpperCase())}</b><span class="vp-vivo${msg ? ' parado' : ''}">${msg ? 'Sem sinal agora' : 'No ar'}</span><button type="button" class="vp-x" aria-label="Fechar">×</button></div>
+        ${r ? `<div class="vp-rota"><div><strong>${esc(r.origem.iata)}</strong><small>${esc(r.origem.cidade)}</small></div>
+          <div class="vp-barra"><i style="width:${prog}%"></i><span style="left:${prog}%">${svgAviao('#fff', 22).replace('<svg', '<svg style="transform:rotate(90deg)"')}</span><em>${r.faltaMin != null ? `faltam cerca de ${r.faltaMin} min` : `${km(r.faltaKm)} km até o destino`}</em></div>
+          <div class="vp-dir"><strong>${esc(r.destino.iata)}</strong><small>${esc(r.destino.cidade)}</small></div></div>`
+          : `<p class="vp-msg">${d.rotaNaoConfere ? 'Origem e destino não confirmados: a rota de costume deste número não combina com a posição do avião agora.' : 'Origem e destino não aparecem na tabela aberta de rotas.'}</p>`}
+        <div class="vp-dados"><div><small>Altitude</small><b>${d.alt != null ? km(d.alt) + ' m' : '—'}</b></div><div><small>Velocidade</small><b>${d.vel != null ? km(d.vel) + ' km/h' : '—'}</b></div><div><small>Avião</small><b>${esc(d.nomeTipo || d.tipo || '—')}</b></div></div>
+        <p class="vp-linha">${sobe}${d.reg ? ' · matrícula ' + esc(d.reg) : ''}${msg ? ' · ' + esc(msg) : ''}</p>
+        <div class="vp-acoes"><button type="button" class="vp-seguir" aria-pressed="${seguirVoo}">${seguirVoo ? 'Seguindo o voo' : 'Seguir o voo'}</button><button type="button" class="vp-comp">Compartilhar</button>
+          ${link ? `<a class="vp-fr24" href="${link}" target="_blank" rel="noopener">Ver no Flightradar24</a>` : ''}</div>
+        <p class="vp-fonte">Posição: adsb.lol (ODbL)${r ? ' · rota de costume: Virtual Radar Server' : ''}</p>`;
+      painelVoo.querySelector('.vp-seguir')!.addEventListener('click', () => { seguirVoo = !seguirVoo; mostraVoo(msg); if (seguirVoo) { const p = posVoo(); if (p) map.easeTo({ center: p as any, duration: 600 }); } });
+      painelVoo.querySelector('.vp-comp')!.addEventListener('click', () => compartilha(`Voo ${d.vooIata || d.codigo} ao vivo no Mapa do Danuzio`, linkVoo()));
+    }
+    painelVoo.querySelector('.vp-x')!.addEventListener('click', fechaVoo);
+  };
+  const fechaVoo = () => {
+    painelVoo.hidden = true; clearInterval(vooRelogio); clearInterval(vooAnda); vooMarca?.remove(); vooMarca = null; vooD = null; vooQ = '';
+    vooGeo = vooRotaGeo(); (map.getSource('voo') as any)?.setData(vooGeo);
+    if (new URLSearchParams(location.search).has('voo')) history.replaceState(null, '', location.pathname);
+  };
+  const lerVoo = async (primeira: boolean) => {
+    const q = vooQ;
+    const j = await fetch(`/api/voo?q=${encodeURIComponent(q)}`).then((r) => r.json()).catch(() => ({ erro: 'Sem conexão agora.' }));
+    if (q !== vooQ) return;
+    if (j.erro) { if (!vooD) mostraVoo(j.erro); else mostraVoo('última posição há pouco'); return; }
+    vooD = j; vooEm = Date.now();
+    const p = posVoo()!;
+    if (!vooMarca) vooMarca = new maplibregl.Marker({ element: vooEl, rotationAlignment: 'map', opacityWhenCovered: 0 }).setLngLat(p as any).addTo(map);
+    vooMarca.setLngLat(p as any).setRotation(vooD.rumo || 0);
+    desenhaRota(p); mostraVoo();
+    if (primeira) {
+      const r = vooD.rota;
+      if (r) map.fitBounds([[Math.min(r.origem.lon, r.destino.lon, p[0]), Math.min(r.origem.lat, r.destino.lat, p[1])], [Math.max(r.origem.lon, r.destino.lon, p[0]), Math.max(r.origem.lat, r.destino.lat, p[1])]],
+        { padding: { top: 90, left: 40, right: 60, bottom: celularPop() ? 330 : 60 }, maxZoom: 8, duration: 1400 });
+      else map.flyTo({ center: p as any, zoom: 7, duration: 1400 });
+    }
+  };
+  const abreVoo = (q: string) => {
+    fechaVoo(); vooQ = q.trim(); seguirVoo = true; mostraVoo();
+    lerVoo(true); vooRelogio = setInterval(() => { if (mapaVisivel && !document.hidden) lerVoo(false); }, 15e3);
+    // entre as leituras o avião anda pela velocidade e pelo rumo, de 1 em 1 segundo
+    vooAnda = setInterval(() => {
+      const p = posVoo(); if (!p || !vooMarca) return;
+      vooMarca.setLngLat(p as any); desenhaRota(p);
+      if (seguirVoo && !map.isMoving()) map.easeTo({ center: p as any, duration: 900, easing: (t) => t });
+    }, 1000);
+  };
+  map.on('dragstart', () => { if (seguirVoo && vooD) { seguirVoo = false; mostraVoo(); } });
+  { const v = new URLSearchParams(location.search).get('voo'); if (v) map.once('load', () => abreVoo(v)); }
+  // link do ponto (item 16): todo cartão do mapa ganha "Compartilhar este ponto", que abre o mapa naquele lugar
+  const addPop = (maplibregl as any).Popup.prototype.addTo;
+  (maplibregl as any).Popup.prototype.addTo = function (m: any) {
+    const r = addPop.call(this, m);
+    try {
+      const c = this._content as HTMLElement, ll = this.getLngLat?.();
+      if (c && ll && !c.querySelector('.pop-comp')) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pop-comp'; b.textContent = 'Compartilhar este ponto';
+        b.addEventListener('click', () => compartilha('Mapa do Danuzio', `${location.origin}/mapa?lat=${ll.lat.toFixed(4)}&lon=${ll.lng.toFixed(4)}&z=${Math.max(6, Math.round(map.getZoom()))}`));
+        c.appendChild(b);
+      }
+    } catch {}
+    return r;
+  };
 
   // o mapa volta como a pessoa deixou (formato, tipo, camadas e período), guardado só neste aparelho
   const GUARDA = 'mapa-escolhas';
