@@ -123,7 +123,8 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
   const ja = new Set(lista.map((p) => p.hex));
   for (const p of antes || []) {
     if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat)) continue;
-    const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && p.alt <= 1500;
+    // baixo: até 1.500 m, ou até 4.000 m já devagar (em descida para pousar), porque a leitura é de 4 em 4 min
+    const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && (p.alt <= 1500 || (p.alt <= 4000 && Number.isFinite(p.vel) && p.vel <= 650));
     const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
     lista.push({ hex: p.hex, reg: p.reg || '', voo: p.voo || '', tipo: p.tipo || '', desc: p.desc || '', grupo: p.grupo || '', forma: p.forma || 'outro', pais: p.pais || '',
       lat: g ? +g.lat.toFixed(3) : p.lat, lon: g ? +g.lon.toFixed(3) : p.lon, alt: g ? 0 : p.alt, rumo: p.rumo ?? null,
