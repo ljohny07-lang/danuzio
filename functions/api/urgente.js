@@ -11,6 +11,7 @@
 //   A planilha só é lida depois de aberta para leitura por link; antes disso esta fonte fica vazia.
 import MUNICIPIOS_MS from '../../config/municipios-ms.json';
 import { mesmoFato } from '../../src/lib/fato-comum.mjs';
+import { lista as listaAvist } from './avistamentos.js';
 
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
@@ -149,6 +150,26 @@ async function mercado(origem) {
   if (ibov && ibov.var <= -3)
     out.push({ id: `ibov-${dia}`, tipo: 'mercado', nivel: 'alerta', data: j.atualizado,
       texto: `Ibovespa despenca ${pct(ibov.var)} hoje`, nota: '', fonte: 'B3 via Yahoo Finance', url: '/cotacao/', sigla: 'BRASIL' });
+  return out;
+}
+
+// avistamentos com selo (25/12): os das últimas 12 h vão para o Agora com o selo na frente; sirenes, uma linha por país
+async function avistamentos(origem) {
+  const { itens } = await listaAvist(origem), agora = Date.now(), out = [];
+  const SELO = { oficial: 'Oficial', osint: 'OSINT', suspeita: 'Não confirmado' };
+  const recentes = itens.filter((a) => agora - Date.parse(a.quando) <= 12 * H);
+  const sirenes = new Map();
+  for (const a of recentes) {
+    if (a.tipo === 'sirene') { const k = a.pais || a.local; if (!sirenes.has(k)) sirenes.set(k, []); sirenes.get(k).push(a); continue; }
+    out.push({ id: 'av-' + (a.codigo || a.nome).replace(/[^a-z0-9]+/gi, '-').toLowerCase(), tipo: 'equipe', nivel: 'alerta', data: new Date(a.quando).toISOString(), horas: 12,
+      texto: `${SELO[a.selo]}: ${a.nome} ${a.tipo === 'treinamento' ? 'confirmado' : 'visto'} em ${a.local}`.slice(0, 160), nota: '', fonte: a.fonte.slice(0, 80), url: a.link, lat: a.lat, lon: a.lon, local: a.local });
+  }
+  for (const [pais, l] of sirenes) {
+    const a = l[0];
+    out.push({ id: 'av-sirene-' + pais.replace(/[^a-z0-9]+/gi, '-').toLowerCase(), tipo: 'equipe', nivel: 'extremo', data: new Date(a.quando).toISOString(), horas: 2,
+      texto: (l.length > 1 ? `Sirenes tocam em ${l.length} lugares de ${pais}` : `Sirene toca em ${a.local}`) + (l.every((x) => x.selo === 'suspeita') ? ' (não confirmado)' : ''),
+      nota: '', fonte: a.fonte.slice(0, 80), url: a.link, lat: a.lat, lon: a.lon, local: a.local });
+  }
   return out;
 }
 
@@ -655,7 +676,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const salvo0 = await cache.match(chave);
   const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 180e3 ? salvo0 : null;
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), avistamentos: () => avistamentos(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
