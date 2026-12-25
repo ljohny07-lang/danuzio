@@ -1090,7 +1090,9 @@ import Base from '../layouts/Base.astro';
     // grupo de aviões: o desenho do modelo em formação no lugar da bolinha
     if (!map.getLayer('avist-grupo')) map.addLayer({ id: 'avist-grupo', type: 'symbol', source: 'avist', filter: comForma as any,
       layout: { 'icon-image': ['get', 'form'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 7, 0.7], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0],
-        'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any });
+        'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
+      // relatado por OSINT, sem posição ao vivo: desenho apagado no ponto de saída informado
+      paint: { 'icon-opacity': ['case', ['==', ['get', 'relatado'], true], 0.42, 1] } as any });
     if (!map.getLayer('avist-nome')) map.addLayer({ id: 'avist-nome', type: 'symbol', source: 'avist', minzoom: 4,
       layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': ['case', ['==', ['get', 'grupo'], true], ['literal', [0, 3.2]], ['literal', [0, 1.3]]] as any, 'text-anchor': 'top', 'text-max-width': 14 },
       paint: { 'text-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#FDE68A', '#fff'], 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'text-opacity': ['case', ['get', 'velho'], 0.6, 1] } });
@@ -1216,7 +1218,7 @@ import Base from '../layouts/Base.astro';
   const alertaDe = (b: any): any => {
     const v = String(b.voo || '').toUpperCase(), hex = String(b.hex || '').toLowerCase();
     for (const m of avistLista) {
-      if (!m.etiqueta || m.status !== 'ATIVO' || !((Date.now() - Date.parse(m.quando)) / 36e5 <= 48)) continue;
+      if (!m.etiqueta || m.relatado || m.status !== 'ATIVO' || !((Date.now() - Date.parse(m.quando)) / 36e5 <= 48)) continue;
       if ((m.hexes || []).includes(hex) || (v && (m.indicativos || []).some((k: string) => v.startsWith(String(k).toUpperCase())))) return m;
       const g = grupoDe(m); if (!g || !g.mods.some((id: string) => doModelo(b, id)) || !Number.isFinite(b.lat)) continue;
       const d = kmMov(b.lat, b.lon, m.lat, m.lon);
@@ -1322,8 +1324,8 @@ import Base from '../layouts/Base.astro';
         : Number.isFinite(a.rumo) ? a.rumo : 0;
       const form = g && map.hasImage(`formacao-${g.mods[0]}`) ? `formacao-${g.mods[0]}` : '';
       return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho, grupo: !!g, form, rumo: Math.round(rumo),
-          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? 'pelo menos ' + g.n + ' aviões\n' : ''}${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
+          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${a.relatado ? 'relatado por OSINT, sem posição ao vivo\n' : ''}${g && g.n ? 'pelo menos ' + g.n + ' aviões\n' : ''}${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
     if (milBase.length) { milBase.forEach(marcaAlerta); desenhaMil(); }
@@ -1354,7 +1356,8 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
-       ${g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>pelo menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
+       ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
+       <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>pelo menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
        <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
@@ -1504,7 +1507,7 @@ import Base from '../layouts/Base.astro';
   let movPedido = 0; // 1 = só o grupo enquadrado; 2 = grupo e aviões
   function enquadraMovimento() {
     const c = latLonPedido(); if (!pedido.get('alerta') || !c || movPedido === 2) return;
-    const m = avistLista.find((x) => x.etiqueta && grupoDe(x) && kmMov(c[1], c[0], x.lat, x.lon) < 60); if (!m) return;
+    const m = avistLista.find((x) => x.etiqueta && !x.relatado && grupoDe(x) && kmMov(c[1], c[0], x.lat, x.lon) < 60); if (!m) return;
     if (!ligado.militar) document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click();
     const pts: number[][] = [[m.lon, m.lat], ...milBase.filter((b: any) => b.props.movNome === m.nome && Number.isFinite(b.lon)).map((b: any) => [b.lon, b.lat])];
     if (movPedido === 1 && pts.length === 1) return;
