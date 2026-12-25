@@ -6,7 +6,6 @@
 // e só quando alguém liga a camada. Se a fonte recusar, a camada mostra a última lista boa, com a hora dela. Entre as leituras, o mapa
 // estima a posição de cada avião pela velocidade e pelo rumo. Se ele recusar (429) ou cair, devolve a última lista boa das 2 últimas horas, com a hora dela.
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
-// chave gratuita do adsb.lol (quando houver): a equipe põe no Cloudflare como ADSBLOL_KEY; sem ela, vale o limite por endereço
 let CHAVE_ADSB = '';
 const cab = (url) => (CHAVE_ADSB && url.includes('api.adsb.lol') ? { ...UA, 'x-api-key': CHAVE_ADSB } : UA);
 const TRES = 180;
@@ -129,7 +128,7 @@ const aoLeitor = (corpo) => new Response(JSON.stringify({ ...corpo, agora: new D
 });
 
 export async function onRequestGet({ request, waitUntil, env }) {
-  CHAVE_ADSB = env?.ADSBLOL_KEY || '';
+  // a camada Militar não usa a chave: a cota da chave fica toda para a busca de voo (25/12)
   const cache = caches.default;
   const chave = CHAVE('v=6');
   const reserva = CHAVE('reserva=3');

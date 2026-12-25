@@ -50,9 +50,35 @@ const TIPOS = {
 const json = (corpo, seg = 0) => new Response(JSON.stringify(corpo), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': seg ? `public, max-age=${seg}` : 'no-store' },
 });
+// Cota do adsb.lol (25/12): a chave grátis dá 1.000 consultas por dia, numa janela de 24 h que vira à meia-noite UTC
+// (21h de Brasília). Sem chave, ou com a cota no fim, a busca de voo e "Todos os aviões" somem do mapa, para o visitante
+// não ver recurso quebrado. A fonte informa quantas consultas restam (x-ratelimit-remaining); quando não informa,
+// vale a nossa conta deste data center. Reserva: "Todos os aviões" para quando restarem 300; seguir voo, quando restarem 80;
+// e cada voo usa no máximo 150 consultas por dia (cerca de 25 minutos seguindo), para um voo só não gastar tudo.
+const LIM_DIA = 1000, RESERVA_TODOS = 300, RESERVA_VOO = 80, MAX_POR_VOO = 150;
+const diaUTC = () => new Date().toISOString().slice(0, 10);
+const viraEm = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime(); };
+const lerNum = async (k) => { const h = await caches.default.match(CHAVE(k)); return h ? Number(await h.text()) || 0 : 0; };
+const gravaNum = (k, n, waitUntil) => waitUntil(caches.default.put(CHAVE(k), new Response(String(n), { headers: { 'Cache-Control': `public, max-age=${Math.max(60, Math.round((viraEm() - Date.now()) / 1000))}` } })));
+const cota = async () => {
+  if (!CHAVE_ADSB) return { voo: false, todos: false, motivo: 'sem chave' };
+  const [restam, usadas, bloqueio] = await Promise.all([lerNum(`restam-${diaUTC()}`), lerNum(`usadas-${diaUTC()}`), lerNum('bloqueio')]);
+  if (bloqueio > Date.now()) return { voo: false, todos: false, motivo: 'limite', volta: bloqueio };
+  const sobra = restam || Math.max(0, LIM_DIA - usadas);
+  return { voo: sobra > RESERVA_VOO, todos: sobra > RESERVA_TODOS, sobra, volta: viraEm() };
+};
+let ctxEspera = null;
 const busca = async (url, ms = 9000) => {
   const r = await fetch(url, { headers: cab(url), cache: 'no-store', signal: AbortSignal.timeout(ms) });
-  if (r.status === 429) throw Object.assign(new Error('limite'), { limite: true });
+  const w = ctxEspera || (() => {});
+  const resta = Number(r.headers.get('x-ratelimit-remaining'));
+  if (Number.isFinite(resta) && r.headers.has('x-ratelimit-remaining')) gravaNum(`restam-${diaUTC()}`, Math.max(1, resta), w);
+  gravaNum(`usadas-${diaUTC()}`, (await lerNum(`usadas-${diaUTC()}`)) + 1, w);
+  if (r.status === 429) {
+    const ra = Number(r.headers.get('retry-after'));
+    gravaNum('bloqueio', Date.now() + (Number.isFinite(ra) && ra > 0 ? ra * 1000 : 15 * 6e4), w);
+    throw Object.assign(new Error('limite'), { limite: true });
+  }
   if (!r.ok) throw new Error(`fonte respondeu ${r.status}`);
   return r.json();
 };
@@ -119,10 +145,15 @@ const rota = async (cs, waitUntil) => guardado(`rota=${cs}`, 6 * 3600, waitUntil
 });
 
 export async function onRequestGet({ request, waitUntil, env }) {
-  CHAVE_ADSB = env?.ADSBLOL_KEY || '';
+  CHAVE_ADSB = env?.ADSBLOL_KEY || ''; ctxEspera = waitUntil;
   const u = new URL(request.url), q = (u.searchParams.get('q') || '').trim();
+  const fimCota = 'A cota diária de consultas de voo acabou. Volta às 21h de Brasília.';
   try {
+    // o mapa pergunta se a busca de voo e "Todos os aviões" estão disponíveis
+    if (u.searchParams.has('estado')) { const c = await cota(); return json({ voo: c.voo, todos: c.todos, volta: c.volta || null }, 60); }
+    const c0 = await cota();
     if (q) {
+      if (!c0.voo) return json({ erro: c0.motivo === 'sem chave' ? 'A busca de voo não está disponível agora.' : fimCota, cota: true });
       const c = candidatos(q);
       if (!c) return json({ erro: 'Digite o número do voo, como LA 3794, ou a matrícula, como PR-XMR.' });
       let achado = null, cs = '';
@@ -130,8 +161,10 @@ export async function onRequestGet({ request, waitUntil, env }) {
         const j = await guardado(`reg=${c.reg}`, 8, waitUntil, () => busca(`https://api.adsb.lol/v2/reg/${c.reg}`));
         achado = (j.ac || [])[0] || null; cs = (achado?.flight || '').trim();
       } else {
+        const porVoo = await lerNum(`voo-${diaUTC()}-${c.cs[0]}`);
+        if (porVoo >= MAX_POR_VOO) return json({ erro: 'Este voo já foi acompanhado bastante hoje e atingiu a reserva dele. Volta às 21h de Brasília.', cota: true });
         for (const x of c.cs) {
-          const j = await guardado(`cs=${x}`, 8, waitUntil, () => busca(`https://api.adsb.lol/v2/callsign/${x}`));
+          const j = await guardado(`cs=${x}`, 8, waitUntil, async () => { gravaNum(`voo-${diaUTC()}-${c.cs[0]}`, (await lerNum(`voo-${diaUTC()}-${c.cs[0]}`)) + 1, waitUntil); return busca(`https://api.adsb.lol/v2/callsign/${x}`); });
           const a = (j.ac || []).find((v) => Number.isFinite(v.lat));
           if (a) { achado = a; cs = x; break; }
         }
@@ -158,6 +191,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     }
     const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      if (!c0.todos) return json({ erro: 'A camada Todos os aviões está desligada agora para guardar a cota do dia.', cota: true });
       // a área anda de 1 em 1 grau e o raio é fixo: quem mexe um pouco o mapa usa a mesma consulta guardada
       const la = Math.round(lat), lo = Math.round(lon), r = 200;
       const j = await guardado(`area=${la},${lo}`, 30, waitUntil, () => busca(`https://api.adsb.lol/v2/point/${la}/${lo}/${r}`));
@@ -168,6 +202,6 @@ export async function onRequestGet({ request, waitUntil, env }) {
     }
     return json({ erro: 'faltou o voo ou a área' });
   } catch (e) {
-    return json({ erro: e?.limite ? 'A fonte de aviões atingiu o limite de consultas agora. Tente de novo em alguns minutos.' : 'A fonte de aviões não respondeu. Tente de novo.' });
+    return json({ erro: e?.limite ? 'A fonte de aviões atingiu o limite de consultas agora. Tente de novo mais tarde.' : 'A fonte de aviões não respondeu. Tente de novo.', cota: !!e?.limite });
   }
 }

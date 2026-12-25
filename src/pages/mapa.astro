@@ -35,7 +35,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="ciclones" aria-pressed="true"><i class="pt pt-c"></i>Furacões e ciclones</button>
           <button type="button" data-cam="chuvasat" aria-pressed="false"><i class="pt pt-chuva"></i>Chuva por satélite (NASA)</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
-          <button type="button" data-cam="civis" aria-pressed="false"><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
+          <button type="button" data-cam="civis" aria-pressed="false" hidden><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
           <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
@@ -58,7 +58,7 @@ import Base from '../layouts/Base.astro';
       </div>
       <form class="mapa-busca aberta" id="busca" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="busca-txt" type="search" placeholder="Buscar lugar ou voo (ex.: LA 3794)" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
+        <input id="busca-txt" type="search" placeholder="Buscar lugar" aria-label="Buscar lugar no mapa" aria-controls="busca-lista" aria-autocomplete="list" enterkeyhint="search">
         <button type="button" id="busca-limpa" aria-label="Limpar a busca" hidden>×</button>
         <ul id="busca-lista" role="listbox" hidden></ul>
       </form>
@@ -1479,7 +1479,15 @@ import Base from '../layouts/Base.astro';
   bForm.addEventListener('click', () => { if (!bForm.classList.contains('aberta')) abreBusca(true); });
   // número de voo de companhia conhecida (para "BR 163" continuar sendo a rodovia), código de rádio ou matrícula
   const CIAS2 = new Set('LA JJ G3 AD 2Z H2 AR AA UA DL AF KL LH BA IB TP CM AV EK QR TK UX LX AZ AC AM ET EY QF NH JL KE CA SQ CX AT MS SV WN B6 FR U2 H3 XL JA'.split(' '));
-  const pareceVoo = (q: string) => { const t = q.toUpperCase().replace(/\s+/g, '');
+  // busca de voo e "Todos os aviões" só aparecem quando o servidor tem chave e cota do dia (25/12);
+  // sem isso, o visitante não vê recurso quebrado. O botão do Flightradar24 continua nos cartões.
+  let vooLigado = false;
+  fetch('/api/voo?estado=1').then((r) => r.json()).then((e) => {
+    vooLigado = !!e.voo;
+    if (vooLigado) (document.getElementById('busca-txt') as HTMLInputElement).placeholder = 'Buscar lugar ou voo (ex.: LA 3794)';
+    const b = document.querySelector<HTMLButtonElement>('[data-cam="civis"]'); if (b) b.hidden = !e.todos;
+  }).catch(() => {});
+  const pareceVoo = (q: string) => { if (!vooLigado) return false; const t = q.toUpperCase().replace(/\s+/g, '');
     return /^P[PRSTU]-?[A-Z]{3}$/.test(t) || /^[A-Z]{3}\d{1,4}[A-Z]?$/.test(t) || (/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(t) && CIAS2.has(t.slice(0, 2))); };
   type Lugar = { text: string; k?: string; lon?: number; lat?: number; ext?: any; voo?: string };
   let sugestoes: Lugar[] = [];
