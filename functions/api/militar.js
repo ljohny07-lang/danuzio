@@ -117,7 +117,9 @@ function enxuga(j, agoraMs) {
   // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
   const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
   const out = [];
-  for (const a of j?.ac || []) {
+  for (let a of j?.ac || []) {
+    // sem posição nova (só sinal Mode S), vale a última posição da fonte se tiver até 10 min (25/12: 2 dos KC-135 do movimento)
+    if (!Number.isFinite(a.lat) && Number.isFinite(a.lastPosition?.lat) && Number.isFinite(a.lastPosition?.lon)) a = { ...a, lat: a.lastPosition.lat, lon: a.lastPosition.lon, seen_pos: a.lastPosition.seen_pos };
     if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) continue;
     if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
     const hex = String(a.hex || '').toLowerCase(), pres = PRESIDENCIAIS[hex], voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
