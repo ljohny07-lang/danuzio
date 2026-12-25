@@ -1,6 +1,6 @@
 ---
-titulo: "Filho anuncia carro da mãe por R$ 80 mil menos de 18 horas após matá-la no DF"
-chamada: "Filho pôs carro da mãe à venda por R$ 80 mil menos de 18 horas após o feminicídio no DF"
+titulo: "Filho que confessou matar a mãe, segundo a polícia, pôs o carro dela à venda por R$ 80 mil"
+chamada: "Filho pôs carro da mãe à venda por R$ 80 mil após confessar o crime, segundo a polícia"
 chapeu: "DISTRITO FEDERAL:"
 linhaFina: "Servidora do TRT-10 foi morta em casa, no Lago Norte; o filho confessou o crime, segundo a Polícia Civil, e está preso preventivamente."
 data: 2026-12-24T17:59:00-03:00
@@ -16,11 +16,15 @@ imagemCredito: "Imagem: Reprodução/Agência Brasília/Wikimedia Commons (arqui
 telegram: "https://t.me/profdanuzioneto/46294"
 fato: "feminicidio-servidora-trt-df-24-12"
 fontes:
-  - nome: "Coluna Na Mira, do Metrópoles: anúncio do carro menos de 24 horas após o crime, com acesso exclusivo aos registros"
-    url: "http://theinsider.com.br/brasil/filho-pos-a-venda-carro-de-servidora-do-trt-menos-de-24-horas-apos-mata-la"
+  - nome: "The Insider, coluna Na Mira: anúncio do carro menos de 24 horas após o crime, com acesso exclusivo aos registros"
+    url: "https://theinsider.com.br/brasil/filho-pos-a-venda-carro-de-servidora-do-trt-menos-de-24-horas-apos-mata-la"
+atualizado: 2026-12-25T20:20:00-03:00
+atualizacoes:
+  - hora: 2026-12-25T20:20:00-03:00
+    texto: "Correção: título e primeira frase passaram a atribuir a confissão e a morte à polícia, sem tratar a autoria como condenação; fonte corrigida para The Insider, coluna Na Mira."
 tags: ["feminicídio", "TRT-10", "Lago Norte", "Distrito Federal", "Polícia Civil"]
 ---
-**João Pedro Pereira Silva**, de 23 anos, anunciou o carro da própria mãe por **R$ 80 mil** menos de 18 horas depois de matá-la, segundo a investigação da Polícia Civil do Distrito Federal. A vítima, **Irani Pereira da Silva**, de 58 anos, era servidora do Tribunal Regional do Trabalho da 10ª Região (TRT-10) e foi morta dentro da casa onde os dois moravam, no Condomínio Privê, no Lago Norte, em Brasília (DF).
+Segundo a Polícia Civil do Distrito Federal, **João Pedro Pereira Silva**, de 23 anos, confessou ter matado a própria mãe, **Irani Pereira da Silva**, de 58 anos, servidora do Tribunal Regional do Trabalho da 10ª Região (TRT-10), e anunciou o carro dela por **R$ 80 mil** menos de 18 horas depois do crime apontado pela investigação. Segundo a polícia, ela foi morta dentro da casa onde os dois moravam, no Condomínio Privê, no Lago Norte, em Brasília (DF). Ele foi indiciado, mas não há condenação.
 
 A conta usada para anunciar o veículo foi criada às 6h50 de 6 de dezembro, vinculada ao CPF do filho, e o anúncio entrou no ar às 9h58. O jovem também teria tentado usar o cartão da mãe e se passado por ela em mensagens, segundo o advogado da família.
 
