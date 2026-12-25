@@ -113,7 +113,26 @@ const pais = (hex) => {
   return '';
 };
 
-function enxuga(j, agoraMs) {
+// Aviões que saíram da lista (25/12, equipe: "Deixa eles aparecendo onde pousaram"): só avião que o radar aberto leu de
+// verdade. Visto no solo = "pousou"; última leitura baixa (até 1.500 m) = "provavelmente pousou" (24 h); sumiu no alto =
+// "sinal perdido" (30 min). Sai antes se voltar a aparecer voando. Fica no mesmo registro da leitura, sem gravação a mais.
+export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.now()) {
+  const vivos = new Set(atual.map((a) => a.hex));
+  const chao = new Map((bruto?.ac || []).filter((a) => a.alt_baro === 'ground' && Number.isFinite(a.lat) && Number.isFinite(a.lon)).map((a) => [String(a.hex).toLowerCase(), a]));
+  const lista = (pousosAntes || []).filter((p) => Date.parse(p.ate) > agora && !vivos.has(p.hex));
+  const ja = new Set(lista.map((p) => p.hex));
+  for (const p of antes || []) {
+    if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat)) continue;
+    const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && p.alt <= 1500;
+    const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
+    lista.push({ hex: p.hex, reg: p.reg || '', voo: p.voo || '', tipo: p.tipo || '', desc: p.desc || '', grupo: p.grupo || '', forma: p.forma || 'outro', pais: p.pais || '',
+      lat: g ? +g.lat.toFixed(3) : p.lat, lon: g ? +g.lon.toFixed(3) : p.lon, alt: g ? 0 : p.alt, rumo: p.rumo ?? null,
+      t: g ? new Date(agora).toISOString() : p.t, estado, ate: new Date(agora + (estado === 'perdido' ? 30 * 6e4 : 24 * 36e5)).toISOString() });
+  }
+  return lista.slice(-300);
+}
+
+export function enxuga(j, agoraMs) {
   // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
   const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
   const out = [];
@@ -195,6 +214,10 @@ export async function onRequestGet({ request, waitUntil, env }) {
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
     const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
+    // a leitura anterior (do KV dividido ou da reserva deste data center) diz quem saiu da lista desde então
+    let anterior = kv?.corpo || null;
+    if (!anterior) { const v = await cache.match(reserva); anterior = v ? await v.json().catch(() => null) : null; }
+    corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
     return aoLeitor(corpo);
