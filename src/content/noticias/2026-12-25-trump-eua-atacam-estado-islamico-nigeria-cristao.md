@@ -6,7 +6,8 @@ linhaFina: "Comando Africano dos EUA diz que ataque em Sokoto, coordenado com au
 data: 2025-12-25T17:02:00-03:00
 atualizado: 2026-12-25T17:10:00-03:00
 atualizacoes:
-  - "Correção em 25/12/2026: o ataque foi anunciado no Natal de quinta-feira, 25/12/2025, não em 2026. Matéria retirada da capa e do breaking."
+  - hora: 2026-12-25T17:10:00-03:00
+    texto: "Correção em 25/12/2026: o ataque foi anunciado no Natal de quinta-feira, 25/12/2025, não em 2026. Matéria retirada da capa e do breaking."
 editoria: mundo
 editorias: ["geopolitica", "defesa", "seguranca"]
 pais: "Nigéria"
