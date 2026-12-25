@@ -634,7 +634,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-nome', 'avist-alerta', 'mil-av-alerta'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-grupo', 'avist-nome', 'avist-alerta', 'mil-av-alerta'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -997,6 +997,7 @@ import Base from '../layouts/Base.astro';
     });
     // aplica o modelo e o tamanho nos aviões e navios que já estão na lista
     milBase.forEach(marcaModelo); if (milBase.length) desenhaMil();
+    if (avistLista.length) montaAvist();
     milNav.features.forEach((f: any) => marcaNavio(f.properties)); (map.getSource('mil-nav') as any)?.setData(milNav);
     return icoMil;
   })());
@@ -1033,12 +1034,17 @@ import Base from '../layouts/Base.astro';
     const corSelo = ['match', ['get', 'selo'], 'oficial', '#16A34A', 'osint', '#2563EB', '#EAB308'];
     // movimento incomum (25/12): anel vermelho em volta do ponto
     if (!map.getLayer('avist-alerta')) map.addLayer({ id: 'avist-alerta', type: 'circle', source: 'avist', filter: ['==', ['get', 'alerta'], true],
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 13, 7, 22], 'circle-color': 'rgba(227,27,35,.18)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2.5 } });
-    if (!map.getLayer('avist')) map.addLayer({ id: 'avist', type: 'circle', source: 'avist',
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, ['case', ['get', 'grupo'], 26, 13], 7, ['case', ['get', 'grupo'], 44, 22]], 'circle-color': 'rgba(227,27,35,.18)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2.5 } });
+    const comForma = ['all', ['==', ['get', 'grupo'], true], ['!=', ['get', 'form'], '']];
+    if (!map.getLayer('avist')) map.addLayer({ id: 'avist', type: 'circle', source: 'avist', filter: ['!', comForma] as any,
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 6, 7, 10], 'circle-color': corSelo as any, 'circle-opacity': ['case', ['get', 'velho'], 0.4, 0.95],
         'circle-stroke-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#1f2937', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'selo'], 'suspeita'], 2.5, 2] } });
+    // grupo de aviões: o desenho do modelo em formação no lugar da bolinha
+    if (!map.getLayer('avist-grupo')) map.addLayer({ id: 'avist-grupo', type: 'symbol', source: 'avist', filter: comForma as any,
+      layout: { 'icon-image': ['get', 'form'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 7, 0.7], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0],
+        'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any });
     if (!map.getLayer('avist-nome')) map.addLayer({ id: 'avist-nome', type: 'symbol', source: 'avist', minzoom: 4,
-      layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 14 },
+      layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': ['case', ['==', ['get', 'grupo'], true], ['literal', [0, 3.2]], ['literal', [0, 1.3]]] as any, 'text-anchor': 'top', 'text-max-width': 14 },
       paint: { 'text-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#FDE68A', '#fff'], 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'text-opacity': ['case', ['get', 'velho'], 0.6, 1] } });
     const rot = { 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map' };
     if (!map.getLayer('mil-av-alerta')) map.addLayer({ id: 'mil-av-alerta', type: 'circle', source: 'mil-av', filter: ['==', ['get', 'alerta'], true],
@@ -1131,8 +1137,48 @@ import Base from '../layouts/Base.astro';
       pais: 'EUA', presPais: grupo === 'pres' ? 'EUA' : undefined, presAviao: grupo === 'pres' ? desc : undefined, funcao: '', exemplo: true, voo: 'EXEMPLO', reg: '',
       lat: 29.6 - Math.floor(i / 6) * 1.35, lon: -88.5 + (i % 6) * 2.3, alt: 9000, vel: 0, rumo: 45, t: agora })) };
   };
-  // aviões cujo indicativo está num avistamento com etiqueta (ex.: HIFI e DECOR, 25/12) ganham anel vermelho
-  const indicaAlerta = (voo: string) => { const v = String(voo || '').toUpperCase(); return !!v && avistLista.some((x) => x.etiqueta && (x.indicativos || []).some((k: string) => v.startsWith(String(k).toUpperCase()))); };
+  // movimento incomum de aviões (25/12, equipe: "O Gemini só ativou um avião"; "Não tá faltando mais aviões?").
+  // Muitos desses aviões voam sem indicativo, então a ligação também é feita pelo modelo e pelo rumo: todo avião ao vivo do
+  // modelo citado no avistamento, no ar e voando para o destino (até 45 graus de diferença) ou a menos de 150 km dele, ganha
+  // o anel com "pode fazer parte deste movimento". Quem voa para outro lado fica sem anel. Indicativo e hex citados valem sempre.
+  const MODELOS_TXT: [RegExp, string, RegExp, string][] = [
+    [/\bKC-?135/i, 'kc135', /^(K35R|K35E|K35T|C135)$/, 'KC-135'], [/\bKC-?46/i, 'kc46', /^KC46$/, 'KC-46'], [/\bB-?52/i, 'b52', /^B52$/, 'B-52'],
+    [/\bB-?1B?\b/i, 'b1', /^B1$/, 'B-1'], [/\bB-?2\b/i, 'b2', /^B2$/, 'B-2'], [/\bC-?17\b/i, 'c17', /^C17$/, 'C-17'], [/\bC-?5M?\b/i, 'c5', /^C5M?$/, 'C-5'],
+    [/\bP-?8\b/i, 'p8', /^P8$/, 'P-8'], [/\bE-?3\b/i, 'e3', /^E3(TF|CF)$/, 'E-3'], [/\bRC-?135/i, 'rc135', /^R135$/, 'RC-135'],
+    [/\bC-?130/i, 'c130', /^(C130|C30J|H30J)$/, 'C-130'], [/\bF-?35/i, 'f35', /^F35$/, 'F-35'], [/\bF-?22\b/i, 'f22', /^F22$/, 'F-22']];
+  const grupoDe = (a: any) => {
+    if (a._g !== undefined) return a._g;
+    let g: any = null;
+    if (a.tipo === 'aviao' && a.etiqueta) {
+      const txt = `${a.nome} ${a.texto}`;
+      const mods = (Array.isArray(a.modelos) ? a.modelos : MODELOS_TXT.filter(([r]) => r.test(txt)).map(([, id]) => id)).filter((id: string) => MODELOS_TXT.some((m) => m[1] === id));
+      const n = Number.isFinite(a.quantos) ? a.quantos : parseInt((txt.match(/\b(\d{1,3})\s+(?:aviões|aeronaves|reabastecedores|bombardeiros|caças|cargueiros|[KBCPEF]C?-?\d)/i) || [])[1] || '', 10);
+      if (mods.length) g = { mods, n: n >= 2 && n <= 200 ? n : 0 };
+    }
+    a._g = g; return g;
+  };
+  const nomesModelos = (g: any) => g.mods.map((id: string) => MODELOS_TXT.find((m) => m[1] === id)![3]).join(' e ');
+  const GRAU = Math.PI / 180;
+  const kmMov = (la1: number, lo1: number, la2: number, lo2: number) => { const a = Math.sin((la2 - la1) * GRAU / 2) ** 2 + Math.cos(la1 * GRAU) * Math.cos(la2 * GRAU) * Math.sin((lo2 - lo1) * GRAU / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, a))); };
+  const rumoPara = (la1: number, lo1: number, la2: number, lo2: number) => { const y = Math.sin((lo2 - lo1) * GRAU) * Math.cos(la2 * GRAU), x = Math.cos(la1 * GRAU) * Math.sin(la2 * GRAU) - Math.sin(la1 * GRAU) * Math.cos(la2 * GRAU) * Math.cos((lo2 - lo1) * GRAU); return (Math.atan2(y, x) / GRAU + 360) % 360; };
+  const doModelo = (b: any, id: string) => {
+    const t = String(b.tipo || '').toUpperCase(), m = MODELOS_TXT.find((x) => x[1] === id);
+    return !!m && (m[2].test(t) || (id === 'kc46' && t === 'B762' && (/KC-46|reabaste/i.test(b.desc || '') || /^\d{2}-46\d{3}$/.test(b.reg || ''))));
+  };
+  const alertaDe = (b: any): any => {
+    const v = String(b.voo || '').toUpperCase(), hex = String(b.hex || '').toLowerCase();
+    for (const m of avistLista) {
+      if (!m.etiqueta || m.status !== 'ATIVO' || !((Date.now() - Date.parse(m.quando)) / 36e5 <= 48)) continue;
+      if ((m.hexes || []).includes(hex) || (v && (m.indicativos || []).some((k: string) => v.startsWith(String(k).toUpperCase())))) return m;
+      const g = grupoDe(m); if (!g || !g.mods.some((id: string) => doModelo(b, id)) || !Number.isFinite(b.lat)) continue;
+      const d = kmMov(b.lat, b.lon, m.lat, m.lon);
+      if (d < 150) return m;
+      if (d > 5000 || !Number.isFinite(b.rumo)) continue;
+      if (Math.abs(((b.rumo - rumoPara(b.lat, b.lon, m.lat, m.lon)) % 360 + 540) % 360 - 180) <= 45) return m;
+    }
+    return null;
+  };
+  const marcaAlerta = (b: any) => { const m = alertaDe(b); b.props.alerta = !!m; b.props.movNome = m ? m.nome : ''; };
   const carregaMilitar = async () => {
     try {
       const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
@@ -1148,12 +1194,13 @@ import Base from '../layouts/Base.astro';
       const antes = new Map(milAv.features.map((f: any) => [f.properties.hex, f.geometry.coordinates]));
       const agora = Date.now();
       milBase = (j.avioes || []).map((a: any) => {
-        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil'), alerta: indicaAlerta(a.voo) } }; marcaModelo(b);
+        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } }; marcaAlerta(b); marcaModelo(b);
         const v: any = antes.get(a.hex);
         if (v) { const n = projeta(b, agora); const d = [v[0] - n[0], v[1] - n[1]]; if (Math.abs(d[0]) < 5 && Math.abs(d[1]) < 5) b._de = d; }
         return b;
       });
       milAjusteDe = agora; desenhaMil();
+      if (avistLista.length) montaAvist();
     } catch {}
     if (exMil && !milInfo.navios) {
       milInfo.navios = 'exemplo'; milInfo.url = '';
@@ -1184,6 +1231,23 @@ import Base from '../layouts/Base.astro';
   };
   let avistGeo: any = { type: 'FeatureCollection', features: [] }, avistLista: any[] = [], avistEm = 0;
   const SELO: Record<string, string> = { oficial: 'OFICIAL', osint: 'OSINT COM PROVA', suspeita: 'SUSPEITA · NÃO CONFIRMADO' };
+  // desenho do grupo: até 5 aviões do modelo em V, com a sombra para baixo e à direita, como os aviões soltos
+  const formacoes = new Set<string>();
+  const poeFormacao = async (id: string) => {
+    const nome = `formacao-${id}`;
+    if (formacoes.has(id) || !icoMil?.e.MODELOS[id]) return; formacoes.add(id);
+    try {
+      const [av, sb] = await Promise.all([svgImg(icoMil.e.svgModelo(id, 96)), svgImg(icoMil.e.svgModelo(id, 96, { sombra: true }))]);
+      const w = av.width * 2, h = av.height * 2, p = w * 0.56, c = document.createElement('canvas');
+      c.width = Math.round(w + 4 * p + 16); c.height = Math.round(h + 2 * p * 0.8 + 20);
+      const g = c.getContext('2d')!, meio = (c.width - w) / 2;
+      const pos = [[-2, 2], [2, 2], [-1, 1], [1, 1], [0, 0]];
+      for (const [col, lin] of pos) g.drawImage(sb, meio + col * p + 6, lin * p * 0.8 + 8, w, h);
+      for (const [col, lin] of pos) g.drawImage(av, meio + col * p, lin * p * 0.8, w, h);
+      if (!map.hasImage(nome)) map.addImage(nome, g.getImageData(0, 0, c.width, c.height), { pixelRatio: 4 });
+      montaAvist();
+    } catch {}
+  };
   const montaAvist = () => {
     const agora = Date.now();
     avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
@@ -1191,11 +1255,20 @@ import Base from '../layouts/Base.astro';
       const vale = a.tipo === 'treinamento' && a.selo === 'oficial' ? 7 * 24 : a.tipo === 'sirene' ? 2 : 7 * 24;
       if (a.status !== 'ATIVO' || !(h >= 0) || h > vale) return null;
       const velho = a.tipo !== 'treinamento' && h > 48;
+      // grupo de aviões (movimento incomum): desenho do modelo em formação, virado para onde voam os aviões ligados a ele
+      const g = !velho && grupoDe(a);
+      if (g && icoMil) poeFormacao(g.mods[0]);
+      const ligados = g ? milBase.filter((b: any) => b.props.movNome === a.nome && Number.isFinite(b.rumo)) : [];
+      const rumo = ligados.length ? (Math.atan2(ligados.reduce((t: number, b: any) => t + Math.sin(b.rumo * GRAU), 0), ligados.reduce((t: number, b: any) => t + Math.cos(b.rumo * GRAU), 0)) / GRAU + 360) % 360
+        : Number.isFinite(a.rumo) ? a.rumo : 0;
+      const form = g && map.hasImage(`formacao-${g.mods[0]}`) ? `formacao-${g.mods[0]}` : '';
       return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho, rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho, grupo: !!g, form, rumo: Math.round(rumo),
+          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? 'pelo menos ' + g.n + ' aviões\n' : ''}${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
-    if (milBase.length) { milBase.forEach((b: any) => (b.props.alerta = indicaAlerta(b.voo))); desenhaMil(); }
+    if (milBase.length) { milBase.forEach(marcaAlerta); desenhaMil(); }
+    enquadraMovimento();
     // o mesmo navio na lista semanal e num avistamento mais novo: fica só o avistamento
     const novos = new Map(avistLista.map((a) => [String(a.nome).toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim(), Date.parse(a.quando)]));
     let mudou = false;
@@ -1212,8 +1285,9 @@ import Base from '../layouts/Base.astro';
   };
   setInterval(() => { if (ligado.militar && avistLista.length) montaAvist(); }, 6e4);
   const quantoTempo = (h: number) => h < 1 ? `há ${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `há ${Math.round(h)} h` : `há ${Math.round(h / 24)} dias`;
-  map.on('click', 'avist', (e: any) => {
+  const abreAvist = (e: any) => {
     const a = avistLista[e.features[0].properties.i]; if (!a) return;
+    const g = grupoDe(a), vivos = g ? milBase.filter((b: any) => b.props.movNome === a.nome).length : 0;
     const h = (Date.now() - Date.parse(a.quando)) / 36e5, velho = a.tipo !== 'treinamento' && h > 48;
     const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
@@ -1221,12 +1295,15 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
-       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>
+       ${g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>pelo menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
+       <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
+       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
        ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}</div>`).addTo(map);
-  });
-  map.on('mouseenter', 'avist', () => (map.getCanvas().style.cursor = 'pointer'));
-  map.on('mouseleave', 'avist', () => (map.getCanvas().style.cursor = ''));
+  };
+  map.on('click', 'avist', abreAvist);
+  map.on('click', 'avist-grupo', abreAvist);
+  ['avist', 'avist-grupo'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
   const ligaMilitar = () => {
     if (ligado.militar) carregaAvist();
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
@@ -1250,7 +1327,8 @@ import Base from '../layouts/Base.astro';
     const fm = fotosMil?.modelos?.[codFoto];
     const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a">${foto}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
+      `<div class="pop-a">${foto}${p.movNome ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
+       ${p.movNome ? `<p><b>Pode fazer parte deste movimento:</b> ${esc(p.movNome)}. A ligação é feita pelo modelo e pelo rumo, ou pelo indicativo; não está confirmada avião por avião.</p>` : ''}
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
@@ -1358,6 +1436,18 @@ import Base from '../layouts/Base.astro';
   let pedidoFeito = !(pedido.get('alerta') || pedido.get('ref') || pedido.get('noticia') || pedido.get('lat'));
   const latLonPedido = () => { const la = parseFloat(pedido.get('lat') || ''), lo = parseFloat(pedido.get('lon') || ''); return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [lo, la] as [number, number] : null; };
   const vaiParaLink = (c: [number, number]) => { const z = parseFloat(pedido.get('z') || '') || 11; map.jumpTo({ center: c, zoom: Math.min(15, Math.max(4, z)) }); };
+  // alerta de movimento incomum aberto pelo Agora: enquadra o grupo e os aviões ao vivo ligados a ele, juntos
+  let movPedido = 0; // 1 = só o grupo enquadrado; 2 = grupo e aviões
+  function enquadraMovimento() {
+    const c = latLonPedido(); if (!pedido.get('alerta') || !c || movPedido === 2) return;
+    const m = avistLista.find((x) => x.etiqueta && grupoDe(x) && kmMov(c[1], c[0], x.lat, x.lon) < 60); if (!m) return;
+    if (!ligado.militar) document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click();
+    const pts: number[][] = [[m.lon, m.lat], ...milBase.filter((b: any) => b.props.movNome === m.nome && Number.isFinite(b.lon)).map((b: any) => [b.lon, b.lat])];
+    if (movPedido === 1 && pts.length === 1) return;
+    movPedido = pts.length > 1 ? 2 : 1;
+    const bb = pts.reduce((r, q) => [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.max(r[2], q[0]), Math.max(r[3], q[1])], [180, 90, -180, -90]);
+    map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 70, maxZoom: 6, duration: 800 });
+  }
   function abreDoLink() {
     if (pedidoFeito) return;
     const id = pedido.get('alerta') || '', ref = (pedido.get('ref') || '').toUpperCase(), c = latLonPedido();
@@ -1368,7 +1458,7 @@ import Base from '../layouts/Base.astro';
     const perto = (m: any) => { if (!c) return 0; const p = m.getLngLat(); return (p.lng - c[0]) ** 2 + (p.lat - c[1]) ** 2; };
     const mk: any = achados.sort((x, y) => perto(x) - perto(y))[0];
     if (!ligado.alertas) document.querySelector<HTMLButtonElement>('[data-cam="alertas"]')?.click();
-    vaiParaLink(mk ? [mk.getLngLat().lng, mk.getLngLat().lat] : c!);
+    if (!movPedido) vaiParaLink(mk ? [mk.getLngLat().lng, mk.getLngLat().lat] : c!);
     if (mk) { map.once('idle', () => { mk.getElement().classList.remove('oculto'); if (!mk.getPopup().isOpen()) mk.togglePopup(); }); }
   }
   const abreNoticiaDoLink = () => {
