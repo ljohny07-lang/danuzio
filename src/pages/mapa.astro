@@ -20,13 +20,13 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-fundo="nitido" aria-pressed="false" disabled title="Aguardando a chave da Esri">Satélite nítido</button>
         </div>
         <div class="seg camadas" aria-label="Mostrar" data-titulo="Camadas">
-          <button type="button" data-cam="noticias" aria-pressed="true"><i class="pt pt-n"></i>Notícias</button>
+          <button type="button" data-cam="noticias" aria-pressed="false"><i class="pt pt-n"></i>Notícias</button>
           <button type="button" data-cam="alertas" aria-pressed="true"><i class="pt pt-a"></i>Alertas</button>
           <button type="button" data-cam="areas" aria-pressed="true"><i class="pt pt-r"></i>Avisos de tempo</button>
           <button type="button" data-cam="emergencias" aria-pressed="true"><i class="pt pt-e"></i>Emergências</button>
           <button type="button" data-cam="rios" aria-pressed="true" hidden><i class="pt pt-rio"></i>Nível dos rios (ANA)</button>
-          <button type="button" data-cam="estradas" aria-pressed="true"><i class="pt pt-est"></i>Estradas (trechos)</button>
-          <button type="button" data-cam="agua" aria-pressed="true" data-cheias><i class="pt" style="background:#0B63CE"></i>Água perto das estradas (MS)</button>
+          <button type="button" data-cam="estradas" aria-pressed="false"><i class="pt pt-est"></i>Estradas (trechos)</button>
+          <button type="button" data-cam="agua" aria-pressed="false" data-cheias><i class="pt" style="background:#0B63CE"></i>Água perto das estradas (MS)</button>
           <button type="button" data-cam="alagada" aria-pressed="true" data-cheias><i class="pt" style="background:#18E2F5"></i>Água da cheia nos rios (MS)</button>
           <button type="button" data-cam="fotos" aria-pressed="true" data-cheias hidden id="cam-fotos"><i class="pt" style="background:#9333EA"></i>Fotos de moradores</button>
           <button type="button" data-cam="chuva" aria-pressed="false" data-cheias><i class="pt pt-chuva"></i>Chuva prevista por cidade (MS)</button>
@@ -36,7 +36,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="chuvasat" aria-pressed="false"><i class="pt pt-chuva"></i>Chuva por satélite (NASA)</button>
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="civis" aria-pressed="false" hidden><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
-          <button type="button" data-cam="militar" aria-pressed="false"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
+          <button type="button" data-cam="militar" aria-pressed="true"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -388,7 +388,8 @@ import Base from '../layouts/Base.astro';
   };
   map.on('resize', limites);
   limites();
-  const ligado = { noticias: true, alertas: true, areas: true, emergencias: true, rios: true, estradas: true, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: true, alagada: true, chuva: false, fotos: true };
+  // padrão ao abrir (equipe, 25/12, pelo print dele): Satélite nítido, sem Notícias, Estradas e Água perto das estradas; Militar ligada
+  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -725,6 +726,14 @@ import Base from '../layouts/Base.astro';
     if (k === 'chuva' && ligado.chuva) carregaChuva();
   };
   if (ligado.agua) carregaAgua();
+  // "Chuva prevista por cidade" só desenha de perto (zoom 7) e só em MS: quem liga de longe não via nada e achava que estava quebrada
+  // (equipe, 25/12). Ao ligar pelo botão, o mapa vai até MS e explica.
+  document.querySelector('[data-cam="chuva"]')?.addEventListener('click', (ev) => {
+    if (!ligado.chuva || !(ev as MouseEvent).isTrusted) return;
+    const c = map.getCenter(), emMS = c.lng > -58.5 && c.lng < -50.5 && c.lat > -24.5 && c.lat < -17;
+    if (map.getZoom() < ZOOM_PERTO || !emMS) map.flyTo({ center: [-54.6, -20.6], zoom: ZOOM_PERTO + 0.1, duration: 1200 });
+    aviso('Chuva prevista: um ponto por cidade de MS (INMET). Azul-claro pode chover, azul-escuro chuva forte, cinza sem chuva. Hoje ou Amanhã na legenda.');
+  });
   // fotos de moradores aprovadas pela equipe (envio ao público ainda fechado); o botão só aparece quando houver foto
   if (CHEIAS) fetch('/api/fotos').then((r) => r.json()).then((j) => {
     fotosLista = (j.fotos || []).filter((f: any) => f.status === 'ok' && Number.isFinite(f.lat));
@@ -1062,6 +1071,9 @@ import Base from '../layouts/Base.astro';
   // só com a camada ligada e a aba à vista.
   const PROJ_MAX = 5 * 6e4, AJUSTE = 3000;
   let milSemSinalAvisado = false;
+  // a camada abre ligada: sem sinal, o aviso flutuante só aparece se a pessoa ligar pelo botão; ao abrir, fica só a linha discreta da legenda
+  let milPeloBotao = false;
+  document.querySelector('[data-cam="militar"]')?.addEventListener('click', (ev) => { if ((ev as MouseEvent).isTrusted) milPeloBotao = true; });
   let milBase: any[] = [], milDesvio = 0, milAjusteDe = 0, milRelogio = 0;
   const projeta = (a: any, agora: number) => {
     const t0 = Date.parse(a.t);
@@ -1107,7 +1119,7 @@ import Base from '../layouts/Base.astro';
   const carregaMilitar = async () => {
     try {
       const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
-      if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar) { milSemSinalAvisado = true; aviso('Aviões militares sem sinal agora: a fonte não respondeu. O mapa tenta de novo sozinho; os navios continuam.'); }
+      if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar && milPeloBotao) { milSemSinalAvisado = true; aviso('Aviões militares sem sinal agora: a fonte não respondeu. O mapa tenta de novo sozinho; os navios continuam.'); }
       if (!j.semSinal) milSemSinalAvisado = false;
       milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;
       // diferença entre o relógio do celular e o do servidor, para a hora da posição valer nos dois
@@ -1153,6 +1165,8 @@ import Base from '../layouts/Base.astro';
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => ligado.militar && !document.hidden && carregaMilitar(), 3e4); }
   };
+  // camada Militar ligada no padrão: os desenhos, as fotos e a lista só carregam depois que o mapa já apareceu, para abrir leve
+  map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) ligaMilitar(); }, 300));
   if (exMil) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click(); map.jumpTo({ center: [-80, 25], zoom: 4.6 }); });
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ligado.militar) carregaMilitar(); });
@@ -1294,6 +1308,7 @@ import Base from '../layouts/Base.astro';
     const slug = pedido.get('noticia');
     if (!slug || pedidoFeito) return;
     const i = itensNoticias.find((x: any) => x.u === `/noticia/${slug}/`);
+    if (!ligado.noticias) document.querySelector<HTMLButtonElement>('[data-cam="noticias"]')?.click();
     const c = i ? [i.lon, i.lat] as [number, number] : latLonPedido();
     if (!c) return;
     pedidoFeito = true;
@@ -2037,5 +2052,5 @@ import Base from '../layouts/Base.astro';
     }
   }, 0));
   // o satélite nítido só fica disponível depois que a chave chega
-  window.addEventListener('esri-pronta', () => { if (salvo?.fundo === 'nitido') map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
+  window.addEventListener('esri-pronta', () => { if (!salvo?.fundo || salvo.fundo === 'nitido') map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
 </script>
