@@ -10,10 +10,12 @@ pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Costa norte, Puerto Padre (Cuba)", lat: 21.3500, lon: -76.6000 }
 status: desenvolvimento
-atualizado: 2026-12-25T18:02:00-03:00
+atualizado: 2026-12-25T20:44:04-03:00
 atualizacoes:
   - hora: 2026-12-25T18:02:00-03:00
     texto: "Fotos mostram helicópteros de operações especiais no convés; vídeo incluído"
+  - hora: 2026-12-25T20:44:04-03:00
+    texto: "Unidade dos MH-60M levou a Delta Force a Caracas em janeiro de 2026, segundo analistas OSINT"
 breaking: false
 imagem: "/imagens/uss-hershel-woody-williams.webp"
 imagemCredito: "Imagem: Reprodução/Dylan Murakami/Força Aérea dos EUA/DVIDS (arquivo, 2022)"
@@ -37,7 +39,7 @@ Uma imagem de satélite Sentinel-2 feita em 24 de dezembro mostrou o navio naveg
 
 [Ver post no Instagram](https://www.instagram.com/p/DhYg69Jo-RE/)
 
-Fotos feitas na quinta-feira (24), entre Cuba e Haiti, mostram no convés pelo menos **4 helicópteros MH-60M Black Hawk** dos "Night Stalkers", do 160º Regimento de Aviação de Operações Especiais do Exército americano, e **2 UH-1Y Venom** dos Fuzileiros Navais. A conta OSINTdefender avalia que o navio e as aeronaves devem participar de exercícios na próxima semana na base naval de Guantánamo.
+Fotos feitas na quinta-feira (24), entre Cuba e Haiti, mostram no convés pelo menos **4 helicópteros MH-60M Black Hawk** dos "Night Stalkers", do 160º Regimento de Aviação de Operações Especiais do Exército americano, e **2 UH-1Y Venom** dos Fuzileiros Navais. A conta OSINTdefender avalia que o navio e as aeronaves devem participar de exercícios na próxima semana na base naval de Guantánamo. Foi essa unidade que levou a Delta Force a Caracas em 3 de janeiro de 2026, na operação que capturou Nicolás Maduro. A identificação dos helicópteros é de analistas OSINT, sem confirmação do Pentágono.
 
 <iframe src="https://www.instagram.com/p/DhYoShNv0vg/embed/" title="Post do Instagram" width="100%" height="720" style="max-width:540px;border:0;display:block;margin:0 auto" loading="lazy"></iframe>
 
