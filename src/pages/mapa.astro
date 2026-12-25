@@ -101,7 +101,7 @@ import Base from '../layouts/Base.astro';
         <span>Aviões no ar com o sinal ligado, lidos a cada 3 a 5 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
         <span>Avistamentos: <i class="r" style="background:#16A34A"></i>oficial <i class="r" style="background:#2563EB"></i>OSINT com prova <i class="r" style="background:#EAB308"></i>suspeita, não confirmado</span>
       </span>
-      <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando (vermelho: ataque aéreo; amarelo: ameaça prévia), Ucrânia, pelo alerts.in.ua <b id="sirenes-conta"></b></span>
+      <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando (vermelho: ataque aéreo; amarelo: ameaça prévia), Ucrânia · dados: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>. Não é canal de emergência: na Ucrânia, siga os avisos oficiais <b id="sirenes-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
@@ -1958,7 +1958,7 @@ import Base from '../layouts/Base.astro';
       `<div class="pop-a"><small class="tag extremo">SIRENE · UCRÂNIA${sirInfo.exemplo ? ' · EXEMPLO' : ''}</small><b>🚨 ${esc(r.nome)}</b>
        <span>Tocando há ${tocaHa(minDesde(r.desde))} · desde ${new Date(r.desde).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Brasília)</span>
        <p>${r.nivel === 'amarelo' ? 'Nível amarelo: ameaça prévia, como drones a caminho.' : 'Nível vermelho: alerta de ataque aéreo ativo.'} ${r.toda ? '' : 'Em parte da região.'}</p>
-       <p>Fonte: alerts.in.ua, com dados oficiais da Ucrânia. Some do mapa quando o alerta termina.</p></div>`).addTo(map);
+       <p>Fonte: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>, com dados oficiais da Ucrânia. Some do mapa quando o alerta termina.</p><p><b>Não é canal de emergência.</b> Pode haver atraso; quem está na Ucrânia deve seguir os avisos oficiais e o aplicativo Air Alert.</p></div>`).addTo(map);
   };
   map.on('click', 'sirene-ico', abreSirene); map.on('click', 'sirene-area', abreSirene);
   // tsunami: só com alerta oficial (tsunami.gov). Pontos do litoral com a hora prevista da primeira onda.
