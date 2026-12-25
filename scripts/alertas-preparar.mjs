@@ -36,6 +36,16 @@ try {
   console.log('::warning::Comentários desligados neste deploy:', e.message);
 }
 
+try {
+  if (!temCredenciais()) throw new Error('sem token do Cloudflare');
+  // 3) Leituras divididas entre os data centers (aviões militares): só a última lista boa, gravada no máximo ~1 vez a cada 4 min
+  const ns = await acharOuCriarKV('danuzio-leituras');
+  ligacoes.push('[[kv_namespaces]]', 'binding = "LEITURAS"', `id = "${ns}"`, '');
+  console.log('Leituras prontas. KV:', ns);
+} catch (e) {
+  console.log('::warning::Leitura dividida dos aviões desligada neste deploy:', e.message);
+}
+
 if (ligacoes.length) {
   fs.writeFileSync('wrangler.toml', [
     '# Gerado no deploy (scripts/alertas-preparar.mjs): liga os KV do site.',
