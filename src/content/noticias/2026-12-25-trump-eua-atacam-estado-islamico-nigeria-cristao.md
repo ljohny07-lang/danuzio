@@ -3,14 +3,17 @@ titulo: "Trump manda EUA atacarem Estado Islâmico na Nigéria e fala em cristã
 chamada: "Trump anuncia ataque dos EUA contra Estado Islâmico na Nigéria no Natal"
 chapeu: "NIGÉRIA:"
 linhaFina: "Comando Africano dos EUA diz que ataque em Sokoto, coordenado com autoridades nigerianas, matou vários militantes."
-data: 2026-12-25T17:02:00-03:00
+data: 2025-12-25T17:02:00-03:00
+atualizado: 2026-12-25T17:10:00-03:00
+atualizacoes:
+  - "Correção em 25/12/2026: o ataque foi anunciado no Natal de quinta-feira, 25/12/2025, não em 2026. Matéria retirada da capa e do breaking."
 editoria: mundo
 editorias: ["geopolitica", "defesa", "seguranca"]
 pais: "Nigéria"
 bandeira: "🇳🇬"
 local: { nome: "Sokoto (Nigéria)", lat: 13.0059, lon: 5.2476 }
-status: confirmado
-breaking: true
+status: normal
+breaking: false
 imagem: "/imagens/trump-retrato-oficial-casa-branca-2512-v2.webp"
 imagemCredito: "Imagem: Reprodução/Daniel Torok/Casa Branca (domínio público, arquivo, 2025)"
 fontes:
@@ -20,7 +23,9 @@ fontes:
     url: "https://d3nqdp0e3r32g8.cloudfront.net/news/trump-says-us-struck-islamic-state-targets-in-nigeria-after-group-targeted-christians"
 tags: ["Donald Trump", "Nigéria", "Estado Islâmico", "Sokoto", "cristãos", "EUA"]
 ---
-O presidente dos Estados Unidos, Donald Trump, anunciou nesta quinta-feira (25), dia de Natal, um ataque americano contra militantes do Estado Islâmico no noroeste da Nigéria. Segundo Trump, o grupo vinha atacando e matando principalmente **cristãos inocentes** na região.
+**Correção:** esta matéria foi publicada por engano como fato de 25/12/2026. O anúncio foi feito no Natal de quinta-feira, 25/12/2025.
+
+O presidente dos Estados Unidos, Donald Trump, anunciou na quinta-feira (25/12/2025), dia de Natal, um ataque americano contra militantes do Estado Islâmico no noroeste da Nigéria. Segundo Trump, o grupo vinha atacando e matando principalmente **cristãos inocentes** na região.
 
 > "Esta noite, sob minha orientação como comandante-em-chefe, os Estados Unidos lançaram um ataque poderoso e mortal contra a escória terrorista do Estado Islâmico no noroeste da Nigéria."
 >
