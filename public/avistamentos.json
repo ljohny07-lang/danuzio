@@ -4,17 +4,23 @@
   {
    "codigo": "AV-261225-01",
    "quando": "2026-12-25T19:36:00-03:00",
-   "nome": "Reabastecedores KC-135 e KC-46 da Força Aérea dos EUA",
+   "nome": "Reabastecedores dos EUA a caminho da Flórida",
    "pais": "EUA",
    "tipo": "aviao",
    "local": "Base Aérea MacDill, Tampa, Flórida (destino informado)",
    "lat": 27.85,
    "lon": -82.52,
    "selo": "osint",
-   "texto": "Pelo menos 7 aviões-tanque KC-135R, com o indicativo HIFI, saíram ou estavam saindo da Base Aérea Fairchild, no estado de Washington, com destino informado à Base Aérea MacDill, na Flórida. Contas de OSINT falam depois em pelo menos 10 KC-135 nesse código e em KC-46 no código DECOR. Às 19h36 de 25/12, o rastreio aberto do adsb.lol mostrava 6 KC-135 no ar, 4 deles indo para sudeste. A Força Aérea não explicou o deslocamento.",
+   "texto": "Ao menos 7 aviões reabastecedores KC-135R, com o indicativo HIFI, saíram ou estavam saindo da Base Aérea Fairchild, no estado de Washington, com destino informado à Base Aérea MacDill, na Flórida, no Natal. Contas de OSINT falam depois em pelo menos 10 KC-135 e em KC-46 no indicativo DECOR. Às 19h36 de 25/12, o rastreio aberto do adsb.lol mostrava 6 KC-135 no ar, 4 deles indo para sudeste. Contas OSINT veem possível preparação contra Cuba. O Pentágono não confirmou.",
    "fonte": "OSINTdefender e DefenceGeek no X; posições do adsb.lol (ODbL)",
    "link": "https://x.com/sentdefender/status/2136571560794505624",
-   "status": "ATIVO"
+   "status": "ATIVO",
+   "etiqueta": "MOVIMENTO INCOMUM",
+   "indicativos": [
+    "HIFI",
+    "DECOR"
+   ],
+   "link2": "https://x.com/DefenceGeek/status/2136560579892629670"
   },
   {
    "codigo": "AV-261224-01",

@@ -636,7 +636,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-nome', 'avist-alerta', 'mil-av-alerta'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -1072,6 +1072,9 @@ import Base from '../layouts/Base.astro';
     // avistamentos com selo (25/12): oficial verde, OSINT azul, suspeita amarela; mais de 48 h fica apagado ("posição antiga")
     if (!map.getSource('avist')) map.addSource('avist', { type: 'geojson', data: avistGeo });
     const corSelo = ['match', ['get', 'selo'], 'oficial', '#16A34A', 'osint', '#2563EB', '#EAB308'];
+    // movimento incomum (25/12): anel vermelho em volta do ponto
+    if (!map.getLayer('avist-alerta')) map.addLayer({ id: 'avist-alerta', type: 'circle', source: 'avist', filter: ['==', ['get', 'alerta'], true],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 13, 7, 22], 'circle-color': 'rgba(227,27,35,.18)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2.5 } });
     if (!map.getLayer('avist')) map.addLayer({ id: 'avist', type: 'circle', source: 'avist',
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 6, 7, 10], 'circle-color': corSelo as any, 'circle-opacity': ['case', ['get', 'velho'], 0.4, 0.95],
         'circle-stroke-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#1f2937', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'selo'], 'suspeita'], 2.5, 2] } });
@@ -1079,6 +1082,8 @@ import Base from '../layouts/Base.astro';
       layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 14 },
       paint: { 'text-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#FDE68A', '#fff'], 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'text-opacity': ['case', ['get', 'velho'], 0.6, 1] } });
     const rot = { 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map' };
+    if (!map.getLayer('mil-av-alerta')) map.addLayer({ id: 'mil-av-alerta', type: 'circle', source: 'mil-av', filter: ['==', ['get', 'alerta'], true],
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 12, 7, 24], 'circle-color': 'rgba(227,27,35,.15)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2 } });
     if (!map.getLayer('mil-av-sombra')) map.addLayer({ id: 'mil-av-sombra', type: 'symbol', source: 'mil-av',
       layout: { 'icon-image': imgAviao(true) as any, ...rot, 'icon-size': tamAviao as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
       paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [3, 4]], 7, ['literal', [6, 8]]] as any, 'icon-translate-anchor': 'viewport' } });
@@ -1167,6 +1172,8 @@ import Base from '../layouts/Base.astro';
       pais: 'EUA', presPais: grupo === 'pres' ? 'EUA' : undefined, presAviao: grupo === 'pres' ? desc : undefined, funcao: '', exemplo: true, voo: 'EXEMPLO', reg: '',
       lat: 29.6 - Math.floor(i / 6) * 1.35, lon: -88.5 + (i % 6) * 2.3, alt: 9000, vel: 0, rumo: 45, t: agora })) };
   };
+  // aviões cujo indicativo está num avistamento com etiqueta (ex.: HIFI e DECOR, 25/12) ganham anel vermelho
+  const indicaAlerta = (voo: string) => { const v = String(voo || '').toUpperCase(); return !!v && avistLista.some((x) => x.etiqueta && (x.indicativos || []).some((k: string) => v.startsWith(String(k).toUpperCase()))); };
   const carregaMilitar = async () => {
     try {
       const j = exMil ? exemploMilitar() : await fetch('/api/militar', { cache: 'no-store' }).then((r) => r.json());
@@ -1182,7 +1189,7 @@ import Base from '../layouts/Base.astro';
       const antes = new Map(milAv.features.map((f: any) => [f.properties.hex, f.geometry.coordinates]));
       const agora = Date.now();
       milBase = (j.avioes || []).map((a: any) => {
-        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil') } }; marcaModelo(b);
+        const b: any = { ...a, props: { ...a, cor: a.grupo || (a.forma === 'outro' ? 'outro' : 'mil'), alerta: indicaAlerta(a.voo) } }; marcaModelo(b);
         const v: any = antes.get(a.hex);
         if (v) { const n = projeta(b, agora); const d = [v[0] - n[0], v[1] - n[1]]; if (Math.abs(d[0]) < 5 && Math.abs(d[1]) < 5) b._de = d; }
         return b;
@@ -1228,9 +1235,10 @@ import Base from '../layouts/Base.astro';
       if (a.status !== 'ATIVO' || !(h >= 0) || h > vale) return null;
       const velho = a.tipo !== 'treinamento' && h > 48;
       return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-        properties: { i, selo: a.selo, velho, rotulo: `${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho, rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
+    if (milBase.length) { milBase.forEach((b: any) => (b.props.alerta = indicaAlerta(b.voo))); desenhaMil(); }
     // o mesmo navio na lista semanal e num avistamento mais novo: fica só o avistamento
     const novos = new Map(avistLista.map((a) => [String(a.nome).toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim(), Date.parse(a.quando)]));
     let mudou = false;
@@ -1253,12 +1261,12 @@ import Base from '../layouts/Base.astro';
     const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : a.tipo === 'sirene' ? `Sirene registrada ${quantoTempo(h)} (${quando.slice(-5)})` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
-      `<div class="pop-a"><small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
+      `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
        <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
-       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}</div>`).addTo(map);
+       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}</div>`).addTo(map);
   });
   map.on('mouseenter', 'avist', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'avist', () => (map.getCanvas().style.cursor = ''));
