@@ -3,7 +3,7 @@
   "itens": [
     {
       "codigo": "AV-261225-01",
-      "quando": "2026-12-25T19:36:00-03:00",
+      "quando": "2026-12-25T21:56:00-03:00",
       "nome": "Reabastecedores dos EUA a caminho da Flórida",
       "pais": "EUA",
       "tipo": "aviao",
@@ -11,22 +11,23 @@
       "lat": 27.85,
       "lon": -82.52,
       "selo": "osint",
-      "texto": "Ao menos 7 aviões reabastecedores KC-135R, com o indicativo HIFI, saíram ou estavam saindo da Base Aérea Fairchild, no estado de Washington, com destino informado à Base Aérea MacDill, na Flórida, no Natal. Contas de OSINT falam depois em pelo menos 10 KC-135 e em KC-46 no indicativo DECOR. Às 19h36 de 25/12, o rastreio aberto do adsb.lol mostrava 6 KC-135 no ar, 4 deles indo para sudeste. Contas OSINT veem possível preparação contra Cuba. O Pentágono não confirmou.",
+      "texto": "Aviões reabastecedores KC-135 e KC-46 dos EUA seguem para a Flórida desde o Natal, com indicativos como HIFI, DECOR e ABBOT. Às 21h56 de 25/12, o rastreio aberto do adsb.lol mostrava 4 já pousados na Flórida (Tampa e Jacksonville) e outros 4 no ar rumo a sudeste, no sul dos EUA. Contas de OSINT veem possível preparação contra Cuba. O Pentágono não confirmou.",
       "fonte": "OSINTdefender e DefenceGeek no X; posições do adsb.lol (ODbL)",
       "link": "https://x.com/sentdefender/status/2136571560794505624",
       "status": "ATIVO",
       "etiqueta": "MOVIMENTO INCOMUM",
       "indicativos": [
         "HIFI",
-        "DECOR"
+        "DECOR",
+        "ABBOT"
       ],
       "link2": "https://x.com/DefenceGeek/status/2136560579892629670",
       "modelos": [
         "kc135",
         "kc46"
       ],
-      "quantos": 7,
-      "relato": "a DefenceGeek fala em pelo menos 10 KC-135 e estima ao menos 5 KC-46",
+      "quantos": 8,
+      "relato": "a DefenceGeek fala em pelo menos 10 KC-135 e estima ao menos 5 KC-46; outro relato, sem conta de origem identificada, fala em pelo menos 19",
       "hexes": [
         "ae07a9",
         "ae0598",
@@ -34,7 +35,8 @@
         "ae0488",
         "ae07bb",
         "ae07a5",
-        "af3b45"
+        "af3b45",
+        "afead2"
       ]
     },
     {
