@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>teste aovivo</title><pre id=r>...</pre>
+<script>
+const ids=['santos','bnutv','cnnbrasil','jovempan','recordnews','tvbrasil','tvsenado','tvcamara','aljazeera','dw','france24','skynews','euronews','nhk','livenowfox','ntn24','france24es','dwes'];
+Promise.all(ids.map(id=>fetch('/api/aovivo?id='+id+'&t='+Date.now()).then(r=>r.json()).catch(e=>({id,erro:String(e)})))).then(l=>{document.getElementById('r').textContent=l.map(j=>`${j.id}: video=${j.video} aoVivo=${j.aoVivo} incorpora=${j.incorpora}`).join('\n')});
+</script>
