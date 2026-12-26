@@ -56,7 +56,7 @@ export function confere(texto, agora = Date.now()) {
   if (!cab || cab.map((x) => x.trim().toLowerCase()).slice(0, 8).join('|') !== CABECALHO.join('|')) return null;
   const amanha = new Date(agora + 864e5).toISOString().slice(0, 10), ok = [], ignoradas = [];
   linhas.forEach((c, i) => {
-    const [nome = '', tipoTxt = '', regiao = '', la = '', lo = '', porto = '', data = '', link = ''] = c.map((x) => (x || '').trim());
+    const [nome = '', tipoTxt = '', regiao = '', la = '', lo = '', porto = '', data = '', link = '', fotoTxt = ''] = c.map((x) => (x || '').trim());
     if (!nome && !tipoTxt && !regiao) return; // linha em branco
     const erro = (m) => ignoradas.push({ linha: i + 2, motivo: m });
     if (!/^USS [A-Za-z0-9 .'-]{2,40}$/.test(nome)) return erro('nome do navio');
@@ -68,7 +68,9 @@ export function confere(texto, agora = Date.now()) {
     else { const b = MARES[regiao]; if (!b) return erro('região fora da lista'); if (lat < b[0] || lat > b[1] || lon < b[2] || lon > b[3]) return erro('ponto fora da região'); }
     const d = dia(data); if (!d || d > amanha) return erro('data');
     if (!/^https:\/\/news\.usni\.org\/[A-Za-z0-9/_.-]+$/.test(link)) return erro('link');
-    ok.push({ nome, tipo, onde: ehPorto ? `No porto de ${regiao}` : regiao, porto: ehPorto, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, data: d, url: link });
+    // coluna I "foto" (26/12, opcional): endereço direto de uma foto deste navio; vazia, o mapa usa a foto da Wikipédia
+    const foto = /^https:\/\/[^\s"<>]{8,500}$/.test(fotoTxt) ? fotoTxt : '';
+    ok.push({ nome, tipo, onde: ehPorto ? `No porto de ${regiao}` : regiao, porto: ehPorto, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, data: d, url: link, ...(foto ? { foto } : {}) });
   });
   if (!ok.length) return { edicao: null, navios: [], ignoradas };
   // só a edição mais nova da aba (o Gemini apaga as antigas, mas se sobrar alguma, fica de fora)
@@ -79,7 +81,7 @@ export function confere(texto, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=2');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=3');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resposta(g); } }
   let doCodigo = null, daPlanilha = null;
