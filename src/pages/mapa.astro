@@ -1221,7 +1221,7 @@ import Base from '../layouts/Base.astro';
     ['B2', 'bomb', 'B-2 Spirit, bombardeiro', 'ex11'], ['B52', 'bomb', 'B-52, bombardeiro', 'ex12'], ['B1', 'bomb', 'B-1 Lancer, bombardeiro', 'ex13'],
     ['V22', '', 'V-22 Osprey, convertiplano', 'ex14'], ['C17', '', 'C-17 Globemaster, cargueiro', 'ex15'], ['C5M', '', 'C-5 Galaxy, cargueiro', 'ex16'],
     ['C30J', '', 'C-130J Hercules, cargueiro', 'ex17'], ['K35R', 'reabast', 'KC-135, reabastecimento', 'ex18'], ['KC46', 'reabast', 'KC-46 Pegasus, reabastecimento', 'ex19'],
-    ['E3TF', 'espiao', 'E-3 Sentry (AWACS), avião-radar', 'ex20'], ['R135', 'espiao', 'RC-135, espionagem eletrônica', 'ex21'], ['P8', 'espiao', 'P-8 Poseidon, patrulha marítima', 'ex22'],
+    ['E3TF', 'espiao', 'E-3 Sentry, avião-radar (AWACS)', 'ex20'], ['R135', 'espiao', 'RC-135, espionagem eletrônica', 'ex21'], ['P8', 'espiao', 'P-8 Poseidon, patrulha marítima', 'ex22'],
     ['U2', 'espiao', 'U-2, avião espião', 'ex23'], ['E4B', 'juizo', 'E-4B Nightwatch, posto de comando aéreo', 'ex24'], ['Q9', '', 'MQ-9 Reaper, drone', 'ex25'],
     ['Q4', 'espiao', 'RQ-4 Global Hawk, drone de vigilância', 'ex26'], ['H60', '', 'UH-60 Black Hawk, helicóptero', 'ex27'], ['H64', '', 'AH-64 Apache, helicóptero de ataque', 'ex28'],
     ['H47', '', 'CH-47 Chinook, helicóptero', 'ex29'],
@@ -1244,6 +1244,25 @@ import Base from '../layouts/Base.astro';
     [/\bB-?1B?\b/i, 'b1', /^B1$/, 'B-1'], [/\bB-?2\b/i, 'b2', /^B2$/, 'B-2'], [/\bC-?17\b/i, 'c17', /^C17$/, 'C-17'], [/\bC-?5M?\b/i, 'c5', /^C5M?$/, 'C-5'],
     [/\bP-?8\b/i, 'p8', /^P8$/, 'P-8'], [/\bE-?3\b/i, 'e3', /^E3(TF|CF)$/, 'E-3'], [/\bRC-?135/i, 'rc135', /^R135$/, 'RC-135'],
     [/\bC-?130/i, 'c130', /^(C130|C30J|H30J)$/, 'C-130'], [/\bF-?35/i, 'f35', /^F35$/, 'F-35'], [/\bF-?22\b/i, 'f22', /^F22$/, 'F-22']];
+  // 26/12: indicativo que observadores OSINT atribuem a uma matrícula, quando o avião voa sem mandar o nome do voo.
+  // Vem da tabela "indicativosOsint" do avistamento (matrícula -> indicativo), com fonte e validade; vale para qualquer movimento.
+  const osintDe = (reg: string) => {
+    if (!reg) return null;
+    for (const a of avistLista) { const t = a.indicativosOsint; if (!t || !t[reg] || !(Date.parse(a.indicativosAte) > Date.now())) continue;
+      return { voo: String(t[reg]), fonte: String(a.indicativosFonte || 'observadores OSINT') }; }
+    return null;
+  };
+  // lista dos aviões que observadores OSINT ligam ao movimento, com a situação de cada um tirada do radar do site
+  const listaOsint = (a: any) => {
+    const t = a.indicativosOsint; if (!t || !(Date.parse(a.indicativosAte) > Date.now())) return '';
+    const linhas = Object.entries(t).map(([reg, voo]: any) => {
+      const v = milBase.find((b: any) => b.reg === reg);
+      const po = milPousos.find((x: any) => x.reg === reg), b = po && po.estado !== 'perdido' ? baseDoPouso(po) : null;
+      const sit = v ? `voando${Number.isFinite(v.alt) ? `, a ${Math.round(v.alt).toLocaleString('pt-BR')} m` : ''}` : po && b ? `${po.estado === 'pousou' ? 'pousou' : 'provavelmente pousou'} em ${b.nome}` : po ? 'sinal perdido' : 'sem sinal no radar aberto';
+      return `<li>${esc(voo)} (${esc(reg)}): ${esc(sit)}</li>`;
+    }).join('');
+    return `<p><b>Aviões citados por observadores OSINT</b> (${esc(a.indicativosFonte || '')}):</p><ul>${linhas}</ul>`;
+  };
   const grupoDe = (a: any) => {
     if (a._g !== undefined) return a._g;
     let g: any = null;
@@ -1500,7 +1519,7 @@ import Base from '../layouts/Base.astro';
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
-       <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `${pousoConta.em ? `<p><b>Pelo radar do site: ${pousoConta.n} ${pousoConta.n === 1 ? 'já pousou ou provavelmente pousou' : 'já pousaram ou provavelmente pousaram'}</b> (contagem às ${new Date(pousoConta.em).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}).</p>` : ''}<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
+       <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `${pousoConta.em ? `<p><b>Pelo radar do site: ${pousoConta.n} ${pousoConta.n === 1 ? 'já pousou ou provavelmente pousou' : 'já pousaram ou provavelmente pousaram'}</b> (contagem às ${new Date(pousoConta.em).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}).</p>` : ''}${listaOsint(a)}<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
        <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `${est ? `<p><b>Posição estimada agora</b>, calculada a partir do relato das ${esc(quando.slice(-5))} com o rumo e a velocidade dele (${est < 1 ? `${Math.max(1, Math.round(est * 60))} min` : `${est.toFixed(1).replace('.', ',')} h`} de navegação desde então). Não é sinal ao vivo: o navio pode ter mudado de rumo. O desenho para 6 horas depois do relato ou antes de chegar à terra.</p>` : ''}<p><b>${est ? 'Último relato' : 'Última posição conhecida'}${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
        ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
@@ -1547,6 +1566,7 @@ import Base from '../layouts/Base.astro';
     const p: any = e.features![0].properties;
     const nome = [p.voo, p.reg].filter(Boolean).join(' · ') || 'Sem identificação';
     const quem = [p.desc || p.tipo, p.dono].filter(Boolean).map((x: string) => esc(x)).join(' · ');
+    const os = !p.voo ? osintDe(String(p.reg || '')) : null;
     const pres = p.cor === 'pres', chefe = pres && (p.chefe === true || p.chefe === 'true');
     const tag = (pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`) + (p.exemplo === true || p.exemplo === 'true' ? ' · EXEMPLO' : '');
     const extra = pres
@@ -1556,7 +1576,7 @@ import Base from '../layouts/Base.astro';
     const fm = fotosMil?.modelos?.[codFoto];
     const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a">${foto}${p.movNome ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${quem ? `<p>${quem}</p>` : ''}${extra}
+      `<div class="pop-a">${foto}${p.movNome ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${os ? `<p><b>${esc(os.voo)}</b>, segundo ${esc(os.fonte)}. O avião voa sem mandar o nome do voo.</p>` : ''}${quem ? `<p>${quem}</p>` : ''}${extra}
        ${p.movNome ? `<p><b>Pode fazer parte deste movimento:</b> ${esc(p.movNome)}. A ligação é feita pelo modelo e pelo rumo, ou pelo indicativo; não está confirmada avião por avião.</p>` : ''}
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}

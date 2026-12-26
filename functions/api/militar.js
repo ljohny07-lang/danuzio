@@ -60,7 +60,7 @@ const FAIXAS = [
 const TIPOS = {
   C17: 'Boeing C-17 Globemaster, cargueiro', C30J: 'C-130J Hercules, cargueiro', C130: 'C-130 Hercules, cargueiro', C5M: 'C-5 Galaxy, cargueiro',
   C27J: 'C-27J Spartan, cargueiro', A400: 'Airbus A400M, cargueiro', E390: 'Embraer KC-390, cargueiro', K35R: 'KC-135, avião de reabastecimento', K35T: 'KC-135T, avião de reabastecimento', K35E: 'KC-135E, avião de reabastecimento',
-  KC46: 'KC-46 Pegasus, avião de reabastecimento', E3TF: 'E-3 Sentry (AWACS), avião-radar', E3CF: 'E-3 Sentry (AWACS), avião-radar',
+  KC46: 'KC-46 Pegasus, avião de reabastecimento', E3TF: 'E-3 Sentry, avião-radar (AWACS)', E3CF: 'E-3 Sentry, avião-radar (AWACS)',
   E2: 'E-2 Hawkeye, avião-radar', E6: 'E-6 Mercury, comando e comunicação', P8: 'P-8 Poseidon, patrulha marítima', R135: 'RC-135, avião de espionagem eletrônica',
   B52: 'B-52, bombardeiro', B1: 'B-1 Lancer, bombardeiro', B2: 'B-2 Spirit, bombardeiro', F16: 'F-16, caça', F15: 'F-15, caça', F18H: 'F/A-18 Super Hornet, caça',
   F18S: 'F/A-18 Super Hornet, caça', F35: 'F-35, caça', F22: 'F-22 Raptor, caça', A10: 'A-10, avião de ataque', EUFI: 'Eurofighter Typhoon, caça', RFAL: 'Rafale, caça',

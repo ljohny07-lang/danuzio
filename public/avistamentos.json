@@ -36,8 +36,23 @@
         "ae07bb",
         "ae07a5",
         "af3b45",
-        "afead2"
-      ]
+        "afead2",
+        "ae04c5"
+      ],
+      "indicativosOsint": {
+        "62-3577": "HIFI51",
+        "63-8871": "HIFI52",
+        "62-3561": "HIFI53",
+        "59-1471": "HIFI50",
+        "59-1515": "HIFI56",
+        "59-1521": "HIFI57",
+        "59-1476": "HIFI59",
+        "21-46088": "DECOR71",
+        "21-46098": "DECOR72",
+        "19-46008": "DECOR73"
+      },
+      "indicativosFonte": "lista de observadores OSINT (CoronetEast no X), citada por Mario J. Pentón",
+      "indicativosAte": "2026-12-27T00:06:00Z"
     },
     {
       "codigo": "AV-261224-01",
