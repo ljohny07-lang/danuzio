@@ -2,6 +2,9 @@
 <style>body{font:13px system-ui;margin:8px}table{border-collapse:collapse}td{border:1px solid #ccc;padding:2px 5px}iframe{width:390px;height:700px;border:1px solid #999;float:right}</style></head><body>
 <iframe id="f"></iframe><div id="o">medindo…</div>
 <script>
+const q0 = new URLSearchParams(location.search);
+if (q0.get('api')) { document.getElementById('f').remove(); (async () => { let h = '<table><tr><td>endereço</td><td>ms</td><td>KB</td><td>status</td></tr>'; for (const u of q0.get('api').split(',')) { for (let k = 0; k < 2; k++) { const t = performance.now(); let st = '', kb = 0; try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'z=' + Date.now() + k); st = r.status + ' ' + (r.headers.get('cf-cache-status') || ''); kb = (await r.arrayBuffer()).byteLength / 1024; } catch (e) { st = 'erro'; } h += `<tr><td>${u}${k ? ' (2ª)' : ''}</td><td>${Math.round(performance.now() - t)}</td><td>${kb.toFixed(0)}</td><td>${st}</td></tr>`; } } document.getElementById('o').innerHTML = h + '</table><p>pedidos</p>'; })(); }
+else {
 const q = new URLSearchParams(location.search), pag = q.get('p') || '/mapa/', espera = +(q.get('s') || 20);
 const f = document.getElementById('f'), t0 = performance.now();
 f.src = pag + (pag.includes('?') ? '&' : '?') + 'm=' + Date.now();
@@ -17,4 +20,5 @@ setTimeout(() => {
   h += '<table><tr><td>recurso</td><td>tipo</td><td>início</td><td>duração</td><td>fim</td><td>KB</td></tr>' + linhas.sort(ord).slice(0, 45).map(l => `<tr><td>${l.n}</td><td>${l.tipo}</td><td>${Math.round(l.ini)}</td><td>${Math.round(l.dur)}</td><td>${Math.round(l.fim)}</td><td>${l.kb.toFixed(1)}</td></tr>`).join('') + '</table>';
   document.getElementById('o').innerHTML = h;
 }, espera * 1000);
+}
 </script></body></html>
