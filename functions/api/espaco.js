@@ -64,8 +64,10 @@ export const pega = async (url, cacheS) => {
 export async function espacoAereo(agora = Date.now()) {
   const hoje = new Date(agora), ontem = new Date(agora - 24 * H), out = [];
   // 1. avisos do centro de comando: listas de hoje e de ontem (UTC), lidas no máximo a cada 10 min; cada aviso lido uma vez só
-  const listas = await Promise.all([hoje, ontem].map((d) => pega(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, 600).then(lista).catch(() => [])));
-  const cand = listas.flat().filter((x) => !ROTINA.test(x.titulo)).slice(0, 30);
+  // 26/12: menos leituras por chamada (o /api/urgente tem limite de 50 leituras externas no total): ontem só nas 6 primeiras horas UTC
+  const dias = hoje.getUTCHours() < 6 ? [hoje, ontem] : [hoje];
+  const listas = await Promise.all(dias.map((d) => pega(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, 600).then(lista).catch(() => [])));
+  const cand = listas.flat().filter((x) => !ROTINA.test(x.titulo)).slice(0, 10);
   const avisos = (await Promise.all(cand.map(async (x) => {
     const url = `https://www.fly.faa.gov/adv/adv_otherdis?adv_date=${x.data}&advn=${x.n}`;
     try { return { ...aviso(await pega(url, 172800), new Date(agora)), url }; } catch { return null; }
@@ -109,7 +111,7 @@ export async function espacoAereo(agora = Date.now()) {
 }
 
 // /api/espaco: na prévia, mostra o que a leitura achou (para conferir); no ar, só a lista pronta
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const previa = new URL(request.url).hostname.startsWith('previa.');
   let diag = null;
   if (previa && new URL(request.url).searchParams.get('debug') === '1') {
@@ -117,6 +119,17 @@ export async function onRequestGet({ request }) {
     try { const r = await fetch(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, { headers: UA, signal: AbortSignal.timeout(8000) });
       const t = await r.text(); diag.status = r.status; diag.tam = t.length; diag.avisos = lista(t).length; diag.amostra = t.slice(0, 300); } catch (e) { diag.erro = String(e); }
   }
+  if (diag) {
+    // conferência da leitura da planilha do Gemini (26/12: /api/urgente com falha "planilha")
+    const P = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
+    for (const [n, u, red] of [['export', `https://docs.google.com/spreadsheets/d/${P}/export?format=csv&gid=0`, 'follow'], ['gviz', `https://docs.google.com/spreadsheets/d/${P}/gviz/tq?tqx=out:csv&gid=0`, 'manual']]) {
+      const t0 = Date.now();
+      try { const r = await fetch(u, { headers: UA, redirect: red, signal: AbortSignal.timeout(9000) }); const tx = await r.text();
+        diag[n] = { status: r.status, tipo: r.headers.get('content-type'), ms: Date.now() - t0, tam: tx.length, loc: r.headers.get('location'), ini: tx.slice(0, 120) };
+      } catch (e) { diag[n] = { erro: String(e), ms: Date.now() - t0 }; }
+    }
+  }
+  if (diag) { try { const { planilha } = await import('./urgente.js'); const v = await planilha(env, new URL(request.url).origin, (p) => p.catch(() => {})); diag.planilha = { n: v.length, ex: v.slice(0, 2).map((x) => x.texto) }; } catch (e) { diag.planilha = { erro: String(e), pilha: String(e?.stack || '').slice(0, 900) }; } }
   const itens = await espacoAereo().catch((e) => ({ erro: String(e) }));
   return new Response(JSON.stringify({ itens, ...(diag ? { diag } : {}) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=300' } });
 }
