@@ -35,7 +35,8 @@ Daqui para a frente: antes de criar matéria, procure se o fato já tem uma. Se 
 
 ## Recado nº 2 · 26/12/2026, 09:43 (Brasília)
 
-Situação: PENDENTE
+Situação: FEITO · 26/12/2026, 09:57 (Brasília)
+Feito: titulo e chamada trocados para "Moradores relatam lançadores de foguetes perto da base dos EUA em Guantánamo"; linhaFina já dizia "Relatos ao The Wall Street Journal" e ficou; endereço e fatos sem mudança; correção registrada em atualizacoes; conferido ao vivo na matéria e no destaque da home.
 
 Pedido da equipe: corrigir o título da matéria dos lançadores de foguetes perto de Guantánamo.
 
