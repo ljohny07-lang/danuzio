@@ -17,7 +17,8 @@ export const CANAIS = {
 
 // lê a página "/live" do canal: número do vídeo, se está ao vivo e se o canal deixa passar em outros sites
 export function analisa(html) {
-  const m = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);
+  const m = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || html.match(/"videoDetails":\{"videoId":"([\w-]{11})"/)
+    || html.match(/<meta itemprop="identifier" content="([\w-]{11})">/);
   if (!m) return { video: null, aoVivo: false, incorpora: false };
   return { video: m[1], aoVivo: /"isLiveNow":true|"isLive":true/.test(html), incorpora: !/"playableInEmbed":false/.test(html) };
 }
@@ -36,7 +37,7 @@ export async function onRequestGet({ request, waitUntil }) {
       'Accept-Language': 'pt-BR,pt;q=0.9', Cookie: 'CONSENT=YES+cb; SOCS=CAI' }, signal: AbortSignal.timeout(8000) });
     const html = r.ok ? await r.text() : '';
     if (r.ok) corpo = { ...corpo, ...analisa(html) };
-    if (dbg) return resp({ ...corpo, status: r.status, url: r.url, tam: html.length, canonical: (html.match(/<link rel="canonical"[^>]*>/) || [''])[0], titulo: (html.match(/<title>[^<]*<\/title>/) || [''])[0] });
+    if (dbg) return resp({ ...corpo, status: r.status, url: r.url, tam: html.length, canonical: (html.match(/<link rel="canonical"[^>]*>/) || [''])[0], titulo: (html.match(/<title>[^<]*<\/title>/) || [''])[0], vd: (html.match(/"videoDetails":\{[^}]{0,120}/) || [''])[0], live: (html.match(/"isLive(Now)?":(true|false)/g) || []).slice(0, 4), emb: (html.match(/"playableInEmbed":(true|false)/) || [''])[0] });
   } catch {}
   waitUntil(cache.put(chave, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': `public, max-age=${corpo.video ? 1200 : 300}` } })));
   return resp(corpo);
