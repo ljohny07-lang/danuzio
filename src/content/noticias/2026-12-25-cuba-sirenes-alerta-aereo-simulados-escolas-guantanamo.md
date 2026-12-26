@@ -15,6 +15,7 @@ imagem: "/imagens/diaz-canel-uniforme-defesa-vedado-havana.webp"
 imagemCredito: "Imagem: Reprodução/Estudios Revolución/Presidência de Cuba"
 telegram: "https://t.me/profdanuzioneto/46303"
 fato: "cuba-sirenes-guantanamo-25-12"
+alertaRef: "CU-1225-03"
 fontes:
   - nome: "The Wall Street Journal: sirenes, simulados em escolas e lançadores em Guantánamo"
   - nome: "Presidência de Cuba: Díaz-Canel na Zona de Defesa Vedado, em Havana, em 24/12/2026"
@@ -25,7 +26,7 @@ tags: ["Cuba", "Estados Unidos", "Guantánamo", "Díaz-Canel", "sirenes"]
 ---
 Cuba passou a acionar **sirenes de alerta aéreo pela manhã** em Guantánamo, no sudeste da ilha, e crianças do ensino fundamental têm treinado se abrigar debaixo das carteiras nas escolas. A cidade, de cerca de 200 mil habitantes, fica a aproximadamente 16 quilômetros da base naval dos Estados Unidos na baía de Guantánamo.
 
-Moradores relataram ao The Wall Street Journal que caminhões militares com soldados armados circulam pelas ruas e que as Forças Armadas cubanas instalaram **lançadores de foguetes em posições camufladas** em vários pontos da cidade. O clima descrito é de ansiedade diante da possibilidade de uma ação militar americana contra o regime comunista. Os relatos sobre os lançadores e os caminhões estão detalhados na matéria sobre [os lança-foguetes camuflados em Guantánamo](/noticia/2026-12-26-cuba-lanca-foguetes-camuflados-caminhoes-soldados-guantanamo/).
+Moradores relataram ao The Wall Street Journal que caminhões militares com soldados armados circulam pelas ruas e que as Forças Armadas cubanas instalaram **lançadores de foguetes em posições camufladas** em vários pontos da cidade. O clima descrito é de ansiedade diante da possibilidade de uma ação militar americana contra o regime comunista.
 
 ## Preparação em toda a ilha
 
