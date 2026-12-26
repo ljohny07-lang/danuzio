@@ -944,3 +944,28 @@ button.urg-zap{border:0;background:none;padding:0;margin:0;cursor:pointer;font:i
 .feed li.urg:has(> .urg-links) .urg-acao{padding-right:var(--lk,0px)}
 @media(max-width:700px){.feed li.urg:has(> .urg-links) > a,.feed li.urg:has(> .urg-links) > div{padding-bottom:9px}.feed li.urg > .urg-links{bottom:10px;right:10px}}
 .feed li:not(.urg) > a{padding-right:118px}
+
+/* 26/12 (4º teste do Antigravity) */
+/* Agora: a foto do alerta não fica por baixo de "Compartilhar"; no celular, "Ler a matéria" não quebra (a palavra
+   "oficial" de "Fonte oficial" sai só na tela estreita, o link continua o mesmo) */
+.feed li.urg:has(> .urg-links) .urg-foto{margin-bottom:26px}
+.feed li.urg .urg-acao{white-space:nowrap}
+.urg-fonte .of{white-space:pre}
+@media(max-width:700px){.feed li.urg .urg-fonte .of{display:none}.feed li.urg > .urg-links{gap:12px}}
+/* gaveta Agora: Compartilhar numa linha própria, à direita, com o menu acima do botão; cabeçalho com o × sempre por cima */
+.painel-t{z-index:4}
+.painel li.urg .urg-zapl{display:flex;justify-content:flex-end;position:relative;margin-top:6px}
+.painel li.urg .urg-zapl .comp-menu{right:0;bottom:calc(100% + 4px)}
+.painel .urg-zapl .urg-zap{margin-left:0}
+/* Mapa no computador: caixa de tempestades e aviso "Todos os aviões" sobem quando o filtro Militar está aberto, sem cobrir nada */
+.mapa-caixa:has(.mil-filtro-mapa:not([hidden])) .tempestades{bottom:66px}
+.mapa-caixa:has(.mil-filtro-mapa:not([hidden])) .mapa-aviso{bottom:66px}
+.mapa-caixa:has(.tempestades:not([hidden])) .mapa-aviso{bottom:112px}
+@media (max-width:700px){.mapa-caixa:has(.mil-filtro-mapa:not([hidden])) .tempestades{bottom:96px}}
+/* link dentro do texto do cartão do Mapa (fonte da ISS, licença dos aviões) segue na mesma frase, sem vírgula sozinha */
+.pop-a p a,.pop-a span a{display:inline;padding:0}
+#legenda-iss b#iss-conta{display:inline;margin-left:4px}
+/* cartão do Mapa: espaço no fim para a última linha e o botão não ficarem cortados ao meio */
+.pop-a{padding-bottom:6px}
+/* lupa no celular: a lista termina num resultado inteiro, sem o último cortado ao meio */
+@media(max-width:700px){.mapa-busca ul{max-height:min(300px,calc(62dvh - 70px))}.mapa-busca ul li:last-child{margin-bottom:4px}}

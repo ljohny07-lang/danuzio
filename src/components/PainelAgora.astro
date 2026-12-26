@@ -42,7 +42,7 @@ const itens = (await breaking()).slice(0, 15);
         d.itens.filter((i) => !vistos.has(i.u)).reverse().forEach((i) => {
           const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
           a.href = i.u; h.className = 'hora num'; h.textContent = i.h; if (i.f) { const im = document.createElement('img'); im.className = 'flag'; im.src = `/bandeiras/${i.f}.svg`; im.alt = i.p || ''; im.width = 22; im.height = 16; b.append(im, ' ' + i.t); } else b.textContent = `${i.b} ${i.t}`; sm.textContent = i.e;
-          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('topo') && !x.classList.contains('dia-urg') && (Date.parse(x.dataset.t) || 0) < (Date.parse(i.dt) || Date.now())) || null); vistos.add(i.u); novas++;
+          s.append(b, sm); a.append(h, s); li.append(a); if (i.dt) li.dataset.t = i.dt; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('urg-fixo') && !x.classList.contains('dia-urg') && (Date.parse(x.dataset.t) || 0) < (Date.parse(i.dt) || Date.now())) || null); vistos.add(i.u); novas++;
         });
         if (novas && p.hidden) aba.classList.add('nova');
       } catch (e) { vivo.classList.add('off'); vivo.lastChild.textContent = 'Sem conexão'; }
@@ -139,7 +139,7 @@ const itens = (await breaking()).slice(0, 15);
     const relativas = () => ol.querySelectorAll('li[data-t] > a > .hora, li[data-t] > div > .hora').forEach((h) => { const t = Date.parse(h.closest('li').dataset.t); if (!t) return; if (!h.dataset.h) h.dataset.h = h.textContent; const min = Math.floor((Date.now() - t) / 6e4); h.textContent = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : h.dataset.h; });
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
-      const m = a.mat || (a.ref && mats[a.ref]);
+      const m = a.mat || (a.ref && !a.refDup && mats[a.ref]);
       if (m) return m.u;
       if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`;
       if (a.url && a.url.startsWith('/')) return a.url;
@@ -152,14 +152,14 @@ const itens = (await breaking()).slice(0, 15);
         ol.querySelectorAll('li.urg, li.dia-sep').forEach((x) => x.remove());
         ol.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
         // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
-        for (const a of itens) { const m = a.mat || (a.ref && mats[a.ref]); if (m) ol.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        for (const a of itens) { const m = a.mat || (a.ref && !a.refDup && mats[a.ref]); if (m) ol.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
         const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
         const cartao = (u, comDia) => {
           const ir = destino(u, mats), dh = momento(u);
           const li = el('li', 'urg urg-' + u.nivel + (sitDe(u) ? ' urg-sit urg-sit-' + sitDe(u) : '')), a = el(ir ? 'a' : 'div');
           if (ir) a.href = ir;
           const h = el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh));
-          const mt = u.mat || (u.ref && mats[u.ref]), titulo = (mt && mt.t) || u.texto;
+          const mt = u.mat || (u.ref && !u.refDup && mats[u.ref]), titulo = (mt && mt.t) || u.texto;
           const s = el('span'), tag = el('i', 'urg-tag'), b = el('b', null, titulo);
           tag.innerHTML = icone(u); tag.append(rotulo(u)); b.title = u.texto;
           const atu = Date.parse(u.data) - dh > 10 * 6e4 && u.cat !== 'estrada' ? `Atualizado ${ehHoje(u.data) ? '' : 'em ' + diaTxt(u.data) + ' '}às ${horaTxt(u.data)}` : '';
@@ -174,7 +174,9 @@ const itens = (await breaking()).slice(0, 15);
             im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.alt = ''; im.title = legendaFoto(u.foto);
             im.onerror = () => { fo.remove(); cr.remove(); }; im.src = u.foto.u; fo.append(im); s.append(fo);
           }
-          s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a); sm.append(zapEl(titulo, ir || '/agora/'));
+          s.append(b, sm); if (cr) s.append(cr); a.append(h, s); li.append(a);
+          // Compartilhar numa linha própria (26/12, teste do Antigravity): dentro da linha da fonte ele ficava cortado fora da gaveta
+          const zl = el('span', 'urg-zapl'); zl.append(zapEl(titulo, ir || '/agora/')); s.append(zl);
           if (!ir) a.addEventListener('click', () => li.classList.toggle('aberto'));
           li.dataset.t = new Date(dh).toISOString();
           return li;
@@ -206,7 +208,7 @@ const itens = (await breaking()).slice(0, 15);
           li.dataset.t = new Date(dh).toISOString();
           return li;
         };
-        const poe = (li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('topo') && (Date.parse(x.dataset.t) || 0) < t) || null); };
+        const poe = (li) => { const t = Date.parse(li.dataset.t) || 0; ol.insertBefore(li, [...ol.children].find((x) => !x.classList.contains('urg-fixo') && (Date.parse(x.dataset.t) || 0) < t) || null); };
         // um fato fixado só (25/12): o urgente mais recente das últimas 6 h
         const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a)).slice(0, 1);
         for (const x of agrupa(itens.filter((u) => !topo.includes(u)))) poe(x.grupo ? cartaoGrupo(x) : cartao(x));
@@ -218,7 +220,7 @@ const itens = (await breaking()).slice(0, 15);
           ult = k; ol.insertBefore(el('li', 'dia-sep', rotDia(k)), li);
         }
         // urgente fica no topo por 6 horas (equipe, 22/12)
-        for (const u of topo) { const li = cartao(u, true); li.classList.add('topo'); ol.prepend(li); }
+        for (const u of topo) { const li = cartao(u, true); li.classList.add('urg-fixo'); ol.prepend(li); } // classe 'urg-fixo' (antes 'topo', que pegava o estilo do cabeçalho do site e ficava preso por cima da gaveta, 26/12)
         if (topo.length) ol.prepend(el('li', 'dia-sep dia-urg', 'Urgente'));
         if (topo.length && p.hidden && topo.some((u) => Date.now() - momento(u) < 3 * 3600e3)) aba.classList.add('nova');
         relativas();

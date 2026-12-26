@@ -86,7 +86,7 @@ export function confere(texto, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=4');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/navios?v=5');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resposta(g); } }
   let doCodigo = null, daPlanilha = null;
@@ -101,7 +101,17 @@ export async function onRequestGet({ request, waitUntil }) {
   const corpo = usaPlanilha
     ? { ...daPlanilha, origem: 'planilha' }
     : { ...(doCodigo || { navios: [] }), origem: 'codigo', ignoradas: daPlanilha?.ignoradas || [], abaNavios: daPlanilha ? 'ok' : 'sem aba' };
+  naAgua(corpo.navios || []);
   waitUntil(cache.put(chave, new Response(JSON.stringify({ ...corpo, ate: Date.now() + 3600e3 }), { headers: { 'Cache-Control': 'public, max-age=3600' } })));
   return resposta(corpo);
+}
+// 26/12 (teste do Antigravity): no porto de Map Ta Phut o ponto da planilha caía em terra (ruas e píer). Navio no porto
+// desses lugares vai para um ponto conferido na água, um ao lado do outro, para os ícones não ficarem empilhados.
+const AGUA = [[/Map Ta Phut/i, 12.618, 101.15]];
+function naAgua(lista) {
+  for (const [re, la, lo] of AGUA) {
+    const aqui = lista.filter((n) => n.porto !== false && /porto/i.test(n.onde || '') && re.test(n.onde || ''));
+    aqui.forEach((n, i) => { n.lat = la; n.lon = Math.round((lo + (i - (aqui.length - 1) / 2) * 0.014) * 1000) / 1000; n.aprox = true; });
+  }
 }
 const resposta = (corpo) => new Response(JSON.stringify(corpo), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });

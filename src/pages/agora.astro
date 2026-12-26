@@ -23,7 +23,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
               <li data-pais={n.data.pais} data-ed={edsDe(n.data).join(' ')} data-st={n.data.status} data-t={n.data.data.toISOString()}>
                 <a href={link(n.id)}>
                   <span class="hora num">{hora(n.data.data)}</span><span class="bd-img"><Bandeira emoji={n.data.bandeira} pais={n.data.pais} /></span>
-                  <span><b>{n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]} · {n.data.pais}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span>
+                  <span><b>{n.data.chamada || n.data.titulo}</b><small>{EDITORIAS[n.data.editoria]}{EDITORIAS[n.data.editoria] === n.data.pais ? '' : ` · ${n.data.pais}`}{n.data.status !== 'normal' ? ` · ${STATUS[n.data.status]}` : ''}</small></span>
                 </a>
               </li>
             ))}
@@ -156,7 +156,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     let matAl = null;
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
-      const m = a.mat || (a.ref && mats[a.ref]);
+      const m = a.mat || (a.ref && !a.refDup && mats[a.ref]);
       if (m) return { u: m.u, acao: 'Ler a matéria ›' };
       if (Number.isFinite(a.lat) && Number.isFinite(a.lon)) return { u: `/mapa/?alerta=${encodeURIComponent(a.id)}${a.ref ? '&ref=' + encodeURIComponent(a.ref) : ''}&lat=${a.lat.toFixed(4)}&lon=${a.lon.toFixed(4)}`, acao: 'Ver no mapa ›' };
       if (a.url && a.url.startsWith('/')) return { u: a.url, acao: '' };
@@ -173,7 +173,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       // cartão curto (equipe, 24/12): ícone dentro do selo, texto em até 3 linhas, fonte numa linha, links na mesma linha
       const dh = momento(a); box.append(el('span', 'hora num', (comDia && fmtK(dh) !== fmtK(Date.now()) ? diaTxt(dh) + ' ' : '') + fmtH(dh)));
       const txt = el('span'); const tag = el('i', 'urg-tag'); tag.innerHTML = icone(a); tag.append(rotulo(a));
-      const mt = a.mat || (a.ref && mats[a.ref]); const titulo = (mt && mt.t) || a.texto;
+      const mt = a.mat || (a.ref && !a.refDup && mats[a.ref]); const titulo = (mt && mt.t) || a.texto;
       const tb = el('b', null, titulo); tb.title = a.texto;
       // fato que andou depois (coluna B mais nova que a hora do fato): "Atualizado às 15h"
       const atu = Date.parse(a.data) - dh > 10 * 6e4 && a.cat !== 'estrada' ? `Atualizado ${ehHoje(a.data) ? '' : 'em ' + diaTxt(a.data) + ' '}às ${horaTxt(a.data)}` : '';
@@ -193,7 +193,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       // links na mesma linha do "Ver no mapa", dentro do cartão
       const lk = el('span', 'urg-links');
       if (a.foto && a.foto.post) { const f = el('a', 'urg-fonte urg-post', 'Imagem no post ›'); f.title = legendaFoto(a.foto); f.href = a.foto.u; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
-      if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', oficial(a.url) ? 'Fonte oficial ›' : 'Fonte ›'); f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+      if (/^https:/.test(a.url || '')) { const f = el('a', 'urg-fonte', 'Fonte ›'); if (oficial(a.url)) { f.textContent = 'Fonte '; f.append(el('span', 'of', 'oficial '), '›'); } f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
       lk.append(zap(titulo, ir ? ir.u : '/agora/'));
       li.append(lk);
       requestAnimationFrame(() => box.style.setProperty('--lk', (lk.offsetWidth + 12) + 'px'));
@@ -232,7 +232,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
       const urls = [...new Set(l.map((a) => a.url).filter((u) => /^https:/.test(u || '')))];
       txt.append(el('span', 'urg-acao', '\u00a0'));
       box.append(txt); li.append(box);
-      { const lk = el('span', 'urg-links'); if (urls.length === 1) { const f = el('a', 'urg-fonte', oficial(urls[0]) ? 'Fonte oficial ›' : 'Fonte ›'); f.href = urls[0]; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
+      { const lk = el('span', 'urg-links'); if (urls.length === 1) { const f = el('a', 'urg-fonte', 'Fonte ›'); if (oficial(urls[0])) { f.textContent = 'Fonte '; f.append(el('span', 'of', 'oficial '), '›'); } f.href = urls[0]; f.target = '_blank'; f.rel = 'noopener'; lk.append(f); }
         lk.append(zap(`Estradas${g.sigla ? ' de ' + g.sigla : ''}: ${resumo}`, '/estradas/')); li.append(lk); }
       li.dataset.t = new Date(dh).toISOString();
       return li;
@@ -251,7 +251,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         feed.querySelectorAll('li.urg, .dia.criado, .dia.urgentes').forEach((x) => x.remove());
         feed.querySelectorAll('li.dup').forEach((x) => { x.hidden = false; x.classList.remove('dup'); });
         // alerta e matéria do mesmo fato: fica só o alerta, que já leva para a matéria
-        for (const a of itens) { const m = a.mat || (a.ref && mats[a.ref]); if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
+        for (const a of itens) { const m = a.mat || (a.ref && !a.refDup && mats[a.ref]); if (m) feed.querySelectorAll(`li:not(.urg) > a[href="${m.u}"]`).forEach((x) => { x.parentNode.hidden = true; x.parentNode.classList.add('dup'); }); }
         // um fato fixado só (25/12): o urgente mais recente das últimas 6 h; os outros seguem na linha do tempo
         const topo = itens.filter(noTopo).sort((a, b) => momento(b) - momento(a)).slice(0, 1);
         if (topo.length) {
