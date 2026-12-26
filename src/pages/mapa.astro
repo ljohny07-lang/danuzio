@@ -1280,13 +1280,46 @@ import Base from '../layouts/Base.astro';
   const SEGUNDA_FONTE = location.hostname.startsWith('previa.');
   // pousos (por enquanto só na prévia): só os aviões ligados a um movimento incomum, lidos de verdade pelo radar aberto
   let milPousos: any[] = [], pousoGeo: any = { type: 'FeatureCollection', features: [] }, pousoGrupos: any[] = [];
+  // 26/12: avião que perdeu o sinal baixo e apontando para uma base perto vai para a base, espalhado no pátio, ao lado
+  // do alerta; sem base clara perto, não é desenhado como pousado: fica como "sinal perdido" na última posição lida.
+  const BASES_POUSO: [string, number, number][] = [
+    ['Base Aérea MacDill (Tampa)', 27.849, -82.521], ['Aeroporto de Tampa', 27.976, -82.533], ['Cecil Field (Jacksonville)', 30.218, -81.876],
+    ['Base Naval de Jacksonville', 30.236, -81.681], ['Aeroporto de Jacksonville', 30.494, -81.688], ['Estação Naval de Mayport', 30.392, -81.424],
+    ['Base Aérea de Homestead', 25.488, -80.384], ['Aeroporto de Miami', 25.795, -80.29], ['Estação Aeronaval de Key West', 24.576, -81.689],
+    ['Base Espacial Patrick', 28.235, -80.61], ['Aeroporto de Orlando', 28.429, -81.309], ['Base Aérea Tyndall', 30.069, -85.576],
+    ['Base Aérea Eglin', 30.483, -86.525], ['Hurlburt Field', 30.428, -86.689], ['Estação Aeronaval de Pensacola', 30.352, -87.319],
+    ['Base Aérea Moody', 30.968, -83.193], ['Base Aérea Robins', 32.64, -83.592], ['Base Conjunta Charleston', 32.899, -80.04],
+    ['Base Aérea Seymour Johnson', 35.339, -77.961], ['Base Naval de Guantánamo', 19.906, -75.207], ['Base Aérea MacDill (Tampa)', 27.849, -82.521]];
+  const rumoPara = (la1: number, lo1: number, la2: number, lo2: number) => (Math.atan2((lo2 - lo1) * Math.cos(la1 * GRAU), la2 - la1) / GRAU + 360) % 360;
+  const baseDoPouso = (p: any) => {
+    let melhor: any = null;
+    for (const [nome, la, lo] of BASES_POUSO) {
+      const km = kmMov(p.lat, p.lon, la, lo); if (km > 30) continue;
+      const noChao = p.estado === 'pousou' || (Number.isFinite(p.alt) && p.alt <= 30);
+      const dif = Number.isFinite(p.rumo) ? Math.abs(((rumoPara(p.lat, p.lon, la, lo) - p.rumo + 540) % 360) - 180) : NaN;
+      const ok = (noChao && km <= 8) || (Number.isFinite(dif) && dif <= 45 && (!Number.isFinite(p.alt) || p.alt <= 1500)) || (!Number.isFinite(dif) && km <= 12 && Number.isFinite(p.alt) && p.alt <= 300);
+      if (ok && (!melhor || km < melhor.km)) melhor = { nome, lat: la, lon: lo, km };
+    }
+    return melhor;
+  };
   const desenhaPousos = () => {
-    const ligados = milPousos.map((p: any) => ({ p, m: alertaDe(p) })).filter((x: any) => x.m && Number.isFinite(x.p.lat));
+    const vagas = new Map<string, number>();
+    const ligados = milPousos.map((p0: any) => {
+      let p = p0;
+      if (p.estado === 'pousou' || p.estado === 'provavel') {
+        const b = baseDoPouso(p);
+        if (b) { const n = vagas.get(b.nome) || 0; vagas.set(b.nome, n + 1);
+          // pátio: fileira a sudoeste do centro da base, um avião ao lado do outro, longe do triângulo do alerta
+          p = { ...p, base: b.nome, latLido: p.lat, lonLido: p.lon, lat: b.lat - 0.035, lon: b.lon - 0.03 + n * 0.022 }; }
+        else p = { ...p, estado: 'perdido' };
+      }
+      return { p, m: alertaDe(p0) };
+    }).filter((x: any) => x.m && Number.isFinite(x.p.lat));
     const grupos: any[] = [];
     // vários no mesmo lugar: um ícone só, com o número, e a lista no cartão (sem empilhar nem mexer na posição)
     for (const x of ligados) {
-      const g = x.p.estado !== 'perdido' && grupos.find((y) => y.estado !== 'perdido' && kmMov(y.lat, y.lon, x.p.lat, x.p.lon) < 5);
-      if (g) g.itens.push(x); else grupos.push({ lat: x.p.lat, lon: x.p.lon, estado: x.p.estado, itens: [x] });
+      const g = x.p.estado !== 'perdido' && !x.p.base && grupos.find((y) => y.estado !== 'perdido' && !y.base && kmMov(y.lat, y.lon, x.p.lat, x.p.lon) < 5);
+      if (g) g.itens.push(x); else grupos.push({ lat: x.p.lat, lon: x.p.lon, estado: x.p.estado, base: x.p.base || '', itens: [x] });
     }
     pousoGrupos = grupos;
     pousoGeo = { type: 'FeatureCollection', features: grupos.map((g, i) => {
@@ -1494,17 +1527,17 @@ import Base from '../layouts/Base.astro';
     const hora = (t: string) => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     const linhas = g.itens.map(({ p, m }: any) => {
       const nome = [p.reg, p.voo].filter(Boolean).join(' · ') || p.hex, modelo = p.desc || p.tipo || '';
-      const lugar = String(m.local || '').split(/[,(]/)[0].trim(), perto = kmMov(p.lat, p.lon, m.lat, m.lon) < 40;
+      const lugar = p.base || String(m.local || '').split(/[,(]/)[0].trim(), perto = !!p.base || kmMov(p.lat, p.lon, m.lat, m.lon) < 40;
       const alt = Number.isFinite(p.alt) && p.alt > 0 ? `, a ${p.alt.toLocaleString('pt-BR')} m de altura` : '';
       const estado = p.estado === 'pousou' ? `<b>Pousou${perto && lugar ? ` em ${esc(lugar)}` : ''}</b> · no solo na leitura das ${hora(p.t)}`
-        : p.estado === 'provavel' ? `<b>Provavelmente pousou${perto && lugar ? ` em ${esc(lugar)}` : ''}</b> · última leitura às ${hora(p.t)}${alt}`
+        : p.estado === 'provavel' ? `<b>Provavelmente pousou${perto && lugar ? ` em ${esc(lugar)}` : ''}</b> · último sinal às ${hora(p.t)}${alt}${p.base ? ', voando baixo em direção à base. O desenho fica no pátio da base provável, não no ponto do último sinal' : ''}`
         : `<b>Sinal perdido às ${hora(p.t)}</b>${alt}. É a última posição lida; o avião pode seguir voando sem transmitir`;
       return `<li>${esc(nome)}${modelo ? ` (${esc(modelo)})` : ''}: ${estado}. Pode fazer parte deste movimento: ${esc(m.nome)}.</li>`;
     }).join('');
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([g.lon, g.lat]).setHTML(
       `<div class="pop-a"><small class="tag extremo">MOVIMENTO INCOMUM</small> <small class="tag alerta">${g.estado === 'perdido' ? 'SINAL PERDIDO' : g.itens.length > 1 ? `${g.itens.length} AVIÕES POUSADOS` : 'AVIÃO POUSADO'}</small>
        <ul>${linhas}</ul>
-       <p>O ícone fica parado na última posição lida pelo radar aberto. Sai em 24 horas (sinal perdido: 90 min) ou quando o avião volta a aparecer voando.</p>
+       <p>${g.base ? 'Avião pousado ou provavelmente pousado aparece no pátio da base, ao lado dos outros.' : 'O ícone fica parado na última posição lida pelo radar aberto.'} Sai em 24 horas (sinal perdido: 90 min) ou quando o avião volta a aparecer voando.</p>
        <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)</p></div>`).addTo(map);
   });
   map.on('mouseenter', 'mil-pouso', () => (map.getCanvas().style.cursor = 'pointer'));
