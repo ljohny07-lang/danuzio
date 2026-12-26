@@ -25,7 +25,7 @@ tags: ["Cuba", "Estados Unidos", "Guantánamo", "Díaz-Canel", "sirenes"]
 ---
 Cuba passou a acionar **sirenes de alerta aéreo pela manhã** em Guantánamo, no sudeste da ilha, e crianças do ensino fundamental têm treinado se abrigar debaixo das carteiras nas escolas. A cidade, de cerca de 200 mil habitantes, fica a aproximadamente 16 quilômetros da base naval dos Estados Unidos na baía de Guantánamo.
 
-Moradores relataram ao The Wall Street Journal que caminhões militares com soldados armados circulam pelas ruas e que as Forças Armadas cubanas instalaram **lançadores de foguetes em posições camufladas** em vários pontos da cidade. O clima descrito é de ansiedade diante da possibilidade de uma ação militar americana contra o regime comunista.
+Moradores relataram ao The Wall Street Journal que caminhões militares com soldados armados circulam pelas ruas e que as Forças Armadas cubanas instalaram **lançadores de foguetes em posições camufladas** em vários pontos da cidade. O clima descrito é de ansiedade diante da possibilidade de uma ação militar americana contra o regime comunista. Os relatos sobre os lançadores e os caminhões estão detalhados na matéria sobre [os lança-foguetes camuflados em Guantánamo](/noticia/2026-12-26-cuba-lanca-foguetes-camuflados-caminhoes-soldados-guantanamo/).
 
 ## Preparação em toda a ilha
 

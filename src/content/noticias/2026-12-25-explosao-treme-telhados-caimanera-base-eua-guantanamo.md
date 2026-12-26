@@ -8,7 +8,7 @@ editoria: geopolitica
 editorias: ["mundo", "defesa", "osint"]
 pais: "Cuba"
 bandeira: "🇨🇺"
-local: { nome: "Caimanera, Guantánamo (Cuba)", lat: 19.9667, lon: -75.4167 }
+local: { nome: "Caimanera, Guantánamo (Cuba)", lat: 19.9947, lon: -75.1617 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/cerca-base-guantanamo-cuba-arquivo.webp"
