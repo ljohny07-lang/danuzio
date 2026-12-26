@@ -137,6 +137,17 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
 
 // 26/12 (equipe: "quase todos os aviões militares dos EUA"): quem chega sem posição exata, só com a região da antena
 // que ouviu (rr_lat/rr_lon), vira uma região aproximada, nunca um avião num ponto. Fora: torre, teste e altura absurda.
+// 26/12 (equipe: "Não entendi esse círculo"): jato executivo com matrícula civil, sem operador militar conhecido, não é
+// militar, mesmo que a fonte marque assim (ex.: PS-SMB, Citation de matrícula brasileira). Ficam os usados por militares e conhecidos.
+const EXECUTIVOS = new Set('C25A C25B C25C C25M C510 C525 C550 C560 C56X C650 C680 C68A C700 C750 CL30 CL35 E50P E55P E545 E550 E35L E135 LJ31 LJ35 LJ40 LJ45 LJ55 LJ60 LJ70 LJ75 H25B H25C HA4T FA10 FA20 FA50 FA7X FA8X F2TH F900 G150 G280 GALX GLF2 GLF3 GLF4 GLF5 GLF6 GL5T GL7T GLEX CL60 PC12 PC24 SF50 PRM1 BE40 EA50 P180 TBM7 TBM8 TBM9'.split(' '));
+const MIL_CONHECIDOS = new Set(['N291SR']);
+const MIL_INDICATIVO = /^(ARTEMIS|ATHENA)/;
+export const civil = (a) => {
+  const reg = String(a.r || ''), voo = String(a.flight || '').trim();
+  if (MIL_CONHECIDOS.has(reg) || MIL_INDICATIVO.test(voo)) return false;
+  const regCivil = /^[A-Z0-9]{1,2}-[A-Z0-9]{3,5}$/.test(reg) || /^N\d[0-9A-Z]{0,4}$/.test(reg);
+  return regCivil && EXECUTIVOS.has(a.t || '') && !a.ownOp;
+};
 export function aproximados(j) {
   const out = [];
   for (const a of j?.ac || []) {
@@ -147,6 +158,7 @@ export function aproximados(j) {
     if ((a.seen ?? 0) > 600) continue;
     // 26/12: sem matrícula e sem tipo não entra (não dá para dizer o que é); KC-46 vem como B762 com matrícula AA-46NNN
     if (!a.r && !a.t) continue;
+    if (civil(a)) continue;
     const kc46 = a.t === 'B762' && /^\d{2}-46\d{3}$/.test(a.r || '');
     out.push({ hex: String(a.hex || '').toLowerCase(), voo, reg: a.r || '', tipo: a.t || '', desc: kc46 ? 'KC-46 Pegasus, avião de reabastecimento' : a.desc || TIPOS[a.t] || '', lat: +a.rr_lat.toFixed(1), lon: +a.rr_lon.toFixed(1) });
   }
@@ -163,6 +175,7 @@ export function enxuga(j, agoraMs) {
     if (a.alt_baro === 'ground' || (a.seen_pos ?? 0) > 600) continue; // só quem está no ar, com posição dos últimos 10 min
     // torre, veículo de solo e obstáculo não são avião (25/12: torre "TWR" PHXT01 aparecia na lista); categoria C0 a C7 do ADS-B
     if (a.t === 'TWR' || a.r === 'TWR' || /^C[0-7]$/.test(a.category || '')) continue;
+    if (!PRESIDENCIAIS[String(a.hex || '').toLowerCase()] && civil(a)) continue;
     const hex = String(a.hex || '').toLowerCase(), pres = PRESIDENCIAIS[hex], voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
     // o KC-46 vem como B762 (25/12: DECOR70, matrícula 22-46100); a matrícula 'AA-46NNN' separa ele do 767 de transporte
     const kc46 = a.t === 'B762' && /^\d{2}-46\d{3}$/.test(a.r || '');
@@ -238,7 +251,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     const pres = await presidenciais(request, waitUntil).catch(() => []);
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
-    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, aprox: aproximados(bruto), fonte: 'adsb.lol (ODbL 1.0)' };
+    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
     // a leitura anterior (do KV dividido ou da reserva deste data center) diz quem saiu da lista desde então
     let anterior = kv?.corpo || null;
     if (!anterior) { const v = await cache.match(reserva); anterior = v ? await v.json().catch(() => null) : null; }

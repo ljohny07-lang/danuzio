@@ -90,7 +90,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-alagada" class="longa" hidden><i class="r" style="background:#18E2F5"></i>Água da cheia nos rios principais, vista por radar fora do nível normal · Sentinel-1, Copernicus (GFM), <b id="alagada-dia"></b>. O radar não enxerga dentro das cidades nem em mata fechada e não confirma se uma ponte ou casa está coberta; não é alerta oficial</span>
       <span id="legenda-chuva" class="longa" hidden><i class="r" style="background:#93C5FD"></i>pode chover <i class="r" style="background:#1D4ED8"></i>chuva forte · previsão do INMET <span class="seg-mini"><button type="button" data-chuva-dia="h" aria-pressed="true">Hoje</button><button type="button" data-chuva-dia="a" aria-pressed="false">Amanhã</button></span> <b id="chuva-emitida"></b></span>
       <span id="legenda-militar" hidden class="leg-mil">
-        <span class="leg-mil-links" data-so-previa hidden>Radar militar completo: <a href="https://adsb.lol/?mil&lat=28&lon=-82&zoom=5" target="_blank" rel="noopener">adsb.lol ›</a> · <a href="https://globe.adsbexchange.com/?mil" target="_blank" rel="noopener">ADS-B Exchange ›</a> · círculo tracejado amarelo: militar sem posição exata, só a região</span>
+        <span class="leg-mil-links" data-so-previa hidden>Radar militar completo: <a href="https://adsb.lol/?mil&lat=28&lon=-82&zoom=5" target="_blank" rel="noopener">adsb.lol ›</a> · <a href="https://globe.adsbexchange.com/?mil" target="_blank" rel="noopener">ADS-B Exchange ›</a></span>
         <span class="leg-mil-l"><i data-milico="caca-mil"></i>Caça</span><span class="leg-mil-l"><i data-milico="grande-mil"></i>Avião grande</span>
         <span class="leg-mil-l"><i data-milico="heli-mil"></i>Helicóptero</span><span class="leg-mil-l"><i data-milico="drone-espiao"></i>Drone ou U-2</span>
         <span class="leg-mil-l"><i data-milico="radar-espiao"></i>Avião-radar</span><span class="leg-mil-l"><i data-milico="b2-bomb"></i>B-2 Spirit</span>
@@ -1183,16 +1183,32 @@ import Base from '../layouts/Base.astro';
   // 26/12: militar sem posição exata (só a região da antena que ouviu): círculo tracejado, nunca um avião num ponto. Só na prévia.
   const APROX_PREVIA = true; // no ar com o ok da equipe (26/12, "Pode publicar os 3")
   if (APROX_PREVIA) document.querySelectorAll<HTMLElement>('[data-so-previa]').forEach((el) => el.removeAttribute('hidden'));
+  if (location.hostname.startsWith('previa.')) document.querySelectorAll<HTMLElement>('[data-so-previa2]').forEach((el) => el.removeAttribute('hidden'));
   let milAprox: any[] = [];
   const circuloKm = (lon: number, lat: number, km: number) => { const c: number[][] = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI;
     c.push([lon + (km / (111.32 * Math.cos(lat * GRAU))) * Math.sin(t), lat + (km / 110.57) * Math.cos(t)]); } return c; };
+  // 26/12 (equipe: "Não entendi esse círculo"): na prévia, os círculos começam desligados e ganham o nome no centro;
+  // ligam na opção "Militares sem posição exata" da legenda Militar
+  let aproxVer = !location.hostname.startsWith('previa.');
+  const nomeCurto = (a: any) => String(a.desc || a.tipo || 'Avião militar').split(',')[0].replace(/^Boeing /, '').trim();
   const desenhaAprox = () => {
     if (!APROX_PREVIA) return;
-    const gj: any = { type: 'FeatureCollection', features: ligado.militar ? milAprox.map((a, i) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: circuloKm(a.lon, a.lat, 180) }, properties: { i } })) : [] };
+    const vis = ligado.militar && aproxVer;
+    const gj: any = { type: 'FeatureCollection', features: vis ? milAprox.map((a, i) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: circuloKm(a.lon, a.lat, 180) }, properties: { i } })) : [] };
+    const nomes: any = { type: 'FeatureCollection', features: vis && !aproxVer0 ? milAprox.map((a, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { i, rotulo: `${nomeCurto(a)} em algum ponto desta área` } })) : [] };
     if (!map.getSource('mil-aprox')) { map.addSource('mil-aprox', { type: 'geojson', data: gj });
       map.addLayer({ id: 'mil-aprox', type: 'line', source: 'mil-aprox', paint: { 'line-color': '#FACC15', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.85 } }); }
     else (map.getSource('mil-aprox') as any).setData(gj);
+    if (!map.getSource('mil-aprox-nome')) { map.addSource('mil-aprox-nome', { type: 'geojson', data: nomes });
+      map.addLayer({ id: 'mil-aprox-nome', type: 'symbol', source: 'mil-aprox-nome', layout: { 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-max-width': 12, 'text-allow-overlap': false },
+        paint: { 'text-color': '#FDE68A', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } }); }
+    else (map.getSource('mil-aprox-nome') as any).setData(nomes);
   };
+  const aproxVer0 = aproxVer;
+  document.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement)?.closest?.('[data-milaprox]') as HTMLElement | null; if (!b) return;
+    aproxVer = !aproxVer; b.setAttribute('aria-pressed', String(aproxVer)); desenhaAprox();
+  });
   map.on('style.load', () => { try { if (APROX_PREVIA && milAprox.length) desenhaAprox(); } catch {} });
   map.on('click', 'mil-aprox', (e: any) => {
     const a = milAprox[e.features[0].properties.i]; if (!a) return;
@@ -1359,7 +1375,7 @@ import Base from '../layouts/Base.astro';
       const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
       milInfo.segunda = extra.length;
       if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
-      if (!exMil && APROX_PREVIA) { milAprox = Array.isArray(j1.aprox) ? j1.aprox : []; desenhaAprox(); }
+      // 26/12 (equipe: "Pode tirar"): os círculos de região aproximada saíram do Mapa
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura

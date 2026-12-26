@@ -924,3 +924,6 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .botao-mt{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:6px;background:#0B63CE;color:#fff!important;font-weight:700;text-decoration:none}
 .cam-j-tela iframe{width:100%;height:100%;border:0}.cam-janela.vf{width:280px}.cam-janela.vf .cam-j-tela{aspect-ratio:4/3}.cam-janela.vf.maior{width:min(460px,86vw)}
 .leg-mil-links{display:block;width:100%;margin:4px 0;font-size:11px}
+/* 26/12 (print da equipe no celular): nada por cima de nada no Mapa. A aba Agora não cobre o botão de localização,
+   e a caixa de tempestades fica acima do filtro Militar e do crédito dos aviões */
+@media (max-width:700px){.mapa-caixa .maplibregl-ctrl-bottom-right{margin-right:30px}.tempestades{bottom:96px;max-width:calc(100% - 110px)}}
