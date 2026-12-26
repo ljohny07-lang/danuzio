@@ -41,6 +41,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="iss" aria-pressed="false"><i class="pt" style="background:#38BDF8"></i>Estação Espacial (ISS)</button>
           <button type="button" data-cam="foguetes" aria-pressed="false"><i class="pt" style="background:#F97316"></i>Lançamentos de foguetes</button>
           <button type="button" data-cam="cameras" aria-pressed="false"><i class="pt" style="background:#E11D48"></i>Câmeras ao vivo</button>
+          <button type="button" data-cam="tvs" aria-pressed="false"><i class="pt" style="background:#7C3AED"></i>TVs ao vivo</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -404,7 +405,7 @@ import Base from '../layouts/Base.astro';
   map.on('resize', limites);
   limites();
   // padrão ao abrir (equipe, 25/12, pelo print dele): Satélite nítido, sem Notícias, Estradas e Água perto das estradas; Militar ligada
-  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, sirenes: false, iss: false, foguetes: false, cameras: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
+  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, sirenes: false, iss: false, foguetes: false, cameras: false, tvs: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -2219,14 +2220,25 @@ import Base from '../layouts/Base.astro';
   // ---------- câmeras ao vivo (pedido da equipe, 25/12), Brasil primeiro. Só câmeras públicas de quem transmite;
   // o vídeo (YouTube do próprio canal) só carrega quando a pessoa toca em Assistir; as outras abrem no site da fonte ----------
   const CAMERAS: { nome: string; lugar: string; lat: number; lon: number; fonte: string; site: string; canal?: string }[] = [
-    { nome: 'Entrada do Porto de Santos', lugar: 'Guarujá e Santos (SP)', lat: -23.9962, lon: -46.3039, fonte: 'Praticagem de São Paulo', site: 'https://www.youtube.com/@santospilotsoficial/live', canal: 'UC-5CVLXN0tBhGsqv-DMcHuw' },
-    { nome: 'Praia Central de Balneário Camboriú', lugar: 'Balneário Camboriú (SC)', lat: -26.9879, lon: -48.6325, fonte: 'BNU.tv', site: 'https://bnu.tv/', canal: 'UCQnRFONVlt96xf5lYVr4Tzg' },
+    { nome: 'Entrada do Porto de Santos', lugar: 'Guarujá e Santos (SP)', lat: -23.9962, lon: -46.3039, fonte: 'Praticagem de São Paulo', site: 'https://www.youtube.com/@santospilotsoficial/live', canal: 'santos' },
+    { nome: 'Praia Central de Balneário Camboriú', lugar: 'Balneário Camboriú (SC)', lat: -26.9879, lon: -48.6325, fonte: 'BNU.tv', site: 'https://bnu.tv/', canal: 'bnutv' },
     { nome: 'Fila do ferry boat Navegantes–Itajaí', lugar: 'Navegantes (SC)', lat: -26.9036, lon: -48.6597, fonte: 'Prefeitura de Navegantes', site: 'https://navegantes.sc.gov.br/navega-ao-vivo/' },
     { nome: 'Praia e avenidas de Guaratuba', lugar: 'Guaratuba (PR)', lat: -25.8825, lon: -48.5717, fonte: 'Portal da Cidade Guaratuba', site: 'https://guaratuba.portaldacidade.com/cameras-ao-vivo' },
     { nome: 'Câmeras da cidade e da praia', lugar: 'Praia Grande (SP)', lat: -24.0059, lon: -46.4028, fonte: 'Prefeitura de Praia Grande', site: 'https://cameras.praiagrande.sp.gov.br/aovivo' },
     { nome: 'Mar de Copacabana (Posto 6)', lugar: 'Rio de Janeiro (RJ)', lat: -22.9866, lon: -43.1894, fonte: 'Instituto Mar Urbano', site: 'https://institutomarurbano.com.br/live-cam-imu' },
     { nome: 'Trânsito de Salvador', lugar: 'Salvador (BA)', lat: -12.9777, lon: -38.5016, fonte: 'Transalvador (Prefeitura de Salvador)', site: 'https://cameras-transalvador.salvador.ba.gov.br/' },
   ];
+  // vídeo ao vivo de um canal da lista do servidor (/api/aovivo): só carrega quando a pessoa pede
+  const tocaAoVivo = async (lugar: HTMLElement, id: string, titulo: string) => {
+    lugar.innerHTML = '<p class="tv-msg">Procurando a transmissão…</p>';
+    const j = await fetch('/api/aovivo?id=' + encodeURIComponent(id)).then((r) => r.json()).catch(() => null);
+    if (!j?.video || !j.aoVivo) { lugar.innerHTML = `<p class="tv-msg">A transmissão está fora do ar agora.${j?.link ? ` <a href="${esc(j.link)}" target="_blank" rel="noopener">Ver o canal no YouTube ›</a>` : ''}</p>`; return; }
+    if (!j.incorpora) { lugar.innerHTML = `<p class="tv-msg">Este canal só deixa assistir no YouTube. <a href="https://www.youtube.com/watch?v=${esc(j.video)}" target="_blank" rel="noopener">Assistir no YouTube ›</a></p>`; return; }
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(j.video)}?autoplay=1&mute=1&playsinline=1`;
+    f.title = titulo; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.className = 'tv-video'; lugar.replaceChildren(f);
+  };
   const CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#E11D48" stroke="#fff" stroke-width="2"/>`
     + `<rect x="7" y="11" width="13" height="10" rx="2" fill="#fff"/><path d="M20 14.5l5-3v9l-5-3z" fill="#fff"/></svg>`;
   const montaCameras = () => {
@@ -2251,16 +2263,34 @@ import Base from '../layouts/Base.astro';
        <p><a href="${esc(c.site)}" target="_blank" rel="noopener">${c.canal ? 'Abrir no canal de quem transmite' : 'Assistir no site de quem transmite'} ›</a></p>
        <p>Transmissão: ${esc(c.fonte)}. A câmera pode ficar fora do ar por manutenção.</p></div>`).addTo(map);
     const b = pop.getElement()?.querySelector('.cam-play') as HTMLButtonElement | null;
-    b?.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(c.canal!)}&autoplay=1&mute=1&playsinline=1`;
-      f.title = c.nome; f.width = '300'; f.height = '169'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.style.border = '0'; f.style.borderRadius = '6px'; f.style.marginTop = '6px'; f.style.maxWidth = '100%';
-      b.replaceWith(f);
-    });
+    b?.addEventListener('click', () => { const d = b.parentElement as HTMLElement; tocaAoVivo(d, c.canal!, c.nome); });
   });
   map.on('mouseenter', 'cameras', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'cameras', () => (map.getCanvas().style.cursor = ''));
+  // ---------- TVs ao vivo (pedido da equipe, 25/12): canais de notícia que transmitem 24 h no próprio YouTube, Brasil primeiro.
+  // Painel sobre o mapa; nada carrega até a pessoa escolher um canal ----------
+  const TVS: [string, [string, string][]][] = [
+    ['Brasil', [['cnnbrasil', 'CNN Brasil'], ['jovempan', 'Jovem Pan News'], ['recordnews', 'Record News'], ['tvbrasil', 'TV Brasil'], ['tvsenado', 'TV Senado'], ['tvcamara', 'TV Câmara']]],
+    ['Mundo', [['aljazeera', 'Al Jazeera'], ['skynews', 'Sky News'], ['dw', 'DW News'], ['france24', 'France 24'], ['euronews', 'Euronews'], ['nhk', 'NHK World']]],
+    ['América Latina', [['ntn24', 'NTN24'], ['france24es', 'France 24 Español'], ['dwes', 'DW Español']]],
+  ];
+  const painelTv = document.createElement('div'); painelTv.className = 'tv-painel'; painelTv.hidden = true;
+  painelTv.innerHTML = `<div class="tv-topo"><b>TVs ao vivo</b><button type="button" class="tv-fecha" aria-label="Fechar">×</button></div><div class="tv-tela"><p class="tv-msg">Escolha um canal. O vídeo começa sem som; toque nele para ouvir.</p></div>
+    ${TVS.map(([grupo, l]) => `<div class="tv-grupo"><small>${grupo}</small>${l.map(([id, nome]) => `<button type="button" data-tv="${id}">${nome}</button>`).join('')}</div>`).join('')}
+    <p class="tv-nota">Transmissões dos próprios canais no YouTube.</p>`;
+  document.querySelector('.mapa-caixa')!.appendChild(painelTv);
+  const telaTv = painelTv.querySelector('.tv-tela') as HTMLElement;
+  painelTv.querySelectorAll<HTMLButtonElement>('[data-tv]').forEach((b) => b.addEventListener('click', () => {
+    painelTv.querySelectorAll('[data-tv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    tocaAoVivo(telaTv, b.dataset.tv!, b.textContent || '');
+  }));
+  const ligaTvs = () => {
+    painelTv.hidden = !ligado.tvs;
+    if (!ligado.tvs) { telaTv.innerHTML = '<p class="tv-msg">Escolha um canal. O vídeo começa sem som; toque nele para ouvir.</p>'; painelTv.querySelectorAll('[data-tv]').forEach((x) => x.setAttribute('aria-pressed', 'false')); }
+  };
+  const botaoTvs = document.querySelector<HTMLButtonElement>('[data-cam="tvs"]');
+  botaoTvs?.addEventListener('click', () => setTimeout(ligaTvs, 0));
+  painelTv.querySelector('.tv-fecha')!.addEventListener('click', () => { if (ligado.tvs) botaoTvs?.click(); });
   // tsunami: só com alerta oficial (tsunami.gov). Pontos do litoral com a hora prevista da primeira onda.
   let tsunamis: any[] = [];
   const montaTsunami = () => {
