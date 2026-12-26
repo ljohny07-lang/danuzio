@@ -14,6 +14,8 @@ breaking: true
 imagem: "/imagens/kc-135-fairchild-2512.webp"
 imagemCredito: "Imagem: Reprodução/Emilee Seiler/Força Aérea dos EUA/DVIDS (arquivo, 2025)"
 fato: "reabastecedores-eua-florida-25-12"
+alertaRef: "CU-1225-02"
+telegram: "https://t.me/profdanuzioneto/46308"
 atualizado: 2026-12-25T21:47:00-03:00
 atualizacoes:
   - hora: 2026-12-25T21:45:00-03:00

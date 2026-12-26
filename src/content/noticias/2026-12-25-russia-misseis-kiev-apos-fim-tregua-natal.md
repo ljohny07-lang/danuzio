@@ -14,6 +14,7 @@ breaking: true
 imagem: "/imagens/kiev-noite-lavra-2512.webp"
 imagemCredito: "Imagem: Reprodução/KyivMax/Wikimedia Commons (arquivo, 2018, ilustrativa)"
 fato: "tregua-natal-russia-ucrania-25-12"
+alertaRef: "UA-1225-01"
 fontes:
   - nome: "Reuters: prefeito de Kiev diz que mísseis atingiram a capital após o fim da trégua"
     url: "https://www.reuters.com/world/europe/mayor-says-missiles-struck-kyiv-after-christmas-ceasefire-2026-12-25/"
