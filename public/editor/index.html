@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danuzio</title></head>
+<body style="font:17px system-ui;background:#152C41;color:#fff;padding:32px;line-height:1.5">
+<p id="msg">Abrindo…</p>
+<p><a style="color:#9cc3ff" href="/">Voltar ao site</a></p>
+<script>
+// Modo editor: só liga com o código da equipe no fim do endereço (#c=...). O código não fica no repositório:
+// aqui vai só o hash SHA-256 dele. O modo editor apenas mostra os botões de editar; o painel (Pages CMS)
+// continua pedindo o login do GitHub com acesso ao repositório. /editor/?sair desliga.
+const HASH = '9fb61cebf5b639d45ea722598ea064c198e7508dc6790624eabf68f391259083';
+const painel = 'https://app.pagescms.org/github/ljohny07-lang/danuzio/main/collection/noticias';
+const msg = (t) => (document.getElementById('msg').textContent = t);
+(async () => {
+  try {
+    if (location.search.includes('sair')) { localStorage.removeItem('editor'); return msg('Modo editor desligado neste navegador.'); }
+    const c = new URLSearchParams(location.hash.slice(1)).get('c') || '';
+    const h = c ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c)))].map((b) => b.toString(16).padStart(2, '0')).join('') : '';
+    history.replaceState(null, '', location.pathname); // tira o código da barra de endereço
+    if (h !== HASH) return msg('Endereço de editor incompleto ou antigo.');
+    localStorage.setItem('editor', '3');
+    msg('Modo editor ligado neste navegador. Abrindo o painel…');
+    setTimeout(() => location.replace(painel), 600);
+  } catch (e) { msg('Não deu para ligar o modo editor neste navegador.'); }
+})();
+</script>
+</body></html>

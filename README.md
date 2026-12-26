@@ -9,16 +9,10 @@ npm run dev      # abre em http://localhost:4321
 npm run build    # gera a pasta dist com a busca
 ```
 
-## Publicar (passo a passo)
-1. Criar conta no GitHub e um repositório privado `portal-danuzio`. Subir esta pasta.
-2. Criar conta no Cloudflare. Em Workers & Pages, criar um projeto Pages chamado `danuzioneto` do tipo "Direct Upload".
-3. No Cloudflare, criar um API Token com permissão "Cloudflare Pages: Edit" e copiar o Account ID.
-4. No GitHub, em Settings › Secrets and variables › Actions:
-   - Secrets: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
-   - Variables (opcionais): `SITE_URL`, `CF_ANALYTICS_TOKEN` (Web Analytics), `ONESIGNAL_APP_ID`.
-5. Cada commit em `main` publica o site em 1 a 2 minutos (`.github/workflows/deploy.yml`).
-6. Edição pelo celular: entrar em app.pagescms.org com o GitHub e abrir o repositório (`.pages.yml` já configurado).
-7. Notificações: criar app Web no OneSignal (grátis até 10 mil inscritos) e pôr o App ID na variável `ONESIGNAL_APP_ID`. Baixar o `OneSignalSDKWorker.js` que o OneSignal fornece e pôr em `public/`.
+## Como o site é publicado
+- Cada commit em `main` roda `.github/workflows/deploy.yml`: o GitHub Actions monta o site e envia ao Cloudflare Pages (projeto `danuzio`, Direct Upload). A branch `previa` publica a prévia em previa.danuzio.pages.dev.
+- Chaves e senhas nunca ficam neste repositório: as do deploy estão nos segredos do GitHub (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) e as das fontes de dados nas variáveis do Cloudflare Pages.
+- Edição pelo celular: app.pagescms.org com o login do GitHub (`.pages.yml` já configurado).
 
 ## Cotações
 A faixa "Mercado" lê `/api/cotacoes` (`functions/api/cotacoes.js`, roda grátis no Cloudflare Pages).
@@ -29,12 +23,6 @@ Para ver valores de exemplo sem internet: `PUBLIC_COTACOES_EXEMPLO=1 npm run bui
 ## Nova notícia
 Copiar `modelo-noticia.md` para `src/content/noticias/<slug>.md`. O link fica `/noticia/<slug>/`.
 Toda notícia entra no /agora, em Hoje, Últimas e nas editorias. `breaking: true` põe a notícia também na faixa DN BREAKING NEWS: só para fato grande e recente (decisão do STF, ação militar, morte de figura pública, crise), não para notícia comum. `destaque: true` vira manchete da capa.
-
-## Antes de lançar
-- Apagar as notícias com `exemplo: true`.
-- Trocar o ícone provisório "D" (`public/icone.svg` e `icone-*.png`) pelo ícone oficial. O logo do topo já é o oficial (`public/logo-danuzio-branco.png`).
-- Fotos de exemplo em `public/imagens/exemplo` são da Wikimedia Commons; apagar junto com as notícias de exemplo.
-- Revisar `src/pages/metodologia.astro` e os links em `src/lib/site.ts`.
 
 Fluxo Telegram → site → link no post: `docs/fluxo-telegram.md`.
 
@@ -49,7 +37,7 @@ No corpo da matéria, ponha em **negrito** (entre dois asteriscos de cada lado) 
 - Verificação do Search Console: no Search Console, escolha "Prefixo do URL", método "Tag HTML" e copie só o código do `content`. Salve em GitHub > Settings > Secrets and variables > Actions > Variables com o nome `GOOGLE_SITE_VERIFICATION` e publique de novo. Depois envie os dois mapas em "Sitemaps".
 
 ## Modo editor e manchete
-- O modo editor só liga pelo endereço do editor (combinado com a equipe, não fica escrito aqui). No site aparecem "✎ Editar" nas chamadas e, em cada matéria, "Editar matéria" e "Pôr na capa". Leitores não veem. O botão "Sair do modo editor" desliga. Salvar no painel exige a conta do GitHub com acesso ao repositório.
+- O modo editor só liga pela página `/editor/` com o código da equipe no fim do endereço (o código não fica escrito aqui; a página guarda só o hash dele). No site aparecem "✎ Editar" nas chamadas e, em cada matéria, "Editar matéria" e "Pôr na capa". Leitores não veem. O botão "Sair do modo editor" desliga. Salvar no painel exige a conta do GitHub com acesso ao repositório.
 - Manchete da capa: a matéria em que "Manchete da capa" foi ligada por último fica 3 horas no topo; depois, ou sem nenhuma marcada, a manchete é a matéria mais nova.
 
 ## Alertas no celular (só urgência real)
@@ -59,3 +47,6 @@ No corpo da matéria, ponha em **negrito** (entre dois asteriscos de cada lado) 
 - Para mandar um alerta: no painel, ligue **"🚨 Enviar alerta no celular?"** na matéria e salve. O alerta sai depois do deploy, uma vez só por matéria (editar depois não reenvia) e só para matérias das últimas 24 horas.
 - Tudo grátis: as inscrições ficam no KV `danuzio-alertas` do Cloudflare (sem nome nem e-mail), criado pelo próprio deploy com o token que já existe. Se o token não tiver permissão de KV, o site sai normal e os alertas ficam desligados (aviso amarelo no log do deploy).
 - Teste sem avisar leitores: abrir `/app?teste-alerta` e ligar os alertas marca a inscrição como teste; um commit com `[teste-alerta]` na mensagem manda um aviso só para essas inscrições.
+
+## Direitos
+O código está aberto para consulta. Textos, fotos, vídeos e marcas do portal Danuzio Neto são de seus autores e titulares; todos os direitos reservados.
