@@ -6,7 +6,7 @@ const q0 = new URLSearchParams(location.search);
 if (q0.get('api')) { document.getElementById('f').remove(); (async () => { let h = '<table><tr><td>endereço</td><td>ms</td><td>KB</td><td>status</td></tr>'; for (const u of q0.get('api').split(',')) { for (let k = 0; k < 2; k++) { const t = performance.now(); let st = '', kb = 0; try { const r = await fetch(u, { cache: 'no-store' }); st = r.status + ' ' + (r.headers.get('cf-cache-status') || ''); kb = (await r.arrayBuffer()).byteLength / 1024; } catch (e) { st = 'erro'; } h += `<tr><td>${u}${k ? ' (2ª)' : ''}</td><td>${Math.round(performance.now() - t)}</td><td>${kb.toFixed(0)}</td><td>${st}</td></tr>`; } } document.getElementById('o').innerHTML = h + '</table><p>pedidos</p>'; })(); }
 else {
 const q = new URLSearchParams(location.search), pag = q.get('p') || '/mapa/', espera = +(q.get('s') || 20);
-const f = document.getElementById('f'), t0 = performance.now();
+const f = document.getElementById('f'), t0 = performance.now(); if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.float = 'none'; f.style.height = '760px'; }
 f.src = pag + (pag.includes('?') ? '&' : '?') + 'm=' + Date.now();
 let carregou = 0; f.onload = () => carregou = performance.now() - t0;
 setTimeout(() => {
