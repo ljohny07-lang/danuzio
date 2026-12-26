@@ -1493,7 +1493,7 @@ import Base from '../layouts/Base.astro';
   // daquilo que indica" e "dê outros ângulos"): legenda curta; o crédito, quando a licença pede, fica a um toque ("crédito");
   // "Outro ângulo" troca a foto; foto que não abre passa para a próxima e, sem nenhuma, o quadro some sem buraco
   // códigos que na lista militar apontam para a versão militar (A332 = MRTT, B737 = C-40, B752 = C-32, B742 = VC-25): no avião comum não valem
-  const FOTO_MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E']);
+  const FOTO_MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E', 'AS65']);
   const URL_FOTO = /^https:\/\/[^\s"<>]{8,600}$/;
   const credFoto = (x: any) => {
     const pag = typeof x?.pagina === 'string' && /^https:\/\/commons\.wikimedia\.org\//.test(x.pagina) ? x.pagina : '';
@@ -1690,7 +1690,8 @@ import Base from '../layouts/Base.astro';
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
       : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
     const codFoto = /^E-4B/.test(String(p.desc || '')) ? 'E4' : String(p.tipo || '');
-    const fm = fotosMil?.modelos?.[codFoto];
+    // avião militar ou de governo de modelo comum (A320, B789, A345...): vale a foto do modelo comum (26/12)
+    const fm = fotosMil?.modelos?.[codFoto] || fotosMil?.civis?.[codFoto];
     const foto = fm ? fotoHtml(fm, 'Foto do modelo') : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a">${foto}${p.movNome ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${os ? `<p><b>${esc(os.voo)}</b>, segundo ${esc(os.fonte)}. O avião voa sem mandar o nome do voo.</p>` : ''}${quem ? `<p>${quem}</p>` : ''}${extra}

@@ -46,7 +46,7 @@ const CIVIS = {
   E195: ['Embraer E-Jet family', 'E195'], E290: ['Embraer E-Jet E2 family', 'E190-E2'], E295: ['Embraer E-Jet E2 family', 'E195-E2'],
   E135: ['Embraer ERJ family', 'ERJ-135'], E145: ['Embraer ERJ family', 'ERJ-145'], E110: ['Embraer EMB 110 Bandeirante', 'Bandeirante'],
   E120: ['Embraer EMB 120 Brasilia', 'EMB-120'], E50P: ['Embraer Phenom 100', 'Phenom 100'], E55P: ['Embraer Phenom 300', 'Phenom 300'],
-  E545: ['Embraer Legacy 450 and Praetor 500', 'Legacy 450'], E550: ['Embraer Legacy 500 and Praetor 600', 'Legacy 500'],
+  E545: ['Embraer Legacy 450', 'Legacy 450'], E550: ['Embraer Legacy 500', 'Legacy 500'],
   E35L: ['Embraer Legacy 600', 'Legacy 600'], AT43: ['ATR 42', 'ATR 42'], AT45: ['ATR 42', 'ATR 42'], AT46: ['ATR 42', 'ATR 42'],
   AT72: ['ATR 72', 'ATR 72'], AT75: ['ATR 72', 'ATR 72'], AT76: ['ATR 72', 'ATR 72'], DH8D: ['De Havilland Canada Dash 8', 'Dash 8'],
   CRJ2: ['Bombardier CRJ100/200', 'CRJ-200'], CRJ7: ['Bombardier CRJ700 series', 'CRJ-700'], CRJ9: ['Bombardier CRJ700 series', 'CRJ-900'],
@@ -58,6 +58,17 @@ const CIVIS = {
   GLEX: ['Bombardier Global Express', 'Global Express'], F2TH: ['Dassault Falcon 2000', 'Falcon 2000'], FA7X: ['Dassault Falcon 7X', 'Falcon 7X'], FA8X: ['Dassault Falcon 8X', 'Falcon 8X'],
   A139: ['AgustaWestland AW139', 'AW139'], A109: ['AgustaWestland AW109', 'AW109'], EC35: ['Eurocopter EC135', 'EC135'], EC30: ['Eurocopter EC130', 'EC130'],
   AS50: ['Eurocopter AS350 Écureuil', 'AS350'], AS55: ['Eurocopter AS355 Écureuil 2', 'AS355'], R44: ['Robinson R44', 'R44'], R66: ['Robinson R66', 'R66'],
+  // 26/12: tipos vistos ao vivo sem foto na conferência
+  B429: ['Bell 429 GlobalRanger', 'Bell 429'], BE58: ['Beechcraft Baron', 'Baron'], BE9L: ['Beechcraft King Air', 'King Air C90'], BE36: ['Beechcraft Bonanza', 'Bonanza'],
+  C25M: ['Cessna CitationJet/M2', 'Citation M2'], C510: ['Cessna Citation Mustang', 'Citation Mustang'], C525: ['Cessna CitationJet/M2', 'CitationJet'],
+  C700: ['Cessna Citation Longitude', 'Citation Longitude'], C750: ['Cessna Citation X', 'Citation X'], C152: ['Cessna 152', 'Cessna 152'], C210: ['Cessna 210 Centurion', 'Cessna 210'],
+  DA62: ['Diamond DA62', 'DA62'], DA42: ['Diamond DA42 Twin Star', 'DA42'], EPIC: ['Epic E1000', 'E1000'], G280: ['Gulfstream G280', 'G280'],
+  PAY1: ['Piper PA-31T Cheyenne', 'Cheyenne'], PAY2: ['Piper PA-31T Cheyenne', 'Cheyenne'], PA34: ['Piper PA-34 Seneca', 'Seneca'], P28A: ['Piper PA-28 Cherokee', 'PA-28'],
+  PC24: ['Pilatus PC-24', 'PC-24'], SF50: ['Cirrus Vision SF50', 'Vision Jet'], SR22: ['Cirrus SR22', 'SR22'], SR20: ['Cirrus SR20', 'SR20'],
+  A148: ['Antonov An-148', 'An-148'], A345: ['Airbus A340', 'A340-500'], AT8T: ['Air Tractor AT-802', 'AT-802'], H25B: ['Hawker 800', 'Hawker 800'],
+  LJ75: ['Learjet 75', 'Learjet 75'], GL5T: ['Bombardier Global 5000', 'Global 5000'], GL7T: ['Bombardier Global 7500', 'Global 7500'], CL30: ['Bombardier Challenger 300', 'Challenger 300'],
+  F900: ['Dassault Falcon 900', 'Falcon 900'], FA50: ['Dassault Falcon 50', 'Falcon 50'], A169: ['AgustaWestland AW169', 'AW169'], EC55: ['Eurocopter EC155', 'EC155'],
+  EC25: ['Eurocopter EC225 Super Puma', 'EC225'], AS65: ['Eurocopter AS365 Dauphin', 'AS365'], H160: ['Airbus Helicopters H160', 'H160'],
   B06: ['Bell 206', 'Bell 206'], B407: ['Bell 407', 'Bell 407'], S76: ['Sikorsky S-76', 'S-76'], S92: ['Sikorsky S-92', 'S-92'],
 };
 // navios: os do código (com o título certo da Wikipédia) e os da aba "Navios" do Gemini, achados pelo nome e pela sigla do tipo

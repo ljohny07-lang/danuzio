@@ -39,8 +39,8 @@ import Base from '../layouts/Base.astro';
     for (const n of nv.navios || []) { const f = n.foto || fo.navios?.[n.nome]?.foto || ''; L.push({ grupo: 'Navio (aba Navios)', id: n.nome, texto: n.onde, url: f, motivo: f ? '' : 'sem foto achada' }); }
     L.push({ grupo: 'ISS', id: 'ISS', texto: 'Estação Espacial Internacional', url: fo.iss?.foto || 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/International_Space_Station_after_undocking_of_STS-132.jpg/500px-International_Space_Station_after_undocking_of_STS-132.jpg' });
     const tipos = (arr: any[], k: string[]) => [...new Set(arr.map((a) => k.map((x) => a[x]).find(Boolean)).filter(Boolean))].sort();
-    for (const t of tipos(mil.avioes || [], ['tipo'])) { const f = fo.modelos?.[t]; L.push({ grupo: 'Avião militar no ar agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
-    const MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E']);
+    for (const t of tipos(mil.avioes || [], ['tipo'])) { const f = fo.modelos?.[t] || fo.civis?.[t]; L.push({ grupo: 'Avião militar no ar agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
+    const MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E', 'AS65']);
     for (const t of tipos(sp.avioes || [], ['t'])) { const f = fo.civis?.[t] || (MIL_SO.has(t) ? null : fo.modelos?.[t]); L.push({ grupo: 'Avião comum perto de São Paulo agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
     st.textContent = `Abrindo ${L.filter((x) => x.url).length} fotos…`;
     await Promise.all(L.map(async (x) => { x.res = !x.url ? 'sem' : (await abre(x.url)) ? 'ok' : 'falha'; if (x.res === 'falha') x.motivo = 'link não abre'; }));
