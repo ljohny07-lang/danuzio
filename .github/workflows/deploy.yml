@@ -3,7 +3,7 @@
 name: Publicar site
 on:
   push:
-    branches: [main, previa]   # previa = prévia fora do site, em previa.danuzio.pages.dev
+    branches: [main]   # 26/12 (economia de minutos do GitHub): a prévia só publica quando pedida (workflow_dispatch na branch previa)
   workflow_dispatch:
 concurrency:            # várias notícias seguidas viram uma publicação só
   group: publicar-${{ github.ref_name }}
@@ -25,8 +25,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 26/12 (economia): fotos dos modelos e navios refeitas 1 vez por dia; nas outras publicações do dia vem do cache
+      - name: Data de hoje (cache das fotos)
+        id: hoje
+        run: echo "d=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: cache-fotos
+        with:
+          path: public/camadas/fotos.json
+          key: fotos-${{ github.ref_name }}-${{ steps.hoje.outputs.d }}
       - name: Camadas de risco do mapa (espaço aéreo e GPS)
-        run: node scripts/camadas-risco.mjs && node scripts/fotos-modelos.mjs
+        run: node scripts/camadas-risco.mjs && if [ "${{ steps.cache-fotos.outputs.cache-hit }}" != "true" ]; then node scripts/fotos-modelos.mjs; else echo "fotos: do cache de hoje"; fi
         continue-on-error: true
         timeout-minutes: 5
       - name: Chuva por cidade (INMET) e histórico das estradas
