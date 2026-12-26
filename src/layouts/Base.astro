@@ -81,10 +81,10 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
         </div>
       </div>
       <nav class="menu" aria-label="Editorias">
-        <a href="/" data-astro-prefetch="viewport" aria-current={ativo === 'inicio' ? 'page' : undefined}>Início</a>
-        <a href="/agora/" class="agora" data-astro-prefetch="viewport" aria-current={ativo === 'agora' ? 'page' : undefined}>Agora</a>
+        <a href="/" data-astro-prefetch="hover" aria-current={ativo === 'inicio' ? 'page' : undefined}>Início</a>
+        <a href="/agora/" class="agora" data-astro-prefetch="hover" aria-current={ativo === 'agora' ? 'page' : undefined}>Agora</a>
         <a href="/mapa/" aria-current={ativo === 'mapa' ? 'page' : undefined}>Mapa</a>
-        {MENU.map((e) => <a href={`/${e}/`} data-astro-prefetch="viewport" aria-current={ativo === e ? 'page' : undefined}>{EDITORIAS[e]}</a>)}
+        {MENU.map((e) => <a href={`/${e}/`} data-astro-prefetch="hover" aria-current={ativo === e ? 'page' : undefined}>{EDITORIAS[e]}</a>)}
       </nav>
     </div>
   </header>
