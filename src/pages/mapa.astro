@@ -1392,6 +1392,7 @@ import Base from '../layouts/Base.astro';
     if (mudou) (map.getSource('mil-nav') as any)?.setData(milNav);
   };
   // lista fixa do site (sem gastar a cota do servidor); com a camada Sirenes ligada, a lista ao vivo com a aba do Gemini
+  const VF_PREVIA = location.hostname.startsWith('previa.') || location.hostname === 'localhost';
   let avistFonte = '';
   const carregaAvist = async () => {
     const url = ligado.sirenes ? '/api/avistamentos' : '/avistamentos.json';
@@ -1418,7 +1419,7 @@ import Base from '../layouts/Base.astro';
        ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
        <p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
-       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
+       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `${VF_PREVIA && a.vf !== false ? `<p><button type="button" class="botao-mt botao-vf" data-av="${e.features[0].properties.i}">Ver o último sinal aqui (VesselFinder)</button></p>` : ''}<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
   };
   map.on('click', 'avist', abreAvist);
   map.on('click', 'avist-grupo', abreAvist);
@@ -2274,6 +2275,23 @@ import Base from '../layouts/Base.astro';
   // 26/12 (equipe: "não dá pra colocar o vídeo direto no mapa?"): janela pequena presa ao ponto da câmera, que anda com o mapa.
   // Celular: uma por vez; computador: até 3. Aumenta e fecha com um toque. Câmera só com site próprio continua no cartão com link.
   const janelasCam: maplibregl.Marker[] = [];
+  // 26/12 (equipe: "Procure mais fontes para navios ao vivo"): mapa oficial do VesselFinder, só ao tocar, num quadro próprio
+  // (/vesselfinder.html), na mesma janela das câmeras. Mostra o último sinal AIS que eles têm; a hora aparece no próprio mapa.
+  document.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement)?.closest?.('.botao-vf') as HTMLElement | null; if (!b) return;
+    const a = avistLista[Number(b.dataset.av)]; if (!a || !/^\d{9}$/.test(String(a.mmsi))) return;
+    const max = matchMedia('(max-width: 700px)').matches ? 1 : 3, nome = 'vf-' + a.mmsi;
+    if (janelasCam.find((m) => (m as any)._cam === nome)) return;
+    while (janelasCam.length >= max) janelasCam.shift()!.remove();
+    document.querySelectorAll('.maplibregl-popup').forEach((p) => p.remove());
+    const el = document.createElement('div'); el.className = 'cam-janela vf';
+    el.innerHTML = `<div class="cam-j-topo"><b>${esc(a.nome)}</b><span><button type="button" class="cam-j-maior" aria-label="Aumentar">⤢</button><button type="button" class="cam-j-fecha" aria-label="Fechar">×</button></span></div><div class="cam-j-tela"><iframe src="/vesselfinder.html?mmsi=${a.mmsi}" title="Mapa do VesselFinder" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><small>Último sinal AIS recebido pelo VesselFinder. Se o navio desligar o transmissor, o ponto fica antigo: confira a hora no mapa.</small>`;
+    ['mousedown', 'touchstart', 'wheel', 'dblclick', 'click'].forEach((x) => el.addEventListener(x, (y) => y.stopPropagation()));
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -14] }).setLngLat([a.lon, a.lat]).addTo(map);
+    (m as any)._cam = nome; janelasCam.push(m);
+    el.querySelector('.cam-j-fecha')!.addEventListener('click', () => { m.remove(); janelasCam.splice(janelasCam.indexOf(m), 1); });
+    el.querySelector('.cam-j-maior')!.addEventListener('click', () => el.classList.toggle('maior'));
+  });
   const abreJanelaCam = (c: typeof CAMERAS[number]) => {
     const max = matchMedia('(max-width: 700px)').matches ? 1 : 3;
     const ja = janelasCam.find((m) => (m as any)._cam === c.nome); if (ja) return;
