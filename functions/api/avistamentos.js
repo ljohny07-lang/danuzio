@@ -47,6 +47,17 @@ export function confere(texto, agora = Date.now()) {
 }
 
 // soma as duas listas, tira o vencido e o encerrado, e deixa o mais novo de cada nome
+const NAVAIS = new Set(['porta-avioes', 'anfibio', 'destroier', 'cruzador', 'litoral', 'submarino', 'apoio', 'hospital', 'guarda-costeira']);
+const FORCA = { suspeita: 0, osint: 1, oficial: 2 };
+const RUMOS = { norte: 0, nordeste: 45, leste: 90, sudeste: 135, sul: 180, sudoeste: 225, oeste: 270, noroeste: 315 };
+// rumo e velocidade escritos no texto da planilha ("rumo sudeste a 10,5 nós"), para a posição estimada do navio
+const movDoTexto = (t) => {
+  const r = String(t || '').match(/rumo\s+(?:a\s+|ao\s+)?(noroeste|nordeste|sudoeste|sudeste|norte|leste|sul|oeste)\b/i);
+  const v = String(t || '').match(/(\d{1,2}(?:,\d)?)\s*n[óo]s\b/i);
+  if (!r || !v) return null;
+  const kn = parseFloat(v[1].replace(',', '.'));
+  return { rumo: RUMOS[r[1].toLowerCase()], velocidade: `${v[1]} nós (${Math.round(kn * 1.852)} km/h)` };
+};
 const FIXOS = ['etiqueta', 'modelos', 'indicativos', 'indicativosOsint', 'indicativosFonte', 'hexes', 'mmsi', 'materia'];
 export async function lista(origem, agora = Date.now()) {
   let doCodigo = [], daPlanilha = null;
@@ -73,7 +84,14 @@ export async function lista(origem, agora = Date.now()) {
     // a versão da planilha mais nova fica com os campos fixos do código que ligam o ponto ao mapa (etiqueta, modelos, indicativos,
     // hexes, MMSI, matéria); contagem, rumo, velocidade e posição anterior não passam, porque mudam com o tempo
     const doCod = g.find((a) => a.origem === 'codigo');
-    if (doCod && esc.origem === 'planilha') for (const k of FIXOS) if (doCod[k] !== undefined && esc[k] === undefined) esc = { ...esc, [k]: doCod[k] };
+    // 26/12: versão nova da planilha marcada como suspeita, quando o código tem OSINT com fonte ou oficial, não traz prova nova: fica a do código
+    if (doCod && esc.origem === 'planilha' && doCod.status === 'ATIVO' && esc.selo === 'suspeita' && (FORCA[doCod.selo] ?? 0) > 0) esc = doCod;
+    if (doCod && esc.origem === 'planilha') {
+      for (const k of FIXOS) if (doCod[k] !== undefined && esc[k] === undefined) esc = { ...esc, [k]: doCod[k] };
+      // o tipo do navio não muda (navio-hospital continua hospital, mesmo que a planilha diga apoio)
+      if (NAVAIS.has(doCod.tipo) && NAVAIS.has(esc.tipo) && doCod.tipo !== esc.tipo && (esc.tipo === 'apoio' || esc.tipo === 'outro')) esc = { ...esc, tipo: doCod.tipo };
+    }
+    if (esc.origem === 'planilha' && NAVAIS.has(esc.tipo) && !Number.isFinite(esc.rumo)) { const m = movDoTexto(esc.texto); if (m) esc = { ...esc, ...m, aproximada: true }; }
     if (!esc.foto) { const f = g.find((a) => a.foto && a.origem === 'planilha') || g.find((a) => a.foto); if (f) esc = { ...esc, foto: f.foto, credito: f.credito || '' }; }
     unicos.push(esc);
   }
@@ -87,7 +105,7 @@ export async function lista(origem, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=3');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=4');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resp(g); } }
   const corpo = await lista(request.url);
