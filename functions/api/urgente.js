@@ -266,6 +266,25 @@ function siglaDe(local = '', texto = '') {
   if (est.length === 1) return UF_NOME[est[0]];
   return '';
 }
+// 26/12: a última leitura boa da planilha fica no KV. Se a leitura falhar, o Agora usa essa cópia, respeitando a validade
+// de cada alerta (horas no ar), em vez de ficar sem os alertas do Gemini. Grava no máximo a cada 10 min e só se mudou.
+async function planilhaGuardada(env, origem, waitUntil) {
+  const KV = env?.LEITURAS, K = 'planilha:v1';
+  try {
+    const v = await planilha(env, origem, (p) => waitUntil(p.catch(() => {})));
+    if (KV && v.length) waitUntil((async () => {
+      const ant = await KV.get(K, { type: 'json', cacheTtl: 60 }).catch(() => null);
+      const novo = JSON.stringify(v);
+      if (!ant || (ant.corpo !== novo && Date.now() - ant.em > 10 * 6e4)) await KV.put(K, JSON.stringify({ em: Date.now(), corpo: novo }), { expirationTtl: 3 * 86400 });
+    })().catch(() => {}));
+    return v;
+  } catch (e) {
+    const ant = KV ? await KV.get(K, { type: 'json', cacheTtl: 60 }).catch(() => null) : null;
+    if (!ant) throw e;
+    const agora = Date.now();
+    return JSON.parse(ant.corpo).filter((x) => x.sit && x.sit !== 'liberada' ? true : Date.parse(x.data) + (x.horas || 12) * H > agora);
+  }
+}
 export async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
   // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
@@ -680,7 +699,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const salvo0 = await cache.match(chave);
   const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 180e3 ? salvo0 : null;
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), avistamentos: () => avistamentos(request.url), espaco: () => espacoAereo(), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), avistamentos: () => avistamentos(request.url), espaco: () => espacoAereo(), planilha: () => planilhaGuardada(env, new URL(request.url).origin, waitUntil) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());

@@ -1,5 +1,5 @@
 ---
-texto: "Movimento incomum (OSINT): ao menos 7 aviões reabastecedores dos EUA se deslocam para a Flórida no Natal"
+texto: "Movimento incomum (OSINT): ao menos 8 aviões reabastecedores dos EUA se deslocam para a Flórida no Natal"
 nivel: alerta
 data: 2026-12-25T19:36:00-03:00
 horas: 24

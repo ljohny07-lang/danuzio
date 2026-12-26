@@ -64,8 +64,10 @@ export const pega = async (url, cacheS) => {
 export async function espacoAereo(agora = Date.now()) {
   const hoje = new Date(agora), ontem = new Date(agora - 24 * H), out = [];
   // 1. avisos do centro de comando: listas de hoje e de ontem (UTC), lidas no máximo a cada 10 min; cada aviso lido uma vez só
-  const listas = await Promise.all([hoje, ontem].map((d) => pega(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, 600).then(lista).catch(() => [])));
-  const cand = listas.flat().filter((x) => !ROTINA.test(x.titulo)).slice(0, 30);
+  // 26/12: menos leituras por chamada (o /api/urgente tem limite de 50 leituras externas no total): ontem só nas 6 primeiras horas UTC
+  const dias = hoje.getUTCHours() < 6 ? [hoje, ontem] : [hoje];
+  const listas = await Promise.all(dias.map((d) => pega(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, 600).then(lista).catch(() => [])));
+  const cand = listas.flat().filter((x) => !ROTINA.test(x.titulo)).slice(0, 10);
   const avisos = (await Promise.all(cand.map(async (x) => {
     const url = `https://www.fly.faa.gov/adv/adv_otherdis?adv_date=${x.data}&advn=${x.n}`;
     try { return { ...aviso(await pega(url, 172800), new Date(agora)), url }; } catch { return null; }
