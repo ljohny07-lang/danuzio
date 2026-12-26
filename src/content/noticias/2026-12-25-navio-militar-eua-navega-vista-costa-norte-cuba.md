@@ -10,9 +10,9 @@ pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Costa norte, Puerto Padre (Cuba)", lat: 21.3500, lon: -76.6000 }
 status: desenvolvimento
-atualizado: 2026-12-26T16:05:00-03:00
+atualizado: 2026-12-26T15:55:00-03:00
 atualizacoes:
-  - hora: 2026-12-26T16:05:00-03:00
+  - hora: 2026-12-26T15:55:00-03:00
     texto: "Pentágono diz que movimentações perto de Cuba são rotina de prontidão e que segue pronto para executar qualquer missão ordenada pelo presidente"
   - hora: 2026-12-25T18:02:00-03:00
     texto: "Fotos mostram helicópteros de operações especiais no convés; vídeo incluído"

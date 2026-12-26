@@ -10,9 +10,9 @@ pais: "Bolívia"
 bandeira: "🇧🇴"
 local: { nome: "Santa Cruz de la Sierra (Bolívia)", lat: -17.7833, lon: -63.1821 }
 status: confirmado
-atualizado: 2026-12-26T16:05:00-03:00
+atualizado: 2026-12-26T15:55:00-03:00
 atualizacoes:
-  - hora: 2026-12-26T16:05:00-03:00
+  - hora: 2026-12-26T15:55:00-03:00
     texto: "Foto da entrada do presídio de Palmasola acrescentada à matéria"
 breaking: false
 imagem: "/imagens/palmasola-entrada-arquivo.webp"

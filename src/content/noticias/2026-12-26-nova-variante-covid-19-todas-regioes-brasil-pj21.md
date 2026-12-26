@@ -3,7 +3,7 @@ titulo: "Nova variante da covid-19 chega a todas as regiões do Brasil e vira a 
 chamada: "Variante PJ.2.1 da covid-19 chega a 17 unidades da federação, diz a Fiocruz"
 chapeu: "BRASIL:"
 linhaFina: "A linhagem PJ.2.1 respondeu por 66% das amostras sequenciadas entre 15 de novembro e 12 de dezembro; a Fiocruz não vê evidência de maior gravidade."
-data: 2026-12-26T16:05:00-03:00
+data: 2026-12-26T15:55:00-03:00
 editoria: saude
 editorias: ["brasil"]
 pais: "Brasil"
