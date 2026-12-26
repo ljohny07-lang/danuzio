@@ -2776,7 +2776,8 @@ import Base from '../layouts/Base.astro';
     if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); aviso('Aproxime o mapa para ver todos os aviões da área.'); return; }
     const c = map.getCenter();
     const j = await fetch(`${civisFI ? '/api/area2' : '/api/voo'}?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
-    if (j.erro) { aviso(j.erro); return; }
+    // 26/12: no limite do dia do site inteiro, para de pedir até a pessoa ligar a camada de novo
+    if (j.erro) { aviso(j.erro); if (j.limiteDia) clearInterval(civisRelogio); return; }
     civis = { type: 'FeatureCollection', features: (j.avioes || []).filter((a: any) => !a.m).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lo, a.la] }, properties: a })) };
     (map.getSource('civis') as any)?.setData(civis);
     creditoSegunda();

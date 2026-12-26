@@ -3,10 +3,14 @@
 // Plano grátis: 30 pedidos/min, 300 mil por mês, raio de até 500 km, uso comercial permitido com crédito (CC BY-SA 4.0).
 // A chave (FLYITALY_KEY) fica só no servidor. Para não gastar a cota:
 //  - a área anda de 1 em 1 grau e o raio é fixo, então quem mexe um pouco o mapa usa a mesma leitura guardada (45 s);
-//  - no máximo 15 leituras por minuto e 6.000 por dia em cada data center, deixando sobra para a camada Militar (/api/militar2).
+//  - no máximo 15 leituras por minuto em cada data center (a fonte aceita 30 por minuto);
+//  - limite do site inteiro (26/12): 7.000 leituras por dia somando todos os data centers, contadas no KV "danuzio-leituras"
+//    (ligação LEITURAS). Cada data center junta 25 leituras antes de somar no KV, para gastar poucas gravações (cerca de 280 por
+//    dia, dentro das 1.000 do plano grátis). A conta é aproximada (o KV leva até 1 min para valer em todo lugar).
+//    7.000 por dia dá ~217 mil por mês; as ~83 mil restantes das 300 mil ficam para a camada Militar (/api/militar2).
 const LIC = { fonte: 'FlyItalyADSB', fonteUrl: 'https://flyitalyadsb.com/', licenca: 'CC BY-SA 4.0', licencaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
-const RAIO_KM = 370, GUARDA_S = 45, MAX_MIN = 15, MAX_DIA = 6000;
+const RAIO_KM = 370, GUARDA_S = 45, MAX_MIN = 15, MAX_DIA_SITE = 7000, LOTE = 25;
 const json = (corpo, seg = 20) => new Response(JSON.stringify({ ...corpo, ...LIC, agora: new Date().toISOString() }), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': `private, max-age=${seg}` },
 });
@@ -24,9 +28,17 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const salvo = await caches.default.match(ck);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g) return json(g); }
   const min = `min-${Math.floor(Date.now() / 6e4)}`, dia = `dia-${new Date().toISOString().slice(0, 10)}`;
-  const [nMin, nDia] = await Promise.all([lerNum(min), lerNum(dia)]);
-  if (nMin >= MAX_MIN || nDia >= MAX_DIA) return json({ erro: 'Muita gente olhando os aviões agora. Tente de novo em 1 minuto.', avioes: [], cota: true });
-  gravaNum(min, nMin + 1, 120, waitUntil); gravaNum(dia, nDia + 1, 90000, waitUntil);
+  const kvDia = `area2:${dia}`;
+  const [nMin, nLocal, site] = await Promise.all([lerNum(min), lerNum(dia),
+    env?.LEITURAS ? env.LEITURAS.get(kvDia, { cacheTtl: 60 }).then((v) => Number(v) || 0).catch(() => 0) : Promise.resolve(0)]);
+  if (site + nLocal >= MAX_DIA_SITE) return json({ erro: 'Todos os aviões parou por hoje para não passar da cota grátis da fonte. Volta às 21h de Brasília.', avioes: [], cota: true, limiteDia: true }, 300);
+  if (nMin >= MAX_MIN) return json({ erro: 'Muita gente olhando os aviões agora. Tente de novo em 1 minuto.', avioes: [], cota: true });
+  gravaNum(min, nMin + 1, 120, waitUntil);
+  // a cada 25 leituras deste data center, soma o lote no total do site e zera a conta local
+  if (nLocal + 1 >= LOTE && env?.LEITURAS) {
+    gravaNum(dia, 0, 90000, waitUntil);
+    waitUntil(env.LEITURAS.get(kvDia).then((v) => env.LEITURAS.put(kvDia, String((Number(v) || 0) + nLocal + 1), { expirationTtl: 2 * 86400 })).catch(() => {}));
+  } else gravaNum(dia, nLocal + 1, 90000, waitUntil);
   try {
     const r = await fetch(`https://api.flyitalyadsb.com/v2/lat/${la}/lon/${lo}/dist/${RAIO_KM}`, { headers: { ...UA, 'X-Api-Key': chave }, cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`FlyItalyADSB respondeu ${r.status}`);
