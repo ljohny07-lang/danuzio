@@ -27,7 +27,7 @@ const M = {
   falcon9dragon: () => [...f9Base(0), ...dragon(0)],
   falconheavy: () => [...f9Base(-4.7, true), ...f9Base(4.7, true), ...f9Base(0), ...coifa(0)],
   starship: () => [tubo(0, -2, 40, 6.4, 'prata'), ['g', 0, -0.5, 6.4], ['c', 'M-3.2 -6H3.2V-2H-3.2Z', 'escuro'], ['l2', 'M-2.4 -5V-3M-0.8 -5V-3M0.8 -5V-3M2.4 -5V-3'],
-    tubo(0, -36, -6, 6.4, 'prata'), ['c', 'M-3.2 -36H-0.4V-6H-3.2Z', 'preto'], ogiva(0, -48, -36, 6.4, 'prata'), ['c', 'M-3.2 -42Q-2.6 -47 -0.4 -48V-36H-3.2Z', 'preto'],
+    tubo(0, -36, -6, 6.4, 'prata'), ['c', 'M-3.2 -36H-1.7V-6H-3.2Z', 'escuro'], ogiva(0, -48, -36, 6.4, 'prata'), ['c', 'M-3.2 -36Q-3.1 -41 -2.2 -43.5L-1.7 -42V-36Z', 'escuro'],
     aleta(-1, -40, -32, -2.9, 2.6, 'prata'), aleta(1, -40, -32, 2.9, 2.6, 'prata'), aleta(-1, -16, -6, -3.2, 3.6, 'prata'), aleta(1, -16, -6, 3.2, 3.6, 'prata'),
     ['c', 'M-2.6 40H2.6L3 41.6H-3Z', 'escuro']],
   electron: () => [tubo(0, -24, 36, 5.6, 'preto'), ogiva(0, -42, -24, 6.4, 'preto'), tubo(0, -24, -20, 6.4, 'preto'), sino(0, 36, 5)],

@@ -2170,7 +2170,7 @@ import Base from '../layouts/Base.astro';
   const montaFoguetes = () => {
     // 26/12 (equipe: "o desenho do foguete tá feio"): um desenho por foguete principal, no estilo dos aviões, com sombra deslocada
     import('../lib/foguetes.mjs').then((F) => { fogLib = F; return Promise.all(F.FOGUETES.flatMap((id) => [poeImg(`fog-${id}`, F.svgFoguete(id)), poeImg(`fog-${id}-chama`, F.svgFoguete(id, { chama: true })), poeImg(`fog-sombra-${id}`, F.svgFoguete(id, { sombra: true }))])); }).then(() => poeFoguetes()).catch(() => {});
-    const tamFog = ['interpolate', ['linear'], ['zoom'], 1, 0.7, 6, 0.95];
+    const tamFog = ['interpolate', ['linear'], ['zoom'], 1, 1.05, 6, 1.35];
     if (!map.getSource('foguetes')) map.addSource('foguetes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     if (!map.getLayer('foguetes-sombra')) map.addLayer({ id: 'foguetes-sombra', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none',
       'icon-image': ['concat', 'fog-sombra-', ['get', 'mod']], 'icon-size': tamFog as any, 'icon-allow-overlap': true },
