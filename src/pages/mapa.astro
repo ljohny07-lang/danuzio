@@ -1154,11 +1154,11 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('avist-navio-sombra')) map.addLayer({ id: 'avist-navio-sombra', type: 'symbol', source: 'avist', filter: ['!=', ['get', 'navio'], ''],
       layout: { 'icon-image': ['concat', 'sombra-eua-', ['get', 'navio']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['get', 'tam']], 6, ['get', 'tam']], 'icon-rotate': ['+', ['get', 'rumo'], ROT_NAVIO],
         'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
-      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [2, 3]], 7, ['literal', [4, 6]]] as any, 'icon-translate-anchor': 'viewport' } });
+      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [2, 3]], 7, ['literal', [4, 6]]] as any, 'icon-translate-anchor': 'viewport', 'icon-opacity': ['case', ['any', ['get', 'velho'], ['get', 'antigo']], 0.4, 1] } as any });
     if (!map.getLayer('avist-navio')) map.addLayer({ id: 'avist-navio', type: 'symbol', source: 'avist', filter: ['!=', ['get', 'navio'], ''],
       layout: { 'icon-image': ['concat', 'eua-', ['get', 'navio']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['get', 'tam']], 6, ['get', 'tam']], 'icon-rotate': ['+', ['get', 'rumo'], ROT_NAVIO],
         'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
-      paint: { 'icon-opacity': ['case', ['get', 'velho'], 0.55, 1] } });
+      paint: { 'icon-opacity': ['case', ['get', 'velho'], 0.45, ['get', 'antigo'], 0.55, 1] } });
     // grupo de aviões: o desenho do modelo em formação no lugar da bolinha
     if (!map.getLayer('avist-grupo')) map.addLayer({ id: 'avist-grupo', type: 'symbol', source: 'avist', filter: comForma as any,
       layout: { 'icon-image': ['get', 'form'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 7, 0.7], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0],
@@ -1555,9 +1555,10 @@ import Base from '../layouts/Base.astro';
       const form = '';
       const est = estimaNavio(a, agora);
       return { type: 'Feature', geometry: { type: 'Point', coordinates: est ? [est.lon, est.lat] : [a.lon, a.lat] },
-        properties: { i, est: est ? est.horas : 0, selo: a.selo, velho, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
+        // 26/12 (equipe: "os barcos parecem não se mover desde ontem"): navio sem estimativa (mais de 6 h) fica apagado e diz há quanto tempo foi visto
+        properties: { i, est: est ? est.horas : 0, selo: a.selo, velho, antigo: NAVAIS.has(a.tipo) && !est && h > 6, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
           navio: NAVAIS.has(a.tipo) ? classeNavio(a) : '', tam: NAVAIS.has(a.tipo) && icoMil ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[classeNavio(a)]) / 80 : 0.6,
-          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? `Ao menos ${g.n} ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}` : a.nome}${est ? '\nposição estimada' : ''}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? `Ao menos ${g.n} ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}` : a.nome}${est ? '\nposição estimada' : NAVAIS.has(a.tipo) && h > 1 ? `\nvisto ${quantoTempo(h)}` : ''}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
     ['avist-alerta', 'avist', 'avist-navio-sombra', 'avist-navio', 'avist-nome'].forEach((l) => map.getLayer(l) && map.moveLayer(l));
