@@ -37,6 +37,11 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="civis" aria-pressed="false" hidden><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
           <button type="button" data-cam="militar" aria-pressed="true"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
+          <button type="button" data-cam="sirenes" aria-pressed="false"><i class="pt" style="background:#E31B23"></i>Sirenes</button>
+          <button type="button" data-cam="iss" aria-pressed="false"><i class="pt" style="background:#38BDF8"></i>Estação Espacial (ISS)</button>
+          <button type="button" data-cam="foguetes" aria-pressed="false"><i class="pt" style="background:#F97316"></i>Lançamentos de foguetes</button>
+          <button type="button" data-cam="cameras" aria-pressed="false"><i class="pt" style="background:#E11D48"></i>Câmeras ao vivo</button>
+          <button type="button" data-cam="tvs" aria-pressed="false"><i class="pt" style="background:#7C3AED"></i>TVs ao vivo</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -100,11 +105,15 @@ import Base from '../layouts/Base.astro';
         <span>Aviões no ar com o sinal ligado, lidos a cada 3 a 5 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
         <span>Avistamentos: <i class="r" style="background:#16A34A"></i>oficial <i class="r" style="background:#2563EB"></i>OSINT com prova <i class="r" style="background:#EAB308"></i>suspeita, não confirmado</span>
       </span>
+      <span id="legenda-iss" hidden><i class="r" style="background:#38BDF8"></i>Estação Espacial Internacional: posição ao vivo, atualizada a cada 5 segundos · dados: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a> <b id="iss-conta"></b></span>
+<span id="legenda-foguetes" hidden><i class="r" style="background:#F97316"></i>Próximos lançamentos de foguetes (14 dias), na base de lançamento, com contagem regressiva · dados: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2 (The Space Devs)</a> <b id="foguetes-conta"></b></span>
+<span id="legenda-cameras" hidden><i class="r" style="background:#E11D48"></i>Câmeras ao vivo de prefeituras, portos e cidades. O vídeo só carrega quando você toca em Assistir; algumas abrem no site de quem transmite.</span>
+      <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando em qualquer país (vermelho pulsando: alerta real; amarelo: ameaça prévia; roxo, parado: simulado ou exercício) · Ucrânia: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>; outros países: registro da equipe, com selo e fonte. Não é canal de emergência: siga os avisos oficiais do lugar <b id="sirenes-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Nuvens agora: imagem infravermelha do satélite GOES-Leste (NASA e NOAA), com cerca de 40 minutos de atraso. Queimadas: focos detectados por satélite na América do Sul nas últimas 24 horas (INPE). Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (desligada no início): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: porta-aviões e navios de assalto anfíbio dos EUA na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Submarinos e tropas não aparecem, porque a posição não é divulgada. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (ligada ao abrir): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 a 5 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: navios militares dos EUA (porta-aviões, anfíbios, destróieres, cruzadores, submarinos, apoio, hospital e Guarda Costeira) na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Escoltas ficam no mesmo ponto do navio principal e aparecem em volta dele ao aproximar. Submarino só aparece quando o resumo dá o nome e o lugar; tropas não aparecem. O período vale para notícias, terremotos e conflitos. Satélite: foto da NASA sem nuvens, boa para ver países e estados. Satélite nítido: foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos três mapas, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -300,6 +309,7 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
+  const creditoSegunda = () => { if (milInfo.segunda && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>'); };
   map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
@@ -395,7 +405,7 @@ import Base from '../layouts/Base.astro';
   map.on('resize', limites);
   limites();
   // padrão ao abrir (equipe, 25/12, pelo print dele): Satélite nítido, sem Notícias, Estradas e Água perto das estradas; Militar ligada
-  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
+  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, sirenes: false, iss: false, foguetes: false, cameras: false, tvs: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -403,7 +413,7 @@ import Base from '../layouts/Base.astro';
   // camada Militar (22/12): aviões militares no ar (adsb.lol, a cada 5 min) e navios dos EUA (USNI News, semanal). Só baixa quando liga.
   let milAv: any = { type: 'FeatureCollection', features: [] };
   let milNav: any = { type: 'FeatureCollection', features: [] };
-  let milInfo: { atualizado: string | null; navios: string | null; url: string; falha?: boolean } = { atualizado: null, navios: null, url: '' };
+  let milInfo: { atualizado: string | null; navios: string | null; url: string; falha?: boolean; segunda?: number } = { atualizado: null, navios: null, url: '' };
   let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
@@ -976,7 +986,38 @@ import Base from '../layouts/Base.astro';
   };
   const CLASSES: Record<string, string> = { 'Gerald R. Ford': 'ford', 'John F. Kennedy': 'ford', America: 'america', Tripoli: 'america', Bougainville: 'america',
     Wasp: 'america', Essex: 'america', Kearsarge: 'america', Boxer: 'america', Bataan: 'america', 'Iwo Jima': 'america', 'Makin Island': 'america' };
-  const classeNavio = (x: any) => { const n = String(x.nome || '').replace(/^USS\s+/, ''); return CLASSES[n] || (x.tipo === 'porta-avioes' ? 'nimitz' : x.tipo === 'anfibio' ? (/^(San Antonio|New Orleans|Mesa Verde|Green Bay|New York|San Diego|Anchorage|Arlington|Somerset|John P\. Murtha|Portland|Fort Lauderdale|Richard M\. McCool|Harrisburg|Pittsburgh|Philadelphia|Whidbey Island|Germantown|Gunston Hall|Tortuga|Rushmore|Ashland|Harpers Ferry|Carter Hall|Oak Hill|Pearl Harbor|Fort McHenry|Comstock)/.test(n) ? 'sanantonio' : 'america') : 'burke'); };
+  // desenho pelo nome e pelo tipo (25/12: o Gemini passa a mandar destróier, cruzador, litoral, submarino, apoio, hospital e Guarda Costeira)
+  const OHIO = /^(Ohio|Michigan|Florida|Georgia|Henry M\. Jackson|Alabama|Alaska|Nevada|Tennessee|Pennsylvania|West Virginia|Kentucky|Maryland|Nebraska|Rhode Island|Maine|Wyoming|Louisiana)$/;
+  const classeNavio = (x: any) => {
+    const n = String(x.nome || '').replace(/^(USS|USNS|USCGC)\s+/, ''), t = x.tipo;
+    if (CLASSES[n]) return CLASSES[n];
+    if (t === 'porta-avioes') return 'nimitz';
+    if (t === 'anfibio') return /^(San Antonio|New Orleans|Mesa Verde|Green Bay|New York|San Diego|Anchorage|Arlington|Somerset|John P\. Murtha|Portland|Fort Lauderdale|Richard M\. McCool|Harrisburg|Pittsburgh|Philadelphia|Whidbey Island|Germantown|Gunston Hall|Tortuga|Rushmore|Ashland|Harpers Ferry|Carter Hall|Oak Hill|Pearl Harbor|Fort McHenry|Comstock)/.test(n) ? 'sanantonio' : 'america';
+    if (t === 'destroier') return /^(Zumwalt|Michael Monsoor|Lyndon B\. Johnson)$/.test(n) ? 'zumwalt' : 'burke';
+    if (t === 'cruzador') return 'tico';
+    if (t === 'litoral') return 'lcs';
+    if (t === 'submarino') return OHIO.test(n) ? 'ohio' : 'virginia';
+    if (t === 'hospital') return 'mercy';
+    if (t === 'apoio') return 'suprimento';
+    if (t === 'guarda-costeira') return 'cutter';
+    return 'burke';
+  };
+  // escoltas vêm no mesmo ponto do navio principal: de longe só o principal; de perto (zoom 5) as escoltas em volta dele
+  const IMPORTANCIA = ['porta-avioes', 'anfibio', 'cruzador', 'destroier', 'litoral', 'submarino', 'hospital', 'apoio', 'guarda-costeira'];
+  const separaEscoltas = (lista: any[]) => {
+    const grupos = new Map<string, any[]>();
+    for (const x of lista) { const k = `${(+x.lat).toFixed(2)},${(+x.lon).toFixed(2)}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k)!.push(x); }
+    for (const g of grupos.values()) {
+      g.sort((a, b) => IMPORTANCIA.indexOf(a.tipo) - IMPORTANCIA.indexOf(b.tipo));
+      g.forEach((x, i) => {
+        x.esc = i > 0;
+        if (!x.esc) return;
+        const ang = -Math.PI / 2 + ((i - 1) * 2 * Math.PI) / (g.length - 1);
+        x.dx = Math.round(Math.cos(ang) * 120); x.dy = Math.round(Math.sin(ang) * 62); // em pixels de tela
+      });
+    }
+    return lista;
+  };
   const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
     const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
     const tarefas: Promise<any>[] = [];
@@ -1013,7 +1054,7 @@ import Base from '../layouts/Base.astro';
     b.props.mod = mod || '';
     b.props.tam = mod ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[mod]) / 48 : 0.72;
   };
-  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; };
+  const marcaNavio = (x: any) => { if (!icoMil) return; x.classe = x.classeEx || classeNavio(x); x.tam = icoMil.e.tamanhoMapa(icoMil.e.MODELOS[x.classe]) / 80; x.off = x.esc ? [Math.round(x.dx / x.tam), Math.round(x.dy / x.tam)] : [0, 0]; };
   // o MapLibre só aceita ['zoom'] no topo da expressão: o "step" do zoom fica por fora e o "case" do modelo dentro
   // (25/12: com o zoom dentro do "case", a camada dos aviões não entrava no mapa e só a sombra e os navios apareciam)
   const imgAviao = (sombra: boolean) => {
@@ -1027,12 +1068,20 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mil-av')) map.addSource('mil-av', { type: 'geojson', data: milAv });
     const tamNav = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['coalesce', ['get', 'tam'], 0.6]], 6, ['coalesce', ['get', 'tam'], 0.6]];
     const imgNav = (sombra: boolean) => ['concat', sombra ? 'sombra-eua-' : 'eua-', ['coalesce', ['get', 'classe'], 'nimitz']];
-    if (!map.getLayer('mil-nav-sombra')) map.addLayer({ id: 'mil-nav-sombra', type: 'symbol', source: 'mil-nav',
+    // navio principal sempre; escoltas (mesmo ponto do principal) só de perto, em volta dele, deslocadas em pixels de tela
+    const principal = ['all', ['!=', ['get', 'esc'], true], ['!=', ['get', 'sub'], true]], escolta = ['all', ['==', ['get', 'esc'], true], ['!=', ['get', 'sub'], true]];
+    const offNav = ['coalesce', ['get', 'off'], ['literal', [0, 0]]];
+    if (!map.getLayer('mil-nav-sombra')) map.addLayer({ id: 'mil-nav-sombra', type: 'symbol', source: 'mil-nav', filter: principal as any,
       layout: { 'icon-image': imgNav(true) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-translate': [3, 4], 'icon-translate-anchor': 'viewport' } });
-    if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav',
+    if (!map.getLayer('mil-nav-esc-sombra')) map.addLayer({ id: 'mil-nav-esc-sombra', type: 'symbol', source: 'mil-nav', minzoom: 5, filter: escolta as any,
+      layout: { 'icon-image': imgNav(true) as any, 'icon-size': tamNav as any, 'icon-offset': offNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      paint: { 'icon-translate': [3, 4], 'icon-translate-anchor': 'viewport' } });
+    if (!map.getLayer('mil-nav-esc')) map.addLayer({ id: 'mil-nav-esc', type: 'symbol', source: 'mil-nav', minzoom: 5, filter: escolta as any,
+      layout: { 'icon-image': imgNav(false) as any, 'icon-size': tamNav as any, 'icon-offset': offNav as any, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    if (!map.getLayer('mil-nav')) map.addLayer({ id: 'mil-nav', type: 'symbol', source: 'mil-nav', filter: principal as any,
       layout: { 'icon-image': imgNav(false) as any, 'icon-size': tamNav as any, 'icon-allow-overlap': true } });
-    if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5,
+    if (!map.getLayer('mil-nav-nome')) map.addLayer({ id: 'mil-nav-nome', type: 'symbol', source: 'mil-nav', minzoom: 3.5, filter: principal as any,
       layout: { 'text-field': ['get', 'nome'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.3 } });
     // avistamentos com selo (25/12): oficial verde, OSINT azul, suspeita amarela; mais de 48 h fica apagado ("posição antiga")
@@ -1204,7 +1253,8 @@ import Base from '../layouts/Base.astro';
     return null;
   };
   const marcaAlerta = (b: any) => { const m = alertaDe(b); b.props.alerta = !!m; b.props.movNome = m ? m.nome : ''; };
-  // pousos (25/12, ok da equipe): só os aviões ligados a um movimento incomum, lidos de verdade pelo radar aberto
+  const SEGUNDA_FONTE = location.hostname.startsWith('previa.');
+  // pousos (por enquanto só na prévia): só os aviões ligados a um movimento incomum, lidos de verdade pelo radar aberto
   let milPousos: any[] = [], pousoGeo: any = { type: 'FeatureCollection', features: [] }, pousoGrupos: any[] = [];
   const desenhaPousos = () => {
     const ligados = milPousos.map((p: any) => ({ p, m: alertaDe(p) })).filter((x: any) => x.m && Number.isFinite(x.p.lat));
@@ -1224,8 +1274,15 @@ import Base from '../layouts/Base.astro';
   };
   const carregaMilitar = async () => {
     try {
-      const j = exMil ? exemploMilitar() : await fetch('/api/militar').then((r) => r.json());
-      if (!exMil && Array.isArray(j.pousados)) milPousos = j.pousados;
+      // segunda fonte (FlyItalyADSB, 25/12, por enquanto só na prévia): lista separada, com licença própria; o avião que já
+      // veio do adsb.lol não é desenhado de novo, e o que só a FlyItalyADSB tem entra com o crédito dela no cartão
+      const [j1, j2] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar').then((r) => r.json()),
+        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2').then((r) => r.json()).catch(() => null) : null]);
+      const ja = new Set((j1.avioes || []).map((a: any) => a.hex));
+      const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
+      milInfo.segunda = extra.length;
+      if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
+      const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
       if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
@@ -1244,13 +1301,16 @@ import Base from '../layouts/Base.astro';
         return b;
       });
       milAjusteDe = agora; desenhaMil();
+      creditoSegunda();
       if (avistLista.length) montaAvist();
       desenhaPousos();
     } catch {}
     if (exMil && !milInfo.navios) {
       milInfo.navios = 'exemplo'; milInfo.url = '';
-      milNav = { type: 'FeatureCollection', features: EX_NAV.map(([nome, classe], i) => { const x: any = { nome, classeEx: classe, exemplo: true, lat: 21.3 - Math.floor(i / 5) * 1.6, lon: -79 + (i % 5) * 2.6 }; marcaNavio(x);
-        return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x }; }) };
+      // o Ford vem com 2 escoltas no mesmo ponto, como o Gemini vai mandar: aparecem em volta dele ao aproximar
+      const lista: any[] = EX_NAV.map(([nome, classe], i) => ({ nome, classeEx: classe, tipo: i === 0 ? 'porta-avioes' : 'outro', exemplo: true, lat: 21.3 - Math.floor(i / 5) * 1.6, lon: -79 + (i % 5) * 2.6 }));
+      lista.push({ nome: 'USS Mahan', classeEx: 'burke', tipo: 'destroier', exemplo: true, lat: 21.3, lon: -79 }, { nome: 'USS Normandy', classeEx: 'tico', tipo: 'cruzador', exemplo: true, lat: 21.3, lon: -79 });
+      milNav = { type: 'FeatureCollection', features: separaEscoltas(lista).map((x: any) => { marcaNavio(x); return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: x }; }) };
       (map.getSource('mil-nav') as any)?.setData(milNav);
     }
     if (!milInfo.navios) try {
@@ -1259,7 +1319,7 @@ import Base from '../layouts/Base.astro';
       // posição semanal: depois de 14 dias sem edição nova, os navios saem do mapa para não parecer atual
       if (Date.now() - Date.parse(n.edicao + 'T12:00:00Z') < 14 * 864e5) {
         milInfo.navios = n.edicao; milInfo.url = n.url;
-        milNav = { type: 'FeatureCollection', features: n.navios.map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: (marcaNavio(x), x) })) };
+        milNav = { type: 'FeatureCollection', features: separaEscoltas(n.navios).map((x: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: (marcaNavio(x), x) })) };
         (map.getSource('mil-nav') as any)?.setData(milNav);
       }
     } catch {}
@@ -1301,7 +1361,7 @@ import Base from '../layouts/Base.astro';
     avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
       const t = Date.parse(a.quando), h = (agora - t) / 36e5;
       const vale = a.tipo === 'treinamento' && a.selo === 'oficial' ? 7 * 24 : a.tipo === 'sirene' ? 2 : 7 * 24;
-      if (a.status !== 'ATIVO' || !(h >= 0) || h > vale) return null;
+      if (a.status !== 'ATIVO' || !(h >= 0) || h > vale || a.tipo === 'sirene') return null; // sirene vai para a camada Sirenes
       const velho = a.tipo !== 'treinamento' && h > 48;
       // grupo de aviões (movimento incomum): desenho do modelo em formação, virado para onde voam os aviões ligados a ele
       const g = !velho && grupoDe(a);
@@ -1331,9 +1391,12 @@ import Base from '../layouts/Base.astro';
     }
     if (mudou) (map.getSource('mil-nav') as any)?.setData(milNav);
   };
+  // lista fixa do site (sem gastar a cota do servidor); com a camada Sirenes ligada, a lista ao vivo com a aba do Gemini
+  let avistFonte = '';
   const carregaAvist = async () => {
-    if (Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now();
-    try { const j = await fetch('/avistamentos.json', { cache: 'no-store' }).then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
+    const url = ligado.sirenes ? '/api/avistamentos' : '/avistamentos.json';
+    if (url === avistFonte && Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now(); avistFonte = url;
+    try { const j = await fetch(url).then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
   };
   setInterval(() => { if (ligado.militar && avistLista.length) montaAvist(); }, 6e4);
   const rumoTxt = (r: number) => ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'][Math.round((((r % 360) + 360) % 360) / 45) % 8];
@@ -1343,7 +1406,7 @@ import Base from '../layouts/Base.astro';
     const g = grupoDe(a), vivos = g ? milBase.filter((b: any) => b.props.movNome === a.nome).length : 0;
     const h = (Date.now() - Date.parse(a.quando)) / 36e5, velho = a.tipo !== 'treinamento' && h > 48;
     const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
+    const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : a.tipo === 'sirene' ? `Sirene registrada ${quantoTempo(h)} (${quando.slice(-5)})` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
       `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
@@ -1351,7 +1414,8 @@ import Base from '../layouts/Base.astro';
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
        <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
-       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `<p><b>Última posição conhecida: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
+       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `<p><b>Última posição conhecida${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
+       ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
        <p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
        ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
@@ -1408,9 +1472,11 @@ import Base from '../layouts/Base.astro';
        <span>Última posição recebida às ${new Date(Date.parse(p.t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${p.alt != null && p.alt !== 'null' && +p.alt > 0 ? ` · ${(+p.alt).toLocaleString('pt-BR')} m de altitude` : ''}${p.vel != null && p.vel !== 'null' ? ' · ' + KMH(+p.vel) : ''}</span>
        ${p.rumo == null || p.rumo === 'null' ? '<p>A fonte não mandou o rumo deste avião; o desenho fica com o bico para o norte.</p>' : ''}
        <p>${p.vel > 0 && p.rumo != null ? 'Entre uma leitura e outra, o ponto no mapa é estimado pela velocidade e pelo rumo; a lista é lida de novo a cada 3 minutos. ' : ''}Só aparecem os aviões que estão com o transponder ligado. Em missão, muitos desligam o sinal e somem do mapa.</p>
-       <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p></div>`).addTo(map);
+       <p>Fonte: ${p.fonte2 === true || p.fonte2 === 'true' ? '<a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a> (licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '<a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)'}${pres ? '. Avião identificado pelo código do transponder (hexdb.io)' : p.pais ? '. País pelo registro do avião' : ''}</p>${/^[0-9a-f]{6}$/.test(String(p.hex)) ? `<a href="https://globe.adsbexchange.com/?icao=${p.hex}" target="_blank" rel="noopener">Ver no ADS-B Exchange ›</a>` : ''}</div>`).addTo(map);
   });
-  map.on('click', 'mil-nav', (e) => {
+  const NOME_TIPO_NAVIO: Record<string, string> = { 'porta-avioes': 'PORTA-AVIÕES', anfibio: 'NAVIO DE ASSALTO ANFÍBIO', destroier: 'DESTRÓIER', cruzador: 'CRUZADOR',
+    litoral: 'NAVIO DE COMBATE LITORÂNEO', submarino: 'SUBMARINO', apoio: 'NAVIO DE APOIO', hospital: 'NAVIO-HOSPITAL', 'guarda-costeira': 'GUARDA COSTEIRA' };
+  const abreNavio = (e: any) => {
     const p: any = e.features![0].properties;
     const fn = fotosMil?.navios?.[p.nome];
     if (p.exemplo === true || p.exemplo === 'true') {
@@ -1419,12 +1485,15 @@ import Base from '../layouts/Base.astro';
       return;
     }
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${p.tipo === 'porta-avioes' ? 'PORTA-AVIÕES' : 'NAVIO DE ASSALTO ANFÍBIO'} · EUA</small><b>${esc(p.nome)}</b>
-       <span>${esc(p.onde)} · posição de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR')}</span>
+      `<div class="pop-a">${fn ? fotoHtml(fn, `Foto do ${p.nome}`) : ''}<small class="tag alerta">${NOME_TIPO_NAVIO[p.tipo] || 'NAVIO'} · EUA</small><b>${esc(p.nome)}</b>
+       <span>${esc(p.onde)} · posição aproximada da semana de ${new Date(milInfo.navios + 'T12:00:00Z').toLocaleDateString('pt-BR').slice(0, 5)}</span>
        <p>${p.porto === true || p.porto === 'true' ? 'Atracado nesta data.' : 'Ponto aproximado na região, não é a posição exata nem ao vivo.'} A Marinha não divulga a posição em tempo real; o USNI News publica um resumo uma vez por semana.</p>
+       ${p.esc === true || p.esc === 'true' ? '<p>Navega com o grupo do navio principal: o desenho fica ao lado dele só para não ficar um em cima do outro.</p>' : ''}
        <p>Fonte: USNI News Fleet and Marine Tracker</p><a href="${esc(milInfo.url)}" target="_blank" rel="noopener">Ver na fonte ›</a></div>`).addTo(map);
-  });
-  ['mil-av', 'mil-nav'].forEach((l) => {
+  };
+  map.on('click', 'mil-nav', abreNavio);
+  map.on('click', 'mil-nav-esc', abreNavio);
+  ['mil-av', 'mil-nav', 'mil-nav-esc'].forEach((l) => {
     map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', l, () => (map.getCanvas().style.cursor = ''));
   });
@@ -1929,6 +1998,332 @@ import Base from '../layouts/Base.astro';
   };
   document.querySelector('[data-cam="ciclones"]')?.addEventListener('click', mostraTempestades);
 
+  // ---------- sirenes (pedido da equipe, 25/12): Ucrânia pelo alerts.in.ua, lido no servidor a cada minuto ----------
+  // Região pulsando enquanto a sirene toca, com "Tocando há X min". Sem leitura nova há mais de 5 min: "sem sinal agora", nada desenhado.
+  const SIRENE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><path d="M9 31V20a11 11 0 0 1 22 0v11z" fill="#E31B23" stroke="#7a0b10" stroke-width="1.5"/><path d="M14 20a6 6 0 0 1 6-6" stroke="#ffb3b3" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="6" y="31" width="28" height="5" rx="1.5" fill="#2b2f36"/><path d="M20 2v5M6 8l3.5 3.5M34 8l-3.5 3.5M1 19h4.5M39 19h-4.5" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  let sirenes: any = { type: 'FeatureCollection', features: [] }, sirInfo: any = null, sirTimer: any = null, sirPulso: any = null;
+  const exSir = location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'sirene';
+  // simulado não pulsa: opacidade fixa; o resto segue o pulso
+  const SIR_OPAC = (v: number): any => ['case', ['==', ['get', 'nivel'], 'simulado'], 0.22, v];
+  const sirAvist = () => avistLista.filter((a: any) => a.tipo === 'sirene' && a.status === 'ATIVO' && Date.now() - Date.parse(a.quando) <= 2 * 36e5 && Date.now() >= Date.parse(a.quando) - 6e5);
+  const montaSirenes = () => {
+    if (!map.getSource('sirenes')) map.addSource('sirenes', { type: 'geojson', data: sirenes });
+    if (!map.getLayer('sirene-area')) map.addLayer({ id: 'sirene-area', type: 'circle', source: 'sirenes',
+      layout: { visibility: ligado.sirenes ? 'visible' : 'none' },
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 14, 6, 40, 8, 90], 'circle-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', 'simulado', '#A78BFA', '#E31B23'],
+        'circle-opacity': SIR_OPAC(0.28), 'circle-stroke-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', 'simulado', '#A78BFA', '#E31B23'], 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.8 } });
+    if (!map.hasImage('sirene-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('sirene-ico')) { const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, 80, 80); map.addImage('sirene-ico', g.getImageData(0, 0, 80, 80), { pixelRatio: 2 }); } }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SIRENE_SVG); }
+    if (!map.getLayer('sirene-ico')) map.addLayer({ id: 'sirene-ico', type: 'symbol', source: 'sirenes',
+      layout: { visibility: ligado.sirenes ? 'visible' : 'none', 'icon-image': 'sirene-ico', 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.55, 7, 0.9], 'icon-allow-overlap': true,
+        'symbol-sort-key': ['case', ['==', ['get', 'nivel'], 'simulado'], 1, 0],
+        'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'icon-opacity': ['case', ['==', ['get', 'nivel'], 'simulado'], 0.6, 1] } });
+    poeSirenes();
+  };
+  const minDesde = (iso: string) => Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 6e4));
+  const tocaHa = (m: number) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim();
+  const poeSirenes = () => {
+    const vivo = sirInfo?.lido && Date.now() - Date.parse(sirInfo.lido) < 7 * 6e4;
+    const outras = sirAvist();
+    sirenes = { type: 'FeatureCollection', features: [...(vivo ? sirInfo.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
+      properties: { i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : []),
+      ...outras.map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
+        properties: { av: avistLista.indexOf(a), nivel: a.simulado ? 'simulado' : 'vermelho', rotulo: `${a.simulado ? 'SIMULADO · ' : ''}${a.local || a.nome} · tocou às ${new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` } }))] };
+    (map.getSource('sirenes') as any)?.setData(sirenes);
+    const leg = document.getElementById('sirenes-conta');
+    if (leg) leg.textContent = !ligado.sirenes ? '' : (sirInfo?.semChave ? '· Ucrânia: aguardando a chave grátis do alerts.in.ua' : !vivo ? '· Ucrânia: sem sinal agora' : sirInfo.regioes.length ? `· Ucrânia: ${sirInfo.regioes.length} ${sirInfo.regioes.length === 1 ? 'região' : 'regiões'} com sirene${sirInfo.exemplo ? ' (EXEMPLO)' : ''}` : '· Ucrânia: nenhuma sirene agora')
+      + (outras.length ? ` · outros países: ${outras.length} ${outras.length === 1 ? 'registro' : 'registros'}` : ' · outros países: nenhum registro agora');
+    if (leg && ligado.sirenes && vivo) { const m = Math.floor((Date.now() - Date.parse(sirInfo.lido)) / 6e4); leg.textContent += m < 1 ? ' · atualizado há menos de 1 min' : ` · atualizado há ${m} min`; }
+  };
+  const lerSirenes = async () => {
+    const [j] = await Promise.all([fetch('/api/sirenes' + (exSir ? '?exemplo=1' : '')).then((r) => r.json()).catch(() => ({ lido: null, regioes: [] })), carregaAvist()]);
+    sirInfo = j;
+    // só na prévia, com ?exemplo=sirene: um simulado de Cuba para testar o desenho (o exercício de 18/12 em Guantánamo)
+    if (exSir && !avistLista.some((x: any) => x.codigo === 'EXEMPLO-CUBA')) avistLista.push({ codigo: 'EXEMPLO-CUBA', quando: new Date(Date.now() - 20 * 6e4).toISOString(), nome: 'EXEMPLO: sirene simulada em Guantánamo', pais: 'Cuba', tipo: 'sirene',
+      local: 'Guantánamo (EXEMPLO)', lat: 20.14, lon: -75.21, selo: 'osint', status: 'ATIVO', simulado: true,
+      texto: 'EXEMPLO PARA TESTE, com hora inventada. Base real: em 18/12, Dia Nacional da Defesa, sirenes de ataque aéreo tocaram em Guantânamo num exercício simulado, com alunos de uma escola primária.',
+      fonte: 'CiberCuba, com imagens do jornalista Arnaldo Mirabal (Periódico 26)', link: 'https://www.cibercuba.com/noticias/2026-12-18-u1-e74-s27061-nid348596-guerra-llega-aulas-ninos-practican-resguardarse-durante' });
+    poeSirenes();
+  };
+  const ligaSirenes = () => {
+    ['sirene-area', 'sirene-ico'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.sirenes ? 'visible' : 'none'));
+    const leg = document.getElementById('legenda-sirenes'); if (leg) leg.hidden = !ligado.sirenes;
+    if (ligado.sirenes) {
+      lerSirenes();
+      if (!sirTimer) sirTimer = setInterval(() => { if (ligado.sirenes && !document.hidden) lerSirenes(); }, 60e3);
+      // pulso leve; quem pediu menos animação vê a área parada
+      if (!sirPulso && !poucoMovimento) sirPulso = setInterval(() => { if (!ligado.sirenes || document.hidden || !map.getLayer('sirene-area')) return;
+        const f = (Date.now() % 1600) / 1600; map.setPaintProperty('sirene-area', 'circle-opacity', SIR_OPAC(0.12 + 0.28 * (1 - f))); }, 120);
+    } else { clearInterval(sirTimer); sirTimer = null; clearInterval(sirPulso); sirPulso = null; poeSirenes(); }
+  };
+  document.querySelector('[data-cam="sirenes"]')?.addEventListener('click', ligaSirenes);
+  map.on('style.load', () => { try { montaSirenes(); } catch (e) { console.error('sirenes', e); } });
+  if (exSir) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="sirenes"]')?.click(); map.jumpTo({ center: [32, 49.5], zoom: 4.6 }); });
+  const abreSirene = (e: any) => {
+    const pr = e.features[0].properties;
+    if (pr.av !== undefined && pr.av !== null) {
+      const a = avistLista[pr.av]; if (!a) return;
+      const hora = new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
+        `<div class="pop-a"><small class="tag ${a.simulado ? '' : 'extremo'}">SIRENE · ${a.simulado ? 'SIMULADO' : 'ALERTA REAL'}${a.pais ? ' · ' + esc(String(a.pais).toUpperCase()) : ''}</small> <small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>🚨 ${esc(a.local || a.nome)}</b>
+         <span>Tocou às ${hora} (Brasília) · ${quantoTempo((Date.now() - Date.parse(a.quando)) / 36e5)}</span>
+         ${a.texto ? `<p>${esc(a.texto)}</p>` : ''}
+         <p>Fonte: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.fonte || 'ver fonte')}</a>. Sai do mapa quando a fonte encerrar o alerta, ou 2 horas depois do toque.</p><p><b>Não é canal de emergência.</b> Quem está no lugar deve seguir os avisos oficiais.</p></div>`).addTo(map);
+      return;
+    }
+    const r = sirInfo?.regioes?.[pr.i]; if (!r) return;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([r.lon, r.lat]).setHTML(
+      `<div class="pop-a"><small class="tag extremo">SIRENE · UCRÂNIA${sirInfo.exemplo ? ' · EXEMPLO' : ''}</small><b>🚨 ${esc(r.nome)}</b>
+       <span>Tocando há ${tocaHa(minDesde(r.desde))} · desde ${new Date(r.desde).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Brasília)</span>
+       <p>${r.nivel === 'amarelo' ? 'Nível amarelo: ameaça prévia, como drones a caminho.' : 'Nível vermelho: alerta de ataque aéreo ativo.'} ${r.toda ? '' : 'Em parte da região.'}</p>
+       <p>Fonte: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>, com dados oficiais da Ucrânia. Some do mapa quando o alerta termina.</p><p><b>Não é canal de emergência.</b> Pode haver atraso; quem está na Ucrânia deve seguir os avisos oficiais e o aplicativo Air Alert.</p></div>`).addTo(map);
+  };
+  map.on('click', 'sirene-ico', abreSirene); map.on('click', 'sirene-area', abreSirene);
+  // ---------- ISS (pedido da equipe, 25/12): posição ao vivo pela API aberta wheretheiss.at, lida direto pelo navegador
+  // (não gasta a cota do servidor), a cada 5 s só com a camada ligada e a página na tela; trajeto de ±46 min a cada 10 min ----------
+  let issPos: any = null, issTimer: any = null, issRotaEm = 0, issRota: any = { type: 'FeatureCollection', features: [] }, issRastro: number[][] = [], issRotaAberta = false;
+  const ISS_API = 'https://api.wheretheiss.at/v1/satellites/25544';
+  const montaIss = () => {
+    // 26/12 (equipe): pequena como os aviões, meio deitada de lado, com sombra deslocada; sem linha nenhuma
+    import('../lib/iss.mjs').then((I) => Promise.all([poeImg('iss-ico', I.svgIss(96)), poeImg('iss-sombra', I.svgIss(96, { sombra: true }))])).catch(() => {});
+    if (!map.getLayer('iss-sombra')) map.addLayer({ id: 'iss-sombra', type: 'symbol', source: 'iss', layout: { visibility: ligado.iss ? 'visible' : 'none', 'icon-image': 'iss-sombra',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.75, 6, 0.95], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [7, 10]], 7, ['literal', [12, 16]]] as any, 'icon-translate-anchor': 'viewport' } });
+    if (!map.getSource('iss-rota')) map.addSource('iss-rota', { type: 'geojson', data: issRota });
+    if (!map.getSource('iss')) map.addSource('iss', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    if (!map.getSource('iss-rastro')) map.addSource('iss-rastro', { type: 'geojson', lineMetrics: true, data: { type: 'FeatureCollection', features: [] } });
+    const vis = ligado.iss ? 'visible' : 'none', visRota = ligado.iss && issRotaAberta ? 'visible' : 'none';
+    // rastro curto (últimos 8 min) que some aos poucos; o trajeto inteiro só aparece ao tocar na ISS
+    if (!map.getLayer('iss')) map.addLayer({ id: 'iss', type: 'symbol', source: 'iss', layout: { visibility: vis, 'icon-image': 'iss-ico', 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.75, 6, 0.95],
+      'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'text-field': 'ISS', 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top' },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
+    poeIss();
+  };
+  const poeIss = () => {
+    (map.getSource('iss') as any)?.setData({ type: 'FeatureCollection', features: issPos ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [issPos.longitude, issPos.latitude] }, properties: {} }] : [] });
+    const agoraS = Date.now() / 1000; issRastro = issRastro.filter((p) => agoraS - p[2] <= 480);
+    (map.getSource('iss-rastro') as any)?.setData({ type: 'FeatureCollection', features: linhasIss(issRastro.map((p) => ({ longitude: p[0], latitude: p[1] })), false) });
+    const leg = document.getElementById('iss-conta');
+    if (leg) leg.textContent = !ligado.iss ? '' : issPos ? `· lido às ${new Date(issPos.timestamp * 1000).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : '· sem sinal agora';
+  };
+  // trajeto em pedaços, cortado onde cruza a linha de data (180°)
+  const linhasIss = (pts: any[], futuro: boolean) => {
+    const out: any[] = []; let cur: number[][] = [];
+    for (const p of pts) { const c = [p.longitude, p.latitude]; if (cur.length && Math.abs(c[0] - cur[cur.length - 1][0]) > 180) { if (cur.length > 1) out.push(cur); cur = []; } cur.push(c); }
+    if (cur.length > 1) out.push(cur);
+    return out.map((coords) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: { futuro } }));
+  };
+  const lerRotaIss = async () => {
+    issRotaEm = Date.now();
+    const agora = Math.floor(Date.now() / 1000), passos = (de: number) => Array.from({ length: 10 }, (_, i) => de + i * 300);
+    try {
+      const [a, b, c] = await Promise.all([passos(agora - 2760), passos(agora + 240), passos(agora + 3240).slice(0, 1)].map((ts) => fetch(`${ISS_API}/positions?timestamps=${ts.join(',')}&units=kilometers`).then((r) => r.ok ? r.json() : [])));
+      const passado = [...a, ...(issPos ? [issPos] : [])], futuro = [...(issPos ? [issPos] : []), ...b, ...c];
+      issRota = { type: 'FeatureCollection', features: [...linhasIss(passado, false), ...linhasIss(futuro, true)] };
+      (map.getSource('iss-rota') as any)?.setData(issRota);
+    } catch {}
+  };
+  const lerIss = async () => {
+    // na primeira leitura, os 8 minutos anteriores numa chamada só, para o rastro já aparecer
+    if (false && !issRastro.length) { const t = Math.floor(Date.now() / 1000); try { const r = await fetch(`${ISS_API}/positions?timestamps=${Array.from({ length: 8 }, (_, i) => t - 480 + i * 60).join(',')}&units=kilometers`); if (r.ok) for (const p of await r.json()) issRastro.push([p.longitude, p.latitude, p.timestamp]); } catch {} }
+    try { const r = await fetch(`${ISS_API}?units=kilometers`); if (r.ok) { issPos = await r.json(); if (!issRastro.length || issRastro[issRastro.length - 1][2] < issPos.timestamp) issRastro.push([issPos.longitude, issPos.latitude, issPos.timestamp]); } } catch {}
+    poeIss();
+    if (issRotaAberta && Date.now() - issRotaEm > 10 * 6e4) lerRotaIss();
+  };
+  const mostraRotaIss = (sim: boolean) => {
+    issRotaAberta = sim;
+    ['iss-rota', 'iss-rota-futuro'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.iss && sim ? 'visible' : 'none'));
+    if (sim && Date.now() - issRotaEm > 10 * 6e4) lerRotaIss();
+  };
+  const ligaIss = () => {
+    ['iss', 'iss-sombra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.iss ? 'visible' : 'none'));
+    mostraRotaIss(ligado.iss && issRotaAberta);
+    map.getContainer().classList.toggle('espaco', ligado.iss);
+    const leg = document.getElementById('legenda-iss'); if (leg) leg.hidden = !ligado.iss;
+    if (ligado.iss) { lerIss(); if (!issTimer) issTimer = setInterval(() => { if (ligado.iss && !document.hidden) lerIss(); }, 5e3); }
+    else { clearInterval(issTimer); issTimer = null; poeIss(); }
+  };
+  document.querySelector('[data-cam="iss"]')?.addEventListener('click', () => setTimeout(ligaIss, 0));
+  map.on('style.load', () => { try { montaIss(); if (ligado.iss) ligaIss(); } catch (e) { console.error('iss', e); } });
+  map.on('click', 'iss', () => {
+    if (!issPos) return;
+    const hora = new Date(issPos.timestamp * 1000).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([issPos.longitude, issPos.latitude]).setHTML(
+      `<div class="pop-a"><small class="tag">ESTAÇÃO ESPACIAL INTERNACIONAL</small><b>ISS</b>
+       <span>Posição lida às ${hora} (Brasília)</span>
+       <p>${Math.round(issPos.altitude).toLocaleString('pt-BR')} km de altitude, a ${Math.round(issPos.velocity).toLocaleString('pt-BR')} km/h. Dá uma volta na Terra a cada 92 minutos, mais ou menos. ${issPos.visibility === 'daylight' ? 'Agora está no lado iluminado pelo Sol.' : 'Agora está no lado da noite.'}</p>
+       
+       <p>Fonte: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a>, calculado a partir dos dados orbitais públicos do NORAD.</p></div>`).addTo(map);
+  });
+  map.on('mouseenter', 'iss', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'iss', () => (map.getCanvas().style.cursor = ''));
+  // ---------- lançamentos de foguetes (pedido da equipe, 25/12): Launch Library 2, base aberta e grátis (15 pedidos/h por
+  // endereço, sem chave), lida direto pelo navegador e guardada nele por 30 min (não gasta a cota do servidor) ----------
+  let fogLib: any = null;
+  let foguetes: any[] = [], fogGrupos: any[] = [], fogTimer: any = null, fogLido = 0;
+  const FOG_URL = 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=20&mode=normal&format=json';
+  const faltaTxt = (t: number) => {
+    const m = Math.round((t - Date.now()) / 6e4);
+    if (m <= -1) return `lançado há ${-m < 60 ? -m + ' min' : Math.round(-m / 60) + ' h'}`;
+    if (m < 1) return 'agora';
+    if (m < 60) return `em ${m} min`;
+    if (m < 48 * 60) return `em ${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
+    return `em ${Math.round(m / 1440)} dias`;
+  };
+  const montaFoguetes = () => {
+    // 26/12 (equipe: "o desenho do foguete tá feio"): um desenho por foguete principal, no estilo dos aviões, com sombra deslocada
+    import('../lib/foguetes.mjs').then((F) => { fogLib = F; return Promise.all(F.FOGUETES.flatMap((id) => [poeImg(`fog-${id}`, F.svgFoguete(id)), poeImg(`fog-${id}-chama`, F.svgFoguete(id, { chama: true })), poeImg(`fog-sombra-${id}`, F.svgFoguete(id, { sombra: true }))])); }).then(() => poeFoguetes()).catch(() => {});
+    const tamFog = ['interpolate', ['linear'], ['zoom'], 1, 1.05, 6, 1.35];
+    if (!map.getSource('foguetes')) map.addSource('foguetes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    if (!map.getLayer('foguetes-sombra')) map.addLayer({ id: 'foguetes-sombra', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none',
+      'icon-image': ['concat', 'fog-sombra-', ['get', 'mod']], 'icon-size': tamFog as any, 'icon-allow-overlap': true },
+      paint: { 'icon-translate': ['literal', [5, 7]], 'icon-translate-anchor': 'viewport' } });
+    if (!map.getLayer('foguetes')) map.addLayer({ id: 'foguetes', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none',
+      'icon-image': ['concat', 'fog-', ['get', 'mod'], ['case', ['get', 'chama'], '-chama', '']], 'icon-size': tamFog as any, 'icon-allow-overlap': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11,
+      'text-offset': [0, 1.9], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 14 },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
+    poeFoguetes();
+  };
+  const poeFoguetes = () => {
+    const agora = Date.now(), lista = foguetes.filter((l) => { const t = Date.parse(l.net); return t > agora - 3 * 36e5 && t < agora + 14 * 864e5 && Number.isFinite(+l.pad?.latitude); });
+    // vários lançamentos na mesma base: um foguete só, com o mais próximo no rótulo e a lista no cartão
+    const por = new Map<string, any[]>();
+    for (const l of lista) { const k = `${(+l.pad.latitude).toFixed(2)},${(+l.pad.longitude).toFixed(2)}`; if (!por.has(k)) por.set(k, []); por.get(k)!.push(l); }
+    fogGrupos = [...por.values()].map((g) => g.sort((a, b) => Date.parse(a.net) - Date.parse(b.net)));
+    (map.getSource('foguetes') as any)?.setData({ type: 'FeatureCollection', features: fogGrupos.map((g, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [+g[0].pad.longitude, +g[0].pad.latitude] },
+      properties: { i, mod: fogLib ? fogLib.idFoguete(g[0].rocket?.configuration?.name || '', g[0].missao || '') : 'generico',
+        chama: Date.parse(g[0].net) <= Date.now() && Date.now() - Date.parse(g[0].net) < 20 * 6e4 && !/Fail|TBD|TBC|Hold/i.test(g[0].status || ''), rotulo: `${g[0].rocket?.configuration?.name || 'Foguete'} · ${faltaTxt(Date.parse(g[0].net))}${g.length > 1 ? ` (+${g.length - 1})` : ''}` } })) });
+    const leg = document.getElementById('foguetes-conta');
+    if (leg) leg.textContent = !ligado.foguetes ? '' : !fogLido ? '· sem sinal agora' : `· ${lista.length} ${lista.length === 1 ? 'lançamento' : 'lançamentos'} · lido às ${new Date(fogLido).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const lerFoguetes = async () => {
+    try {
+      const g = JSON.parse(localStorage.getItem('foguetes-ll2') || 'null');
+      if (g && Date.now() - g.em < 30 * 6e4) { foguetes = g.lista; fogLido = g.em; poeFoguetes(); return; }
+    } catch {}
+    try {
+      const r = await fetch(FOG_URL); if (!r.ok) throw 0;
+      const j = await r.json();
+      foguetes = (j.results || []).map((l: any) => ({ name: l.name, net: l.net, net_precision: l.net_precision?.name || '', status: l.status?.abbrev || '', statusNome: l.status?.name || '',
+        rocket: { configuration: { name: l.rocket?.configuration?.name || '' } }, lsp: l.launch_service_provider?.name || '', missao: l.mission?.name || '', tipo: l.mission?.type || '',
+        orbita: l.mission?.orbit?.name || '', vids: (l.mission?.vid_urls || l.vid_urls || []).filter((v: any) => /^https:\/\//.test(v?.url || '')).slice(0, 2).map((v: any) => ({ url: v.url, titulo: v.title || v.publisher?.name || '' })),
+        webcast: !!l.webcast_live, pad: { name: l.pad?.name || '', latitude: l.pad?.latitude, longitude: l.pad?.longitude, local: l.pad?.location?.name || '', pais: l.pad?.country?.name || '' } }));
+      fogLido = Date.now();
+      try { localStorage.setItem('foguetes-ll2', JSON.stringify({ em: fogLido, lista: foguetes })); } catch {}
+    } catch {}
+    poeFoguetes();
+  };
+  const ligaFoguetes = () => {
+    ['foguetes', 'foguetes-sombra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.foguetes ? 'visible' : 'none'));
+    const leg = document.getElementById('legenda-foguetes'); if (leg) leg.hidden = !ligado.foguetes;
+    if (ligado.foguetes) { lerFoguetes(); if (!fogTimer) fogTimer = setInterval(() => { if (!ligado.foguetes || document.hidden) return; if (Date.now() - fogLido > 30 * 6e4) lerFoguetes(); else poeFoguetes(); }, 30e3); }
+    else { clearInterval(fogTimer); fogTimer = null; poeFoguetes(); }
+  };
+  document.querySelector('[data-cam="foguetes"]')?.addEventListener('click', () => setTimeout(ligaFoguetes, 0));
+  map.on('style.load', () => { try { montaFoguetes(); if (ligado.foguetes) ligaFoguetes(); } catch (e) { console.error('foguetes', e); } });
+  map.on('click', 'foguetes', (e: any) => {
+    const g = fogGrupos[e.features[0].properties.i]; if (!g) return;
+    const quando = (l: any) => { const d = new Date(l.net), p = String(l.net_precision || '').toLowerCase();
+      const dia = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+      return /day|dia|month|week|quarter|year/.test(p) ? `${dia} (hora ainda não definida)` : `${dia} às ${d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}${/hour/.test(p) ? ' (por volta de)' : ''}`; };
+    const ST: Record<string, string> = { Go: 'Liberado para lançar', TBD: 'Data a confirmar', TBC: 'A confirmar', Hold: 'Contagem parada', 'In Flight': 'Em voo', Success: 'Lançado com sucesso', Failure: 'Falhou' };
+    const itens = g.map((l: any) => `<li><b>${esc(l.rocket.configuration.name || l.name)}</b>${l.missao ? ` · ${esc(l.missao)}` : ''}<br>${esc(quando(l))} (Brasília) · <b>${esc(faltaTxt(Date.parse(l.net)))}</b> · ${esc(ST[l.status] || l.statusNome || '')}${l.lsp ? `<br>${esc(l.lsp)}` : ''}${l.orbita && l.orbita !== 'Unknown' ? ` · órbita ${esc(l.orbita)}` : ''}${l.vids.length ? `<br>${l.vids.map((v: any) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${l.webcast ? 'Ver ao vivo' : 'Transmissão oficial'} ›</a>`).join(' ')}` : ''}</li>`).join('');
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([+g[0].pad.longitude, +g[0].pad.latitude]).setHTML(
+      `<div class="pop-a"><small class="tag">LANÇAMENTO DE FOGUETE</small><b>${esc(g[0].pad.local || g[0].pad.name)}</b>
+       <ul>${itens}</ul>
+       <p>A data e a hora podem mudar até o lançamento. Lista lida às ${new Date(fogLido).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}.</p>
+       <p>Fonte: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2 (The Space Devs)</a>; transmissão pelo canal oficial indicado por eles.</p></div>`).addTo(map);
+  });
+  map.on('mouseenter', 'foguetes', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'foguetes', () => (map.getCanvas().style.cursor = ''));
+  // ---------- câmeras ao vivo (pedido da equipe, 25/12), Brasil primeiro. Só câmeras públicas de quem transmite;
+  // o vídeo (YouTube do próprio canal) só carrega quando a pessoa toca em Assistir; as outras abrem no site da fonte ----------
+  const CAMERAS: { nome: string; lugar: string; lat: number; lon: number; fonte: string; site: string; canal?: string }[] = [
+    { nome: 'Entrada do Porto de Santos', lugar: 'Guarujá e Santos (SP)', lat: -23.9962, lon: -46.3039, fonte: 'Praticagem de São Paulo', site: 'https://www.youtube.com/@santospilotsoficial/live', canal: 'santos' },
+    { nome: 'Praia Central de Balneário Camboriú', lugar: 'Balneário Camboriú (SC)', lat: -26.9879, lon: -48.6325, fonte: 'BNU.tv', site: 'https://bnu.tv/', canal: 'bnutv' },
+  ];
+  // vídeo ao vivo de um canal da lista do servidor (/api/aovivo): só carrega quando a pessoa pede
+  const tocaAoVivo = async (lugar: HTMLElement, id: string, titulo: string) => {
+    lugar.innerHTML = '<p class="tv-msg">Procurando a transmissão…</p>';
+    const j = await fetch('/api/aovivo?id=' + encodeURIComponent(id)).then((r) => r.json()).catch(() => null);
+    if (!j?.video || !j.aoVivo) { lugar.innerHTML = `<p class="tv-msg">A transmissão está fora do ar agora.${j?.link ? ` <a href="${esc(j.link)}" target="_blank" rel="noopener">Ver o canal no YouTube ›</a>` : ''}</p>`; return; }
+    if (!j.incorpora) { lugar.innerHTML = `<p class="tv-msg">Este canal só deixa assistir no YouTube. <a href="https://www.youtube.com/watch?v=${esc(j.video)}" target="_blank" rel="noopener">Assistir no YouTube ›</a></p>`; return; }
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(j.video)}?autoplay=1&mute=1&playsinline=1`;
+    f.title = titulo; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.className = 'tv-video'; lugar.replaceChildren(f);
+  };
+  const CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#E11D48" stroke="#fff" stroke-width="2"/>`
+    + `<rect x="7" y="11" width="13" height="10" rx="2" fill="#fff"/><path d="M20 14.5l5-3v9l-5-3z" fill="#fff"/></svg>`;
+  const montaCameras = () => {
+    if (!map.hasImage('camera-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('camera-ico')) { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, 64, 64); map.addImage('camera-ico', g.getImageData(0, 0, 64, 64), { pixelRatio: 2 }); } }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAMERA_SVG); }
+    if (!map.getSource('cameras')) map.addSource('cameras', { type: 'geojson', data: { type: 'FeatureCollection', features: CAMERAS.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { i, nome: c.lugar } })) } });
+    if (!map.getLayer('cameras')) map.addLayer({ id: 'cameras', type: 'symbol', source: 'cameras', layout: { visibility: ligado.cameras ? 'visible' : 'none', 'icon-image': 'camera-ico',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.55, 8, 0.85], 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 5, ['get', 'nome']], 'text-font': fonteDoMapa(), 'text-size': 11,
+      'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
+  };
+  const ligaCameras = () => {
+    if (map.getLayer('cameras')) map.setLayoutProperty('cameras', 'visibility', ligado.cameras ? 'visible' : 'none');
+    if (!ligado.cameras) while (janelasCam.length) janelasCam.shift()!.remove();
+    const leg = document.getElementById('legenda-cameras'); if (leg) leg.hidden = !ligado.cameras;
+  };
+  document.querySelector('[data-cam="cameras"]')?.addEventListener('click', () => setTimeout(ligaCameras, 0));
+  map.on('style.load', () => { try { montaCameras(); ligaCameras(); } catch (e) { console.error('cameras', e); } });
+  // 26/12 (equipe: "não dá pra colocar o vídeo direto no mapa?"): janela pequena presa ao ponto da câmera, que anda com o mapa.
+  // Celular: uma por vez; computador: até 3. Aumenta e fecha com um toque. Câmera só com site próprio continua no cartão com link.
+  const janelasCam: maplibregl.Marker[] = [];
+  const abreJanelaCam = (c: typeof CAMERAS[number]) => {
+    const max = matchMedia('(max-width: 700px)').matches ? 1 : 3;
+    const ja = janelasCam.find((m) => (m as any)._cam === c.nome); if (ja) return;
+    while (janelasCam.length >= max) janelasCam.shift()!.remove();
+    const el = document.createElement('div'); el.className = 'cam-janela';
+    el.innerHTML = `<div class="cam-j-topo"><b>${esc(c.lugar)}</b><span><button type="button" class="cam-j-maior" aria-label="Aumentar">⤢</button><button type="button" class="cam-j-fecha" aria-label="Fechar">×</button></span></div><div class="cam-j-tela"></div><small>${esc(c.fonte)} · <a href="${esc(c.site)}" target="_blank" rel="noopener">canal</a></small>`;
+    ['mousedown', 'touchstart', 'wheel', 'dblclick', 'click'].forEach((ev) => el.addEventListener(ev, (x) => x.stopPropagation()));
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -14] }).setLngLat([c.lon, c.lat]).addTo(map);
+    (m as any)._cam = c.nome; janelasCam.push(m);
+    el.querySelector('.cam-j-fecha')!.addEventListener('click', () => { m.remove(); janelasCam.splice(janelasCam.indexOf(m), 1); });
+    el.querySelector('.cam-j-maior')!.addEventListener('click', () => el.classList.toggle('maior'));
+    tocaAoVivo(el.querySelector('.cam-j-tela') as HTMLElement, c.canal!, c.nome);
+  };
+  map.on('click', 'cameras', (e: any) => {
+    const c = CAMERAS[e.features[0].properties.i]; if (!c) return;
+    if (c.canal) { abreJanelaCam(c); return; }
+    const pop = new maplibregl.Popup({ maxWidth: '340px', className: 'pop' }).setLngLat([c.lon, c.lat]).setHTML(
+      `<div class="pop-a"><small class="tag">CÂMERA AO VIVO</small><b>${esc(c.nome)}</b><br>${esc(c.lugar)}
+       ${c.canal ? `<div class="cam-video"><button type="button" class="cam-play">▶ Assistir aqui</button></div>` : ''}
+       <p><a href="${esc(c.site)}" target="_blank" rel="noopener">${c.canal ? 'Abrir no canal de quem transmite' : 'Assistir no site de quem transmite'} ›</a></p>
+       <p>Transmissão: ${esc(c.fonte)}. A câmera pode ficar fora do ar por manutenção.</p></div>`).addTo(map);
+    const b = pop.getElement()?.querySelector('.cam-play') as HTMLButtonElement | null;
+    b?.addEventListener('click', () => { const d = b.parentElement as HTMLElement; tocaAoVivo(d, c.canal!, c.nome); });
+  });
+  map.on('mouseenter', 'cameras', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'cameras', () => (map.getCanvas().style.cursor = ''));
+  // ---------- TVs ao vivo (pedido da equipe, 25/12): canais de notícia que transmitem 24 h no próprio YouTube, Brasil primeiro.
+  // Painel sobre o mapa; nada carrega até a pessoa escolher um canal ----------
+  const TVS: [string, [string, string][]][] = [
+    ['Brasil', [['cnnbrasil', 'CNN Brasil'], ['jovempan', 'Jovem Pan News'], ['recordnews', 'Record News'], ['tvbrasil', 'TV Brasil'], ['tvsenado', 'TV Senado'], ['tvcamara', 'TV Câmara']]],
+    ['Mundo', [['livenowfox', 'LiveNOW from FOX'], ['aljazeera', 'Al Jazeera'], ['skynews', 'Sky News'], ['dw', 'DW News'], ['france24', 'France 24'], ['euronews', 'Euronews'], ['nhk', 'NHK World']]],
+    ['América Latina', [['ntn24', 'NTN24'], ['france24es', 'France 24 Español'], ['dwes', 'DW Español']]],
+  ];
+  const painelTv = document.createElement('div'); painelTv.className = 'tv-painel'; painelTv.hidden = true;
+  painelTv.innerHTML = `<div class="tv-topo"><b>TVs ao vivo</b><button type="button" class="tv-fecha" aria-label="Fechar">×</button></div><div class="tv-tela"><p class="tv-msg">Escolha um canal. O vídeo começa sem som; toque nele para ouvir.</p></div>
+    ${TVS.map(([grupo, l]) => `<div class="tv-grupo"><small>${grupo}</small>${l.map(([id, nome]) => `<button type="button" data-tv="${id}">${nome}</button>`).join('')}</div>`).join('')}
+    <p class="tv-nota">Transmissões dos próprios canais no YouTube.</p>`;
+  document.querySelector('.mapa-caixa')!.appendChild(painelTv);
+  const telaTv = painelTv.querySelector('.tv-tela') as HTMLElement;
+  painelTv.querySelectorAll<HTMLButtonElement>('[data-tv]').forEach((b) => b.addEventListener('click', () => {
+    painelTv.querySelectorAll('[data-tv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    tocaAoVivo(telaTv, b.dataset.tv!, b.textContent || '');
+  }));
+  const ligaTvs = () => {
+    painelTv.hidden = !ligado.tvs;
+    if (!ligado.tvs) { telaTv.innerHTML = '<p class="tv-msg">Escolha um canal. O vídeo começa sem som; toque nele para ouvir.</p>'; painelTv.querySelectorAll('[data-tv]').forEach((x) => x.setAttribute('aria-pressed', 'false')); }
+  };
+  const botaoTvs = document.querySelector<HTMLButtonElement>('[data-cam="tvs"]');
+  botaoTvs?.addEventListener('click', () => setTimeout(ligaTvs, 0));
+  painelTv.querySelector('.tv-fecha')!.addEventListener('click', () => { if (ligado.tvs) botaoTvs?.click(); });
   // tsunami: só com alerta oficial (tsunami.gov). Pontos do litoral com a hora prevista da primeira onda.
   let tsunamis: any[] = [];
   const montaTsunami = () => {

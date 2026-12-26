@@ -119,10 +119,12 @@ const pais = (hex) => {
 export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.now()) {
   const vivos = new Set(atual.map((a) => a.hex));
   const chao = new Map((bruto?.ac || []).filter((a) => a.alt_baro === 'ground' && Number.isFinite(a.lat) && Number.isFinite(a.lon)).map((a) => [String(a.hex).toLowerCase(), a]));
-  const lista = (pousosAntes || []).filter((p) => Date.parse(p.ate) > agora && !vivos.has(p.hex));
+  // 26/12: só os do tipo que forma o movimento incomum (reabastecedores e bombardeiros); torre e o resto ficam de fora
+  const doMov = (p) => (p.grupo === 'reabast' || p.grupo === 'bomb') && p.tipo !== 'TWR' && p.reg !== 'TWR';
+  const lista = (pousosAntes || []).filter((p) => Date.parse(p.ate) > agora && !vivos.has(p.hex) && doMov(p));
   const ja = new Set(lista.map((p) => p.hex));
   for (const p of antes || []) {
-    if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat)) continue;
+    if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat) || !doMov(p)) continue;
     // baixo: até 1.500 m, ou até 4.000 m já devagar (em descida para pousar), porque a leitura é de 4 em 4 min
     const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && (p.alt <= 1500 || (p.alt <= 4000 && Number.isFinite(p.vel) && p.vel <= 650));
     const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
