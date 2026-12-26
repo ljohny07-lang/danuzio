@@ -5,7 +5,7 @@ chapeu: "EUA X CUBA:"
 linhaFina: "Rastreio aberto mostrou KC-135 e KC-46 no ar; Pentágono não havia explicado o movimento até a publicação."
 data: 2026-12-25T20:24:00-03:00
 editoria: defesa
-editorias: ["geopolitica", "osint", "aviacao"]
+editorias: ["geopolitica", "osint", "aviacao", "videos"]
 pais: "Estados Unidos"
 bandeira: "🇺🇸"
 local: { nome: "Base Aérea MacDill, Tampa, Flórida (EUA)", lat: 27.8499, lon: -82.5215 }
@@ -14,6 +14,10 @@ breaking: true
 imagem: "/imagens/kc-135-fairchild-2512.webp"
 imagemCredito: "Imagem: Reprodução/Emilee Seiler/Força Aérea dos EUA/DVIDS (arquivo, 2025)"
 fato: "reabastecedores-eua-florida-25-12"
+atualizado: 2026-12-25T21:16:00-03:00
+atualizacoes:
+  - hora: 2026-12-25T21:16:00-03:00
+    texto: "Acrescentados prints dos posts no X, vídeo do rastreio e mapa de MacDill"
 fontes:
   - nome: "OSINTdefender: 7 KC-135 de Fairchild para MacDill"
     url: "https://x.com/sentdefender/status/2136571560794505624"
@@ -25,6 +29,47 @@ tags: ["EUA", "Cuba", "KC-135", "MacDill", "Flórida", "OSINT"]
 Contas de monitoramento aberto relataram nesta quinta-feira (25), dia de Natal, um deslocamento incomum de aviões reabastecedores dos Estados Unidos para a Flórida. A conta **OSINTdefender** falou em **7 KC-135** saindo ou prestes a sair da base Fairchild, no estado de Washington, com destino à base MacDill, em Tampa, na Flórida.
 
 A conta **DefenceGeek** relatou pelo menos **10 reabastecedores**, além de um **KC-46**. O rastreio aberto da adsb.lol mostrou **6 KC-135 e 1 KC-46** no ar às 19h50, no horário de Brasília.
+
+## Os prints do rastreio
+
+<div class="post-x">
+<div class="px-topo"><img class="px-avatar" src="/imagens/avatar-sentdefender-2512.webp" alt="OSINTdefender"><div class="px-autor"><strong>OSINTdefender <span class="px-selo" title="Conta verificada">✓</span></strong><span>@sentdefender</span></div><span class="px-logo" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span></div>
+<p class="px-texto">Sete KC-135R Stratotanker da Força Aérea dos EUA, com o indicativo HIFI (HIFI50, HIFI51, HIFI52), normalmente usados em apoio a bombardeiros de longo alcance e outras missões estratégicas, saíram ou se preparam para sair da base Fairchild, em Washington, rumo à base MacDill, em Tampa, na Flórida. Reabastecedores também foram vistos saindo da base Travis, na Califórnia, provavelmente para a Flórida ou outro ponto do Sudeste dos EUA.</p>
+<img src="/imagens/print-osintdefender-kc135-2512.webp" alt="Print do rastreio dos KC-135 publicado pela OSINTdefender" loading="lazy">
+<p class="px-trad">Traduzido do inglês · Imagem: Reprodução/X @sentdefender</p>
+<div class="px-rodape"><span>25 de dezembro de 2026</span><a href="https://x.com/sentdefender/status/2136571560794505624" target="_blank" rel="noopener">Ver post no X</a></div>
+<details class="px-original"><summary>Texto original</summary><p lang="en">Seven U.S. Air Force KC-135R Stratotankers, going by the callsign HIFI (HIFI50, HIFI51, HIFI52), usually intended for long-range bomber support and other strategic deployment missions, have departed or are preparing to depart Fairchild Air Force Base in Washington, bound for MacDill Air Force Base in Tampa, Florida. Aerial-refueling tankers have also been observed departing Travis Air Force Base in California, likely also destined for Florida or somewhere else in the Southeastern United States.</p></details>
+</div>
+
+*Print do rastreio aberto publicado pela OSINTdefender, com os KC-135 saindo de Fairchild. Imagem: Reprodução/X @sentdefender*
+
+<div class="post-x">
+<div class="px-topo"><img class="px-avatar" src="/imagens/avatar-defencegeek-2512.webp" alt="DefenceGeek"><div class="px-autor"><strong>DefenceGeek <span class="px-selo" title="Conta verificada">✓</span></strong><span>@DefenceGeek</span></div><span class="px-logo" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span></div>
+<p class="px-texto">EUA preparando um "tiro de advertência para Cuba"? Pelo menos 7 reabastecedores estão ligados a um código de pré-posicionamento, saindo de Fairchild (KSKA) para MacDill (KMCF), na Flórida, nesta noite, depois de o Wall Street Journal noticiar que Pentágono, Comando Sul e CIA desenharam planos de um "tiro de advertência" contra Cuba.</p>
+<img src="/imagens/print-defencegeek-kc135-2512.webp" alt="Gráfico da DefenceGeek com a rota Fairchild-MacDill e os indicativos HIFI" loading="lazy">
+<p class="px-trad">Traduzido do inglês · Imagem: Reprodução/X @DefenceGeek</p>
+<div class="px-rodape"><span>25 de dezembro de 2026</span><a href="https://x.com/DefenceGeek/status/2136560579892629670" target="_blank" rel="noopener">Ver post no X</a></div>
+<details class="px-original"><summary>Texto original</summary><p lang="en">US Preparing "Warning Shot for Cuba"? At least 7 tankers are linked to a mission pre-positioning code departing Fairchild (KSKA) for MacDill (KMCF) in Florida this evening, after WSJ reported that the DoD, SOUTHCOM and CIA have drawn up plans for a "warning shot" to Cuba.</p></details>
+</div>
+
+*Gráfico da DefenceGeek e da Military Air Tracking Alliance com a rota Fairchild–MacDill. Imagem: Reprodução/X @DefenceGeek*
+
+![Lista de aeronaves e indicativos publicada pela DefenceGeek](/imagens/print-defencegeek-lista-kc135-2512.webp)
+
+*Post anterior da DefenceGeek lista HIFI50, HIFI51, HIFI53 e o KC-46A DECOR70. Imagem: Reprodução/X @DefenceGeek*
+
+## Vídeo do rastreio
+
+<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhZBgoTNe0J/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DhZBgoTNe0J/" target="_blank" rel="noopener">Ver vídeo do rastreio no Instagram</a></blockquote>
+<script async src="https://www.instagram.com/embed.js"></script>
+
+*Vídeo com a tela do rastreio dos KC-135 às 21h06 UTC. Imagem: Reprodução/Instagram @noti21oficial*
+
+## Onde fica MacDill
+
+![Mapa satélite da Base Aérea MacDill, em Tampa, na Flórida](/imagens/mapa-macdill-tampa-2512.webp)
+
+*Base Aérea MacDill, em Tampa, na costa da Flórida voltada para o Golfo do México. Veja o ponto no [Mapa do Danuzio Neto](https://danuzio.pages.dev/mapa/). Imagem: Reprodução/Mapa Danuzio Neto (vista satélite)*
 
 ## O que não está confirmado
 
