@@ -10,7 +10,7 @@ const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
 export const CAB = ['codigo', 'quando', 'nome', 'pais', 'tipo', 'local', 'latitude', 'longitude', 'selo', 'texto', 'fonte', 'link', 'foto', 'credito', 'status'];
 export const TIPOS = new Set(['porta-avioes', 'anfibio', 'destroier', 'cruzador', 'litoral', 'submarino', 'apoio', 'hospital', 'guarda-costeira',
-  'aviao', 'helicoptero', 'drone', 'tropa', 'outro', 'sirene', 'treinamento']);
+  'aviao', 'helicoptero', 'drone', 'tropa', 'terrestre', 'outro', 'sirene', 'treinamento']);
 const SELOS = new Set(['oficial', 'osint', 'suspeita']);
 const num = (s) => (/^-?\d{1,3}([.,]\d+)?$/.test(s) ? parseFloat(s.replace(',', '.')) : NaN);
 // "DD/MM/AAAA HH:MM" no horário de Brasília
@@ -47,6 +47,7 @@ export function confere(texto, agora = Date.now()) {
 }
 
 // soma as duas listas, tira o vencido e o encerrado, e deixa o mais novo de cada nome
+const FIXOS = ['etiqueta', 'modelos', 'indicativos', 'indicativosOsint', 'indicativosFonte', 'hexes', 'mmsi', 'materia'];
 export async function lista(origem, agora = Date.now()) {
   let doCodigo = [], daPlanilha = null;
   try { doCodigo = (await fetch(new URL('/avistamentos.json', origem)).then((r) => r.json())).itens || []; } catch {}
@@ -55,8 +56,9 @@ export async function lista(origem, agora = Date.now()) {
     if (r.status === 200 && (r.headers.get('content-type') || '').includes('csv')) daPlanilha = confere(await r.text(), agora);
   } catch {}
   const todos = [...doCodigo.map((a) => ({ ...a, origem: 'codigo', ...(a.tipo === 'sirene' && a.simulado === undefined ? { simulado: simulado(a.nome + ' ' + (a.texto || '')) } : {}) })), ...(daPlanilha?.itens || [])];
-  // 26/12 (equipe: sem repetir os pontos postos à mão): o mesmo código, ou o mesmo nome, é um registro só. Vale o do código,
-  // que tem mais campos; se a planilha encerrar o código, ele sai do mapa
+  // 26/12 (equipe: sem repetir os pontos postos à mão): o mesmo código, ou o mesmo nome, é um registro só. Vale a versão mais nova
+  // inteira, sem misturar textos (empate: a do código); só a foto e o crédito vêm da outra versão quando a escolhida não tem.
+  // Se a planilha encerrar o código, ele sai do mapa
   const grupos = new Map();
   for (const a of todos) {
     const k = a.codigo ? 'c:' + a.codigo.toUpperCase() : 'n:' + a.nome.toLowerCase().replace(/\s+/g, ' ');
@@ -66,7 +68,14 @@ export async function lista(origem, agora = Date.now()) {
   for (const g of grupos.values()) {
     g.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando));
     if (g.some((a) => a.status === 'ENCERRADO' && Date.parse(a.quando) >= Date.parse(g.find((b) => b.status === 'ATIVO')?.quando || 0))) continue;
-    unicos.push(g.find((a) => a.origem === 'codigo' && a.status === 'ATIVO') || g.find((a) => a.status === 'ATIVO') || g[0]);
+    const t0 = Date.parse((g.find((a) => a.status === 'ATIVO') || g[0]).quando);
+    let esc = g.find((a) => a.status === 'ATIVO' && a.origem === 'codigo' && Date.parse(a.quando) === t0) || g.find((a) => a.status === 'ATIVO') || g[0];
+    // a versão da planilha mais nova fica com os campos fixos do código que ligam o ponto ao mapa (etiqueta, modelos, indicativos,
+    // hexes, MMSI, matéria); contagem, rumo, velocidade e posição anterior não passam, porque mudam com o tempo
+    const doCod = g.find((a) => a.origem === 'codigo');
+    if (doCod && esc.origem === 'planilha') for (const k of FIXOS) if (doCod[k] !== undefined && esc[k] === undefined) esc = { ...esc, [k]: doCod[k] };
+    if (!esc.foto) { const f = g.find((a) => a.foto && a.origem === 'planilha') || g.find((a) => a.foto); if (f) esc = { ...esc, foto: f.foto, credito: f.credito || '' }; }
+    unicos.push(esc);
   }
   const porNome = new Map();
   for (const a of unicos.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando))) {
@@ -78,7 +87,7 @@ export async function lista(origem, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=2');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=3');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resp(g); } }
   const corpo = await lista(request.url);
