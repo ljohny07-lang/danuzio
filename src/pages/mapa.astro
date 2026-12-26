@@ -1414,12 +1414,18 @@ import Base from '../layouts/Base.astro';
     }) };
     (map.getSource('mil-pouso') as any)?.setData(pousoGeo);
   };
+  // 26/12 (equipe: "tem que apertar duas ou 3 vezes em militar"): sem nenhum avião na tela, o Mapa avisa que está carregando,
+  // pede a lista sem a cópia velha do celular e tenta de novo sozinho em 15 s, até 4 vezes; as fontes seguem protegidas pela cópia do servidor
+  let milTentativas = 0, milRetry: any = null;
   const carregaMilitar = async () => {
+    const semNada = !exMil && !milBase.length;
+    if (semNada && ligado.militar) aviso('Carregando aviões…');
+    const modo: RequestInit = semNada ? { cache: 'no-cache' } : {};
     try {
       // segunda fonte (FlyItalyADSB, 25/12, por enquanto só na prévia): lista separada, com licença própria; o avião que já
       // veio do adsb.lol não é desenhado de novo, e o que só a FlyItalyADSB tem entra com o crédito dela no cartão
-      const [j1, j2] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar').then((r) => r.json()),
-        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2').then((r) => r.json()).catch(() => null) : null]);
+      const [j1, j2] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar', modo).then((r) => r.json()),
+        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2', modo).then((r) => r.json()).catch(() => null) : null]);
       const ja = new Set((j1.avioes || []).map((a: any) => a.hex));
       const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
       milInfo.segunda = extra.length;
@@ -1428,6 +1434,8 @@ import Base from '../layouts/Base.astro';
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
+      if (!exMil && !(j.avioes || []).length && !milBase.length && ligado.militar && milTentativas < 4) { milTentativas++; clearTimeout(milRetry); milRetry = setTimeout(carregaMilitar, 15e3); }
+      else if ((j.avioes || []).length) { milTentativas = 0; const av = document.getElementById('mapa-aviso'); if (av && av.textContent === 'Carregando aviões…') av.hidden = true; }
       if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
       if (!exMil && !j.semSinal && (j.avioes || []).length) milBoaEm = Date.now();
       // 26/12: o aviso aparece também ao abrir o Mapa, quando nenhuma fonte de aviões respondeu (antes só depois de apertar o botão)
@@ -1598,6 +1606,7 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'avist-navio', abreAvist);
   ['avist', 'avist-grupo', 'avist-navio'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
   const ligaMilitar = () => {
+    milTentativas = 0;
     try { desenhaAprox(); } catch {}
     if (ligado.militar) carregaAvist();
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
