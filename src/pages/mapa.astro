@@ -829,6 +829,19 @@ import Base from '../layouts/Base.astro';
   map.on('error', (e: any) => {
     const st = e?.error?.status;
     if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
+    // 26/12 (fundo todo preto no celular da equipe): se o satélite nítido da Esri recusar, volta para o satélite comum
+    if (fundo === 'nitido' && (st === 401 || st === 403 || st === 429 || st === 498 || st === 499)) nitidoFalhou();
+  });
+  // satélite nítido sem nenhuma imagem em 8 s depois de trocar o fundo: também volta para o satélite comum
+  let nitidoOk = false, nitidoTimer: any = 0, nitidoDesistiu = false;
+  const nitidoFalhou = () => {
+    if (nitidoDesistiu || fundo !== 'nitido') return; nitidoDesistiu = true; clearTimeout(nitidoTimer);
+    const b = document.querySelector<HTMLButtonElement>('[data-fundo="satelite"]'); if (b) b.click();
+  };
+  map.on('sourcedata', (e: any) => { if (fundo !== 'nitido' || !e.tile || nitidoOk) return; const src: any = map.getSource(e.sourceId); if (/arcgis/.test(String(src?.tiles?.[0] || src?.url || ''))) nitidoOk = true; });
+  map.on('style.load', () => {
+    clearTimeout(nitidoTimer); nitidoOk = false;
+    if (fundo === 'nitido' && !nitidoDesistiu) nitidoTimer = setTimeout(() => { if (!nitidoOk && !document.hidden) nitidoFalhou(); }, 8000);
   });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
@@ -1124,7 +1137,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mil-pouso')) map.addSource('mil-pouso', { type: 'geojson', data: pousoGeo });
     if (!map.getLayer('mil-pouso')) map.addLayer({ id: 'mil-pouso', type: 'symbol', source: 'mil-pouso',
       layout: { 'icon-image': imgAviao(false) as any, 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map', 'icon-size': tamAviao as any,
-        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true } as any,
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['step', ['zoom'], '', 5, ['get', 'rotulo']], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true } as any,
       paint: { 'icon-opacity': ['case', ['==', ['get', 'perdido'], true], 0.3, 0.55], 'text-color': '#e5e7eb', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av-alerta')) map.addLayer({ id: 'mil-av-alerta', type: 'circle', source: 'mil-av', filter: ['==', ['get', 'alerta'], true],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 12, 7, 24], 'circle-color': 'rgba(227,27,35,.15)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2 } });
