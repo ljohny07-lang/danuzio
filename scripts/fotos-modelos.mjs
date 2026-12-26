@@ -67,7 +67,7 @@ const SIGLA = { 'porta-avioes': ['CVN'], anfibio: ['LHA', 'LHD', 'LPD', 'LSD'], 
 const TIPO_TXT = { 'porta-avioes': 'porta-avioes', 'porta-aviões': 'porta-avioes', anfibio: 'anfibio', 'anfíbio': 'anfibio', destroier: 'destroier', 'destróier': 'destroier',
   cruzador: 'cruzador', litoral: 'litoral', submarino: 'submarino', apoio: 'apoio', hospital: 'hospital', 'guarda-costeira': 'guarda-costeira' };
 const navios = JSON.parse(fs.readFileSync('public/navios-eua.json', 'utf8')).navios;
-const LIVRE = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d(\.\d)?)/i;
+const LIVRE = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d(\.\d)?|gfdl|ogl|attribution|copyrighted free use)/i; // GFDL e OGL: livres com crédito (26/12)
 const limpa = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const pega = (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); });
 const out = { atualizado: new Date().toISOString(), modelos: {}, civis: {}, navios: {}, iss: null, falhas: [] };
