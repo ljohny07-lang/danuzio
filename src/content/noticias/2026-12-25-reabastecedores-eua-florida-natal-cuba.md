@@ -16,6 +16,8 @@ imagemCredito: "Imagem: Reprodução/Emilee Seiler/Força Aérea dos EUA/DVIDS (
 fato: "reabastecedores-eua-florida-25-12"
 atualizado: 2026-12-25T21:47:00-03:00
 atualizacoes:
+  - hora: 2026-12-25T21:45:00-03:00
+    texto: "Contas de rastreio relatam pelo menos 19 aviões-tanque a caminho da Flórida, sem confirmação oficial; USNS Comfort deixa Miami para sudeste na missão humanitária Continuing Promise 2027, com Cuba fora do roteiro segundo militares dos EUA"
   - hora: 2026-12-25T21:47:00-03:00
     texto: "Contagem OSINT sobe para pelo menos 19 aviões-tanque a caminho da Flórida e rastreio mostra USNS Comfort saindo de Miami para sudeste"
   - hora: 2026-12-25T21:16:00-03:00
@@ -29,12 +31,16 @@ fontes:
     url: "https://www.instagram.com/p/DhZEqFrMD9F/"
   - nome: "Rastreio AIS do USNS Comfort saindo de Miami"
     url: "https://aisvesseltracker.com/vessel/usns-comfort-mmsi-368817000-imo-7390478"
+  - nome: "Local 10 (Miami), 25/12: USNS Comfort em Miami antes da missão humanitária"
+    url: "https://floridamovingchronicle.com/see-inside-the-usns-comfort-the-navys-floating-hospital-ahead-of-americas-trip/"
+  - nome: "WSVN 7News, 23/12: Continuing Promise 2027 e Cuba fora do roteiro"
+    url: "https://www.riversideherald.com/stories/us-navy-hospital-ship-to-deliver-medical-care-across-central-south-america-raising-speculation,2374355"
   - nome: "Wall Street Journal: opções de \"tiro de advertência\" contra Cuba em estudo"
 tags: ["EUA", "Cuba", "KC-135", "MacDill", "Flórida", "OSINT"]
 ---
-**Atualização das 21h47:** a contagem das contas OSINT subiu para **pelo menos 19 aviões-tanque** KC-135R e KC-46A saindo de bases da Costa Oeste dos Estados Unidos, incluindo Fairchild, em Washington, e Travis, na Califórnia, a caminho de MacDill, em Tampa, ou de outras bases da Flórida, o estado americano mais próximo de Cuba. O print do Flightradar24 publicado pela OSINTdefender às 21h19 UTC, 18h19 em Brasília, mostra parte dessas aeronaves já no ar seguindo para o leste.
+**Atualização das 21h45:** contas de rastreio relatam **pelo menos 19 aviões-tanque** KC-135R e KC-46A saindo de bases da Costa Oeste dos Estados Unidos, incluindo Fairchild, em Washington, e Travis, na Califórnia, a caminho de MacDill, em Tampa, ou de outras bases da Flórida, o estado americano mais próximo de Cuba. O número não tem confirmação oficial. O print do Flightradar24 publicado pela OSINTdefender às 21h19 UTC, 18h19 em Brasília, mostra parte dessas aeronaves já no ar seguindo para o leste.
 
-Ao mesmo tempo, o rastreio AIS mostrou o navio-hospital **USNS Comfort** deixando Miami na noite de Natal e seguindo para sudeste, na direção geral de Cuba, a 10,5 nós. O Comfort estava programado para a missão humanitária Continuing Promise, com paradas previstas em Panamá, Peru, Guatemala, El Salvador e Colômbia, e militares dos EUA disseram antes da partida que Cuba não estava no roteiro. Não há confirmação de mudança de destino nem de ligação do navio com uma operação contra Cuba.
+Ao mesmo tempo, o rastreio AIS mostrou o navio-hospital **USNS Comfort** deixando Miami em 25 de dezembro e seguindo para sudeste, a 10,5 nós. Junto disso: é a missão humanitária **Continuing Promise 2027**, já programada, com Colômbia, El Salvador, Guatemala, Panamá e Peru; os militares dos EUA disseram que Cuba não está no roteiro. Não há fonte que ligue o navio a um ataque a Cuba, nem confirmação de mudança de destino.
 
 <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DhZEqFrMD9F/" data-instgrm-version="14"><a href="https://www.instagram.com/p/DhZEqFrMD9F/" target="_blank" rel="noopener">Ver print dos 19 aviões-tanque no Instagram</a></blockquote>
 <script async src="https://www.instagram.com/embed.js"></script>
