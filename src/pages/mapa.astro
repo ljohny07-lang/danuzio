@@ -834,14 +834,18 @@ import Base from '../layouts/Base.astro';
   });
   // satélite nítido sem nenhuma imagem em 8 s depois de trocar o fundo: também volta para o satélite comum
   let nitidoOk = false, nitidoTimer: any = 0, nitidoDesistiu = false;
+  // vale também para o mapa normal da Esri (26/12: globo azul liso, sem continentes, no celular da equipe): sem nenhum
+  // pedaço da Esri em 8 s, o mapa normal volta para o OpenFreeMap
   const nitidoFalhou = () => {
+    if (fundo === 'mapa' && usaEsri()) { esriFalhou = true; clearTimeout(nitidoTimer); map.setStyle(estiloMapa()); return; }
     if (nitidoDesistiu || fundo !== 'nitido') return; nitidoDesistiu = true; clearTimeout(nitidoTimer);
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="satelite"]'); if (b) b.click();
   };
-  map.on('sourcedata', (e: any) => { if (fundo !== 'nitido' || !e.tile || nitidoOk) return; const src: any = map.getSource(e.sourceId); if (/arcgis/.test(String(src?.tiles?.[0] || src?.url || ''))) nitidoOk = true; });
+  const ehEsri = () => fundo === 'nitido' || (fundo === 'mapa' && usaEsri());
+  map.on('sourcedata', (e: any) => { if (!ehEsri() || !e.tile || nitidoOk) return; const src: any = map.getSource(e.sourceId); if (/arcgis/.test(String(src?.tiles?.[0] || src?.url || ''))) nitidoOk = true; });
   map.on('style.load', () => {
     clearTimeout(nitidoTimer); nitidoOk = false;
-    if (fundo === 'nitido' && !nitidoDesistiu) nitidoTimer = setTimeout(() => { if (!nitidoOk && !document.hidden) nitidoFalhou(); }, 8000);
+    if (ehEsri() && !(fundo === 'nitido' && nitidoDesistiu)) nitidoTimer = setTimeout(() => { if (!nitidoOk && !document.hidden && ehEsri()) nitidoFalhou(); }, 8000);
   });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
