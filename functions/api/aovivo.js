@@ -26,14 +26,17 @@ export async function onRequestGet({ request, waitUntil }) {
   const id = new URL(request.url).searchParams.get('id') || '';
   const caminho = Object.prototype.hasOwnProperty.call(CANAIS, id) ? CANAIS[id] : null;
   if (!caminho) return resp({ erro: 'canal fora da lista' }, 404);
+  const dbg = new URL(request.url).hostname.startsWith('previa.') && new URL(request.url).searchParams.get('debug') === '1';
   const cache = caches.default, chave = new Request(`https://danuzio.pages.dev/api/aovivo?id=${id}&v=1`);
-  const salvo = await cache.match(chave);
+  const salvo = !dbg && (await cache.match(chave));
   if (salvo) return resp(await salvo.json());
   let corpo = { id, video: null, aoVivo: false, incorpora: false, link: `https://www.youtube.com/${caminho}/live` };
   try {
     const r = await fetch(`https://www.youtube.com/${caminho}/live`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
       'Accept-Language': 'pt-BR,pt;q=0.9', Cookie: 'CONSENT=YES+cb; SOCS=CAI' }, signal: AbortSignal.timeout(8000) });
-    if (r.ok) corpo = { ...corpo, ...analisa(await r.text()) };
+    const html = r.ok ? await r.text() : '';
+    if (r.ok) corpo = { ...corpo, ...analisa(html) };
+    if (dbg) return resp({ ...corpo, status: r.status, url: r.url, tam: html.length, canonical: (html.match(/<link rel="canonical"[^>]*>/) || [''])[0], titulo: (html.match(/<title>[^<]*<\/title>/) || [''])[0] });
   } catch {}
   waitUntil(cache.put(chave, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': `public, max-age=${corpo.video ? 1200 : 300}` } })));
   return resp(corpo);
