@@ -37,7 +37,8 @@ export async function onRequestGet({ request, waitUntil }) {
       'Accept-Language': 'pt-BR,pt;q=0.9', Cookie: 'CONSENT=YES+cb; SOCS=CAI' }, signal: AbortSignal.timeout(8000) });
     const html = r.ok ? await r.text() : '';
     if (r.ok) corpo = { ...corpo, ...analisa(html) };
-    if (dbg) return resp({ ...corpo, status: r.status, url: r.url, tam: html.length, canonical: (html.match(/<link rel="canonical"[^>]*>/) || [''])[0], titulo: (html.match(/<title>[^<]*<\/title>/) || [''])[0], vd: (html.match(/"videoDetails":\{[^}]{0,120}/) || [''])[0], live: (html.match(/"isLive(Now)?":(true|false)/g) || []).slice(0, 4), emb: (html.match(/"playableInEmbed":(true|false)/) || [''])[0] });
+    if (dbg) return resp({ ...corpo, status: r.status, url: r.url, tam: html.length, canonical: (html.match(/<link rel="canonical"[^>]*>/) || [''])[0], titulo: (html.match(/<title>[^<]*<\/title>/) || [''])[0], vd: (html.match(/"videoDetails":\{[^}]{0,120}/) || [''])[0], live: (html.match(/"isLive(Now)?":(true|false)/g) || []).slice(0, 4), emb: (html.match(/"playableInEmbed":(true|false)/) || [''])[0],
+      ids: [...new Set((html.match(/"videoId":"[\w-]{11}"/g) || []).map((x) => x.slice(11, 22)))].slice(0, 6), cve: (html.match(/"currentVideoEndpoint":.{0,160}/) || [''])[0], og: (html.match(/<meta property="og:url"[^>]*>/) || [''])[0] });
   } catch {}
   waitUntil(cache.put(chave, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': `public, max-age=${corpo.video ? 1200 : 300}` } })));
   return resp(corpo);
