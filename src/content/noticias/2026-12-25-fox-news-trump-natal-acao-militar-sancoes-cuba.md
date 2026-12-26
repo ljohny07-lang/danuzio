@@ -14,11 +14,15 @@ breaking: true
 imagem: "/imagens/trump-fox-cuba-natal-2512.webp"
 imagemCredito: "Imagem: Reprodução/Casa Branca/Wikimedia Commons (arquivo)"
 fato: "eua-cuba-natal-25-12"
+atualizado: 2026-12-25T22:46:00-03:00
+atualizacoes:
+  - hora: "22h46"
+    texto: "Fonte corrigida para a original Fox News."
 fontes:
-  - nome: "Fox News, por Rich Edson em West Palm Beach: Trump avalia opções militares e sanções contra Cuba no Natal"
-    url: "https://www.instagram.com/reel/DhZGCbaAdh_/"
-  - nome: "Fox News, trecho republicado: reunião de Natal sobre Cuba em Mar-a-Lago"
-    url: "https://www.instagram.com/reel/DhZFU5OB3yX/"
+  - nome: "Fox News: Trump weighs in on Iran, Cuba during Christmas Eve remarks following NORAD calls"
+    url: "https://foxnews.com/world/trump-weighs-iran-cuba-christmas-eve-remarks-following-norad-calls-warns-tehran-better-behave"
+  - nome: "Fox News: Trump administration ramps up pressure on Cuban regime with new round of sanctions"
+    url: "https://foxnews.com/world/trump-administration-ramps-pressure-cuban-regime-new-round-sanctions"
   - nome: "Wall Street Journal: opções militares contra Cuba em estudo e ressalvas de Rubio"
 tags: ["Trump", "Cuba", "Fox News", "Mar-a-Lago", "Marco Rubio", "sanções"]
 ---
@@ -32,17 +36,11 @@ Segundo a Fox News, o secretário de Estado, **Marco Rubio**, mantém conversas 
 
 O jornal também relatou ressalvas de Rubio sobre a falta de objetivo claramente definido e de estratégia de saída. Isso indica debate interno, não decisão tomada.
 
-## Vídeo da Fox News
+## Fonte original
 
-<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhZGCbaAdh_/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DhZGCbaAdh_/" target="_blank" rel="noopener">Ver vídeo da Fox News no Instagram</a></blockquote>
-<script async src="https://www.instagram.com/embed.js"></script>
+Reportagem original da **Fox News**, com Rich Edson em West Palm Beach: [Trump weighs in on Iran, Cuba during Christmas Eve remarks following NORAD calls](https://foxnews.com/world/trump-weighs-iran-cuba-christmas-eve-remarks-following-norad-calls-warns-tehran-better-behave).
 
-*Trecho da reportagem da Fox News com Rich Edson em West Palm Beach. Imagem: Reprodução/Fox News via Instagram @diario360*
-
-<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhZFU5OB3yX/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DhZFU5OB3yX/" target="_blank" rel="noopener">Ver outro trecho da Fox News no Instagram</a></blockquote>
-<script async src="https://www.instagram.com/embed.js"></script>
-
-*Fox News chama o encontro de reunião de Natal sobre Cuba. Imagem: Reprodução/Fox News via Instagram @usa_news_central5*
+*Imagem: Reprodução/Fox News*
 
 ## O que não está confirmado
 
