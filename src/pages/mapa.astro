@@ -1425,7 +1425,8 @@ import Base from '../layouts/Base.astro';
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
       if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
       if (!exMil && !j.semSinal && (j.avioes || []).length) milBoaEm = Date.now();
-      if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar && milPeloBotao) { milSemSinalAvisado = true; aviso('Aviões militares sem sinal agora: a fonte não respondeu. O mapa tenta de novo sozinho; os navios continuam.'); }
+      // 26/12: o aviso aparece também ao abrir o Mapa, quando nenhuma fonte de aviões respondeu (antes só depois de apertar o botão)
+      if (!exMil && j.semSinal && !milSemSinalAvisado && ligado.militar) { milSemSinalAvisado = true; aviso('Sinal dos aviões indisponível agora: as fontes não responderam. O mapa tenta de novo sozinho; os navios continuam.'); }
       if (!j.semSinal) milSemSinalAvisado = false;
       milInfo.atualizado = j.atualizado || null; milInfo.falha = !!j.falha;
       // diferença entre o relógio do celular e o do servidor, para a hora da posição valer nos dois
