@@ -109,7 +109,7 @@ export async function espacoAereo(agora = Date.now()) {
 }
 
 // /api/espaco: na prévia, mostra o que a leitura achou (para conferir); no ar, só a lista pronta
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const previa = new URL(request.url).hostname.startsWith('previa.');
   let diag = null;
   if (previa && new URL(request.url).searchParams.get('debug') === '1') {
@@ -127,6 +127,7 @@ export async function onRequestGet({ request }) {
       } catch (e) { diag[n] = { erro: String(e), ms: Date.now() - t0 }; }
     }
   }
+  if (diag) { try { const { planilha } = await import('./urgente.js'); const v = await planilha(env, new URL(request.url).origin, (p) => p.catch(() => {})); diag.planilha = { n: v.length, ex: v.slice(0, 2).map((x) => x.texto) }; } catch (e) { diag.planilha = { erro: String(e), pilha: String(e?.stack || '').slice(0, 900) }; } }
   const itens = await espacoAereo().catch((e) => ({ erro: String(e) }));
   return new Response(JSON.stringify({ itens, ...(diag ? { diag } : {}) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=300' } });
 }

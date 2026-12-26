@@ -266,7 +266,7 @@ function siglaDe(local = '', texto = '') {
   if (est.length === 1) return UF_NOME[est[0]];
   return '';
 }
-async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
+export async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
   // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
   let r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/export?format=csv&gid=0`,
