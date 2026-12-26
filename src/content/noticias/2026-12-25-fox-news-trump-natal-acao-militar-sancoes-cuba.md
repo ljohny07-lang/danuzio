@@ -16,7 +16,7 @@ imagemCredito: "Imagem: Reprodução/Casa Branca/Wikimedia Commons (arquivo)"
 fato: "eua-cuba-natal-25-12"
 atualizado: 2026-12-25T22:46:00-03:00
 atualizacoes:
-  - hora: "22h46"
+  - hora: "2026-12-25T22:46:00-03:00"
     texto: "Fonte corrigida para a original Fox News."
 fontes:
   - nome: "Fox News: Trump weighs in on Iran, Cuba during Christmas Eve remarks following NORAD calls"
