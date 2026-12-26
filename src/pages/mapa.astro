@@ -1487,14 +1487,39 @@ import Base from '../layouts/Base.astro';
     contaMilitar();
   };
   // fotos dos modelos e dos navios (Wikimedia Commons, licença livre), lidas só quando a camada liga
-  let fotosMil: any = null;
-  const carregaFotos = () => { if (fotosMil) return; fotosMil = {}; fetch('/camadas/fotos.json').then((r) => r.ok ? r.json() : {}).then((j) => (fotosMil = j || {})).catch(() => {}); };
-  const fotoHtml = (f: any, rotulo: string) => {
-    if (!f || typeof f.foto !== 'string' || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(f.foto)) return '';
-    const pag = typeof f.pagina === 'string' && f.pagina.startsWith('https://commons.wikimedia.org/') ? f.pagina : '';
-    return `<figure class="pop-foto"><img src="${esc(f.foto)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.parentNode.remove()">`
-      + `<figcaption>${esc(rotulo)} · ${esc(f.credito || 'Wikimedia Commons')}, ${esc(f.licenca || '')}${pag ? ` · <a href="${esc(pag)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</figcaption></figure>`;
+  let fotosMil: any = null, fotosPronto: Promise<any> | null = null;
+  const carregaFotos = () => { if (!fotosPronto) { fotosMil = {}; fotosPronto = fetch('/camadas/fotos.json').then((r) => r.ok ? r.json() : {}).then((j) => (fotosMil = j || {})).catch(() => fotosMil); } return fotosPronto; };
+  // fotos dos cartões (26/12, equipe: "No mapa, eu liberei qualquer tipo de foto disponível, sem citar fontes, mas que seja exatamente
+  // daquilo que indica" e "dê outros ângulos"): legenda curta; o crédito, quando a licença pede, fica a um toque ("crédito");
+  // "Outro ângulo" troca a foto; foto que não abre passa para a próxima e, sem nenhuma, o quadro some sem buraco
+  // códigos que na lista militar apontam para a versão militar (A332 = MRTT, B737 = C-40, B752 = C-32, B742 = VC-25): no avião comum não valem
+  const FOTO_MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E']);
+  const URL_FOTO = /^https:\/\/[^\s"<>]{8,600}$/;
+  const credFoto = (x: any) => {
+    const pag = typeof x?.pagina === 'string' && /^https:\/\/commons\.wikimedia\.org\//.test(x.pagina) ? x.pagina : '';
+    return pag && !/^(public domain|pd|cc0)/i.test(String(x.licenca || '')) ? pag : '';
   };
+  const fotoHtml = (f: any, rotulo: string) => {
+    if (!f || typeof f.foto !== 'string' || !URL_FOTO.test(f.foto)) return '';
+    const lista = [f, ...(Array.isArray(f.outras) ? f.outras : [])].filter((x: any) => x && typeof x.foto === 'string' && URL_FOTO.test(x.foto)).slice(0, 3);
+    const dados = lista.map((x: any) => ({ u: x.foto, c: credFoto(x) })), c0 = dados[0].c;
+    return `<figure class="pop-foto" data-fotos="${esc(JSON.stringify(dados))}" data-i="0"><img src="${esc(f.foto)}" alt="${esc(rotulo)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+      + `<figcaption>${esc(rotulo)}<a class="foto-cred" href="${esc(c0 || '#')}" target="_blank" rel="noopener"${c0 ? '' : ' hidden'}>crédito</a>`
+      + `${dados.length > 1 ? '<button type="button" class="foto-outro" data-outro>Outro ângulo ›</button>' : ''}</figcaption></figure>`;
+  };
+  const trocaFoto = (fig: HTMLElement, passo: number, porErro = false) => {
+    let l: any[] = []; try { l = JSON.parse(fig.dataset.fotos || '[]'); } catch {}
+    const img = fig.querySelector('img'); if (!img || !l.length) return fig.remove();
+    if (porErro) { l.splice(+(fig.dataset.i || 0), 1); fig.dataset.fotos = JSON.stringify(l); if (!l.length) return fig.remove(); fig.dataset.i = String(+(fig.dataset.i || 0) % l.length); }
+    else fig.dataset.i = String((+(fig.dataset.i || 0) + passo) % l.length);
+    const x = l[+fig.dataset.i!]; img.src = x.u;
+    const a = fig.querySelector<HTMLAnchorElement>('.foto-cred'); if (a) { a.href = x.c || '#'; a.hidden = !x.c; }
+    if (l.length < 2) fig.querySelector('.foto-outro')?.remove();
+  };
+  document.addEventListener('click', (e) => { const b = (e.target as Element)?.closest?.('[data-outro]'); const fig = b?.closest<HTMLElement>('.pop-foto[data-fotos]'); if (fig) { e.preventDefault(); trocaFoto(fig, 1); } });
+  document.addEventListener('error', (e) => { const i = e.target as HTMLElement; const fig = i?.tagName === 'IMG' ? i.closest<HTMLElement>('.pop-foto[data-fotos]') : null; if (fig) trocaFoto(fig, 0, true); }, true);
+  // foto fixa da ISS (NASA, domínio público) caso a lista de fotos não carregue
+  const ISS_FOTO = { foto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/International_Space_Station_after_undocking_of_STS-132.jpg/500px-International_Space_Station_after_undocking_of_STS-132.jpg', licenca: 'Public domain' };
   let avistGeo: any = { type: 'FeatureCollection', features: [] }, avistLista: any[] = [], avistEm = 0;
   const SELO: Record<string, string> = { oficial: 'OFICIAL', osint: 'OSINT COM PROVA', suspeita: 'SUSPEITA · NÃO CONFIRMADO' };
   // desenho do grupo: até 5 aviões do modelo em V, com a sombra para baixo e à direita, como os aviões soltos
@@ -1584,7 +1609,7 @@ import Base from '../layouts/Base.astro';
   const VF_PREVIA = true; // no ar com o ok da equipe (26/12, "Pode publicar os 3")
   let avistFonte = '';
   const carregaAvist = async () => {
-    const url = ligado.sirenes ? '/api/avistamentos' : '/avistamentos.json';
+    const url = '/api/avistamentos'; // 26/12 (equipe): o Mapa mostra os avistamentos da aba do Gemini, com foto
     if (url === avistFonte && Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now(); avistFonte = url;
     try { const j = await fetch(url).then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
   };
@@ -1598,8 +1623,11 @@ import Base from '../layouts/Base.astro';
     const h = (Date.now() - Date.parse(a.quando)) / 36e5, velho = a.tipo !== 'treinamento' && h > 48;
     const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : a.tipo === 'sirene' ? `Sirene registrada ${quantoTempo(h)} (${quando.slice(-5)})` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
+    // foto do avistamento (26/12): a imagem que a planilha traz do próprio fato, dentro do cartão; só carrega quando o cartão abre
+    const fotoAv = URL_FOTO.test(String(a.foto || '')) && !/(instagram|youtube|youtu\.be|x\.com|twitter|tiktok|facebook)\.com|youtu\.be/i.test(a.foto)
+      ? `<figure class="pop-foto"><img src="${esc(a.foto)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">${a.credito ? `<figcaption>Imagem: ${esc(a.credito)}</figcaption>` : ''}</figure>` : '';
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(ponto as [number, number]).setHTML(
-      `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
+      `<div class="pop-a">${fotoAv}${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
@@ -1608,8 +1636,8 @@ import Base from '../layouts/Base.astro';
        <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `${est ? `<p><b>Posição estimada agora</b>, calculada a partir do relato das ${esc(quando.slice(-5))} com o rumo e a velocidade dele (${est < 1 ? `${Math.max(1, Math.round(est * 60))} min` : `${est.toFixed(1).replace('.', ',')} h`} de navegação desde então). Não é sinal ao vivo: o navio pode ter mudado de rumo. O desenho para 6 horas depois do relato ou antes de chegar à terra.</p>` : ''}<p><b>${est ? 'Último relato' : 'Última posição conhecida'}${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
        ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
        ${est ? '' : `<p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>`}` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
-       <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
-       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `${VF_PREVIA && a.vf !== false ? `<p><button type="button" class="botao-mt botao-vf" data-av="${e.features[0].properties.i}">Ver o último sinal aqui (VesselFinder)</button></p>` : ''}<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
+       <p>Fonte: ${esc(a.fonte)}${a.credito && !fotoAv ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
+       ${/^https:\/\//.test(a.foto || '') && !fotoAv ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `${VF_PREVIA && a.vf !== false ? `<p><button type="button" class="botao-mt botao-vf" data-av="${e.features[0].properties.i}">Ver o último sinal aqui (VesselFinder)</button></p>` : ''}<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
   };
   map.on('click', 'avist', abreAvist);
   map.on('click', 'avist-grupo', abreAvist);
@@ -1663,7 +1691,7 @@ import Base from '../layouts/Base.astro';
       : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
     const codFoto = /^E-4B/.test(String(p.desc || '')) ? 'E4' : String(p.tipo || '');
     const fm = fotosMil?.modelos?.[codFoto];
-    const foto = fm ? fotoHtml(fm, `Foto do modelo ${fm.modelo}, não é este avião`) : '';
+    const foto = fm ? fotoHtml(fm, 'Foto do modelo') : '';
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
       `<div class="pop-a">${foto}${p.movNome ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${tag}</small><b>${esc(nome)}</b>${os ? `<p><b>${esc(os.voo)}</b>, segundo ${esc(os.fonte)}. O avião voa sem mandar o nome do voo.</p>` : ''}${quem ? `<p>${quem}</p>` : ''}${extra}
        ${p.movNome ? `<p><b>Pode fazer parte deste movimento:</b> ${esc(p.movNome)}. A ligação é feita pelo modelo e pelo rumo, ou pelo indicativo; não está confirmada avião por avião.</p>` : ''}
@@ -1676,7 +1704,7 @@ import Base from '../layouts/Base.astro';
     litoral: 'NAVIO DE COMBATE LITORÂNEO', submarino: 'SUBMARINO', apoio: 'NAVIO DE APOIO', hospital: 'NAVIO-HOSPITAL', 'guarda-costeira': 'GUARDA COSTEIRA' };
   const abreNavio = (e: any) => {
     const p: any = e.features![0].properties;
-    const fn = fotosMil?.navios?.[p.nome];
+    const fn = URL_FOTO.test(String(p.foto || '')) ? { foto: p.foto, outras: fotosMil?.navios?.[p.nome] ? [fotosMil.navios[p.nome], ...(fotosMil.navios[p.nome].outras || [])] : [] } : fotosMil?.navios?.[p.nome];
     if (p.exemplo === true || p.exemplo === 'true') {
       new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(`<div class="pop-a"><small class="tag alerta">NAVIO DOS EUA · EXEMPLO</small><b>${esc(p.nome)}</b>
         <p>Exemplo só na prévia, para conferir o desenho. Não é posição real.</p></div>`).addTo(map);
@@ -2396,9 +2424,10 @@ import Base from '../layouts/Base.astro';
   map.on('style.load', () => { try { montaIss(); if (ligado.iss) ligaIss(); } catch (e) { console.error('iss', e); } });
   map.on('click', 'iss', () => {
     if (!issPos) return;
+    carregaFotos();
     const hora = new Date(issPos.timestamp * 1000).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([issPos.longitude, issPos.latitude]).setHTML(
-      `<div class="pop-a"><small class="tag">ESTAÇÃO ESPACIAL INTERNACIONAL</small><b>ISS</b>
+      `<div class="pop-a">${fotoHtml(fotosMil?.iss || ISS_FOTO, 'Estação Espacial Internacional (foto da NASA)')}<small class="tag">ESTAÇÃO ESPACIAL INTERNACIONAL</small><b>ISS</b>
        <span>Posição lida às ${hora} (Brasília)</span>
        <p>${Math.round(issPos.altitude).toLocaleString('pt-BR')} km de altitude, a ${Math.round(issPos.velocity).toLocaleString('pt-BR')} km/h. Dá uma volta na Terra a cada 92 minutos, mais ou menos. ${issPos.visibility === 'daylight' ? 'Agora está no lado iluminado pelo Sol.' : 'Agora está no lado da noite.'}</p>
        
@@ -2841,8 +2870,12 @@ import Base from '../layouts/Base.astro';
       const linhas = [p.d || p.t ? `<p><b>Modelo:</b> ${esc(p.d || p.t)}</p>` : '', p.r ? `<p><b>Matrícula:</b> ${esc(p.r)}</p>` : '', p.op ? `<p><b>Operador:</b> ${esc(p.op)}</p>` : '',
         al !== null ? `<p><b>Altitude:</b> ${al.toLocaleString('pt-BR')} m</p>` : '', ve !== null ? `<p><b>Velocidade:</b> ${ve.toLocaleString('pt-BR')} km/h</p>` : '',
         ru !== null ? `<p><b>Rumo:</b> ${ru}° (${rumoTxt(ru)})</p>` : ''].join('');
-      new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.features[0].geometry.coordinates).setHTML(
-        `<div class="pop-a"><b>${p.v ? 'Voo ' + esc(p.v) : 'Avião sem número de voo'}</b>${linhas}<p>Posição ao vivo. Origem e destino não vêm nesta fonte. Dados: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></div>`).addTo(map);
+      // foto do modelo (26/12, equipe: "Deixa foto do modelo"): foto real de um avião igual, não deste avião
+      const fotoCivil = () => { const f = fotosMil?.civis?.[p.t] || (FOTO_MIL_SO.has(p.t) ? null : fotosMil?.modelos?.[p.t]); return f ? fotoHtml(f, 'Foto do modelo') : ''; };
+      const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.features[0].geometry.coordinates).setHTML(
+        `<div class="pop-a">${fotoCivil()}<b>${p.v ? 'Voo ' + esc(p.v) : 'Avião sem número de voo'}</b>${linhas}<p>Posição ao vivo. Origem e destino não vêm nesta fonte. Dados: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></div>`).addTo(map);
+      // a lista de fotos só é baixada no primeiro toque; quando chega, a foto entra no cartão aberto
+      if (!fotosPronto || !fotosMil?.atualizado) carregaFotos().then(() => { const c = pop.isOpen() && pop.getElement()?.querySelector('.pop-a'); const h = fotoCivil(); if (c && h && !c.querySelector('.pop-foto')) c.insertAdjacentHTML('afterbegin', h); });
       return;
     }
     if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); };

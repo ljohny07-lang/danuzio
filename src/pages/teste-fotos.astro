@@ -1,0 +1,54 @@
+---
+// Conferência das fotos dos cartões do Mapa (26/12, só na prévia): abre de verdade cada foto que o Mapa usaria e conta,
+// por tipo de ponto, quantos têm foto que abre, quantos têm foto quebrada e quantos estão sem foto. Página sem índice.
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Conferência das fotos do Mapa" descricao="Página interna de teste." semIndice>
+  <article class="materia wrap" id="tf">
+    <h1>Fotos dos cartões do Mapa</h1>
+    <p id="tf-estado">Conferindo…</p>
+    <div id="tf-resumo"></div>
+    <div id="tf-lista"></div>
+  </article>
+</Base>
+<style is:global>
+  #tf table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 24px}
+  #tf td,#tf th{border-bottom:1px solid #fff2;padding:4px 6px;text-align:left;vertical-align:top}
+  #tf td img{width:120px;height:68px;object-fit:cover;border-radius:4px;background:#0003}
+  #tf .ok{color:#4ade80}#tf .falha{color:#f87171}#tf .sem{color:#fbbf24}
+  #tf td.u{word-break:break-all;max-width:320px;font-size:11px}
+</style>
+<script>
+  const st = document.getElementById('tf-estado')!;
+  if (!location.hostname.startsWith('previa.') && location.hostname !== '127.0.0.1') { st.textContent = 'Página só da prévia.'; throw 0; }
+  const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+  const pega = (u: string) => fetch(u).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
+  const abre = (u: string) => new Promise<boolean>((res) => { const i = new Image(); i.referrerPolicy = 'no-referrer'; const t = setTimeout(() => res(false), 15000);
+    i.onload = () => { clearTimeout(t); res(i.naturalWidth > 1); }; i.onerror = () => { clearTimeout(t); res(false); }; i.src = u; });
+  const REDE = /(instagram|youtube|x|twitter|tiktok|facebook)\.com\/|youtu\.be\//i;
+  type Linha = { grupo: string; id: string; texto: string; url: string; motivo?: string; res?: string };
+  (async () => {
+    const [m, av, nv, fo, mil, sp] = await Promise.all([pega('/api/mapa'), pega('/api/avistamentos'), pega('/api/navios'), pega('/camadas/fotos.json'), pega('/api/militar'), pega('/api/area2?lat=-23.55&lon=-46.63')]);
+    const L: Linha[] = [];
+    for (const a of m.pontos || []) {
+      const grupo = String(a.id).startsWith('pl-') ? 'Alerta da planilha' : String(a.id).startsWith('eq-') ? 'Alerta escrito no código' : 'Alerta automático (' + (a.tipo || a.cat || '?') + ')';
+      const u = a.foto?.u || '';
+      L.push({ grupo, id: a.ref || a.id, texto: a.texto, url: a.foto?.post ? '' : u, motivo: !u ? 'sem foto na fonte' : a.foto?.post ? 'só link de post (' + u.split('/')[2] + ')' : '' });
+    }
+    for (const a of av.itens || []) L.push({ grupo: 'Avistamento', id: a.codigo || a.nome, texto: a.nome + ' · ' + a.local, url: a.foto && !REDE.test(a.foto) ? a.foto : '', motivo: !a.foto ? 'sem foto na fonte' : REDE.test(a.foto) ? 'link de post no lugar da imagem' : '' });
+    for (const n of nv.navios || []) { const f = n.foto || fo.navios?.[n.nome]?.foto || ''; L.push({ grupo: 'Navio (aba Navios)', id: n.nome, texto: n.onde, url: f, motivo: f ? '' : 'sem foto achada' }); }
+    L.push({ grupo: 'ISS', id: 'ISS', texto: 'Estação Espacial Internacional', url: fo.iss?.foto || 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/International_Space_Station_after_undocking_of_STS-132.jpg/500px-International_Space_Station_after_undocking_of_STS-132.jpg' });
+    const tipos = (arr: any[], k: string[]) => [...new Set(arr.map((a) => k.map((x) => a[x]).find(Boolean)).filter(Boolean))].sort();
+    for (const t of tipos(mil.avioes || [], ['tipo'])) { const f = fo.modelos?.[t]; L.push({ grupo: 'Avião militar no ar agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
+    const MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E']);
+    for (const t of tipos(sp.avioes || [], ['t'])) { const f = fo.civis?.[t] || (MIL_SO.has(t) ? null : fo.modelos?.[t]); L.push({ grupo: 'Avião comum perto de São Paulo agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
+    st.textContent = `Abrindo ${L.filter((x) => x.url).length} fotos…`;
+    await Promise.all(L.map(async (x) => { x.res = !x.url ? 'sem' : (await abre(x.url)) ? 'ok' : 'falha'; if (x.res === 'falha') x.motivo = 'link não abre'; }));
+    const grupos = [...new Set(L.map((x) => x.grupo))];
+    document.getElementById('tf-resumo')!.innerHTML = '<table><tr><th>Tipo de ponto</th><th>Com foto</th><th>Foto não abre</th><th>Sem foto</th></tr>'
+      + grupos.map((g) => { const l = L.filter((x) => x.grupo === g); return `<tr><td>${esc(g)}</td><td class="ok">${l.filter((x) => x.res === 'ok').length}</td><td class="falha">${l.filter((x) => x.res === 'falha').length}</td><td class="sem">${l.filter((x) => x.res === 'sem').length}</td></tr>`; }).join('') + '</table>';
+    document.getElementById('tf-lista')!.innerHTML = grupos.map((g) => `<h2>${esc(g)}</h2><table>` + L.filter((x) => x.grupo === g).map((x) =>
+      `<tr><td>${x.res === 'ok' ? `<img src="${esc(x.url)}" referrerpolicy="no-referrer" alt="">` : ''}</td><td><b>${esc(x.id)}</b><br>${esc(String(x.texto).slice(0, 110))}</td><td class="${x.res}">${x.res === 'ok' ? 'com foto' : esc(x.motivo)}</td><td class="u">${esc(x.url)}</td></tr>`).join('') + '</table>').join('');
+    st.textContent = `Conferido às ${new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })} (Brasília).`;
+  })();
+</script>
