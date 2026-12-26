@@ -829,26 +829,7 @@ import Base from '../layouts/Base.astro';
   });
   map.on('error', (e: any) => {
     const st = e?.error?.status;
-    if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa(), { diff: false }); }
-    // 26/12 (fundo todo preto no celular da equipe): se o satélite nítido da Esri recusar, volta para o satélite comum
-    if (fundo === 'nitido' && (st === 401 || st === 403 || st === 429 || st === 498 || st === 499)) nitidoFalhou();
-  });
-  // toda troca de fundo usa diff: false (26/12): com a troca "por diferença" entre dois estilos da Esri o MapLibre tirava
-  // as camadas do site sem avisar (sem style.load), e os aviões não voltavam
-  // satélite nítido sem nenhuma imagem em 8 s depois de trocar o fundo: também volta para o satélite comum
-  let nitidoOk = false, nitidoTimer: any = 0, nitidoDesistiu = false;
-  // vale também para o mapa normal da Esri (26/12: globo azul liso, sem continentes, no celular da equipe): sem nenhum
-  // pedaço da Esri em 8 s, o mapa normal volta para o OpenFreeMap
-  const nitidoFalhou = () => {
-    if (fundo === 'mapa' && usaEsri()) { esriFalhou = true; clearTimeout(nitidoTimer); map.setStyle(estiloMapa(), { diff: false }); return; }
-    if (nitidoDesistiu || fundo !== 'nitido') return; nitidoDesistiu = true; clearTimeout(nitidoTimer);
-    const b = document.querySelector<HTMLButtonElement>('[data-fundo="satelite"]'); if (b) b.click();
-  };
-  const ehEsri = () => fundo === 'nitido' || (fundo === 'mapa' && usaEsri());
-  map.on('sourcedata', (e: any) => { if (!ehEsri() || !e.tile || nitidoOk) return; const src: any = map.getSource(e.sourceId); if (/arcgis/.test(String(src?.tiles?.[0] || src?.url || ''))) nitidoOk = true; });
-  map.on('style.load', () => {
-    clearTimeout(nitidoTimer); nitidoOk = false;
-    if (ehEsri() && !(fundo === 'nitido' && nitidoDesistiu)) nitidoTimer = setTimeout(() => { if (!nitidoOk && !document.hidden && ehEsri()) nitidoFalhou(); }, 8000);
+    if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
   });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
@@ -1041,13 +1022,9 @@ import Base from '../layouts/Base.astro';
     }
     return lista;
   };
-  // 26/12 (equipe: aviões não apareciam de primeira): o fundo do mapa troca sozinho logo ao abrir (Esri e satélite nítido).
-  // Cada troca apaga os desenhos já postos, e o que se tenta pôr enquanto o fundo novo carrega é recusado pelo MapLibre.
-  // Por isso a lista completa de desenhos é conferida de novo a cada troca de fundo e quando o mapa avisa que falta algum.
-  let modsMil: any = null;
-  const poeTodasMil = async () => {
-    if (!modsMil || !map.isStyleLoaded()) return;
-    const { g, e } = modsMil, tarefas: Promise<any>[] = [];
+  const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
+    const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
+    const tarefas: Promise<any>[] = [];
     for (const forma of g.FORMAS) {
       tarefas.push(poeImg(`sombra-${forma}`, g.svgMilitar(forma, { sombra: true })));
       for (const grupo of Object.keys(CORES_GRUPO)) {
@@ -1060,19 +1037,6 @@ import Base from '../layouts/Base.astro';
       tarefas.push(poeImg(`eua-${id}`, e.svgModelo(id, cx)), poeImg(`sombra-eua-${id}`, e.svgModelo(id, cx, { sombra: true })));
     }
     await Promise.all(tarefas.map((t) => t.catch(() => {})));
-    // redesenha com os desenhos no lugar (o MapLibre só mostra um desenho novo quando os dados são postos de novo)
-    if (milBase.length) desenhaMil();
-    (map.getSource('mil-nav') as any)?.setData(milNav);
-    if (pousoGeo) (map.getSource('mil-pouso') as any)?.setData(pousoGeo);
-  };
-  let poeTodasTimer: any = 0;
-  const agendaPoeTodas = () => { clearTimeout(poeTodasTimer); poeTodasTimer = setTimeout(() => { poeTodasMil(); }, 250); };
-  map.on('styleimagemissing', (ev: any) => { if (modsMil && /^(mil-|sombra-|eua-)/.test(String(ev.id))) agendaPoeTodas(); });
-  map.on('style.load', () => { if (modsMil) agendaPoeTodas(); });
-  const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
-    const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
-    modsMil = { g, e };
-    if (map.isStyleLoaded()) await poeTodasMil(); else agendaPoeTodas();
     icoMil = { g, e };
     // legenda com os mesmos desenhos
     document.querySelectorAll<HTMLElement>('[data-milico]').forEach((el) => {
@@ -1159,7 +1123,7 @@ import Base from '../layouts/Base.astro';
     if (!map.getSource('mil-pouso')) map.addSource('mil-pouso', { type: 'geojson', data: pousoGeo });
     if (!map.getLayer('mil-pouso')) map.addLayer({ id: 'mil-pouso', type: 'symbol', source: 'mil-pouso',
       layout: { 'icon-image': imgAviao(false) as any, 'icon-rotate': ['coalesce', ['get', 'rumo'], 0], 'icon-rotation-alignment': 'map', 'icon-size': tamAviao as any,
-        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['step', ['zoom'], '', 5, ['get', 'rotulo']], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true } as any,
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true } as any,
       paint: { 'icon-opacity': ['case', ['==', ['get', 'perdido'], true], 0.3, 0.55], 'text-color': '#e5e7eb', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
     if (!map.getLayer('mil-av-alerta')) map.addLayer({ id: 'mil-av-alerta', type: 'circle', source: 'mil-av', filter: ['==', ['get', 'alerta'], true],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 12, 7, 24], 'circle-color': 'rgba(227,27,35,.15)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2 } });
@@ -1886,7 +1850,7 @@ import Base from '../layouts/Base.astro';
   }, 10 * 60e3);
   // trocou o tema com o mapa aberto: troca o mapa normal junto
   let temaAntes = preto();
-  new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa(), { diff: false }); } })
+  new MutationObserver(() => { if (preto() !== temaAntes) { temaAntes = preto(); if (fundo === 'mapa') map.setStyle(estiloMapa()); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
   // barra "MS agora" (pedido da equipe, 22/12): rodovias da nossa planilha por situação, no estado do centro do mapa;
   // com o mapa afastado, o Brasil todo. Tocar numa contagem lista as rodovias; tocar numa leva ao trecho.
@@ -1989,7 +1953,7 @@ import Base from '../layouts/Base.astro';
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
     if (b) { b.disabled = false; b.removeAttribute('title'); }
     window.dispatchEvent(new Event('esri-pronta'));
-    if (fundo === 'mapa') map.setStyle(estiloMapa(), { diff: false });
+    if (fundo === 'mapa') map.setStyle(estiloMapa());
   }).catch(() => {});
   setInterval(() => { if (!document.hidden) carrega(); }, 5 * 60e3);
 
@@ -2090,7 +2054,7 @@ import Base from '../layouts/Base.astro';
     fundo = b.dataset.fundo!;
     map.setStyle(fundo === 'satelite' ? estiloSat('') : fundo === 'nitido'
       ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
-      : estiloMapa(), { diff: false });
+      : estiloMapa());
     document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((b) => b.addEventListener('click', () => {
