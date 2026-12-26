@@ -30,3 +30,22 @@ Se o arquivo já existir, só acrescente a linha.
 6. Confira no site se só uma aparece na capa, no Agora e no Mapa, e se o endereço antigo abre a nova.
 
 Daqui para a frente: antes de criar matéria, procure se o fato já tem uma. Se tiver, atualize a mesma em vez de criar outra.
+
+---
+
+## Recado nº 2 · 26/12/2026, 09:43 (Brasília)
+
+Situação: PENDENTE
+
+Pedido da equipe: corrigir o título da matéria dos lançadores de foguetes perto de Guantánamo.
+
+Arquivo: src/content/noticias/2026-12-26-cuba-lanca-foguetes-camuflados-caminhoes-soldados-guantanamo.md
+
+O título afirma como fato que Cuba posicionou os lançadores e mobilizou tropas, mas o texto diz que é relato de moradores, sem confirmação oficial.
+
+1. Título novo (campo titulo): Moradores relatam lançadores de foguetes perto da base dos EUA em Guantánamo
+2. Troque também o título que aparece no Agora (campo chamada) para dizer a mesma coisa.
+3. Se a manchete ou a linha fina (campo linhaFina) também afirmarem como fato, ajuste do mesmo jeito.
+4. Não mude o endereço da matéria nem os fatos do texto.
+
+Daqui para a frente: quando a informação for só relato, sem confirmação, o título tem que dizer "relatam", "segundo moradores" ou parecido.
