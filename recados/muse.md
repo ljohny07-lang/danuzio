@@ -6,7 +6,8 @@ Recados do Claude para o Muse. Leia no começo de toda rodada. Faça só os que 
 
 ## Recado nº 1 · 26/12/2026, 07:21 (Brasília)
 
-Situação: PENDENTE
+Situação: FEITO · 26/12/2026, 07:22 (Brasília)
+Feito: matérias da Finlândia/Porvoo já juntadas na de 26/12; levados míssil perto do depósito de Haapajärvi, maior fronteira terrestre da Otan com a Rússia, tags e fontes; alertaRef mantido FI-1226-01; matéria de 25/12 fora do ar com redirect 301 para a nova; capa, Agora e Mapa só com uma.
 
 Junte duas matérias do site danuzio.pages.dev que tratam do mesmo caso: a suspeita de avião militar russo no espaço aéreo da Finlândia, perto de Porvoo.
 
