@@ -50,7 +50,7 @@ const nomesLugar = (a) => {
   return [...cods].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b)).map((c) => AEROPORTOS[c]).filter(Boolean);
 };
 
-const pega = async (url, cacheS) => {
+export const pega = async (url, cacheS) => {
   const chave = new Request('https://danuzio.pages.dev/_cache/faa?u=' + encodeURIComponent(url));
   const c = caches.default, s = await c.match(chave).catch(() => null);
   if (s) return s.text();
