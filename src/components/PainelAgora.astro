@@ -116,8 +116,26 @@ const itens = (await breaking()).slice(0, 15);
     // toque no alerta (equipe, 24/12): com matéria, abre a matéria; com lugar, abre o Mapa no ponto; sem os dois, só o texto
     let matAl = null;
     const oficial = (u) => { try { const h = new URL(u).hostname; return /\.(gov|gob|mil|gouv|go)(\.[a-z]{2})?$|\.(gov|leg|jus|mp|mil|def)\.br$|(^|\.)(gdacs\.org|un\.org|who\.int|europa\.eu|copernicus\.eu|wmo\.int|reliefweb\.int|unicef\.org|ifrc\.org)$/.test(h); } catch (e) { return false; } };
-    const ZAP = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
-    const zapEl = (texto, u) => { const z = document.createElement('a'); z.className = 'urg-zap'; z.innerHTML = ZAP + '<span>WhatsApp</span>'; z.href = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + new URL(u || '/agora/', location.origin).href); z.target = '_blank'; z.rel = 'noopener'; z.setAttribute('aria-label', 'Compartilhar no WhatsApp'); z.addEventListener('click', (e) => e.stopPropagation()); return z; };
+    const SHARE = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7a3 3 0 0 0 .1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16z"/></svg>';
+    // botão Compartilhar (26/12, equipe: "Pode trocar"): abre a lista de compartilhar do próprio celular (WhatsApp, Telegram, Instagram...)
+    // com o título e o link; onde o navegador não tem essa lista (parte dos computadores), oferece copiar o link ou abrir no WhatsApp
+    const compartilha = (texto, u) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'urg-zap'; b.innerHTML = SHARE + '<span>Compartilhar</span>'; b.setAttribute('aria-label', 'Compartilhar esta notícia');
+      b.addEventListener('click', async (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const url = new URL(u || '/agora/', location.origin).href;
+        if (navigator.share) { try { await navigator.share({ title: texto, text: texto, url }); } catch (x) {} return; }
+        let m = b.parentNode.querySelector('.comp-menu'); if (m) { m.remove(); return; }
+        m = document.createElement('span'); m.className = 'comp-menu';
+        const c = document.createElement('button'); c.type = 'button'; c.textContent = 'Copiar link';
+        c.addEventListener('click', async (ev) => { ev.preventDefault(); ev.stopPropagation(); try { await navigator.clipboard.writeText(url); c.textContent = 'Link copiado'; } catch (x) { c.textContent = url; } });
+        const w = document.createElement('a'); w.textContent = 'Abrir no WhatsApp'; w.href = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url); w.target = '_blank'; w.rel = 'noopener';
+        w.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); });
+        m.append(c, w); b.after(m);
+      });
+      return b;
+    };
+    const zapEl = compartilha;
     const relativas = () => ol.querySelectorAll('li[data-t] > a > .hora, li[data-t] > div > .hora').forEach((h) => { const t = Date.parse(h.closest('li').dataset.t); if (!t) return; if (!h.dataset.h) h.dataset.h = h.textContent; const min = Math.floor((Date.now() - t) / 6e4); h.textContent = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : h.dataset.h; });
     const materias = async () => { if (!matAl) matAl = await fetch('/alertas-materias.json').then((r) => r.json()).then((d) => d.itens || {}).catch(() => ({})); return matAl; };
     const destino = (a, mats) => {
