@@ -37,7 +37,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="avioes" aria-pressed="true"><i class="pt pt-v"></i>Aviões em emergência</button>
           <button type="button" data-cam="civis" aria-pressed="false" hidden><i class="pt pt-v pt-civ"></i>Todos os aviões</button>
           <button type="button" data-cam="militar" aria-pressed="true"><i class="pt pt-v pt-mil"></i>Militar (aviões e navios)</button>
-          <button type="button" data-cam="sirenes" aria-pressed="false"><i class="pt" style="background:#E31B23"></i>Sirenes (Ucrânia)</button>
+          <button type="button" data-cam="sirenes" aria-pressed="false"><i class="pt" style="background:#E31B23"></i>Sirenes</button>
           <button type="button" data-cam="iss" aria-pressed="false"><i class="pt" style="background:#38BDF8"></i>Estação Espacial (ISS)</button>
           <button type="button" data-cam="foguetes" aria-pressed="false"><i class="pt" style="background:#F97316"></i>Lançamentos de foguetes</button>
           <button type="button" data-cam="cameras" aria-pressed="false"><i class="pt" style="background:#E11D48"></i>Câmeras ao vivo</button>
@@ -107,7 +107,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-iss" hidden><i class="r" style="background:#38BDF8"></i>Estação Espacial Internacional: posição ao vivo (o ponto no chão marca o lugar exato), com rastro dos últimos minutos; toque nela para ver o trajeto · dados: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a> <b id="iss-conta"></b></span>
 <span id="legenda-foguetes" hidden><i class="r" style="background:#F97316"></i>Próximos lançamentos de foguetes (14 dias), na base de lançamento, com contagem regressiva · dados: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2 (The Space Devs)</a> <b id="foguetes-conta"></b></span>
 <span id="legenda-cameras" hidden><i class="r" style="background:#E11D48"></i>Câmeras ao vivo de prefeituras, portos e cidades. O vídeo só carrega quando você toca em Assistir; algumas abrem no site de quem transmite.</span>
-      <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando (vermelho: ataque aéreo; amarelo: ameaça prévia), Ucrânia · dados: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>. Não é canal de emergência: na Ucrânia, siga os avisos oficiais <b id="sirenes-conta"></b></span>
+      <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando em qualquer país (vermelho pulsando: alerta real; amarelo: ameaça prévia; roxo, parado: simulado ou exercício) · Ucrânia: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>; outros países: registro da equipe, com selo e fonte. Não é canal de emergência: siga os avisos oficiais do lugar <b id="sirenes-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
@@ -1346,7 +1346,7 @@ import Base from '../layouts/Base.astro';
     avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
       const t = Date.parse(a.quando), h = (agora - t) / 36e5;
       const vale = a.tipo === 'treinamento' && a.selo === 'oficial' ? 7 * 24 : a.tipo === 'sirene' ? 2 : 7 * 24;
-      if (a.status !== 'ATIVO' || !(h >= 0) || h > vale) return null;
+      if (a.status !== 'ATIVO' || !(h >= 0) || h > vale || a.tipo === 'sirene') return null; // sirene vai para a camada Sirenes
       const velho = a.tipo !== 'treinamento' && h > 48;
       // grupo de aviões (movimento incomum): desenho do modelo em formação, virado para onde voam os aviões ligados a ele
       const g = !velho && grupoDe(a);
@@ -1979,32 +1979,46 @@ import Base from '../layouts/Base.astro';
   const SIRENE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><path d="M9 31V20a11 11 0 0 1 22 0v11z" fill="#E31B23" stroke="#7a0b10" stroke-width="1.5"/><path d="M14 20a6 6 0 0 1 6-6" stroke="#ffb3b3" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="6" y="31" width="28" height="5" rx="1.5" fill="#2b2f36"/><path d="M20 2v5M6 8l3.5 3.5M34 8l-3.5 3.5M1 19h4.5M39 19h-4.5" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/></svg>`;
   let sirenes: any = { type: 'FeatureCollection', features: [] }, sirInfo: any = null, sirTimer: any = null, sirPulso: any = null;
   const exSir = location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('exemplo') === 'sirene';
+  // simulado não pulsa: opacidade fixa; o resto segue o pulso
+  const SIR_OPAC = (v: number): any => ['case', ['==', ['get', 'nivel'], 'simulado'], 0.22, v];
+  const sirAvist = () => avistLista.filter((a: any) => a.tipo === 'sirene' && a.status === 'ATIVO' && Date.now() - Date.parse(a.quando) <= 2 * 36e5 && Date.now() >= Date.parse(a.quando) - 6e5);
   const montaSirenes = () => {
     if (!map.getSource('sirenes')) map.addSource('sirenes', { type: 'geojson', data: sirenes });
     if (!map.getLayer('sirene-area')) map.addLayer({ id: 'sirene-area', type: 'circle', source: 'sirenes',
       layout: { visibility: ligado.sirenes ? 'visible' : 'none' },
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 14, 6, 40, 8, 90], 'circle-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', '#E31B23'],
-        'circle-opacity': 0.28, 'circle-stroke-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', '#E31B23'], 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.8 } });
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 14, 6, 40, 8, 90], 'circle-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', 'simulado', '#A78BFA', '#E31B23'],
+        'circle-opacity': SIR_OPAC(0.28), 'circle-stroke-color': ['match', ['get', 'nivel'], 'amarelo', '#FACC15', 'simulado', '#A78BFA', '#E31B23'], 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.8 } });
     if (!map.hasImage('sirene-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('sirene-ico')) { const c = document.createElement('canvas'); c.width = c.height = 80; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, 80, 80); map.addImage('sirene-ico', g.getImageData(0, 0, 80, 80), { pixelRatio: 2 }); } }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SIRENE_SVG); }
     if (!map.getLayer('sirene-ico')) map.addLayer({ id: 'sirene-ico', type: 'symbol', source: 'sirenes',
       layout: { visibility: ligado.sirenes ? 'visible' : 'none', 'icon-image': 'sirene-ico', 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.55, 7, 0.9], 'icon-allow-overlap': true,
+        'symbol-sort-key': ['case', ['==', ['get', 'nivel'], 'simulado'], 1, 0],
         'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true },
-      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'icon-opacity': ['case', ['==', ['get', 'nivel'], 'simulado'], 0.6, 1] } });
     poeSirenes();
   };
   const minDesde = (iso: string) => Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 6e4));
   const tocaHa = (m: number) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim();
   const poeSirenes = () => {
     const vivo = sirInfo?.lido && Date.now() - Date.parse(sirInfo.lido) < 7 * 6e4;
-    sirenes = { type: 'FeatureCollection', features: vivo ? sirInfo.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
-      properties: { i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : [] };
+    const outras = sirAvist();
+    sirenes = { type: 'FeatureCollection', features: [...(vivo ? sirInfo.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
+      properties: { i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : []),
+      ...outras.map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
+        properties: { av: avistLista.indexOf(a), nivel: a.simulado ? 'simulado' : 'vermelho', rotulo: `${a.simulado ? 'SIMULADO · ' : ''}${a.local || a.nome} · tocou às ${new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` } }))] };
     (map.getSource('sirenes') as any)?.setData(sirenes);
     const leg = document.getElementById('sirenes-conta');
-    if (leg) leg.textContent = !ligado.sirenes ? '' : sirInfo?.semChave ? '· aguardando a chave grátis do alerts.in.ua' : !vivo ? '· sem sinal agora' : sirInfo.regioes.length ? `· ${sirInfo.regioes.length} ${sirInfo.regioes.length === 1 ? 'região' : 'regiões'} com sirene${sirInfo.exemplo ? ' (EXEMPLO)' : ''}` : '· nenhuma sirene tocando agora';
+    if (leg) leg.textContent = !ligado.sirenes ? '' : (sirInfo?.semChave ? '· Ucrânia: aguardando a chave grátis do alerts.in.ua' : !vivo ? '· Ucrânia: sem sinal agora' : sirInfo.regioes.length ? `· Ucrânia: ${sirInfo.regioes.length} ${sirInfo.regioes.length === 1 ? 'região' : 'regiões'} com sirene${sirInfo.exemplo ? ' (EXEMPLO)' : ''}` : '· Ucrânia: nenhuma sirene agora')
+      + (outras.length ? ` · outros países: ${outras.length} ${outras.length === 1 ? 'registro' : 'registros'}` : ' · outros países: nenhum registro agora');
     if (leg && ligado.sirenes && vivo) { const m = Math.floor((Date.now() - Date.parse(sirInfo.lido)) / 6e4); leg.textContent += m < 1 ? ' · atualizado há menos de 1 min' : ` · atualizado há ${m} min`; }
   };
   const lerSirenes = async () => {
-    sirInfo = await fetch('/api/sirenes' + (exSir ? '?exemplo=1' : '')).then((r) => r.json()).catch(() => ({ lido: null, regioes: [] }));
+    const [j] = await Promise.all([fetch('/api/sirenes' + (exSir ? '?exemplo=1' : '')).then((r) => r.json()).catch(() => ({ lido: null, regioes: [] })), carregaAvist()]);
+    sirInfo = j;
+    // só na prévia, com ?exemplo=sirene: um simulado de Cuba para testar o desenho (o exercício de 18/12 em Guantánamo)
+    if (exSir && !avistLista.some((x: any) => x.codigo === 'EXEMPLO-CUBA')) avistLista.push({ codigo: 'EXEMPLO-CUBA', quando: new Date(Date.now() - 20 * 6e4).toISOString(), nome: 'EXEMPLO: sirene simulada em Guantánamo', pais: 'Cuba', tipo: 'sirene',
+      local: 'Guantánamo (EXEMPLO)', lat: 20.14, lon: -75.21, selo: 'osint', status: 'ATIVO', simulado: true,
+      texto: 'EXEMPLO PARA TESTE, com hora inventada. Base real: em 18/12, Dia Nacional da Defesa, sirenes de ataque aéreo tocaram em Guantânamo num exercício simulado, com alunos de uma escola primária.',
+      fonte: 'CiberCuba, com imagens do jornalista Arnaldo Mirabal (Periódico 26)', link: 'https://www.cibercuba.com/noticias/2026-12-18-u1-e74-s27061-nid348596-guerra-llega-aulas-ninos-practican-resguardarse-durante' });
     poeSirenes();
   };
   const ligaSirenes = () => {
@@ -2015,14 +2029,25 @@ import Base from '../layouts/Base.astro';
       if (!sirTimer) sirTimer = setInterval(() => { if (ligado.sirenes && !document.hidden) lerSirenes(); }, 60e3);
       // pulso leve; quem pediu menos animação vê a área parada
       if (!sirPulso && !poucoMovimento) sirPulso = setInterval(() => { if (!ligado.sirenes || document.hidden || !map.getLayer('sirene-area')) return;
-        const f = (Date.now() % 1600) / 1600; map.setPaintProperty('sirene-area', 'circle-opacity', 0.12 + 0.28 * (1 - f)); }, 120);
+        const f = (Date.now() % 1600) / 1600; map.setPaintProperty('sirene-area', 'circle-opacity', SIR_OPAC(0.12 + 0.28 * (1 - f))); }, 120);
     } else { clearInterval(sirTimer); sirTimer = null; clearInterval(sirPulso); sirPulso = null; poeSirenes(); }
   };
   document.querySelector('[data-cam="sirenes"]')?.addEventListener('click', ligaSirenes);
   map.on('style.load', () => { try { montaSirenes(); } catch (e) { console.error('sirenes', e); } });
   if (exSir) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="sirenes"]')?.click(); map.jumpTo({ center: [32, 49.5], zoom: 4.6 }); });
   const abreSirene = (e: any) => {
-    const r = sirInfo?.regioes?.[e.features[0].properties.i]; if (!r) return;
+    const pr = e.features[0].properties;
+    if (pr.av !== undefined && pr.av !== null) {
+      const a = avistLista[pr.av]; if (!a) return;
+      const hora = new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
+        `<div class="pop-a"><small class="tag ${a.simulado ? '' : 'extremo'}">SIRENE · ${a.simulado ? 'SIMULADO' : 'ALERTA REAL'}${a.pais ? ' · ' + esc(String(a.pais).toUpperCase()) : ''}</small> <small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>🚨 ${esc(a.local || a.nome)}</b>
+         <span>Tocou às ${hora} (Brasília) · ${quantoTempo((Date.now() - Date.parse(a.quando)) / 36e5)}</span>
+         ${a.texto ? `<p>${esc(a.texto)}</p>` : ''}
+         <p>Fonte: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.fonte || 'ver fonte')}</a>. Sai do mapa quando a fonte encerrar o alerta, ou 2 horas depois do toque.</p><p><b>Não é canal de emergência.</b> Quem está no lugar deve seguir os avisos oficiais.</p></div>`).addTo(map);
+      return;
+    }
+    const r = sirInfo?.regioes?.[pr.i]; if (!r) return;
     new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([r.lon, r.lat]).setHTML(
       `<div class="pop-a"><small class="tag extremo">SIRENE · UCRÂNIA${sirInfo.exemplo ? ' · EXEMPLO' : ''}</small><b>🚨 ${esc(r.nome)}</b>
        <span>Tocando há ${tocaHa(minDesde(r.desde))} · desde ${new Date(r.desde).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Brasília)</span>

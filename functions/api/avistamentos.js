@@ -19,6 +19,8 @@ const quandoBR = (s) => {
   const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${m[4].padStart(2, '0')}:${m[5]}:00-03:00`;
   return Number.isNaN(Date.parse(iso)) ? null : iso;
 };
+// sirene de teste ou exercício: "SIMULADO" no texto ou no nome (combinado com o Gemini); o resto é alerta real
+export const simulado = (t) => /\bsimulad|exerc[ií]cio|\bteste\b|\bdrill\b|\bexercise\b/i.test(t || '');
 // quanto tempo cada registro fica: sirene 2 h, o resto 7 dias (treinamento oficial também 7 dias)
 export const validade = (a) => (a.tipo === 'sirene' ? 2 : 7 * 24) * 3600e3;
 
@@ -39,7 +41,7 @@ export function confere(texto, agora = Date.now()) {
     if (!/^https:\/\/[^\s"<>]+$/.test(link)) return erro('link');
     ok.push({ codigo: codigo.slice(0, 20), quando: q, nome, pais: pais.slice(0, 40), tipo: tipo.toLowerCase(), local: local.slice(0, 100), lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100,
       selo: selo.toLowerCase(), texto: txt.slice(0, 400), fonte: fonte.slice(0, 120), link, ...(/^https:\/\/[^\s"<>]+$/.test(foto) ? { foto, credito: credito.slice(0, 80) } : {}),
-      status: status.toUpperCase(), origem: 'planilha' });
+      status: status.toUpperCase(), origem: 'planilha', ...(tipo.toLowerCase() === 'sirene' ? { simulado: simulado(nome + ' ' + txt) } : {}) });
   });
   return { itens: ok, ignoradas };
 }
@@ -52,9 +54,22 @@ export async function lista(origem, agora = Date.now()) {
     const r = await fetch(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&headers=1&sheet=Avistamentos`, { headers: UA, signal: AbortSignal.timeout(9000), redirect: 'manual' });
     if (r.status === 200 && (r.headers.get('content-type') || '').includes('csv')) daPlanilha = confere(await r.text(), agora);
   } catch {}
-  const todos = [...doCodigo.map((a) => ({ ...a, origem: 'codigo' })), ...(daPlanilha?.itens || [])];
+  const todos = [...doCodigo.map((a) => ({ ...a, origem: 'codigo', ...(a.tipo === 'sirene' && a.simulado === undefined ? { simulado: simulado(a.nome + ' ' + (a.texto || '')) } : {}) })), ...(daPlanilha?.itens || [])];
+  // 26/12 (equipe: sem repetir os pontos postos à mão): o mesmo código, ou o mesmo nome, é um registro só. Vale o do código,
+  // que tem mais campos; se a planilha encerrar o código, ele sai do mapa
+  const grupos = new Map();
+  for (const a of todos) {
+    const k = a.codigo ? 'c:' + a.codigo.toUpperCase() : 'n:' + a.nome.toLowerCase().replace(/\s+/g, ' ');
+    if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(a);
+  }
+  const unicos = [];
+  for (const g of grupos.values()) {
+    g.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando));
+    if (g.some((a) => a.status === 'ENCERRADO' && Date.parse(a.quando) >= Date.parse(g.find((b) => b.status === 'ATIVO')?.quando || 0))) continue;
+    unicos.push(g.find((a) => a.origem === 'codigo' && a.status === 'ATIVO') || g.find((a) => a.status === 'ATIVO') || g[0]);
+  }
   const porNome = new Map();
-  for (const a of todos.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando))) {
+  for (const a of unicos.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando))) {
     const k = a.nome.toLowerCase().replace(/\s+/g, ' ');
     if (!porNome.has(k)) porNome.set(k, a);
   }
@@ -63,7 +78,7 @@ export async function lista(origem, agora = Date.now()) {
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=1');
+  const cache = caches.default, chave = new Request('https://danuzio.pages.dev/api/avistamentos?v=2');
   const salvo = await cache.match(chave);
   if (salvo) { const g = await salvo.json().catch(() => null); if (g && g.ate > Date.now()) { delete g.ate; return resp(g); } }
   const corpo = await lista(request.url);
