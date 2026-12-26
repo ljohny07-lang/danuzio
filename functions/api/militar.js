@@ -135,6 +135,20 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
   return lista.slice(-300);
 }
 
+// 26/12 (equipe: "quase todos os aviões militares dos EUA"): quem chega sem posição exata, só com a região da antena
+// que ouviu (rr_lat/rr_lon), vira uma região aproximada, nunca um avião num ponto. Fora: torre, teste e altura absurda.
+export function aproximados(j) {
+  const out = [];
+  for (const a of j?.ac || []) {
+    if (Number.isFinite(a.lat) || Number.isFinite(a.lastPosition?.lat) || !Number.isFinite(a.rr_lat) || !Number.isFinite(a.rr_lon)) continue;
+    const voo = (a.flight || '').replace(/[^A-Za-z0-9-]/g, '');
+    if (a.t === 'TWR' || a.r === 'TWR' || /^TEST/i.test(voo) || /^C[0-7]$/.test(a.category || '') || a.alt_baro === 'ground') continue;
+    if (typeof a.alt_baro === 'number' && (a.alt_baro > 60000 || a.alt_baro < 0)) continue;
+    if ((a.seen ?? 0) > 600) continue;
+    out.push({ hex: String(a.hex || '').toLowerCase(), voo, reg: a.r || '', tipo: a.t || '', desc: a.desc || TIPOS[a.t] || '', lat: +a.rr_lat.toFixed(1), lon: +a.rr_lon.toFixed(1) });
+  }
+  return out.slice(0, 60);
+}
 export function enxuga(j, agoraMs) {
   // o adsb.lol manda "now" em milissegundos (a versão antiga mandava em segundos)
   const base = Number.isFinite(j?.now) ? (j.now < 1e12 ? j.now * 1000 : j.now) : agoraMs;
@@ -221,7 +235,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     const pres = await presidenciais(request, waitUntil).catch(() => []);
     for (const a of pres) if (!ja.has(a.hex)) avioes.push(a);
     const fonteHora = Number.isFinite(bruto?.now) ? new Date(bruto.now < 1e12 ? bruto.now * 1000 : bruto.now).toISOString() : null;
-    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, fonte: 'adsb.lol (ODbL 1.0)' };
+    const corpo = { atualizado: new Date().toISOString(), fonteHora, avioes, aprox: aproximados(bruto), fonte: 'adsb.lol (ODbL 1.0)' };
     // a leitura anterior (do KV dividido ou da reserva deste data center) diz quem saiu da lista desde então
     let anterior = kv?.corpo || null;
     if (!anterior) { const v = await cache.match(reserva); anterior = v ? await v.json().catch(() => null) : null; }

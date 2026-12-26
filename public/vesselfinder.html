@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mapa do VesselFinder</title><style>html,body{margin:0;height:100%;background:#0b1a2b}</style></head><body>
+<script>
+// Código oficial do VesselFinder (vesselfinder.com/embed), isolado nesta página para não pesar no Mapa.
+// Só aceita MMSI de 9 dígitos vindo do endereço.
+var q = new URLSearchParams(location.search), m = q.get('mmsi') || '';
+var width = "100%"; var height = String(Math.max(200, window.innerHeight)); var names = true; var show_track = true; var zoom = "8";
+if (/^\d{9}$/.test(m)) { var mmsi = m; }
+</script>
+<script src="https://www.vesselfinder.com/aismap.js"></script>
+</body></html>
