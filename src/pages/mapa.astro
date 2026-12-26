@@ -2162,11 +2162,11 @@ import Base from '../layouts/Base.astro';
     const p = e.features[0].properties, alto = typeof p.alto === 'string' ? JSON.parse(p.alto) : p.alto, baixo = typeof p.baixo === 'string' ? JSON.parse(p.baixo) : p.baixo;
     const br = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
-      `<div class="pop-a"><small class="tag ${p.classe === 'fechado' ? 'extremo' : 'alerta'}">${p.classe === 'fechado' ? 'ESPAÇO AÉREO FECHADO' : 'ESPAÇO AÉREO RESTRITO'}</small>${p.novo ? ' <small class="tag extremo">NOVO</small>' : ''}<b>Restrição temporária de voo: ${esc(p.tipo)}</b>
-       <p>${esc(p.titulo)}</p>
+      `<div class="pop-a"><small class="tag ${p.classe === 'fechado' ? 'extremo' : 'alerta'}">${p.classe === 'fechado' ? 'ESPAÇO AÉREO FECHADO' : 'ESPAÇO AÉREO RESTRITO'}</small>${p.novo ? ' <small class="tag extremo">NOVO</small>' : ''}<b>${p.sua ? esc(p.titulo) : `Restrição temporária de voo: ${esc(p.tipo)}`}</b>
+       <p>${p.sua ? `Área de treino militar no mar, ativada por NOTAM fora do horário normal (${esc(p.uso.toLowerCase())}). Fonte: ${esc(p.fonte)}.` : esc(p.titulo)}</p>
        <p>${p.desde ? `Desde ${esc(br(p.desde))}` : p.criada ? `Criada em ${esc(br(p.criada).slice(0, 10))}` : ''}${p.ate ? ` · até ${esc(br(p.ate))} (Brasília)` : ''}${alto ? `<br>Altitude: ${esc(altTxt(baixo) || 'do chão')} até ${esc(altTxt(alto))}` : ''}</p>
-       <p>${p.classe === 'fechado' ? 'A FAA proíbe voos nesta área.' : 'Voos só com autorização ou regras especiais; não é fechamento total.'} NOTAM ${esc(p.id)} da FAA.</p>
-       ${/^https:\/\/tfr\.faa\.gov\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na FAA ›</a>` : ''}</div>`).addTo(map);
+       <p>${p.classe === 'fechado' ? 'A FAA proíbe voos nesta área.' : 'Voos só com autorização ou regras especiais; não é fechamento total.'} ${p.sua ? `Área ${esc(p.id)} da FAA.` : `NOTAM ${esc(p.id)} da FAA.`}</p>
+       ${/^https:\/\/(tfr|sua)\.faa\.gov\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Ver na FAA ›</a>` : ''}</div>`).addTo(map);
   });
   map.on('mouseenter', 'espaco-area', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'espaco-area', () => { map.getCanvas().style.cursor = ''; });

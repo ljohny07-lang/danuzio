@@ -17,7 +17,30 @@ export function detalhe(xml) {
   const alt = (lado) => { const v = tag(`valDistVer${lado}`), u = tag(`uomDistVer${lado}`), c = tag(`codeDistVer${lado}`); return v == null ? null : { v: +v, u, c }; };
   return { desde: iso(tag('dateEffective')), ate: iso(tag('dateExpire')), alto: alt('Upper'), baixo: alt('Lower') };
 }
-export async function areasEspaco(agora = Date.now()) {
+// 26/12 (equipe colou o NOTAM da W-174C): áreas de uso especial ativadas por NOTAM, listadas em /espaco-sua.json.
+// O desenho vem dos dados abertos da FAA (ADDS); a ativação, da lista. Some sozinha quando a lista diz que acabou.
+const ADDS = 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/Special_Use_Airspace/FeatureServer/0/query';
+async function areasSua(origem, agora) {
+  const lista = await fetch(new URL('/espaco-sua.json', origem)).then((r) => r.json()).catch(() => ({ itens: [] }));
+  const out = [];
+  for (const it of (lista.itens || []).filter((x) => /^[A-Z]-\d{2,4}[A-Z]?$/.test(x.nome || '') && Date.parse(x.ate) > agora).slice(0, 6)) {
+    try {
+      const u = `${ADDS}?where=${encodeURIComponent(`NAME='${it.nome}' AND EXCLUSION='0'`)}&outFields=NAME,TYPE_CODE,UPPER_VAL,UPPER_UOM,LOWER_VAL,LOWER_UOM,CITY,STATE,TIMESOFUSE,CONT_AGENT&outSR=4326&f=geojson`;
+      const j = JSON.parse(await pega(u, 86400));
+      for (const f of j.features || []) {
+        const p = f.properties || {}, g = geo(f.geometry); if (!g) continue;
+        const tipo = { W: 'área de alerta militar', R: 'área restrita militar', M: 'área de operações militares (MOA)' }[p.TYPE_CODE] || 'área de uso especial';
+        out.push({ type: 'Feature', geometry: g, properties: { id: it.nome, sua: true, tipo, classe: 'restrito', novo: Date.parse(it.de) <= agora + 6 * H,
+          titulo: `${tipo.charAt(0).toUpperCase() + tipo.slice(1)} ${it.nome}, perto de ${String(p.CITY || '').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} (${p.STATE || ''}), ativada por NOTAM`,
+          uso: String(p.TIMESOFUSE || ''), desde: new Date(it.de).toISOString(), ate: new Date(it.ate).toISOString(),
+          alto: p.UPPER_VAL ? { v: p.UPPER_UOM === 'FL' ? +p.UPPER_VAL * 100 : +p.UPPER_VAL, u: 'FT', c: 'ALT' } : null, baixo: { v: +(p.LOWER_VAL || 0), u: 'FT', c: null },
+          fonte: String(it.fonte || '').slice(0, 120), url: /^https:\/\/[\w.-]+\.faa\.gov\//.test(it.url || '') ? it.url : 'https://sua.faa.gov/sua/siteFrame.app' } });
+      }
+    } catch {}
+  }
+  return out;
+}
+export async function areasEspaco(agora = Date.now(), origem = 'https://danuzio.pages.dev') {
   const [w, l] = await Promise.all([pega(WFS, 600), pega('https://tfr.faa.gov/tfrapi/exportTfrList', 600).catch(() => '[]')]);
   const lista = new Map((JSON.parse(l) || []).map((t) => [String(t.notam_id || ''), t]));
   const feats = [];
@@ -37,12 +60,13 @@ export async function areasEspaco(agora = Date.now()) {
   await Promise.all(feats.filter((f) => f.properties.novo).slice(0, 8).map(async (f) => {
     try { Object.assign(f.properties, detalhe(await pega(`https://tfr.faa.gov/download/detail_${f.properties.id.replace('/', '_')}.xml`, 6 * 3600))); } catch {}
   }));
+  feats.push(...(await areasSua(origem, agora).catch(() => [])));
   return { atualizado: new Date(agora).toISOString(), fonte: 'FAA, restrições temporárias de voo (tfr.faa.gov)', type: 'FeatureCollection',
     features: feats.filter((f) => !f.properties.ate || Date.parse(f.properties.ate) > agora) };
 }
-export async function onRequestGet() {
+export async function onRequestGet({ request }) {
   try {
-    const j = await areasEspaco();
+    const j = await areasEspaco(Date.now(), new URL(request.url).origin);
     return new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });
   } catch (e) {
     return new Response(JSON.stringify({ type: 'FeatureCollection', features: [], falha: true }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' } });
