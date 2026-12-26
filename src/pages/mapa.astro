@@ -1069,7 +1069,10 @@ import Base from '../layouts/Base.astro';
     }
     return lista;
   };
-  const carregaIcones = () => icoMilPromessa || (icoMilPromessa = (async () => {
+  // 26/12 (equipe: a camada Militar vem ligada, mas os aviões só aparecem depois de mexer no botão): os desenhos dos aviões
+  // entram aos poucos; se o fundo do mapa troca nesse meio tempo (a chave do satélite nítido chega depois), o MapLibre apaga
+  // os que já tinham entrado e eles nunca voltavam. Agora, se faltar o desenho de conferência, todos são postos de novo.
+  const carregaIcones = () => (icoMilPromessa && (!icoMil || map.hasImage('sombra-grande'))) ? icoMilPromessa : (icoMilPromessa = (async () => {
     const [g, e] = await Promise.all([import('../lib/icones-militares.mjs'), import('../lib/modelos-eua.mjs')]);
     const tarefas: Promise<any>[] = [];
     for (const forma of g.FORMAS) {
@@ -1183,7 +1186,8 @@ import Base from '../layouts/Base.astro';
         'text-field': ['case', ['==', ['get', 'cor'], 'pres'], ['get', 'presPais'], ''], 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true } as any,
       paint: { 'text-color': '#FACC15', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4 } });
     filtraMil();
-    if (ligado.militar) carregaIcones();
+    // se o fundo trocou enquanto os desenhos ainda entravam, confere no fim e põe o que faltou
+    if (ligado.militar) carregaIcones().then(() => { if (!map.hasImage('sombra-grande')) carregaIcones(); }).catch(() => {});
   };
   let grupoMil = 'todos';
   const filtraMil = () => {
@@ -1613,7 +1617,11 @@ import Base from '../layouts/Base.astro';
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => { if (ligado.militar && !document.hidden) { carregaMilitar(); carregaAvist(); } }, 3e4); }
   };
   // camada Militar ligada no padrão: os desenhos, as fotos e a lista só carregam depois que o mapa já apareceu, para abrir leve
-  map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) ligaMilitar(); }, 300));
+  // a abertura segue o mesmo caminho do toque no botão (visivel + ligaMilitar)
+  map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) { visivel(); ligaMilitar(); } }, 300));
+  // desenho de avião ou navio pedido e ainda não registrado (o fundo trocou): põe os desenhos de novo, uma vez por troca
+  let pedeIcones: any = null;
+  map.on('styleimagemissing', (e: any) => { if (/^(mil-|eua-|sombra-)/.test(String(e.id)) && !pedeIcones) pedeIcones = setTimeout(() => { pedeIcones = null; if (map.isStyleLoaded()) carregaIcones(); }, 200); });
   if (exMil) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click(); map.jumpTo({ center: [-80, 25], zoom: 4.6 }); });
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ligado.militar) carregaMilitar(); });
