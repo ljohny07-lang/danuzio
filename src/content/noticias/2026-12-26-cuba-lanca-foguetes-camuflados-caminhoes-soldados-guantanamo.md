@@ -1,6 +1,6 @@
 ---
-titulo: "Cuba posiciona lançadores de foguetes perto de base dos EUA em Guantánamo e mobiliza tropas"
-chamada: "Cuba posiciona lançadores camuflados em Guantánamo e mobiliza tropas perto da base dos EUA"
+titulo: "Moradores relatam lançadores de foguetes perto da base dos EUA em Guantánamo"
+chamada: "Moradores relatam lançadores de foguetes perto da base dos EUA em Guantánamo"
 chapeu: "GUANTÁNAMO (CUBA):"
 linhaFina: "Relatos ao The Wall Street Journal falam em lançadores escondidos em vários pontos da cidade e caminhões militares com soldados armados nas ruas. Havana e Washington não comentaram."
 data: 2026-12-26T00:05:00-03:00
@@ -11,10 +11,12 @@ bandeira: "🇨🇺"
 local: { nome: "Guantánamo, Guantánamo (Cuba)", lat: 20.1444, lon: -75.2091 }
 status: desenvolvimento
 breaking: true
-atualizado: 2026-12-26T00:30:00-03:00
+atualizado: 2026-12-26T09:52:00-03:00
 atualizacoes:
   - hora: 2026-12-26T00:30:00-03:00
     texto: "Título e capa atualizados; capa é ilustração gerada por IA, sem foto real confirmada dos lançadores"
+  - hora: 2026-12-26T09:52:00-03:00
+    texto: "Correção: título e chamada ajustados para deixar claro que os lançadores são relato de moradores, sem confirmação oficial"
 imagem: "/imagens/cuba-lancadores-guantanamo-ia.webp"
 imagemCredito: "Imagem gerada por IA (ilustração)"
 fato: "cuba-lanca-foguetes-guantanamo-25-12"
