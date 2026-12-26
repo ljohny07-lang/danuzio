@@ -6,7 +6,7 @@ import { pega } from './espaco.js';
 const H = 3600e3;
 const WFS = 'https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&outputFormat=application/json&srsname=EPSG:4326';
 const EVENTO = /DISNEY|STADIUM|GAME|PARADE|FIREWORK|SPEEDWAY|RACE|FESTIVAL|CONCERT|AIR SHOW|AIRSHOW|BOWL|FOOTBALL|BASEBALL|SOCCER/i;
-const TIPO = { SECURITY: 'segurança', HAZARDS: 'risco (incêndio, resgate, obra)', 'SPACE OPERATIONS': 'lançamento espacial', VIP: 'presença de autoridade (VIP)', SPECIAL: 'especial', 'AIR SHOWS/SPORTS': 'evento' };
+const TIPO = { SECURITY: 'segurança', HAZARDS: 'risco (incêndio, resgate, obra)', 'SPACE OPERATIONS': 'lançamento espacial', VIP: 'presença de autoridade (VIP)', SPECIAL: 'especial', 'AIR SHOWS/SPORTS': 'evento', 'UAS PUBLIC GATHERING': 'drones em evento público' };
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const geo = (g) => g && g.type === 'Polygon' ? { type: 'Polygon', coordinates: g.coordinates.map((a) => a.map(([x, y]) => [r4(x), r4(y)])) }
   : g && g.type === 'MultiPolygon' ? { type: 'MultiPolygon', coordinates: g.coordinates.map((p) => p.map((a) => a.map(([x, y]) => [r4(x), r4(y)]))) } : null;

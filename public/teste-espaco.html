@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Teste: espaço aéreo restrito (prévia)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#m{margin:0;height:100%;font:13px system-ui}.leg{position:absolute;z-index:999;left:10px;bottom:10px;background:rgba(10,18,32,.92);color:#fff;padding:8px 10px;border-radius:8px;max-width:330px}
+.leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border-radius:2px}</style></head><body><div id="m"></div>
+<div class="leg"><b>Espaço aéreo (prévia)</b><br><i style="background:#F97316"></i>Restrito pela FAA (área desenhada)<br><i style="background:#DC2626"></i>Fechado (quando a FAA proíbe todos os voos)<br><i style="background:#FACC15;border-radius:50%"></i>Aviso do centro de comando (Miami, rotas obrigatórias, sem área)</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const m = L.map('m').setView([26.4, -80.4], 7);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CARTO' }).addTo(m);
+fetch('/api/espaco-areas').then(r => r.json()).then(j => {
+  L.geoJSON(j, { style: f => ({ color: f.properties.classe === 'fechado' ? '#DC2626' : '#F97316', weight: 2, fillOpacity: .28 }),
+    onEachFeature: (f, l) => l.bindTooltip(`ESPAÇO AÉREO RESTRITO · ${f.properties.tipo}<br>${f.properties.titulo}`, { sticky: true }) }).addTo(m);
+});
+fetch('/api/espaco').then(r => r.json()).then(j => (j.itens || []).filter(x => x.lat).forEach(x =>
+  L.circleMarker([x.lat, x.lon], { radius: 9, color: '#fff', weight: 2, fillColor: '#FACC15', fillOpacity: 1 }).bindTooltip(x.texto, { permanent: true, direction: 'right', className: '' }).addTo(m)));
+</script></body></html>
