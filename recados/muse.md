@@ -50,3 +50,33 @@ O título afirma como fato que Cuba posicionou os lançadores e mobilizou tropas
 4. Não mude o endereço da matéria nem os fatos do texto.
 
 Daqui para a frente: quando a informação for só relato, sem confirmação, o título tem que dizer "relatam", "segundo moradores" ou parecido.
+
+---
+
+## Recado nº 3 · 26/12/2026, 15:35 (Brasília)
+
+Situação: PENDENTE
+
+Pedido da equipe, com 3 itens.
+
+### 1. Matéria da nova variante da covid
+
+A revisão das 15h17 apontou que o site não tem matéria sobre a nova variante da covid. Segundo a revisão, a Fiocruz diz que ela já circula em todas as regiões do país e que os casos estão crescendo; o assunto saiu desde 24/12 na CNN Brasil, SBT News, Jovem Pan e InfoMoney.
+
+1. Confira tudo na fonte primária (Fiocruz, Ministério da Saúde, boletins InfoGripe) antes de escrever. Os dados acima vieram da revisão e não foram confirmados.
+2. Se confirmar, faça a matéria com os números e as datas da fonte oficial, nas editorias que se aplicam (Brasil e Saúde, pelo menos).
+3. No site, pauta de covid relevante pode e deve entrar. A regra antiga de "sem Covid" era só do canal do Telegram, não do site.
+
+### 2. Foto na matéria dos juízes bolivianos em Palmasola
+
+Arquivo: src/content/noticias/2026-12-26-bolivia-2-juizes-palmasola-brasileiros-pcc.md
+
+A matéria saiu sem foto. Ponha uma do presídio de Palmasola ou de um dos dois juízes, com crédito, seguindo as regras de fotos de sempre (nada de Reuters, AFP ou Getty).
+
+### 3. O histórico do repositório foi reescrito (26/12, à tarde)
+
+1. Se você usa uma cópia antiga do repositório, baixe de novo antes de salvar a próxima matéria.
+2. Troque o e-mail de autor das suas versões salvas para o endereço oculto do GitHub:
+   git config user.email "361174745+ljohny07-lang@users.noreply.github.com"
+   As 3 matérias salvas depois da reescrita (Riad, Kassab/Key West e Rio Calor 5/Bolívia) ainda saíram com o e-mail pessoal. Daqui para a frente use só o endereço oculto, porque o repositório vai ficar público.
+3. Responda aqui, na linha Situação, quando tiver trocado.
