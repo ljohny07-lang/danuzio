@@ -90,6 +90,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-alagada" class="longa" hidden><i class="r" style="background:#18E2F5"></i>Água da cheia nos rios principais, vista por radar fora do nível normal · Sentinel-1, Copernicus (GFM), <b id="alagada-dia"></b>. O radar não enxerga dentro das cidades nem em mata fechada e não confirma se uma ponte ou casa está coberta; não é alerta oficial</span>
       <span id="legenda-chuva" class="longa" hidden><i class="r" style="background:#93C5FD"></i>pode chover <i class="r" style="background:#1D4ED8"></i>chuva forte · previsão do INMET <span class="seg-mini"><button type="button" data-chuva-dia="h" aria-pressed="true">Hoje</button><button type="button" data-chuva-dia="a" aria-pressed="false">Amanhã</button></span> <b id="chuva-emitida"></b></span>
       <span id="legenda-militar" hidden class="leg-mil">
+        <span class="leg-mil-links" data-so-previa hidden>Radar militar completo: <a href="https://adsb.lol/?mil&lat=28&lon=-82&zoom=5" target="_blank" rel="noopener">adsb.lol ›</a> · <a href="https://globe.adsbexchange.com/?mil" target="_blank" rel="noopener">ADS-B Exchange ›</a> · círculo tracejado amarelo: militar sem posição exata, só a região</span>
         <span class="leg-mil-l"><i data-milico="caca-mil"></i>Caça</span><span class="leg-mil-l"><i data-milico="grande-mil"></i>Avião grande</span>
         <span class="leg-mil-l"><i data-milico="heli-mil"></i>Helicóptero</span><span class="leg-mil-l"><i data-milico="drone-espiao"></i>Drone ou U-2</span>
         <span class="leg-mil-l"><i data-milico="radar-espiao"></i>Avião-radar</span><span class="leg-mil-l"><i data-milico="b2-bomb"></i>B-2 Spirit</span>
@@ -1179,6 +1180,27 @@ import Base from '../layouts/Base.astro';
     const lat = a.lat + (km * Math.cos(r)) / 111.32, lon = a.lon + (km * Math.sin(r)) / (111.32 * Math.cos((a.lat * Math.PI) / 180) || 1e-6);
     return [lon, lat];
   };
+  // 26/12: militar sem posição exata (só a região da antena que ouviu): círculo tracejado, nunca um avião num ponto. Só na prévia.
+  const APROX_PREVIA = location.hostname.startsWith('previa.') || location.hostname === 'localhost';
+  if (APROX_PREVIA) document.querySelectorAll<HTMLElement>('[data-so-previa]').forEach((el) => el.removeAttribute('hidden'));
+  let milAprox: any[] = [];
+  const circuloKm = (lon: number, lat: number, km: number) => { const c: number[][] = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI;
+    c.push([lon + (km / (111.32 * Math.cos(lat * GRAU))) * Math.sin(t), lat + (km / 110.57) * Math.cos(t)]); } return c; };
+  const desenhaAprox = () => {
+    if (!APROX_PREVIA) return;
+    const gj: any = { type: 'FeatureCollection', features: ligado.militar ? milAprox.map((a, i) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: circuloKm(a.lon, a.lat, 180) }, properties: { i } })) : [] };
+    if (!map.getSource('mil-aprox')) { map.addSource('mil-aprox', { type: 'geojson', data: gj });
+      map.addLayer({ id: 'mil-aprox', type: 'line', source: 'mil-aprox', paint: { 'line-color': '#FACC15', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.85 } }); }
+    else (map.getSource('mil-aprox') as any).setData(gj);
+  };
+  map.on('style.load', () => { try { if (APROX_PREVIA && milAprox.length) desenhaAprox(); } catch {} });
+  map.on('click', 'mil-aprox', (e: any) => {
+    const a = milAprox[e.features[0].properties.i]; if (!a) return;
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.lngLat).setHTML(
+      `<div class="pop-a"><small class="tag alerta">REGIÃO APROXIMADA</small><b>${esc(a.voo || a.reg || a.hex)}</b>${a.desc || a.tipo ? `<span>${esc(a.desc || a.tipo)}</span>` : ''}
+       <p>Sem posição exata: o avião transmite sem GPS no sinal, e só se sabe que uma antena desta região o ouviu agora. Ele pode estar em qualquer ponto do círculo ou perto dele.</p>
+       <p>Fonte: adsb.lol (ODbL 1.0)</p></div>`).addTo(map);
+  });
   const desenhaMil = () => {
     const agora = Date.now(), k = milAjusteDe ? Math.max(0, 1 - (agora - milAjusteDe) / AJUSTE) : 0;
     milAv = { type: 'FeatureCollection', features: milBase.map((a) => {
@@ -1284,6 +1306,7 @@ import Base from '../layouts/Base.astro';
       const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
       milInfo.segunda = extra.length;
       if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
+      if (!exMil && APROX_PREVIA) { milAprox = Array.isArray(j1.aprox) ? j1.aprox : []; desenhaAprox(); }
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
@@ -1456,6 +1479,7 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'avist-navio', abreAvist);
   ['avist', 'avist-grupo', 'avist-navio'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
   const ligaMilitar = () => {
+    try { desenhaAprox(); } catch {}
     if (ligado.militar) carregaAvist();
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
     if (ligado.militar) { carregaMilitar(); if (!milTimer) milTimer = setInterval(() => { if (ligado.militar && !document.hidden) { carregaMilitar(); carregaAvist(); } }, 3e4); }
