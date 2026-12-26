@@ -354,10 +354,14 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
+  // 26/12: "Todos os aviões" pela FlyItalyADSB enquanto não há chave do adsb.lol (por enquanto só na prévia)
+  const AREA2 = location.hostname.startsWith('previa.');
+  let civisFI = false;
   const creditoSegunda = () => {
     // o crédito da FlyItalyADSB só aparece enquanto algum avião dela está no mapa
-    if (milInfo.segunda && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>');
-    const fi = creditoAvioes.querySelector<HTMLElement>('.cred-fi'); if (fi) fi.hidden = !milInfo.segunda;
+    const usaFI = !!milInfo.segunda || (civisFI && ligado.civis);
+    if (usaFI && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>');
+    const fi = creditoAvioes.querySelector<HTMLElement>('.cred-fi'); if (fi) fi.hidden = !usaFI;
   };
   map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
@@ -2042,7 +2046,8 @@ import Base from '../layouts/Base.astro';
   fetch('/api/voo?estado=1').then((r) => r.json()).then((e) => {
     vooLigado = !!e.voo;
     if (vooLigado) (document.getElementById('busca-txt') as HTMLInputElement).placeholder = 'Buscar lugar ou voo (ex.: LA 3794)';
-    const b = document.querySelector<HTMLButtonElement>('[data-cam="civis"]'); if (b) b.hidden = !e.todos;
+    civisFI = !e.todos && AREA2;
+    const b = document.querySelector<HTMLButtonElement>('[data-cam="civis"]'); if (b) b.hidden = !(e.todos || civisFI);
   }).catch(() => {});
   const pareceVoo = (q: string) => { if (!vooLigado) return false; const t = q.toUpperCase().replace(/\s+/g, '');
     return /^P[PRSTU]-?[A-Z]{3}$/.test(t) || /^[A-Z]{3}\d{1,4}[A-Z]?$/.test(t) || (/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(t) && CIAS2.has(t.slice(0, 2))); };
@@ -2770,18 +2775,22 @@ import Base from '../layouts/Base.astro';
     if (!ligado.civis || !mapaVisivel) return;
     if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); aviso('Aproxime o mapa para ver todos os aviões da área.'); return; }
     const c = map.getCenter();
-    const j = await fetch(`/api/voo?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
+    const j = await fetch(`${civisFI ? '/api/area2' : '/api/voo'}?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
     if (j.erro) { aviso(j.erro); return; }
     civis = { type: 'FeatureCollection', features: (j.avioes || []).filter((a: any) => !a.m).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lo, a.la] }, properties: a })) };
     (map.getSource('civis') as any)?.setData(civis);
+    creditoSegunda();
   };
   map.on('moveend', () => { if (!ligado.civis) return; clearTimeout(civisT); civisT = window.setTimeout(pedeCivis, 700); });
   document.querySelector('[data-cam="civis"]')?.addEventListener('click', () => {
     map.getLayer('civis') && map.setLayoutProperty('civis', 'visibility', ligado.civis ? 'visible' : 'none');
     clearInterval(civisRelogio);
     if (ligado.civis) { pedeCivis(); civisRelogio = setInterval(pedeCivis, 30e3); }
+    creditoSegunda();
   });
-  map.on('click', 'civis', (e: any) => { const p = e.features?.[0]?.properties; if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); });
+  map.on('click', 'civis', (e: any) => { const p = e.features?.[0]?.properties;
+    if (p && civisFI) { aviso(`${p.v ? 'Voo ' + p.v : 'Avião sem número de voo'}${p.t ? ' · ' + p.t : ''}${Number(p.al) > 0 ? ' · ' + Number(p.al).toLocaleString('pt-BR') + ' m' : ''} · FlyItalyADSB`); return; }
+    if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); });
   map.on('mouseenter', 'civis', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'civis', () => (map.getCanvas().style.cursor = ''));
 
