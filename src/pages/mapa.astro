@@ -1356,6 +1356,32 @@ import Base from '../layouts/Base.astro';
   // 26/12 (equipe não via o LCS-21 "passando"): avistamento de navio ganha o desenho do navio, virado para o rumo informado,
   // por cima de notícias e alertas; a bolinha do selo vira um anel em volta dele
   const NAVAIS = new Set(['porta-avioes', 'anfibio', 'destroier', 'cruzador', 'litoral', 'submarino', 'apoio', 'hospital', 'guarda-costeira']);
+  // 26/12 (equipe: "Sim", navios andando pela posição estimada): conta feita no navegador, a partir do último relato,
+  // com o rumo e a velocidade dele; anda até 6 h depois do relato e para antes de terra quando o mapa mostra a água.
+  // Relato com mais de 6 h fica parado como "última posição conhecida". Só na prévia por enquanto.
+  const nosDe = (v: any) => { const m = String(v || '').match(/(\d+(?:[.,]\d+)?)\s*n[óo]s/i); return m ? parseFloat(m[1].replace(',', '.')) : NaN; };
+  const ehTerra = (lon: number, lat: number) => {
+    try {
+      const agua = (map.getStyle()?.layers || []).filter((l: any) => l.type === 'fill' && /water|ocean|sea|agua|mar\b/i.test(l.id + ' ' + (l['source-layer'] || ''))).map((l: any) => l.id);
+      if (!agua.length) return false;
+      const p = map.project([lon, lat]), c = map.getCanvas();
+      if (!(p.x >= 0 && p.y >= 0 && p.x <= c.clientWidth && p.y <= c.clientHeight)) return false;
+      return !map.queryRenderedFeatures([p.x, p.y], { layers: agua }).length;
+    } catch { return false; }
+  };
+  const estimaNavio = (a: any, agora: number) => {
+    if (!VF_PREVIA || !NAVAIS.has(a.tipo) || !Number.isFinite(a.rumo)) return null;
+    const kn = nosDe(a.velocidade), h = (agora - Date.parse(a.quando)) / 36e5;
+    if (!(kn > 0) || !(h > 0) || h > 6) return null;
+    let lon = a.lon, lat = a.lat, feitas = 0; const passo = 1 / 6, r = a.rumo * GRAU;
+    while (feitas + 1e-9 < h) {
+      const dt = Math.min(passo, h - feitas), nm = kn * dt;
+      const nlat = lat + (nm * Math.cos(r)) / 60, nlon = lon + (nm * Math.sin(r)) / (60 * Math.cos(((lat + nlat) / 2) * GRAU));
+      if (ehTerra(nlon, nlat)) break;
+      lon = nlon; lat = nlat; feitas += dt;
+    }
+    return feitas > 0 ? { lon, lat, horas: feitas } : null;
+  };
   const montaAvist = () => {
     const agora = Date.now();
     avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
@@ -1371,10 +1397,11 @@ import Base from '../layouts/Base.astro';
       // 25/12 (equipe): nada de avião desenhado sem posição ao vivo no ponto do movimento; avião só aparece pelo sinal ao vivo,
       // na posição real, com o anel. O ponto fica só com o círculo, o anel vermelho e o texto.
       const form = '';
-      return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-        properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
+      const est = estimaNavio(a, agora);
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: est ? [est.lon, est.lat] : [a.lon, a.lat] },
+        properties: { i, est: est ? est.horas : 0, selo: a.selo, velho, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
           navio: NAVAIS.has(a.tipo) ? classeNavio(a) : '', tam: NAVAIS.has(a.tipo) && icoMil ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[classeNavio(a)]) / 80 : 0.6,
-          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? `Ao menos ${g.n} ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}` : a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
+          rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? `Ao menos ${g.n} ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}` : a.nome}${est ? '\nposição estimada' : ''}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
     ['avist-alerta', 'avist', 'avist-navio-sombra', 'avist-navio', 'avist-nome'].forEach((l) => map.getLayer(l) && map.moveLayer(l));
@@ -1404,20 +1431,21 @@ import Base from '../layouts/Base.astro';
   const quantoTempo = (h: number) => h < 1 ? `há ${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `há ${Math.round(h)} h` : `há ${Math.round(h / 24)} dias`;
   const abreAvist = (e: any) => {
     const a = avistLista[e.features[0].properties.i]; if (!a) return;
+    const est = Number(e.features[0].properties.est) || 0, ponto = est ? e.features[0].geometry.coordinates : [a.lon, a.lat];
     const g = grupoDe(a), vivos = g ? milBase.filter((b: any) => b.props.movNome === a.nome).length : 0;
     const h = (Date.now() - Date.parse(a.quando)) / 36e5, velho = a.tipo !== 'treinamento' && h > 48;
     const quando = new Date(a.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const visto = a.tipo === 'treinamento' ? `Confirmado em ${quando.slice(0, 5)}` : a.tipo === 'sirene' ? `Sirene registrada ${quantoTempo(h)} (${quando.slice(-5)})` : `Visto ${quantoTempo(h)} (${quando.slice(0, 5)})`;
-    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([a.lon, a.lat]).setHTML(
+    new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(ponto as [number, number]).setHTML(
       `<div class="pop-a">${a.etiqueta ? `<small class="tag extremo">${esc(a.etiqueta)}</small> ` : ''}<small class="tag ${a.selo === 'oficial' ? '' : a.selo === 'osint' ? 'alerta' : 'extremo'} selo-${esc(a.selo)}">${SELO[a.selo]}</small><b>${a.tipo === 'sirene' ? '🚨 ' : ''}${esc(a.nome)}</b>
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
        <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
-       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `<p><b>Última posição conhecida${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
+       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `${est ? `<p><b>Posição estimada agora</b>, calculada a partir do relato das ${esc(quando.slice(-5))} com o rumo e a velocidade dele (${est < 1 ? `${Math.max(1, Math.round(est * 60))} min` : `${est.toFixed(1).replace('.', ',')} h`} de navegação desde então). Não é sinal ao vivo: o navio pode ter mudado de rumo. O desenho para 6 horas depois do relato ou antes de chegar à terra.</p>` : ''}<p><b>${est ? 'Último relato' : 'Última posição conhecida'}${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
        ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
-       <p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
+       ${est ? '' : `<p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>`}` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
        ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `${VF_PREVIA && a.vf !== false ? `<p><button type="button" class="botao-mt botao-vf" data-av="${e.features[0].properties.i}">Ver o último sinal aqui (VesselFinder)</button></p>` : ''}<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
   };
