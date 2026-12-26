@@ -1,6 +1,6 @@
 ---
-titulo: "Moradores relatam lança-foguetes camuflados em Guantánamo, a 16 km da base dos EUA"
-chamada: "Lança-foguetes camuflados e caminhões com soldados armados aparecem em Guantánamo, dizem moradores"
+titulo: "Cuba posiciona lançadores de foguetes perto de base dos EUA em Guantánamo e mobiliza tropas"
+chamada: "Cuba posiciona lançadores camuflados em Guantánamo e mobiliza tropas perto da base dos EUA"
 chapeu: "GUANTÁNAMO (CUBA):"
 linhaFina: "Relatos ao The Wall Street Journal falam em lançadores escondidos em vários pontos da cidade e caminhões militares com soldados armados nas ruas. Havana e Washington não comentaram."
 data: 2026-12-26T00:05:00-03:00
@@ -10,9 +10,13 @@ pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Guantánamo, Guantánamo (Cuba)", lat: 20.1444, lon: -75.2091 }
 status: desenvolvimento
-breaking: false
-imagem: "/imagens/mapa-guantanamo-cidade-base-eua.webp"
-imagemCredito: "Imagem: Danuzio Neto, com mapa © OpenStreetMap"
+breaking: true
+atualizado: 2026-12-26T00:30:00-03:00
+atualizacoes:
+  - hora: 2026-12-26T00:30:00-03:00
+    texto: "Título e capa atualizados; capa é ilustração gerada por IA, sem foto real confirmada dos lançadores"
+imagem: "/imagens/cuba-lancadores-guantanamo-ia.webp"
+imagemCredito: "Imagem gerada por IA (ilustração)"
 fato: "cuba-lanca-foguetes-guantanamo-25-12"
 fontes:
   - nome: "The Wall Street Journal: Cuba se prepara para possível ataque dos EUA com sirenes e simulados em escolas (25/12/2026)"
@@ -40,4 +44,4 @@ Na mesma cidade, Cuba passou a acionar sirenes de alerta aéreo pela manhã e a 
 
 Do lado americano, fuzileiros navais fazem exercícios anfíbios e de interdição marítima a partir da base de Guantánamo, e o presidente Donald Trump disse à NBC News, na quinta-feira (24), que decidirá nas próximas duas semanas se uma ação militar contra Cuba é necessária. Nenhuma ordem de operação foi anunciada até agora.
 
-Imagem: Danuzio Neto, com mapa © OpenStreetMap
+Imagem gerada por IA (ilustração)
