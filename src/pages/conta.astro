@@ -1,0 +1,109 @@
+---
+// Área do cliente (só na prévia, pedido da equipe 26/12): dados, plano e pagamentos (exemplo de teste, sem preço),
+// cancelar, preferências de alerta, Telegram, cópia dos dados e exclusão da conta (LGPD).
+import Base from '../layouts/Base.astro';
+import { SITE, EDITORIAS } from '../lib/site';
+import '../styles/conta.css';
+---
+<Base titulo="Minha conta" descricao="Área do cliente do portal Danuzio Neto." semIndice={true}>
+  <article class="materia wrap" style="max-width:620px">
+    <h1>Minha conta</h1>
+    <div class="corpo" id="cta-conta" data-ed={JSON.stringify(EDITORIAS)}>
+      <p class="cta-pequeno" id="carregando">Carregando…</p>
+      <div id="cta-tudo" hidden>
+        <p class="cta-aviso" id="aviso-teste" hidden><b>Conta de teste.</b> Planos e pagamentos aqui são só exemplo: nada é cobrado e não há preços definidos.</p>
+
+        <section class="cta-caixa">
+          <h2>Seus dados</h2>
+          <label class="cta-campo"><span>Nome (opcional)</span><input id="nome" maxlength="60" autocomplete="name" /></label>
+          <p><b>E-mail:</b> <span id="email"></span></p>
+          <p class="cta-pequeno"><span id="criado"></span><span id="via-google" hidden> · Entrada com Google ligada</span></p>
+          <button class="cta-bt" id="bt-nome" type="button">Salvar nome</button>
+          <p class="cta-msg" id="msg-nome" role="status"></p>
+        </section>
+
+        <section class="cta-caixa">
+          <h2>Plano <span class="cta-selo">EXEMPLO DE TESTE</span></h2>
+          <p class="cta-pequeno">O portal vai ter áreas pagas separadas. Você poderá assinar uma ou mais. Nenhum plano está à venda ainda.</p>
+          <ul class="cta-lista" id="areas"></ul>
+          <button class="cta-bt" id="bt-areas" type="button">Salvar áreas (teste)</button>
+          <button class="cta-bt cta-linha" id="bt-cancelar" type="button">Cancelar plano (teste)</button>
+          <p class="cta-msg" id="msg-areas" role="status"></p>
+        </section>
+
+        <section class="cta-caixa">
+          <h2>Pagamentos <span class="cta-selo">EXEMPLO DE TESTE</span></h2>
+          <p class="cta-pequeno" id="pagamentos">Nenhum pagamento. A cobrança ainda não existe.</p>
+        </section>
+
+        <section class="cta-caixa">
+          <h2>Alertas</h2>
+          <p class="cta-pequeno">Escolha os assuntos que quer receber. O envio por conta ainda não está ligado: por enquanto vale só para guardar a escolha.</p>
+          <div class="cta-grade" id="eds"></div>
+          <label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px"><input type="checkbox" id="tg" style="width:20px;height:20px" /> Quero receber também pelo Telegram</label>
+          <button class="cta-bt" id="bt-alertas" type="button">Salvar alertas</button>
+          <p class="cta-msg" id="msg-alertas" role="status"></p>
+        </section>
+
+        <section class="cta-caixa">
+          <h2>Telegram</h2>
+          <p><a href={SITE.redes.telegram} target="_blank" rel="noopener">Canal aberto do Danuzio Neto ›</a></p>
+          <p class="cta-pequeno">Canal dos assinantes: o link vai aparecer aqui quando o canal existir.</p>
+        </section>
+
+        <section class="cta-caixa">
+          <h2>Privacidade e conta</h2>
+          <div class="cta-linhas">
+            <a class="cta-bt cta-linha" href="/api/conta/dados">Baixar uma cópia dos meus dados</a>
+            <button class="cta-bt cta-linha" id="bt-sair" type="button">Sair desta conta</button>
+          </div>
+          <h2 style="margin-top:18px">Excluir conta</h2>
+          <p class="cta-pequeno">Apaga a conta e os dados dela na hora, e não dá para desfazer. Comentários feitos sem cadastro não são afetados. Para confirmar, escreva EXCLUIR.</p>
+          <label class="cta-campo"><span>Escreva EXCLUIR</span><input id="conf" autocomplete="off" autocapitalize="characters" /></label>
+          <button class="cta-bt cta-perigo" id="bt-excluir" type="button">Excluir minha conta</button>
+          <p class="cta-msg" id="msg-excluir" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </article>
+  <script>
+    const $ = (id: string) => document.getElementById(id)!;
+    const NOMES: Record<string, string> = JSON.parse($('cta-conta').dataset.ed || '{}');
+    const msg = (el: string, t: string, erro = false) => { const m = $(el); m.textContent = t; m.classList.toggle('erro', erro); };
+    const post = (acao: string, dados: any) => fetch('/api/conta/' + acao, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), credentials: 'same-origin' })
+      .then(async (r) => ({ status: r.status, j: await r.json().catch(() => ({})) }));
+    let conta: any = null, cfg: any = null;
+    const desenha = () => {
+      $('carregando').hidden = true; $('cta-tudo').hidden = false;
+      $('aviso-teste').hidden = !conta.teste;
+      ($('nome') as HTMLInputElement).value = conta.nome || '';
+      $('email').textContent = conta.email;
+      $('criado').textContent = 'Conta criada em ' + new Date(conta.criado).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      $('via-google').hidden = !conta.google;
+      $('areas').innerHTML = cfg.areas.map((a: any) => `<li><input type="checkbox" value="${a.id}" ${conta.areas.includes(a.id) ? 'checked' : ''} ${conta.teste ? '' : 'disabled'} id="ar-${a.id}"><label for="ar-${a.id}">${a.nome}${conta.areas.includes(a.id) ? ' <span class="cta-selo">ASSINADA (TESTE)</span>' : ''}</label></li>`).join('');
+      ($('bt-areas') as HTMLButtonElement).disabled = !conta.teste; ($('bt-cancelar') as HTMLButtonElement).disabled = !conta.teste || !conta.areas.length;
+      $('eds').innerHTML = cfg.editorias.map((e: string) => `<label><input type="checkbox" value="${e}" ${conta.alertas.editorias.includes(e) ? 'checked' : ''}> ${NOMES[e] || e}</label>`).join('');
+      ($('tg') as HTMLInputElement).checked = !!conta.alertas.telegram;
+    };
+    Promise.all([fetch('/api/conta/eu', { credentials: 'same-origin' }), fetch('/api/conta/config')]).then(async ([r, c]) => {
+      if (r.status === 401) { location.replace('/entrar/'); return; }
+      if (!r.ok || !c.ok) { $('carregando').textContent = 'A área de contas ainda não está disponível.'; return; }
+      conta = (await r.json()).conta; cfg = await c.json(); desenha();
+    });
+    const salva = async (dados: any, el: string, ok: string) => {
+      msg(el, 'Salvando…'); const { status, j } = await post('preferencias', dados);
+      if (status === 200) { conta = j.conta; desenha(); msg(el, ok); } else if (status === 401) location.replace('/entrar/'); else msg(el, 'Não deu para salvar. Tente de novo.', true);
+    };
+    $('bt-nome').addEventListener('click', () => salva({ nome: ($('nome') as HTMLInputElement).value }, 'msg-nome', 'Nome salvo.'));
+    $('bt-areas').addEventListener('click', () => salva({ areas: [...document.querySelectorAll<HTMLInputElement>('#areas input:checked')].map((i) => i.value) }, 'msg-areas', 'Áreas salvas (teste, sem cobrança).'));
+    $('bt-cancelar').addEventListener('click', () => salva({ areas: [] }, 'msg-areas', 'Plano cancelado (teste).'));
+    $('bt-alertas').addEventListener('click', () => salva({ editorias: [...document.querySelectorAll<HTMLInputElement>('#eds input:checked')].map((i) => i.value), telegram: ($('tg') as HTMLInputElement).checked }, 'msg-alertas', 'Alertas salvos.'));
+    $('bt-sair').addEventListener('click', async () => { await post('sair', {}); location.replace('/entrar/'); });
+    $('bt-excluir').addEventListener('click', async () => {
+      const v = ($('conf') as HTMLInputElement).value.trim().toUpperCase();
+      if (v !== 'EXCLUIR') return msg('msg-excluir', 'Escreva EXCLUIR para confirmar.', true);
+      const { status } = await post('excluir', { confirmar: 'EXCLUIR' });
+      if (status === 200) { $('cta-tudo').innerHTML = '<p class="cta-caixa">Sua conta e os dados dela foram apagados.</p>'; } else msg('msg-excluir', 'Não deu para excluir. Tente de novo.', true);
+    });
+  </script>
+</Base>

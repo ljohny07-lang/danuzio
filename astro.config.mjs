@@ -7,5 +7,5 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'always' },
   prefetch: { prefetchAll: true, defaultStrategy: 'tap' },
-  integrations: [sitemap({ filter: (p) => !p.includes('/fotos-equipe') })],
+  integrations: [sitemap({ filter: (p) => !/\/(fotos-equipe|teste-fotos|entrar|conta)\//.test(p) })],
 });

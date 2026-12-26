@@ -1,0 +1,33 @@
+/* Cadastro, login e área do cliente (só na prévia, 26/12) */
+.cta-aviso{background:#fde68a;color:#1f2937;border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 18px}
+.cta-aviso b{color:#1f2937}
+.cta-caixa{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:18px;margin:0 0 18px}
+.cta-caixa h2{margin:0 0 10px;font-size:20px}
+.cta-caixa p{margin:0 0 10px}
+.cta-campo{display:block;margin:0 0 12px}
+.cta-campo span{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.cta-campo input{width:100%;box-sizing:border-box;font:17px "DM Sans",system-ui,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:12px;min-height:48px}
+.cta-campo input.cta-cod{letter-spacing:.4em;font-size:24px;text-align:center}
+.cta-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:999px;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer;background:var(--azul,#3C618D);color:#fff;padding:0 18px;text-decoration:none}
+.cta-bt[disabled]{opacity:.5;cursor:not-allowed}
+.cta-bt.cta-claro{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.cta-bt.cta-perigo{background:#b91c1c}
+.cta-bt.cta-linha{background:transparent;color:var(--texto);border:1px solid var(--linha)}
+.cta-bt + .cta-bt{margin-top:10px}
+.cta-ou{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:14px;opacity:.75}
+.cta-ou::before,.cta-ou::after{content:"";flex:1;border-top:1px solid var(--linha)}
+.cta-msg{min-height:1.4em;font-size:15px;margin:8px 0 0}
+.cta-msg.erro{color:#fca5a5}
+html[data-tema=claro] .cta-msg.erro{color:#b91c1c}
+.cta-teste-cod{background:var(--card2);border:1px dashed var(--linha);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px}
+.cta-teste-cod b{font-size:20px;letter-spacing:.2em}
+.cta-selo{display:inline-block;background:#fde68a;color:#1f2937;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:6px}
+.cta-lista{list-style:none;margin:0;padding:0}
+.cta-lista li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--linha)}
+.cta-lista li:first-child{border-top:0}
+.cta-lista input[type=checkbox]{width:22px;height:22px;flex:none}
+.cta-grade{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.cta-grade label{display:flex;align-items:center;gap:8px;min-height:40px}
+.cta-grade input{width:20px;height:20px}
+.cta-pequeno{font-size:14px;opacity:.85}
+.cta-linhas{display:flex;flex-direction:column;gap:10px}

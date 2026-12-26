@@ -46,6 +46,18 @@ try {
   console.log('::warning::Leitura dividida dos aviões desligada neste deploy:', e.message);
 }
 
+// 4) Contas dos leitores (cadastro, login, área do cliente): SÓ no deploy da prévia, até a equipe aprovar (26/12)
+if (process.env.GITHUB_REF_NAME === 'previa') {
+  try {
+    if (!temCredenciais()) throw new Error('sem token do Cloudflare');
+    const ns = await acharOuCriarKV('danuzio-contas-previa');
+    ligacoes.push('[[kv_namespaces]]', 'binding = "CONTAS"', `id = "${ns}"`, '');
+    console.log('Contas (prévia) prontas. KV:', ns);
+  } catch (e) {
+    console.log('::warning::Contas desligadas neste deploy:', e.message);
+  }
+}
+
 if (ligacoes.length) {
   fs.writeFileSync('wrangler.toml', [
     '# Gerado no deploy (scripts/alertas-preparar.mjs): liga os KV do site.',
