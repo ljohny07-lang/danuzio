@@ -2784,16 +2784,41 @@ import Base from '../layouts/Base.astro';
   const pedeCivis = async () => {
     if (!ligado.civis || !mapaVisivel) return;
     dicaCivis();
-    if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); return; }
+    if (map.getZoom() < 5) { civisGuarda.clear(); civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); return; }
     const c = map.getCenter();
     const j = await fetch(`${civisFI ? '/api/area2' : '/api/voo'}?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
     // 26/12: no limite do dia do site inteiro, para de pedir até a pessoa ligar a camada de novo
     if (j.erro) { aviso(j.erro); if (j.limiteDia) clearInterval(civisRelogio); return; }
-    if (!(j.avioes || []).length) aviso('Nenhum avião transmitindo nesta área agora, pelas fontes abertas.');
-    civis = { type: 'FeatureCollection', features: (j.avioes || []).filter((a: any) => !a.m).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lo, a.la] }, properties: a })) };
-    (map.getSource('civis') as any)?.setData(civis);
+    const lista = (j.avioes || []).filter((a: any) => !a.m);
+    if (!lista.length && !civisGuarda.size) aviso('Nenhum avião transmitindo nesta área agora, pelas fontes abertas.');
+    // 26/12 (equipe: "não parecem em movimento, e somem do nada"): cada avião fica guardado pelo código; a lista nova só
+    // apaga quem estava dentro da área lida e não veio mais (pousou ou saiu do alcance); resposta vazia não apaga ninguém;
+    // quem ficou fora da área lida sai sozinho depois de 2 min sem posição nova
+    const agora = Date.now(), vistos = new Set(lista.map((a: any) => a.h));
+    if (lista.length && Array.isArray(j.centro)) for (const [h, g] of civisGuarda) if (!vistos.has(h) && kmCivil(g.a.lo, g.a.la, j.centro[0], j.centro[1]) < 340) civisGuarda.delete(h);
+    for (const a of lista) civisGuarda.set(a.h, { a, em: agora });
+    desenhaCivis();
     creditoSegunda();
   };
+  // posição de cada avião entre as leituras, pela velocidade e pelo rumo (até 90 s depois da última posição), redesenhada a cada 1 s
+  const civisGuarda = new Map<string, { a: any; em: number }>();
+  const kmCivil = (lo1: number, la1: number, lo2: number, la2: number) => {
+    const r = Math.PI / 180, x = (lo2 - lo1) * r * Math.cos(((la1 + la2) / 2) * r), y = (la2 - la1) * r; return Math.sqrt(x * x + y * y) * 6371;
+  };
+  const desenhaCivis = () => {
+    const agora = Date.now(), feats: any[] = [];
+    for (const [h, g] of civisGuarda) {
+      const idade = (agora - g.em) / 1000;
+      if (idade > 120) { civisGuarda.delete(h); continue; }
+      const a = g.a, ve = Number(a.ve), ru = Number(a.ru);
+      let lo = a.lo, la = a.la;
+      if (ve > 0 && Number.isFinite(ru) && a.ru !== null) [lo, la] = anda(a.lo, a.la, ru, (ve * Math.min(idade, 90)) / 3600);
+      feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lo, la] }, properties: a });
+    }
+    civis = { type: 'FeatureCollection', features: feats };
+    (map.getSource('civis') as any)?.setData(civis);
+  };
+  setInterval(() => { if (ligado.civis && mapaVisivel && !document.hidden && civisGuarda.size && map.getZoom() >= 5) desenhaCivis(); }, 1000);
   map.on('moveend', () => { if (!ligado.civis) return; clearTimeout(civisT); civisT = window.setTimeout(pedeCivis, 700); });
   document.querySelector('[data-cam="civis"]')?.addEventListener('click', () => {
     map.getLayer('civis') && map.setLayoutProperty('civis', 'visibility', ligado.civis ? 'visible' : 'none');
@@ -2801,9 +2826,27 @@ import Base from '../layouts/Base.astro';
     if (ligado.civis) { pedeCivis(); civisRelogio = setInterval(pedeCivis, 30e3); }
     creditoSegunda(); dicaCivis();
   });
-  map.on('click', 'civis', (e: any) => { const p = e.features?.[0]?.properties;
-    if (p && civisFI) { aviso(`${p.v ? 'Voo ' + p.v : 'Avião sem número de voo'}${p.t ? ' · ' + p.t : ''}${Number(p.al) > 0 ? ' · ' + Number(p.al).toLocaleString('pt-BR') + ' m' : ''} · FlyItalyADSB`); return; }
-    if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); });
+  // 26/12: no celular o dedo raramente acerta o desenho pequeno; o toque vale num quadrado de 32 px em volta dele
+  map.on('click', (ev: any) => {
+    if (!ligado.civis || !map.getLayer('civis')) return;
+    const pt = ev.point, f = map.queryRenderedFeatures([[pt.x - 16, pt.y - 16], [pt.x + 16, pt.y + 16]], { layers: ['civis'] })[0];
+    if (!f || map.queryRenderedFeatures(pt, { layers: ['civis'] }).length) return; // acerto exato: fica com o toque da camada
+    abreCivil({ features: [f] });
+  });
+  const abreCivil = (e: any) => { const p = e.features?.[0]?.properties;
+    // 26/12 (equipe: "Clicando no voo não aparece os dados?"): cartão com o que a fonte manda, sem inventar origem nem destino
+    if (p && civisFI) {
+      const n = (x: any) => Number.isFinite(Number(x)) && x !== null && x !== '' ? Number(x) : null;
+      const al = n(p.al), ve = n(p.ve), ru = n(p.ru);
+      const linhas = [p.d || p.t ? `<p><b>Modelo:</b> ${esc(p.d || p.t)}</p>` : '', p.r ? `<p><b>Matrícula:</b> ${esc(p.r)}</p>` : '', p.op ? `<p><b>Operador:</b> ${esc(p.op)}</p>` : '',
+        al !== null ? `<p><b>Altitude:</b> ${al.toLocaleString('pt-BR')} m</p>` : '', ve !== null ? `<p><b>Velocidade:</b> ${ve.toLocaleString('pt-BR')} km/h</p>` : '',
+        ru !== null ? `<p><b>Rumo:</b> ${ru}° (${rumoTxt(ru)})</p>` : ''].join('');
+      new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat(e.features[0].geometry.coordinates).setHTML(
+        `<div class="pop-a"><b>${p.v ? 'Voo ' + esc(p.v) : 'Avião sem número de voo'}</b>${linhas}<p>Posição ao vivo. Origem e destino não vêm nesta fonte. Dados: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></div>`).addTo(map);
+      return;
+    }
+    if (p?.v) abreVoo(p.v); else if (p) aviso('Esse avião não transmite o número do voo.'); };
+  map.on('click', 'civis', abreCivil);
   map.on('mouseenter', 'civis', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'civis', () => (map.getCanvas().style.cursor = ''));
 
