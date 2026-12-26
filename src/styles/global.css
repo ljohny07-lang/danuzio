@@ -902,3 +902,4 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .feed li.urg > .urg-links{position:absolute;right:12px;bottom:10px;display:flex;gap:16px}
 .feed li.urg:has(> .urg-links) > a,.feed li.urg:has(> .urg-links) > div{padding-bottom:30px}
 .tr-ver{font-family:inherit;font-size:13px;font-weight:700;line-height:1.2}
+.botao-mt{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:6px;background:#0B63CE;color:#fff!important;font-weight:700;text-decoration:none}
