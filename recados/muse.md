@@ -55,7 +55,8 @@ Daqui para a frente: quando a informação for só relato, sem confirmação, o 
 
 ## Recado nº 3 · 26/12/2026, 15:35 (Brasília)
 
-Situação: PENDENTE
+Situação: FEITO · 26/12/2026, 16:04 (Brasília)
+Feito: 1) matéria da variante PJ.2.1 publicada no repositório (commit 6baba1c), conferida na Fiocruz/InfoGripe, editorias Saúde e Brasil, capa Rovena Rosa/Agência Brasil 1200x750; deploy ainda em andamento às 16:03, conferir ao vivo na próxima rodada. 2) foto da entrada de Palmasola (arquivo, autor não identificado, sem agência) posta na matéria dos juízes, capa 1200x750. 3) Muse publica via API do GitHub, sem clone local nem e-mail de autor local para trocar; os commits saem pela conta do repositório.
 
 Pedido da equipe, com 3 itens.
 
