@@ -649,7 +649,7 @@ import Base from '../layouts/Base.astro';
     ['emerg', 'emerg-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.emergencias)));
     ['cic-area', 'cic-borda', 'cic-passou', 'cic-vai', 'cic-ponto', 'cic-ponto-dia', 'cic-centro', 'cic-nome'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.ciclones)));
     marcasAviao.forEach((m) => (m.getElement().style.display = ligado.avioes ? '' : 'none'));
-    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-grupo', 'avist-nome', 'avist-alerta', 'mil-av-alerta', 'mil-pouso'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
+    ['mil-nav-sombra', 'mil-nav-esc-sombra', 'mil-nav-esc', 'mil-nav', 'mil-nav-nome', 'mil-av-sombra', 'mil-av', 'avist', 'avist-grupo', 'avist-nome', 'avist-alerta', 'avist-navio-sombra', 'avist-navio', 'mil-av-alerta', 'mil-pouso'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.militar)));
     const legMil = document.getElementById('legenda-militar'); if (legMil) legMil.hidden = !ligado.militar;
     visivelCheias(v);
     const fm = document.querySelector<HTMLElement>('.mil-filtro-mapa'); if (fm) fm.hidden = !ligado.militar;
@@ -1091,9 +1091,20 @@ import Base from '../layouts/Base.astro';
     if (!map.getLayer('avist-alerta')) map.addLayer({ id: 'avist-alerta', type: 'circle', source: 'avist', filter: ['==', ['get', 'alerta'], true],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, ['case', ['get', 'grupo'], 26, 13], 7, ['case', ['get', 'grupo'], 44, 22]], 'circle-color': 'rgba(227,27,35,.18)', 'circle-stroke-color': '#E31B23', 'circle-stroke-width': 2.5 } });
     const comForma = ['all', ['==', ['get', 'grupo'], true], ['!=', ['get', 'form'], '']];
+    const ROT_NAVIO = -90; // os desenhos de navio vêm deitados, com a proa para a direita (leste)
     if (!map.getLayer('avist')) map.addLayer({ id: 'avist', type: 'circle', source: 'avist', filter: ['!', comForma] as any,
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 6, 7, 10], 'circle-color': corSelo as any, 'circle-opacity': ['case', ['get', 'velho'], 0.4, 0.95],
-        'circle-stroke-color': ['case', ['==', ['get', 'selo'], 'suspeita'], '#1f2937', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'selo'], 'suspeita'], 2.5, 2] } });
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, ['case', ['!=', ['get', 'navio'], ''], 13, 6], 7, ['case', ['!=', ['get', 'navio'], ''], 24, 10]], 'circle-color': corSelo as any,
+        'circle-opacity': ['case', ['!=', ['get', 'navio'], ''], 0.18, ['get', 'velho'], 0.4, 0.95],
+        'circle-stroke-color': ['case', ['!=', ['get', 'navio'], ''], corSelo as any, ['==', ['get', 'selo'], 'suspeita'], '#1f2937', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'selo'], 'suspeita'], 2.5, 2] } });
+    // o navio do avistamento, desenhado como os navios da camada Militar, virado para o rumo informado (sem simular movimento)
+    if (!map.getLayer('avist-navio-sombra')) map.addLayer({ id: 'avist-navio-sombra', type: 'symbol', source: 'avist', filter: ['!=', ['get', 'navio'], ''],
+      layout: { 'icon-image': ['concat', 'sombra-eua-', ['get', 'navio']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['get', 'tam']], 6, ['get', 'tam']], 'icon-rotate': ['+', ['get', 'rumo'], ROT_NAVIO],
+        'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
+      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [2, 3]], 7, ['literal', [4, 6]]] as any, 'icon-translate-anchor': 'viewport' } });
+    if (!map.getLayer('avist-navio')) map.addLayer({ id: 'avist-navio', type: 'symbol', source: 'avist', filter: ['!=', ['get', 'navio'], ''],
+      layout: { 'icon-image': ['concat', 'eua-', ['get', 'navio']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.8, ['get', 'tam']], 6, ['get', 'tam']], 'icon-rotate': ['+', ['get', 'rumo'], ROT_NAVIO],
+        'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } as any,
+      paint: { 'icon-opacity': ['case', ['get', 'velho'], 0.55, 1] } });
     // grupo de aviões: o desenho do modelo em formação no lugar da bolinha
     if (!map.getLayer('avist-grupo')) map.addLayer({ id: 'avist-grupo', type: 'symbol', source: 'avist', filter: comForma as any,
       layout: { 'icon-image': ['get', 'form'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 7, 0.7], 'icon-rotate': ['coalesce', ['get', 'rumo'], 0],
@@ -1342,6 +1353,9 @@ import Base from '../layouts/Base.astro';
       montaAvist();
     } catch {}
   };
+  // 26/12 (equipe não via o LCS-21 "passando"): avistamento de navio ganha o desenho do navio, virado para o rumo informado,
+  // por cima de notícias e alertas; a bolinha do selo vira um anel em volta dele
+  const NAVAIS = new Set(['porta-avioes', 'anfibio', 'destroier', 'cruzador', 'litoral', 'submarino', 'apoio', 'hospital', 'guarda-costeira']);
   const montaAvist = () => {
     const agora = Date.now();
     avistGeo = { type: 'FeatureCollection', features: avistLista.map((a, i) => {
@@ -1359,9 +1373,11 @@ import Base from '../layouts/Base.astro';
       const form = '';
       return { type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
         properties: { i, selo: a.selo, velho, alerta: !!a.etiqueta && !velho && !a.relatado, relatado: !!a.relatado, grupo: !!g, form, rumo: Math.round(rumo),
+          navio: NAVAIS.has(a.tipo) ? classeNavio(a) : '', tam: NAVAIS.has(a.tipo) && icoMil ? icoMil.e.tamanhoMapa(icoMil.e.MODELOS[classeNavio(a)]) / 80 : 0.6,
           rotulo: `${a.etiqueta ? a.etiqueta + '\n' : ''}${g && g.n ? `Ao menos ${g.n} ${a.nome.charAt(0).toLowerCase()}${a.nome.slice(1)}` : a.nome}${a.selo === 'suspeita' ? '\nNão confirmado' : ''}` } };
     }).filter(Boolean) };
     (map.getSource('avist') as any)?.setData(avistGeo);
+    ['avist-alerta', 'avist', 'avist-navio-sombra', 'avist-navio', 'avist-nome'].forEach((l) => map.getLayer(l) && map.moveLayer(l));
     if (milBase.length) { milBase.forEach(marcaAlerta); desenhaMil(); }
     if (milPousos.length) desenhaPousos();
     enquadraMovimento();
@@ -1380,6 +1396,7 @@ import Base from '../layouts/Base.astro';
     try { const j = await fetch('/api/avistamentos').then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
   };
   setInterval(() => { if (ligado.militar && avistLista.length) montaAvist(); }, 6e4);
+  const rumoTxt = (r: number) => ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'][Math.round((((r % 360) + 360) % 360) / 45) % 8];
   const quantoTempo = (h: number) => h < 1 ? `há ${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `há ${Math.round(h)} h` : `há ${Math.round(h / 24)} dias`;
   const abreAvist = (e: any) => {
     const a = avistLista[e.features[0].properties.i]; if (!a) return;
@@ -1394,13 +1411,15 @@ import Base from '../layouts/Base.astro';
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
        <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
-       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
+       <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `<p><b>Última posição conhecida: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
+       <p>Não é rastreio ao vivo: o desenho fica parado nesta posição e aponta para o rumo informado.${a.mmsi ? ' A posição de agora, quando o navio transmite, está no MarineTraffic.' : ''}</p>` : `<p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}Posição aproximada no mar, a partir dos relatos; não é rastreio ao vivo.</p>`}
        <p>Fonte: ${esc(a.fonte)}${a.credito ? ` · Imagem: ${esc(a.credito)}` : ''}</p>
-       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}</div>`).addTo(map);
+       ${/^https:\/\//.test(a.foto || '') ? `<a href="${esc(a.foto)}" target="_blank" rel="noopener">Ver a imagem ›</a> ` : ''}${a.materia && /^\/noticia\/[\w-]+\/$/.test(a.materia) ? `<a href="${esc(a.materia)}">Ler a matéria ›</a> ` : ''}${/^https:\/\//.test(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver a fonte ›</a>` : ''}${/^https:\/\//.test(a.link2 || '') ? ` <a href="${esc(a.link2)}" target="_blank" rel="noopener">Outra fonte ›</a>` : ''}${/^\d{9}$/.test(String(a.mmsi || '')) ? `<p><a class="botao-mt" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${a.mmsi}" target="_blank" rel="noopener">Ver ao vivo no MarineTraffic ›</a></p>` : ''}</div>`).addTo(map);
   };
   map.on('click', 'avist', abreAvist);
   map.on('click', 'avist-grupo', abreAvist);
-  ['avist', 'avist-grupo'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
+  map.on('click', 'avist-navio', abreAvist);
+  ['avist', 'avist-grupo', 'avist-navio'].forEach((l) => { map.on('mouseenter', l, () => (map.getCanvas().style.cursor = 'pointer')); map.on('mouseleave', l, () => (map.getCanvas().style.cursor = '')); });
   const ligaMilitar = () => {
     if (ligado.militar) carregaAvist();
     if (ligado.militar) { carregaFotos(); carregaIcones(); }
