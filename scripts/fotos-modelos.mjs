@@ -75,20 +75,27 @@ const out = { atualizado: new Date().toISOString(), modelos: {}, civis: {}, navi
 const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_\-–/.]+/g, '');
 // fotos de outro ângulo e de outros anos (equipe, 26/12: "dê outros ângulos"): busca no Commons arquivos com o nome curto do
 // modelo ou a sigla do navio no nome, só licença livre; descarta cabine, motor, maquete, desenho e afins
-const FORA = /cockpit|cabin|interior|seat|engine|motor|model|maquete|diagram|drawing|logo|map|patch|insignia|crest|emblem|livery|render|cutaway|toy|lego|wreck|crash|museum|panel|galley|lavatory|wing ?tip|landing gear|tail ?fin|detail/i;
+const FORA = /cockpit|cabin|interior|seat|engine|motor|model|maquete|diagram|drawing|logo|map|patch|insignia|crest|emblem|livery|render|cutaway|toy|lego|cobi|airfix|revell|wreck|crash|museum|museo|panel|galley|lavatory|wing ?tip|landing gear|tail ?fin|detail|rotor|propeller|nose|cargo hold|instrument|simulator|mock-?up|replica|stamp|coin|poster/i;
 const VARIANTES = /neo|max|-e2\b/i;
-async function outras(chave, principal, n = 2) {
+// a sigla tem de aparecer inteira (E-6 não vale para E6 estrada nem E-6B vale para E-60) e o arquivo tem de ter mais uma palavra do
+// título (fabricante, nome do avião ou do navio), para não pegar foto de outra coisa com a mesma sigla
+const reSigla = (c) => new RegExp('(^|[^a-z0-9])' + c.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[-\s/]+/g, '[-_ /]?') + '(?![0-9])', 'i');
+const GENERICAS = new Set(['family', 'series', 'generation', 'next', 'aircraft', 'airlines', 'the', 'and', 'class', 'lockheed', 'martin']);
+const palavras = (t, c) => t.split(/[\s/()]+/).map((w) => w.toLowerCase()).filter((w) => w.length >= 4 && !GENERICAS.has(w) && !c.toLowerCase().includes(w));
+async function outras(chave, titulo, n = 3) {
   try {
     const q = `"${chave}" filetype:bitmap`;
-    const j = await pega(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360`);
-    const k = norm(chave), achou = [];
+    const j = await pega(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=25&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360`);
+    const re = reSigla(chave), extras = palavras(titulo || '', chave), achou = [];
     for (const pg of Object.values(j.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0))) {
-      const nome = String(pg.title || '').replace(/^File:/, ''), ii = pg.imageinfo?.[0];
-      if (!ii || !norm(nome).includes(k) || FORA.test(nome)) continue;
-      if (!VARIANTES.test(chave) && VARIANTES.test(nome.replace(/\.[a-z]+$/i, ''))) continue; // A320 não pega foto do A320neo
+      const nome = String(pg.title || '').replace(/^File:/, '').replace(/_/g, ' '), ii = pg.imageinfo?.[0];
+      const base = nome.replace(/\.[a-z]+$/i, '');
+      if (!ii || !re.test(base) || FORA.test(base)) continue;
+      if (extras.length && !extras.some((w) => base.toLowerCase().includes(w))) continue;
+      if (!VARIANTES.test(chave) && VARIANTES.test(base)) continue; // A320 não pega foto do A320neo
       const m = ii.extmetadata || {}, lic = limpa(m.LicenseShortName?.value);
       const foto = String(ii.thumburl || '').split('?')[0];
-      if (!LIVRE.test(lic) || !foto || foto === principal) continue;
+      if (!LIVRE.test(lic) || !foto) continue;
       achou.push({ foto, credito: limpa(m.Artist?.value) || 'Wikimedia Commons', licenca: lic, pagina: ii.descriptionurl });
       if (achou.length >= n) break;
     }
@@ -104,8 +111,8 @@ async function tituloNavio(nome, tipo) {
     const esc = nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const cands = (j.query?.search || []).map((x) => x.title).map((t) => { const m = t.match(new RegExp(`^${esc} \\(([A-Z-]+)-(\\d+)\\)$`)); return m && siglas.includes(m[1]) ? { t, n: +m[2] } : null; }).filter(Boolean);
     cands.sort((a, b) => b.n - a.n);
-    return cands[0]?.t || null;
-  } catch { return null; }
+    return cands[0]?.t || nome; // artigo com o nome sozinho (só um navio com esse nome): a Wikipédia resolve pelo redirecionamento
+  } catch { return nome; }
 }
 try {
   // navios da aba (lida como o site lê: sem a aba, só os do código)
@@ -148,29 +155,31 @@ try {
   }
   const acha = (t) => { const a = porTitulo[t]; return a ? info[a.replace(/ /g, '_')] : null; };
   // nome curto do modelo militar para a busca de outros ângulos: a sigla com número ("C-17", "KC-135"); sem número, o título todo
+  // outro ângulo do navio: pela sigla do casco ("CVN-73") com o nome no arquivo; sem sigla, pelo nome inteiro
+  const siglaNavio = (n) => (n.wiki.match(/\(([A-Z-]+-\d+)\)/) || [])[1] || n.nome.replace(/^(USS|USNS|USCGC) /, '');
   const curtoMil = (t) => (t.match(/\b[A-Za-z]{1,4}(?:\/[A-Z])?-\d{1,4}[A-Z]?\b/) || [t])[0];
   // buscas de outros ângulos: todas de uma vez, 6 por vez, para o deploy não demorar
   const tarefas = [
     ...Object.values(MODELOS).map((t) => ({ t, chave: curtoMil(t) })),
     ...Object.values(CIVIS).map(([t, chave]) => ({ t, chave })),
-    ...listaNavios.map((n) => ({ t: n.wiki, chave: (n.wiki.match(/\(([A-Z-]+-\d+)\)/) || [])[1] })).filter((x) => x.chave),
+    ...listaNavios.map((n) => ({ t: n.nome, chave: siglaNavio(n) })),
     { t: ISS, chave: 'International Space Station' },
   ];
-  const memo = new Map(), fila = [...new Set(tarefas.map((x) => x.chave))];
-  await Promise.all(Array.from({ length: 6 }, async () => { while (fila.length) { const c = fila.shift(); memo.set(c, await outras(c, null, 3)); } }));
-  const comOutras = (f, chave) => {
-    const extra = (memo.get(chave) || []).filter((x) => x.foto !== f?.foto).slice(0, 2);
+  const k = (chave, t) => chave + '|' + t;
+  const memo = new Map(), fila = [...new Map(tarefas.map((x) => [k(x.chave, x.t), x])).values()];
+  await Promise.all(Array.from({ length: 5 }, async () => { while (fila.length) { const x = fila.shift(); memo.set(k(x.chave, x.t), await outras(x.chave, x.t)); } }));
+  const comOutras = (f, chave, t) => {
+    const extra = (memo.get(k(chave, t)) || []).filter((x) => x.foto !== f?.foto).slice(0, 2);
     if (!f) { const [a, ...r] = extra; return a ? { ...a, outras: r } : null; } // sem foto no artigo: a 1ª do Commons vira a principal
     return extra.length ? { ...f, outras: extra } : f;
   };
-  for (const [cod, t] of Object.entries(MODELOS)) { const f = comOutras(acha(t), curtoMil(t)); if (f) out.modelos[cod] = { ...f, modelo: t }; else out.falhas.push('sem foto: ' + cod); }
-  for (const [cod, [t, curto]] of Object.entries(CIVIS)) { const f = comOutras(acha(t), curto); if (f) out.civis[cod] = { ...f, modelo: t }; else out.falhas.push('sem foto civil: ' + cod); }
+  for (const [cod, t] of Object.entries(MODELOS)) { const f = comOutras(acha(t), curtoMil(t), t); if (f) out.modelos[cod] = { ...f, modelo: t }; else out.falhas.push('sem foto: ' + cod); }
+  for (const [cod, [t, curto]] of Object.entries(CIVIS)) { const f = comOutras(acha(t), curto, t); if (f) out.civis[cod] = { ...f, modelo: t }; else out.falhas.push('sem foto civil: ' + cod); }
   for (const n of listaNavios) {
-    const sigla = (n.wiki.match(/\(([A-Z-]+-\d+)\)/) || [])[1];
-    const f = sigla ? comOutras(acha(n.wiki), sigla) : acha(n.wiki);
+    const f = comOutras(acha(n.wiki), siglaNavio(n), n.nome);
     if (f) out.navios[n.nome] = f; else out.falhas.push('sem foto: ' + n.nome);
   }
-  const fi = acha(ISS); if (fi) out.iss = comOutras(fi, 'International Space Station');
+  const fi = acha(ISS); if (fi) out.iss = comOutras(fi, 'International Space Station', ISS);
 } catch (e) { out.falhas.push(String(e.message || e).slice(0, 160)); }
 fs.mkdirSync('public/camadas', { recursive: true });
 fs.writeFileSync('public/camadas/fotos.json', JSON.stringify(out));
