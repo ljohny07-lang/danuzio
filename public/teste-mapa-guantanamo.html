@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mapa: Guantánamo (prévia)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#m{margin:0;height:100%;font:15px system-ui}
+.leg{position:absolute;z-index:999;left:14px;bottom:26px;background:rgba(10,18,32,.92);color:#fff;padding:10px 12px;border-radius:8px;max-width:430px;line-height:1.35}
+.leg b{font-size:16px}.leg small{color:#cbd5e1}
+.rot{background:rgba(10,18,32,.9);color:#fff;border:0;font-weight:600;font-size:14px;padding:5px 8px;border-radius:6px;box-shadow:none}
+.rot:before{display:none}</style></head><body><div id="m"></div>
+<div class="leg"><b>Guantánamo, sudeste de Cuba</b><br>Moradores relataram ao The Wall Street Journal lançadores de foguetes camuflados em vários pontos da cidade e caminhões militares com soldados armados nas ruas.<br><small>Pontos aproximados; o jornal não divulgou a localização dos lançadores. Mapa: © OpenStreetMap</small></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const m = L.map('m', { zoomControl: false, attributionControl: true }).setView([20.03, -75.17], 11);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
+const p = (ll, t, c, dir) => L.circleMarker(ll, { radius: 9, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 })
+  .bindTooltip(t, { permanent: true, direction: dir || 'right', className: 'rot', offset: [8, 0] }).addTo(m);
+p([20.1444, -75.2091], 'Cidade de Guantánamo (cerca de 200 mil habitantes)', '#DC2626');
+p([19.9947, -75.1617], 'Caimanera', '#F97316');
+p([19.9045, -75.1556], 'Base naval dos EUA na baía de Guantánamo', '#2563EB', 'left');
+</script></body></html>
