@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Teste de tempo (prévia)</title>
+<style>body{font:13px system-ui;margin:8px}table{border-collapse:collapse}td{border:1px solid #ccc;padding:2px 5px}iframe{width:390px;height:700px;border:1px solid #999;float:right}</style></head><body>
+<iframe id="f"></iframe><div id="o">medindo…</div>
+<script>
+const q = new URLSearchParams(location.search), pag = q.get('p') || '/mapa/', espera = +(q.get('s') || 20);
+const f = document.getElementById('f'), t0 = performance.now();
+f.src = pag + (pag.includes('?') ? '&' : '?') + 'm=' + Date.now();
+let carregou = 0; f.onload = () => carregou = performance.now() - t0;
+setTimeout(() => {
+  const w = f.contentWindow, nav = w.performance.getEntriesByType('navigation')[0] || {};
+  const rs = w.performance.getEntriesByType('resource');
+  const linhas = rs.map(r => ({ n: r.name.replace(location.origin, '').slice(0, 90), ini: r.startTime, dur: r.duration, fim: r.responseEnd, kb: (r.transferSize || r.encodedBodySize || 0) / 1024, tipo: r.initiatorType }));
+  const tot = linhas.reduce((a, b) => a + b.kb, 0);
+  const pai = w.performance.getEntriesByType('paint').map(p => p.name + ' ' + Math.round(p.startTime)).join(' · ');
+  let h = `<b>${pag}</b> · onload do iframe ${Math.round(carregou)} ms · DOMContentLoaded ${Math.round(nav.domContentLoadedEventEnd||0)} · load ${Math.round(nav.loadEventEnd||0)} · html ${(nav.transferSize/1024||0).toFixed(0)} KB · ${pai}<br>${linhas.length} pedidos, ${tot.toFixed(0)} KB transferidos<br>`;
+  const ord = q.get('o') === 'kb' ? (a, b) => b.kb - a.kb : (a, b) => b.dur - a.dur;
+  h += '<table><tr><td>recurso</td><td>tipo</td><td>início</td><td>duração</td><td>fim</td><td>KB</td></tr>' + linhas.sort(ord).slice(0, 45).map(l => `<tr><td>${l.n}</td><td>${l.tipo}</td><td>${Math.round(l.ini)}</td><td>${Math.round(l.dur)}</td><td>${Math.round(l.fim)}</td><td>${l.kb.toFixed(1)}</td></tr>`).join('') + '</table>';
+  document.getElementById('o').innerHTML = h;
+}, espera * 1000);
+</script></body></html>
