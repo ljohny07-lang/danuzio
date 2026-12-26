@@ -1293,14 +1293,15 @@ import Base from '../layouts/Base.astro';
   const baseDoPouso = (p: any) => {
     let melhor: any = null;
     for (const [nome, la, lo] of BASES_POUSO) {
-      const km = kmMov(p.lat, p.lon, la, lo); if (km > 30) continue;
+      const km = kmMov(p.lat, p.lon, la, lo); if (km > 60) continue;
       const noChao = p.estado === 'pousou' || (Number.isFinite(p.alt) && p.alt <= 30);
       const dif = Number.isFinite(p.rumo) ? Math.abs(((rumoPara(p.lat, p.lon, la, lo) - p.rumo + 540) % 360) - 180) : NaN;
-      const ok = (noChao && km <= 8) || (Number.isFinite(dif) && dif <= 45 && (!Number.isFinite(p.alt) || p.alt <= 1500)) || (!Number.isFinite(dif) && km <= 12 && Number.isFinite(p.alt) && p.alt <= 300);
+      const ok = (noChao && km <= 8) || (Number.isFinite(dif) && dif <= 45 && km <= 30 && (!Number.isFinite(p.alt) || p.alt <= 1500)) || (Number.isFinite(dif) && dif <= 30 && km <= 60 && Number.isFinite(p.alt) && p.alt <= 4500) || (!Number.isFinite(dif) && km <= 12 && Number.isFinite(p.alt) && p.alt <= 300);
       if (ok && (!melhor || km < melhor.km)) melhor = { nome, lat: la, lon: lo, km };
     }
     return melhor;
   };
+  let pousoConta = { n: 0, em: 0 };
   const desenhaPousos = () => {
     const vagas = new Map<string, number>();
     const ligados = milPousos.map((p0: any) => {
@@ -1310,10 +1311,11 @@ import Base from '../layouts/Base.astro';
         if (b) { const n = vagas.get(b.nome) || 0; vagas.set(b.nome, n + 1);
           // pátio: fileira a sudoeste do centro da base, um avião ao lado do outro, longe do triângulo do alerta
           p = { ...p, base: b.nome, latLido: p.lat, lonLido: p.lon, lat: b.lat - 0.035, lon: b.lon - 0.03 + n * 0.022 }; }
-        else p = { ...p, estado: 'perdido' };
+        else p = Date.now() - Date.parse(p.t) > 90 * 6e4 ? null : { ...p, estado: 'perdido' };
       }
-      return { p, m: alertaDe(p0) };
-    }).filter((x: any) => x.m && Number.isFinite(x.p.lat));
+      return p ? { p, m: alertaDe(p0) } : null;
+    }).filter((x: any) => x && x.m && Number.isFinite(x.p.lat));
+    pousoConta = { n: ligados.filter((x: any) => x.p.base).length, em: Date.now() };
     const grupos: any[] = [];
     // vários no mesmo lugar: um ícone só, com o número, e a lista no cartão (sem empilhar nem mexer na posição)
     for (const x of ligados) {
@@ -1498,7 +1500,7 @@ import Base from '../layouts/Base.astro';
        <span>${esc(visto)} · ${esc(a.local)}</span>
        <p>${esc(a.texto)}</p>
        ${g && a.relatado ? `<p><b>Relatado por OSINT, sem posição ao vivo</b>${g.n ? ` · pelo menos ${g.n} aviões` : ''} (${esc(nomesModelos(g))}${a.relato ? `: ${esc(a.relato)}` : ''}).</p>
-       <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
+       <p>O desenho marca o ponto de saída informado pela fonte, não onde os aviões estão. Esta conta não soma com os aviões que aparecem ao vivo no mapa.</p>` : g ? `${pousoConta.em ? `<p><b>Pelo radar do site: ${pousoConta.n} ${pousoConta.n === 1 ? 'já pousou ou provavelmente pousou' : 'já pousaram ou provavelmente pousaram'}</b> (contagem às ${new Date(pousoConta.em).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}).</p>` : ''}<p><b>${vivos} ao vivo agora</b>${g.n ? ` · <b>ao menos ${g.n} relatados</b>` : ''} (${esc(nomesModelos(g))}).</p>
        <p>${vivos ? `${vivos === 1 ? 'O avião com anel vermelho no mapa voa' : `Os ${vivos} aviões com anel vermelho no mapa voam`} no rumo do destino e ${vivos === 1 ? 'pode' : 'podem'} fazer parte deste movimento. ` : 'Nenhum avião do mesmo modelo aparece agora no rastreio aberto voando para o destino. '}${g.n ? `A conta dos relatados${a.relato ? ` (${esc(a.relato)})` : ''} vem da fonte, não soma com os ao vivo, e nem todos transmitem a posição.` : ''}</p>
        <p>${velho ? '<b>Posição antiga:</b> o último registro tem mais de 48 horas. ' : ''}O ponto marca o destino informado, não a posição dos aviões.</p>` : NAVAIS.has(a.tipo) ? `${est ? `<p><b>Posição estimada agora</b>, calculada a partir do relato das ${esc(quando.slice(-5))} com o rumo e a velocidade dele (${est < 1 ? `${Math.max(1, Math.round(est * 60))} min` : `${est.toFixed(1).replace('.', ',')} h`} de navegação desde então). Não é sinal ao vivo: o navio pode ter mudado de rumo. O desenho para 6 horas depois do relato ou antes de chegar à terra.</p>` : ''}<p><b>${est ? 'Último relato' : 'Última posição conhecida'}${a.aproximada ? ' (aproximada)' : ''}: ${esc(quando.replace(',', ' às'))}</b>${a.velocidade ? ` · ${esc(a.velocidade)}` : ''}${Number.isFinite(a.rumo) ? ` · rumo ${Math.round(a.rumo)}° (${rumoTxt(a.rumo)})` : ''}.</p>
        ${a.anterior ? `<p>Posição anterior: ${esc(a.anterior)}.</p>` : ''}
