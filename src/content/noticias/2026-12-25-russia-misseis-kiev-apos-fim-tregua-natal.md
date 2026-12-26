@@ -1,9 +1,13 @@
 ---
-titulo: "Rússia atinge Kiev com mísseis minutos após fim da trégua de Natal"
-chamada: "Mísseis atingem Kiev minutos após o fim da trégua de Natal de 48 horas"
+titulo: "Mísseis russos deixam 11 feridos em Kiev após fim da trégua de Natal"
+chamada: "Mísseis russos deixam 11 feridos e cortam a água em parte de Kiev"
 chapeu: "UCRÂNIA:"
-linhaFina: "Prefeito Vitali Klitschko mandou moradores ficarem em abrigos e ainda não divulgou vítimas nem danos."
+linhaFina: "Prédio residencial de 5 andares foi danificado no distrito de Desnianskyi e a margem esquerda da capital ficou sem água."
 data: 2026-12-25T21:34:00-03:00
+atualizado: 2026-12-26T03:53:00-03:00
+atualizacoes:
+  - hora: 2026-12-26T03:53:00-03:00
+    texto: "Administração Militar de Kiev confirma 11 feridos, prédio de 5 andares danificado em Desnianskyi e corte de água na margem esquerda e em parte da margem direita"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Ucrânia"
@@ -18,12 +22,18 @@ alertaRef: "UA-1225-01"
 fontes:
   - nome: "Reuters: prefeito de Kiev diz que mísseis atingiram a capital após o fim da trégua"
     url: "https://www.reuters.com/world/europe/mayor-says-missiles-struck-kyiv-after-christmas-ceasefire-2026-12-25/"
+  - nome: "Administração Militar de Kiev e prefeito Vitali Klitschko: 11 feridos, prédio danificado em Desnianskyi e corte de água"
+    url: "https://kyiv24.com/en/russia-attacks-kyiv-twice-with/"
+  - nome: "The Guardian: mísseis atingem Kiev após o fim da trégua de Natal"
+    url: "https://www.theguardian.com/world/2026/dec/26/kyiv-hit-missiles-after-christmas-ceasefire-ends-russia"
   - nome: "Ministério da Defesa da Rússia: 3.556 violações ucranianas registradas na trégua"
 tags: ["Rússia", "Ucrânia", "Kiev", "mísseis", "trégua de Natal", "Vitali Klitschko"]
 ---
-Kiev foi atingida por mísseis minutos depois do fim da trégua de Natal de 48 horas entre Rússia e Ucrânia. O prefeito da capital, Vitali Klitschko, anunciou o ataque já na madrugada de sábado (26) no horário local, noite de sexta-feira (25) em Brasília, e mandou os moradores **permanecerem em abrigos**.
+Mísseis balísticos russos atingiram Kiev na madrugada de sábado (26), cerca de 1 hora depois do fim da trégua de Natal de 48 horas entre Rússia e Ucrânia, e deixaram **11 feridos**, segundo a Administração Militar da capital. Um prédio residencial de 5 andares foi danificado no distrito de Desnianskyi, na margem esquerda do rio Dnipro.
 
-Klitschko não divulgou de imediato mortos, feridos ou danos. A pausa mediada pelos Estados Unidos tinha terminado à meia-noite em Moscou, às 23h em Kiev e às **18h em Brasília**, sem prorrogação.
+O prefeito Vitali Klitschko afirmou que um ataque a uma instalação de infraestrutura cortou o abastecimento de água na margem esquerda e em parte da margem direita da cidade. As explosões foram ouvidas em duas ondas, pouco depois da meia-noite e por volta das 2h15 no horário local, e o alerta aéreo terminou às 2h50.
+
+A pausa mediada pelos Estados Unidos tinha terminado às 23h01 em Kiev, **18h01 em Brasília**, sem prorrogação. Até a última atualização das autoridades locais, não havia mortos confirmados neste ataque, e o balanço de feridos era preliminar.
 
 ## Moscou recusou estender a pausa
 
