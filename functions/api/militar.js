@@ -237,8 +237,14 @@ export async function onRequestGet({ request, waitUntil, env }) {
   TRES = CHAVE_ADSB ? 300 : 180;
   try {
     // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
-    const r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    let r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
     await conta(r, waitUntil);
+    // 26/12: sem a chave, o IP de saída dividido do Cloudflare leva 429 e o mapa ficava sem aviões; tenta uma vez com a chave
+    if (r.status === 429 && !CHAVE_ADSB && env?.ADSBLOL_KEY) {
+      CHAVE_ADSB = env.ADSBLOL_KEY;
+      r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
+      await conta(r, waitUntil);
+    }
     if (r.status === 429 && CHAVE_ADSB) gravaNum('bloqueio', Date.now() + 15 * 6e4, waitUntil);
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
@@ -268,7 +274,9 @@ export async function onRequestGet({ request, waitUntil, env }) {
     corpo.semSinal = !corpo.avioes?.length;
     delete corpo.ate;
     corpo.falha = String(e?.message || e).slice(0, 120);
-    waitUntil(cache.put(chave, responde({ ...corpo, ate: Date.now() + (e?.espera || 120) * 1000 }, e?.espera || 120)));
+    // 26/12: a falha fica guardada no máximo 2 min (antes seguia o Retry-After, até 1 h sem aviões no mapa)
+    const pausa = Math.min(e?.espera || 120, 120);
+    waitUntil(cache.put(chave, responde({ ...corpo, ate: Date.now() + pausa * 1000 }, pausa)));
     return aoLeitor(corpo);
   }
 }
