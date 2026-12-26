@@ -2,7 +2,11 @@
 titulo: "38 bombeiros brasileiros partem para ajudar o Paraguai nas enchentes"
 chamada: "Missão com 38 bombeiros do Brasil atua nas enchentes do Paraguai até 7 de janeiro"
 chapeu: "FOZ DO IGUAÇU (PR):"
-linhaFina: "Equipe do Paraná, do Rio Grande do Sul e da Paraíba se encontra em Foz do Iguaçu neste sábado (26) com barcos, veículos e cães de busca."
+linhaFina: "Rio Paraguai bate novo recorde de 9,09 metros em Assunção neste sábado (26), com cidade 95% alagada no norte e evacuação preventiva de até 2.000 famílias em Alberdi."
+atualizado: 2026-12-26T13:25:00-03:00
+atualizacoes:
+  - hora: 2026-12-26T13:25:00-03:00
+    texto: "Rio Paraguai chega a 9,09 metros em Assunção, novo recorde histórico; Puerto Pinasco segue 95% alagada e Alberdi começa evacuação preventiva de até 2.000 famílias"
 data: 2026-12-26T06:06:00-03:00
 editoria: brasil
 editorias: ["desastres", "mundo"]
@@ -11,6 +15,7 @@ bandeira: "🇧🇷"
 local: { nome: "Foz do Iguaçu (PR)", lat: -25.5163, lon: -54.5854 }
 status: confirmado
 breaking: false
+alertaRef: "PY-1226-01"
 imagem: "/imagens/bombeiros-brasileiros-paraguai-enchentes-2026-12-26.webp"
 imagemCredito: "Imagem: Reprodução/Corpo de Bombeiros Militar do Paraná/Agência Estadual de Notícias do Paraná"
 fontes:
@@ -18,6 +23,8 @@ fontes:
     url: "https://www.gov.br/planalto/pt-br/acompanhe-o-planalto/noticias/2026/12/brasil-envia-ajuda-humanitaria-ao-paraguai"
   - nome: "Agência Estadual de Notícias do Paraná: força-tarefa do CBMPR segue neste sábado (26) para o Paraguai"
     url: "https://www.parana.pr.gov.br/aen/Noticia/Forca-tarefa-dos-Bombeiros-leva-ajuda-humanitaria-aos-atingidos-por-inundacoes-no"
+  - nome: "Agencia IP (governo do Paraguai): rio Paraguai chega a 9,09 metros em Assunção e supera marca histórica de 1983"
+    url: "https://mediosdelestado.gov.py/ip/2026/12/26/rio-paraguay-llega-a-los-909-metros-en-asuncion-superando-marca-historica/"
 tags: ["Paraguai", "enchentes", "bombeiros", "Foz do Iguaçu", "ajuda humanitária"]
 ---
 Uma missão brasileira com **38 bombeiros militares** parte neste sábado (26) para ajudar nas buscas e nos salvamentos nas áreas inundadas do Paraguai. A equipe reúne 20 militares do Rio Grande do Sul, 17 do Paraná e uma oficial da Paraíba, com ponto de encontro em Foz do Iguaçu (PR) e atuação prevista até 7 de janeiro.
@@ -28,6 +35,12 @@ O envio foi determinado na sexta-feira (25) pelo presidente Luiz Inácio Lula da
 
 A missão leva veículos, botes, drones, equipamentos de resgate e cães de busca. Só a força-tarefa paranaense desloca quatro caminhonetes 4x4, duas embarcações a motor, quatro barcos a remo e um furgão de logística.
 
-As cheias ligadas ao El Niño deixaram ao menos **28 mortos** e 45,6 mil famílias atingidas no Paraguai. O rio Paraguai bateu em Assunção o recorde de 9,02 metros, acima da marca de 1983. Até a publicação desta matéria, os governos não tinham informado em quais cidades paraguaias as equipes brasileiras vão atuar.
+As cheias ligadas ao El Niño deixaram ao menos **28 mortos** e 45,6 mil famílias atingidas no Paraguai. Até a publicação desta matéria, os governos não tinham informado em quais cidades paraguaias as equipes brasileiras vão atuar.
+
+## Rio bate novo recorde em Assunção
+
+Na manhã deste sábado (26), o rio Paraguai chegou a **9,09 metros** no porto de Assunção, segundo a Administração Nacional de Navegação e Portos (ANNP), novo recorde histórico, acima dos 9,01 metros de maio de 1983. Cerca de 11.600 famílias já foram evacuadas das zonas ribeirinhas da capital, e a prefeitura estima que o número pode chegar a 20.000 famílias até o fim do ano.
+
+No norte do país, Puerto Pinasco segue com **95% da área urbana alagada**, segundo o prefeito Alberto Romero, com mais de 500 famílias evacuadas e cerca de 4.500 famílias isoladas no distrito. No sul, o governo paraguaio iniciou neste sábado a evacuação preventiva de até **2.000 famílias** de Alberdi, cercada pelo rio e por áreas pantanosas.
 
 Imagem: Reprodução/Corpo de Bombeiros Militar do Paraná/Agência Estadual de Notícias do Paraná
