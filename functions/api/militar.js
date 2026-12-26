@@ -126,7 +126,7 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
   for (const p of antes || []) {
     if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat) || !doMov(p)) continue;
     // baixo: até 1.500 m, ou até 4.000 m já devagar (em descida para pousar), porque a leitura é de 4 em 4 min
-    const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && (p.alt <= 1500 || (p.alt <= 4000 && Number.isFinite(p.vel) && p.vel <= 650));
+    const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && (p.alt <= 1500 || p.alt <= 4500); // 26/12: até 4.500 m; a página só desenha como pousado se houver base no rumo
     const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
     lista.push({ hex: p.hex, reg: p.reg || '', voo: p.voo || '', tipo: p.tipo || '', desc: p.desc || '', grupo: p.grupo || '', forma: p.forma || 'outro', pais: p.pais || '',
       lat: g ? +g.lat.toFixed(3) : p.lat, lon: g ? +g.lon.toFixed(3) : p.lon, alt: g ? 0 : p.alt, rumo: p.rumo ?? null,
@@ -145,7 +145,10 @@ export function aproximados(j) {
     if (a.t === 'TWR' || a.r === 'TWR' || /^TEST/i.test(voo) || /^C[0-7]$/.test(a.category || '') || a.alt_baro === 'ground') continue;
     if (typeof a.alt_baro === 'number' && (a.alt_baro > 60000 || a.alt_baro < 0)) continue;
     if ((a.seen ?? 0) > 600) continue;
-    out.push({ hex: String(a.hex || '').toLowerCase(), voo, reg: a.r || '', tipo: a.t || '', desc: a.desc || TIPOS[a.t] || '', lat: +a.rr_lat.toFixed(1), lon: +a.rr_lon.toFixed(1) });
+    // 26/12: sem matrícula e sem tipo não entra (não dá para dizer o que é); KC-46 vem como B762 com matrícula AA-46NNN
+    if (!a.r && !a.t) continue;
+    const kc46 = a.t === 'B762' && /^\d{2}-46\d{3}$/.test(a.r || '');
+    out.push({ hex: String(a.hex || '').toLowerCase(), voo, reg: a.r || '', tipo: a.t || '', desc: kc46 ? 'KC-46 Pegasus, avião de reabastecimento' : a.desc || TIPOS[a.t] || '', lat: +a.rr_lat.toFixed(1), lon: +a.rr_lon.toFixed(1) });
   }
   return out.slice(0, 60);
 }
