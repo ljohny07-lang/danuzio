@@ -107,3 +107,16 @@ export async function espacoAereo(agora = Date.now()) {
   } catch {}
   return out;
 }
+
+// /api/espaco: na prévia, mostra o que a leitura achou (para conferir); no ar, só a lista pronta
+export async function onRequestGet({ request }) {
+  const previa = new URL(request.url).hostname.startsWith('previa.');
+  let diag = null;
+  if (previa && new URL(request.url).searchParams.get('debug') === '1') {
+    const d = new Date(); diag = {};
+    try { const r = await fetch(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, { headers: UA, signal: AbortSignal.timeout(8000) });
+      const t = await r.text(); diag.status = r.status; diag.tam = t.length; diag.avisos = lista(t).length; diag.amostra = t.slice(0, 300); } catch (e) { diag.erro = String(e); }
+  }
+  const itens = await espacoAereo().catch((e) => ({ erro: String(e) }));
+  return new Response(JSON.stringify({ itens, ...(diag ? { diag } : {}) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=300' } });
+}
