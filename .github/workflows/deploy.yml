@@ -35,7 +35,9 @@ jobs:
           path: public/camadas/fotos.json
           key: fotos-${{ github.ref_name }}-${{ steps.hoje.outputs.d }}
       - name: Camadas de risco do mapa (espaço aéreo e GPS)
-        run: node scripts/camadas-risco.mjs && if [ "${{ steps.cache-fotos.outputs.cache-hit }}" != "true" ]; then node scripts/fotos-modelos.mjs; else echo "fotos: do cache de hoje"; fi
+        run: |
+          node scripts/camadas-risco.mjs
+          if [ "${{ steps.cache-fotos.outputs.cache-hit }}" != "true" ]; then node scripts/fotos-modelos.mjs; else echo "fotos do cache de hoje"; fi
         continue-on-error: true
         timeout-minutes: 5
       - name: Chuva por cidade (INMET) e histórico das estradas
