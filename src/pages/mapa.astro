@@ -1290,7 +1290,6 @@ import Base from '../layouts/Base.astro';
     ['Base Aérea Eglin', 30.483, -86.525], ['Hurlburt Field', 30.428, -86.689], ['Estação Aeronaval de Pensacola', 30.352, -87.319],
     ['Base Aérea Moody', 30.968, -83.193], ['Base Aérea Robins', 32.64, -83.592], ['Base Conjunta Charleston', 32.899, -80.04],
     ['Base Aérea Seymour Johnson', 35.339, -77.961], ['Base Naval de Guantánamo', 19.906, -75.207], ['Base Aérea MacDill (Tampa)', 27.849, -82.521]];
-  const rumoPara = (la1: number, lo1: number, la2: number, lo2: number) => (Math.atan2((lo2 - lo1) * Math.cos(la1 * GRAU), la2 - la1) / GRAU + 360) % 360;
   const baseDoPouso = (p: any) => {
     let melhor: any = null;
     for (const [nome, la, lo] of BASES_POUSO) {
