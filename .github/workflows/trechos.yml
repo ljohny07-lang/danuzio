@@ -1,9 +1,11 @@
 # Desenha as rodovias da planilha (linha de cada trecho fechado, com restrição etc.) uma vez por hora e guarda em
 # public/trechos.json; anota no public/historico-estradas.json o que mudou em cada trecho. Só publica o site de novo quando algo muda.
+# PAUSADO em 2026-12-26 para economizar minutos do GitHub Actions até o reset de 2027-01-01.
+# Para religar: restaurar o bloco schedule abaixo (cron '7 9-23,0-2 * * *').
 name: Trechos das rodovias
 on:
-  schedule:
-    - cron: '7 9-23,0-2 * * *'   # de hora em hora, das 6h às 23h de Brasília
+  # schedule:
+  #   - cron: '7 9-23,0-2 * * *'   # de hora em hora, das 6h às 23h de Brasília
   workflow_dispatch:
 permissions:
   contents: write
