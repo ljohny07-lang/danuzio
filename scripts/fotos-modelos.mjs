@@ -69,7 +69,7 @@ const CIVIS = {
   LJ75: ['Learjet 75', 'Learjet 75'], GL5T: ['Bombardier Global 5000', 'Global 5000'], GL7T: ['Bombardier Global 7500', 'Global 7500'], CL30: ['Bombardier Challenger 300', 'Challenger 300'],
   F900: ['Dassault Falcon 900', 'Falcon 900'], FA50: ['Dassault Falcon 50', 'Falcon 50'], A169: ['AgustaWestland AW169', 'AW169'], EC55: ['Eurocopter EC155', 'EC155'],
   EC25: ['Eurocopter EC225 Super Puma', 'EC225'], AS65: ['Eurocopter AS365 Dauphin', 'AS365'], H160: ['Airbus Helicopters H160', 'H160'],
-  B06: ['Bell 206', 'Bell 206'], B407: ['Bell 407', 'Bell 407'], S76: ['Sikorsky S-76', 'S-76'], S92: ['Sikorsky S-92', 'S-92'],
+  B505: ['Bell 505 Jet Ranger X', 'Bell 505'], B06: ['Bell 206', 'Bell 206'], B407: ['Bell 407', 'Bell 407'], S76: ['Sikorsky S-76', 'S-76'], S92: ['Sikorsky S-92', 'S-92'],
 };
 // navios: os do código (com o título certo da Wikipédia) e os da aba "Navios" do Gemini, achados pelo nome e pela sigla do tipo
 const PLANILHA = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
