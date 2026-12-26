@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
   <article class="materia wrap" id="tf">
     <h1>Fotos dos cartões do Mapa</h1>
     <p id="tf-estado">Conferindo…</p>
+    <div id="tf-cartoes"></div>
     <div id="tf-resumo"></div>
     <div id="tf-lista"></div>
   </article>
@@ -16,6 +17,7 @@ import Base from '../layouts/Base.astro';
   #tf td,#tf th{border-bottom:1px solid #fff2;padding:4px 6px;text-align:left;vertical-align:top}
   #tf td img{width:120px;height:68px;object-fit:cover;border-radius:4px;background:#0003}
   #tf .ok{color:#4ade80}#tf .falha{color:#f87171}#tf .sem{color:#fbbf24}
+  #tf-cartoes{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 20px}#tf-cartoes .pop{position:static;transform:none!important;width:300px}#tf-cartoes .maplibregl-popup-content{max-height:none}
   #tf td.u{word-break:break-all;max-width:320px;font-size:11px}
 </style>
 <script>
@@ -42,6 +44,21 @@ import Base from '../layouts/Base.astro';
     for (const t of tipos(mil.avioes || [], ['tipo'])) { const f = fo.modelos?.[t] || fo.civis?.[t]; L.push({ grupo: 'Avião militar no ar agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
     const MIL_SO = new Set(['A332', 'B737', 'B752', 'B742', 'DC10', 'B350', 'K35R', 'K35E', 'AS65']);
     for (const t of tipos(sp.avioes || [], ['t'])) { const f = fo.civis?.[t] || (MIL_SO.has(t) ? null : fo.modelos?.[t]); L.push({ grupo: 'Avião comum perto de São Paulo agora (modelo)', id: t, texto: f?.modelo || '', url: f?.foto || '', motivo: f ? '' : 'modelo sem foto na lista' }); }
+    // amostra dos cartões com o mesmo desenho do Mapa (o mapa em si precisa de placa de vídeo; aqui só os cartões)
+    const cartao = (tag: string, titulo: string, foto: string, legenda: string, extra = '') => `<div class="maplibregl-popup pop"><div class="maplibregl-popup-content"><div class="pop-a">`
+      + (foto ? `<figure class="pop-foto"><img src="${esc(foto)}" alt="" referrerpolicy="no-referrer"><figcaption>${legenda}</figcaption></figure>` : '') + `<small class="tag alerta">${esc(tag)}</small><b>${esc(titulo)}</b>${extra}</div></div></div>`;
+    const alF = (m.pontos || []).find((a: any) => a.foto?.u && !a.foto.post && String(a.id).startsWith('pl-'));
+    const avF = (av.itens || []).find((a: any) => a.foto && !REDE.test(a.foto));
+    const nvF = (nv.navios || []).find((n: any) => fo.navios?.[n.nome]);
+    const civ = fo.civis?.A320, iss = fo.iss;
+    const cred = (x: any) => x?.pagina && !/^(public domain|pd|cc0)/i.test(x.licenca || '') ? ' <a href="#">crédito</a>' : '';
+    document.getElementById('tf-cartoes')!.innerHTML = [
+      alF && cartao('ALERTA', alF.texto, alF.foto.u, 'Imagem: ' + esc(alF.foto.cred), `<span>${esc(alF.local || '')}</span>`),
+      avF && cartao('AVISTAMENTO', avF.nome, avF.foto, avF.credito ? 'Imagem: ' + esc(avF.credito) : '', `<span>${esc(avF.local || '')}</span>`),
+      iss && cartao('ESTAÇÃO ESPACIAL INTERNACIONAL', 'ISS', iss.foto, 'Estação Espacial Internacional (foto da NASA)' + cred(iss)),
+      civ && cartao('AVIÃO AO VIVO', 'Voo de exemplo · Airbus A320', civ.foto, 'Foto do modelo' + cred(civ) + (civ.outras?.length ? ' <button type="button" class="foto-outro">Outro ângulo ›</button>' : '')),
+      nvF && cartao('NAVIO · EUA', nvF.nome, fo.navios[nvF.nome].foto, 'Foto do ' + esc(nvF.nome) + cred(fo.navios[nvF.nome]), `<span>${esc(nvF.onde)}</span>`),
+    ].filter(Boolean).join('');
     st.textContent = `Abrindo ${L.filter((x) => x.url).length} fotos…`;
     await Promise.all(L.map(async (x) => { x.res = !x.url ? 'sem' : (await abre(x.url)) ? 'ok' : 'falha'; if (x.res === 'falha') x.motivo = 'link não abre'; }));
     const grupos = [...new Set(L.map((x) => x.grupo))];
