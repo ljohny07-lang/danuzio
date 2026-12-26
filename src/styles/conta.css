@@ -2,7 +2,7 @@
 .cta-aviso{background:#fde68a;color:#1f2937;border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 18px}
 .cta-aviso b{color:#1f2937}
 .cta-caixa{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:18px;margin:0 0 18px}
-.cta-caixa h2{margin:0 0 10px;font-size:20px}
+.cta-caixa h2,.corpo .cta-caixa h2{margin:0 0 10px;font-size:20px}
 .cta-caixa p{margin:0 0 10px}
 .cta-campo{display:block;margin:0 0 12px}
 .cta-campo span{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
