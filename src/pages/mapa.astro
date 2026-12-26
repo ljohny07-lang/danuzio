@@ -276,9 +276,10 @@ import Base from '../layouts/Base.astro';
       const ls = (st?.layers || []).map((l: any) => l.id), srcs = Object.keys(st?.sources || {});
       const nossas = ['grupos', 'grupos-n', 'noticia', 'noticia-n', 'mil-av', 'mil-av-sombra', 'mil-nav', 'mil-pouso', 'emerg'];
       let nAv = '?'; try { nAv = String(map.querySourceFeatures('mil-av').length); } catch {}
-      let nVis = '?'; try { nVis = String(map.queryRenderedFeatures({ layers: ['mil-av'] } as any).length); } catch {}
-      let fonte = '?'; try { fonte = JSON.stringify(map.getLayoutProperty('mil-av', 'text-font')); } catch {}
-      let vis = '?'; try { vis = String(map.getLayoutProperty('mil-av', 'visibility') ?? 'visible'); } catch {}
+      const temAv = !!map.getLayer('mil-av');
+      let nVis = '?'; try { if (temAv) nVis = String(map.queryRenderedFeatures({ layers: ['mil-av'] } as any).length); } catch {}
+      let fonte = '?'; try { if (temAv) fonte = JSON.stringify(map.getLayoutProperty('mil-av', 'text-font')); } catch {}
+      let vis = '?'; try { if (temAv) vis = String(map.getLayoutProperty('mil-av', 'visibility') ?? 'visible'); } catch {}
       const imgs = (() => { try { return map.listImages(); } catch { return []; } })();
       caixa.textContent = [
         `DIAG ${seg()} | fundo=${(window as any).__fundo?.() ?? '?'} | projeção=${JSON.stringify(map.getProjection?.()?.type ?? '?')} | zoom=${map.getZoom().toFixed(1)} | estiloPronto=${map.isStyleLoaded()}`,
@@ -2331,6 +2332,8 @@ import Base from '../layouts/Base.astro';
   const montaIss = () => {
     // 26/12 (equipe): pequena como os aviões, meio deitada de lado, com sombra deslocada; sem linha nenhuma
     import('../lib/iss.mjs').then((I) => Promise.all([poeImg('iss-ico', I.svgIss(96)), poeImg('iss-sombra', I.svgIss(96, { sombra: true }))])).catch(() => {});
+    // 26/12: a fonte vem antes da camada (antes a sombra da ISS dava erro "source iss not found" e não aparecia)
+    if (!map.getSource('iss')) map.addSource('iss', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     if (!map.getLayer('iss-sombra')) map.addLayer({ id: 'iss-sombra', type: 'symbol', source: 'iss', layout: { visibility: ligado.iss ? 'visible' : 'none', 'icon-image': 'iss-sombra',
       'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.75, 6, 0.95], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [7, 10]], 7, ['literal', [12, 16]]] as any, 'icon-translate-anchor': 'viewport' } });
@@ -2771,13 +2774,22 @@ import Base from '../layouts/Base.astro';
   map.on('style.load', () => { try { montaVoos(); } catch (e) { console.error('voos', e); } });
   // Todos os aviões: só com o mapa perto (zoom 5 ou mais) e só a área da tela, a cada 30 s
   let civisT = 0, civisRelogio: any = null;
+  // 26/12 (equipe: "não aparece nenhum voo" com o mapa-múndi na tela): aviso fixo enquanto a camada está ligada e o mapa está longe
+  const civisDica = document.createElement('div');
+  civisDica.className = 'mapa-aviso'; civisDica.setAttribute('role', 'status'); civisDica.hidden = true;
+  civisDica.textContent = 'Todos os aviões: aproxime o mapa numa cidade ou região para ver os aviões.';
+  map.getContainer().appendChild(civisDica);
+  const dicaCivis = () => { civisDica.hidden = !(ligado.civis && map.getZoom() < 5); };
+  map.on('zoomend', dicaCivis);
   const pedeCivis = async () => {
     if (!ligado.civis || !mapaVisivel) return;
-    if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); aviso('Aproxime o mapa para ver todos os aviões da área.'); return; }
+    dicaCivis();
+    if (map.getZoom() < 5) { civis = { type: 'FeatureCollection', features: [] }; (map.getSource('civis') as any)?.setData(civis); return; }
     const c = map.getCenter();
     const j = await fetch(`${civisFI ? '/api/area2' : '/api/voo'}?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`).then((r) => r.json()).catch(() => ({ erro: 'sem conexão' }));
     // 26/12: no limite do dia do site inteiro, para de pedir até a pessoa ligar a camada de novo
     if (j.erro) { aviso(j.erro); if (j.limiteDia) clearInterval(civisRelogio); return; }
+    if (!(j.avioes || []).length) aviso('Nenhum avião transmitindo nesta área agora, pelas fontes abertas.');
     civis = { type: 'FeatureCollection', features: (j.avioes || []).filter((a: any) => !a.m).map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lo, a.la] }, properties: a })) };
     (map.getSource('civis') as any)?.setData(civis);
     creditoSegunda();
@@ -2787,7 +2799,7 @@ import Base from '../layouts/Base.astro';
     map.getLayer('civis') && map.setLayoutProperty('civis', 'visibility', ligado.civis ? 'visible' : 'none');
     clearInterval(civisRelogio);
     if (ligado.civis) { pedeCivis(); civisRelogio = setInterval(pedeCivis, 30e3); }
-    creditoSegunda();
+    creditoSegunda(); dicaCivis();
   });
   map.on('click', 'civis', (e: any) => { const p = e.features?.[0]?.properties;
     if (p && civisFI) { aviso(`${p.v ? 'Voo ' + p.v : 'Avião sem número de voo'}${p.t ? ' · ' + p.t : ''}${Number(p.al) > 0 ? ' · ' + Number(p.al).toLocaleString('pt-BR') + ' m' : ''} · FlyItalyADSB`); return; }
