@@ -354,7 +354,11 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
-  const creditoSegunda = () => { if (milInfo.segunda && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>'); };
+  const creditoSegunda = () => {
+    // o crédito da FlyItalyADSB só aparece enquanto algum avião dela está no mapa
+    if (milInfo.segunda && !creditoAvioes.querySelector('.cred-fi')) creditoAvioes.insertAdjacentHTML('beforeend', '<span class="cred-fi"> · <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>');
+    const fi = creditoAvioes.querySelector<HTMLElement>('.cred-fi'); if (fi) fi.hidden = !milInfo.segunda;
+  };
   map.addControl(new maplibregl.FullscreenControl({ container: document.querySelector<HTMLElement>('.mapa-pg')! }), 'top-right');
   map.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group cam-ctrl'; d.appendChild(camBtn); return d; }, onRemove: () => {} }, 'top-right');
   // minha localização, como no Google Maps: o ponto azul acompanha a pessoa em tempo real enquanto o mapa está aberto.
@@ -1356,7 +1360,8 @@ import Base from '../layouts/Base.astro';
     return null;
   };
   const marcaAlerta = (b: any) => { const m = alertaDe(b); b.props.alerta = !!m; b.props.movNome = m ? m.nome : ''; };
-  const SEGUNDA_FONTE = location.hostname.startsWith('previa.');
+  // 26/12: FlyItalyADSB como reserva também no ar (ok da equipe: "Pode publicar")
+  const SEGUNDA_FONTE = true;
   // pousos (por enquanto só na prévia): só os aviões ligados a um movimento incomum, lidos de verdade pelo radar aberto
   let milPousos: any[] = [], pousoGeo: any = { type: 'FeatureCollection', features: [] }, pousoGrupos: any[] = [];
   // 26/12: avião que perdeu o sinal baixo e apontando para uma base perto vai para a base, espalhado no pátio, ao lado

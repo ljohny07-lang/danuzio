@@ -37,7 +37,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   } catch (e) {
     if (estado) return json({ chaveLida: true, status: e?.status || null, falha: String(e?.message || e).slice(0, 80), avioes: [] });
     const v = await cache.match(reserva); const g = v ? await v.json().catch(() => null) : null;
-    if (g && Date.now() - g.lidoEm < 600e3) return json({ ...g.corpo, falha: String(e?.message || e).slice(0, 80) });
-    return json({ atualizado: null, avioes: [], semSinal: true, falha: String(e?.message || e).slice(0, 80) });
+    const falha = String(e?.message || e).slice(0, 80);
+    const corpo = g && Date.now() - g.lidoEm < 600e3 ? { ...g.corpo, falha } : { atualizado: null, avioes: [], semSinal: true, falha };
+    // 26/12: depois de uma recusa, espera 1 min antes de tentar de novo neste data center (o limite grátis é de 30 pedidos por minuto)
+    waitUntil(cache.put(ck, new Response(JSON.stringify({ lidoEm: Date.now() - TRES + 60e3, corpo }), { headers: { 'Cache-Control': 'public, max-age=60' } })));
+    return json(corpo);
   }
 }
