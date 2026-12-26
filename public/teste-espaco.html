@@ -6,8 +6,8 @@
 <div class="leg"><b>Espaço aéreo (prévia)</b><br><i style="background:#F97316"></i>Restrito pela FAA (área desenhada)<br><i style="background:#DC2626"></i>Fechado (quando a FAA proíbe todos os voos)<br><i style="background:#FACC15;border-radius:50%"></i>Aviso do centro de comando (Miami, rotas obrigatórias, sem área)</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const m = L.map('m').setView([26.4, -80.4], 7);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CARTO' }).addTo(m);
+const m = L.map('m').setView([26.3, -80.3], 8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
 fetch('/api/espaco-areas').then(r => r.json()).then(j => {
   L.geoJSON(j, { style: f => ({ color: f.properties.classe === 'fechado' ? '#DC2626' : '#F97316', weight: 2, fillOpacity: .28 }),
     onEachFeature: (f, l) => l.bindTooltip(`ESPAÇO AÉREO RESTRITO · ${f.properties.tipo}<br>${f.properties.titulo}`, { sticky: true }) }).addTo(m);
