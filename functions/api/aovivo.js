@@ -12,12 +12,13 @@ export const CANAIS = {
   aljazeera: 'channel/UCNye-wNBqNL5ZzHSJj3l8Bg', dw: 'channel/UCknLrEdhRCp1aegoMqRaCZg', france24: 'channel/UCQfwfsi5VrQ8yKZ-UWmAEFg',
   skynews: 'channel/UCoMdktPbSTixAyNGwb-UYkQ', euronews: 'channel/UCSrZ3UV4jOidv8ppoVuvW9Q', nhk: 'channel/UCSPEjw8F2nQDtmUKPFNF7_A',
   // América Latina
+  livenowfox: '@livenowfox',
   ntn24: 'channel/UCEJs1fTF3KszRJGxJY14VrA', france24es: 'channel/UCUdOoVWuWmgo1wByzcsyKDQ', dwes: 'channel/UCT4Jg8h03dD0iN3Pb5L0PMA',
 };
 
 // lê a página "/live" do canal: número do vídeo, se está ao vivo e se o canal deixa passar em outros sites
 export function analisa(html) {
-  const m = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || html.match(/"videoDetails":\{"videoId":"([\w-]{11})"/)
+  const m = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || html.match(/"currentVideoEndpoint":\{.{0,400}?"url":"\/watch\?v=([\w-]{11})/) || html.match(/"videoDetails":\{"videoId":"([\w-]{11})"/)
     || html.match(/<meta itemprop="identifier" content="([\w-]{11})">/);
   if (!m) return { video: null, aoVivo: false, incorpora: false };
   return { video: m[1], aoVivo: /"isLiveNow":true|"isLive":true/.test(html), incorpora: !/"playableInEmbed":false/.test(html) };

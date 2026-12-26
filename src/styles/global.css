@@ -915,3 +915,9 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .tv-grupo button{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
 .tv-grupo button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED}
 .tv-nota{margin:6px 0 0;color:#94a3b8;font-size:11px}
+.cam-janela{width:240px;background:rgba(10,18,32,.95);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px;font-size:11px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.cam-janela.maior{width:min(420px,80vw)}
+.cam-j-topo{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}.cam-j-topo b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-j-topo button{background:none;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.cam-j-tela{aspect-ratio:16/9;background:#0b1220;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam-janela small{color:#94a3b8}.cam-janela small a{color:#93c5fd}

@@ -2253,12 +2253,30 @@ import Base from '../layouts/Base.astro';
   };
   const ligaCameras = () => {
     if (map.getLayer('cameras')) map.setLayoutProperty('cameras', 'visibility', ligado.cameras ? 'visible' : 'none');
+    if (!ligado.cameras) while (janelasCam.length) janelasCam.shift()!.remove();
     const leg = document.getElementById('legenda-cameras'); if (leg) leg.hidden = !ligado.cameras;
   };
   document.querySelector('[data-cam="cameras"]')?.addEventListener('click', () => setTimeout(ligaCameras, 0));
   map.on('style.load', () => { try { montaCameras(); ligaCameras(); } catch (e) { console.error('cameras', e); } });
+  // 26/12 (equipe: "não dá pra colocar o vídeo direto no mapa?"): janela pequena presa ao ponto da câmera, que anda com o mapa.
+  // Celular: uma por vez; computador: até 3. Aumenta e fecha com um toque. Câmera só com site próprio continua no cartão com link.
+  const janelasCam: maplibregl.Marker[] = [];
+  const abreJanelaCam = (c: typeof CAMERAS[number]) => {
+    const max = matchMedia('(max-width: 700px)').matches ? 1 : 3;
+    const ja = janelasCam.find((m) => (m as any)._cam === c.nome); if (ja) return;
+    while (janelasCam.length >= max) janelasCam.shift()!.remove();
+    const el = document.createElement('div'); el.className = 'cam-janela';
+    el.innerHTML = `<div class="cam-j-topo"><b>${esc(c.lugar)}</b><span><button type="button" class="cam-j-maior" aria-label="Aumentar">⤢</button><button type="button" class="cam-j-fecha" aria-label="Fechar">×</button></span></div><div class="cam-j-tela"></div><small>${esc(c.fonte)} · <a href="${esc(c.site)}" target="_blank" rel="noopener">canal</a></small>`;
+    ['mousedown', 'touchstart', 'wheel', 'dblclick', 'click'].forEach((ev) => el.addEventListener(ev, (x) => x.stopPropagation()));
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -14] }).setLngLat([c.lon, c.lat]).addTo(map);
+    (m as any)._cam = c.nome; janelasCam.push(m);
+    el.querySelector('.cam-j-fecha')!.addEventListener('click', () => { m.remove(); janelasCam.splice(janelasCam.indexOf(m), 1); });
+    el.querySelector('.cam-j-maior')!.addEventListener('click', () => el.classList.toggle('maior'));
+    tocaAoVivo(el.querySelector('.cam-j-tela') as HTMLElement, c.canal!, c.nome);
+  };
   map.on('click', 'cameras', (e: any) => {
     const c = CAMERAS[e.features[0].properties.i]; if (!c) return;
+    if (c.canal) { abreJanelaCam(c); return; }
     const pop = new maplibregl.Popup({ maxWidth: '340px', className: 'pop' }).setLngLat([c.lon, c.lat]).setHTML(
       `<div class="pop-a"><small class="tag">CÂMERA AO VIVO</small><b>${esc(c.nome)}</b><br>${esc(c.lugar)}
        ${c.canal ? `<div class="cam-video"><button type="button" class="cam-play">▶ Assistir aqui</button></div>` : ''}
@@ -2273,7 +2291,7 @@ import Base from '../layouts/Base.astro';
   // Painel sobre o mapa; nada carrega até a pessoa escolher um canal ----------
   const TVS: [string, [string, string][]][] = [
     ['Brasil', [['cnnbrasil', 'CNN Brasil'], ['jovempan', 'Jovem Pan News'], ['recordnews', 'Record News'], ['tvbrasil', 'TV Brasil'], ['tvsenado', 'TV Senado'], ['tvcamara', 'TV Câmara']]],
-    ['Mundo', [['aljazeera', 'Al Jazeera'], ['skynews', 'Sky News'], ['dw', 'DW News'], ['france24', 'France 24'], ['euronews', 'Euronews'], ['nhk', 'NHK World']]],
+    ['Mundo', [['livenowfox', 'LiveNOW from FOX'], ['aljazeera', 'Al Jazeera'], ['skynews', 'Sky News'], ['dw', 'DW News'], ['france24', 'France 24'], ['euronews', 'Euronews'], ['nhk', 'NHK World']]],
     ['América Latina', [['ntn24', 'NTN24'], ['france24es', 'France 24 Español'], ['dwes', 'DW Español']]],
   ];
   const painelTv = document.createElement('div'); painelTv.className = 'tv-painel'; painelTv.hidden = true;
