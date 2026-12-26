@@ -159,8 +159,10 @@ async function avistamentos(origem) {
   const SELO = { oficial: 'Oficial', osint: 'OSINT', suspeita: 'Não confirmado' };
   const recentes = itens.filter((a) => agora - Date.parse(a.quando) <= 12 * H);
   const sirenes = new Map();
+  const previa = new URL(origem).hostname.startsWith('previa.');
   for (const a of recentes) {
     if (a.tipo === 'sirene' && a.simulado) continue; // simulado fica só no Mapa
+    if (a.tipo !== 'sirene' && !previa) continue; // no ar, só as sirenes da aba vão ao Agora
     if (a.tipo === 'sirene') { const k = a.pais || a.local; if (!sirenes.has(k)) sirenes.set(k, []); sirenes.get(k).push(a); continue; }
     out.push({ id: 'av-' + (a.codigo || a.nome).replace(/[^a-z0-9]+/gi, '-').toLowerCase(), tipo: 'equipe', nivel: 'alerta', data: new Date(a.quando).toISOString(), horas: 12,
       texto: `${SELO[a.selo]}: ${a.nome} ${a.tipo === 'treinamento' ? 'confirmado' : 'visto'} em ${a.local}`.slice(0, 160), nota: '', fonte: a.fonte.slice(0, 80), url: a.link, lat: a.lat, lon: a.lon, local: a.local });

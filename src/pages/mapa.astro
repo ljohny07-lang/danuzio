@@ -1281,7 +1281,7 @@ import Base from '../layouts/Base.astro';
       const ja = new Set((j1.avioes || []).map((a: any) => a.hex));
       const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
       milInfo.segunda = extra.length;
-      if (SEGUNDA_FONTE && !exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
+      if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
@@ -1391,9 +1391,12 @@ import Base from '../layouts/Base.astro';
     }
     if (mudou) (map.getSource('mil-nav') as any)?.setData(milNav);
   };
+  // lista fixa do site (sem gastar a cota do servidor); com a camada Sirenes ligada, a lista ao vivo com a aba do Gemini
+  let avistFonte = '';
   const carregaAvist = async () => {
-    if (Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now();
-    try { const j = await fetch('/api/avistamentos').then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
+    const url = ligado.sirenes ? '/api/avistamentos' : '/avistamentos.json';
+    if (url === avistFonte && Date.now() - avistEm < 3 * 6e4) return; avistEm = Date.now(); avistFonte = url;
+    try { const j = await fetch(url).then((r) => r.json()); avistLista = (j.itens || []).filter((a: any) => Number.isFinite(a.lat) && Number.isFinite(a.lon) && SELO[a.selo]); montaAvist(); } catch {}
   };
   setInterval(() => { if (ligado.militar && avistLista.length) montaAvist(); }, 6e4);
   const rumoTxt = (r: number) => ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'][Math.round((((r % 360) + 360) % 360) / 45) % 8];
@@ -2239,11 +2242,6 @@ import Base from '../layouts/Base.astro';
   const CAMERAS: { nome: string; lugar: string; lat: number; lon: number; fonte: string; site: string; canal?: string }[] = [
     { nome: 'Entrada do Porto de Santos', lugar: 'Guarujá e Santos (SP)', lat: -23.9962, lon: -46.3039, fonte: 'Praticagem de São Paulo', site: 'https://www.youtube.com/@santospilotsoficial/live', canal: 'santos' },
     { nome: 'Praia Central de Balneário Camboriú', lugar: 'Balneário Camboriú (SC)', lat: -26.9879, lon: -48.6325, fonte: 'BNU.tv', site: 'https://bnu.tv/', canal: 'bnutv' },
-    { nome: 'Fila do ferry boat Navegantes–Itajaí', lugar: 'Navegantes (SC)', lat: -26.9036, lon: -48.6597, fonte: 'Prefeitura de Navegantes', site: 'https://navegantes.sc.gov.br/navega-ao-vivo/' },
-    { nome: 'Praia e avenidas de Guaratuba', lugar: 'Guaratuba (PR)', lat: -25.8825, lon: -48.5717, fonte: 'Portal da Cidade Guaratuba', site: 'https://guaratuba.portaldacidade.com/cameras-ao-vivo' },
-    { nome: 'Câmeras da cidade e da praia', lugar: 'Praia Grande (SP)', lat: -24.0059, lon: -46.4028, fonte: 'Prefeitura de Praia Grande', site: 'https://cameras.praiagrande.sp.gov.br/aovivo' },
-    { nome: 'Mar de Copacabana (Posto 6)', lugar: 'Rio de Janeiro (RJ)', lat: -22.9866, lon: -43.1894, fonte: 'Instituto Mar Urbano', site: 'https://institutomarurbano.com.br/live-cam-imu' },
-    { nome: 'Trânsito de Salvador', lugar: 'Salvador (BA)', lat: -12.9777, lon: -38.5016, fonte: 'Transalvador (Prefeitura de Salvador)', site: 'https://cameras-transalvador.salvador.ba.gov.br/' },
   ];
   // vídeo ao vivo de um canal da lista do servidor (/api/aovivo): só carrega quando a pessoa pede
   const tocaAoVivo = async (lugar: HTMLElement, id: string, titulo: string) => {
