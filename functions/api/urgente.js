@@ -12,6 +12,7 @@
 import MUNICIPIOS_MS from '../../config/municipios-ms.json';
 import { mesmoFato } from '../../src/lib/fato-comum.mjs';
 import { lista as listaAvist } from './avistamentos.js';
+import { espacoAereo } from './espaco.js';
 
 const UA = { 'User-Agent': 'DanuzioNeto-alertas/1.0 (+https://danuzio.pages.dev)' };
 const H = 3600e3;
@@ -679,7 +680,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const salvo0 = await cache.match(chave);
   const salvo = salvo0 && Date.now() - Number(salvo0.headers.get('x-feito') || 0) < 180e3 ? salvo0 : null;
   if (salvo) return salvo;
-  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), avistamentos: () => avistamentos(request.url), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
+  const fontes = { terremotos, gdacs, tsunami, inmet, mercado: () => mercado(request.url), equipe: () => equipe(request.url), avistamentos: () => avistamentos(request.url), espaco: () => espacoAereo(), planilha: () => planilha(env, new URL(request.url).origin, (p) => waitUntil(p.catch(() => {}))) };
   const nomes = Object.keys(fontes);
   // cada fonte guarda a última resposta boa por 6 h: se o site dela cair (o GDACS cai às vezes), o alerta não some
   const guarda = (n) => new Request(new URL(`/api/urgente/ultima/${n}`, request.url).toString());
@@ -696,6 +697,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
   }));
   const itens = [], falhas = [];
   res.forEach((r, i) => (r.status === 'fulfilled' ? itens.push(...r.value) : falhas.push(nomes[i])));
+  // aviso da FAA que o Gemini já pôs na planilha (mesmo lugar e "FAA" no texto): fica só o da planilha (26/12)
+  const daPlanilha = itens.filter((x) => String(x.id).startsWith('pl-') && /FAA|espa[cç]o a[eé]reo/i.test(x.texto || ''));
+  for (let i = itens.length - 1; i >= 0; i--) {
+    const x = itens[i]; if (x.tipo !== 'espaco') continue;
+    const lugares = (x.texto.match(/Miami|Fort Lauderdale|Opa-locka|Homestead|Boca Raton|West Palm Beach|Key West|Tampa|Orlando|Jacksonville|San Juan|[A-Z][a-z]+ AAF|[A-Z][a-z]+, [A-Z]{2}/g) || []);
+    if (daPlanilha.some((p) => lugares.some((l) => (p.texto || '').toLowerCase().includes(l.split(',')[0].toLowerCase())))) itens.splice(i, 1);
+  }
   itens.sort((a, b) => Date.parse(b.data) - Date.parse(a.data));
   // alerta da planilha com local escrito e ainda sem ponto no mapa: fica listado aqui para conferir
   const semPonto = itens.filter((x) => x.local && x.lat == null).map((x) => x.local.slice(0, 80));
