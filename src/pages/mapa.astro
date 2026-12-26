@@ -356,7 +356,7 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
   // 26/12: "Todos os aviões" pela FlyItalyADSB enquanto não há chave do adsb.lol (por enquanto só na prévia)
-  const AREA2 = location.hostname.startsWith('previa.');
+  const AREA2 = true; // no ar com o ok da equipe (26/12, "Publica os dois")
   let civisFI = false;
   const creditoSegunda = () => {
     // o crédito da FlyItalyADSB só aparece enquanto algum avião dela está no mapa
