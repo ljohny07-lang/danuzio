@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>teste tanques</title><pre id=r>...</pre>
+<script>
+fetch('/api/militar?t='+Date.now()).then(r=>r.json()).then(j=>{const t=(j.avioes||[]).filter(a=>a.grupo==='reabast');
+document.getElementById('r').textContent=['lido '+j.atualizado, ...t.map(a=>[a.reg,a.voo,a.tipo,a.hex,a.lat,a.lon,a.rumo,a.alt].join(' ')),'POUSADOS:',...(j.pousados||[]).map(p=>[p.reg,p.voo,p.tipo,p.grupo,p.estado,p.lat,p.lon,p.t].join(' '))].join('\n')});
+</script>
