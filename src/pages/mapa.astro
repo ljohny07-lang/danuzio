@@ -105,7 +105,7 @@ import Base from '../layouts/Base.astro';
         <span>Aviões no ar com o sinal ligado, lidos a cada 3 a 5 min e com a posição estimada entre as leituras; navios dos EUA na posição aproximada da semana <b id="militar-conta"></b></span>
         <span>Avistamentos: <i class="r" style="background:#16A34A"></i>oficial <i class="r" style="background:#2563EB"></i>OSINT com prova <i class="r" style="background:#EAB308"></i>suspeita, não confirmado</span>
       </span>
-      <span id="legenda-iss" hidden><i class="r" style="background:#38BDF8"></i>Estação Espacial Internacional: posição ao vivo (o ponto no chão marca o lugar exato), com rastro dos últimos minutos; toque nela para ver o trajeto · dados: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a> <b id="iss-conta"></b></span>
+      <span id="legenda-iss" hidden><i class="r" style="background:#38BDF8"></i>Estação Espacial Internacional: posição ao vivo, atualizada a cada 5 segundos · dados: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a> <b id="iss-conta"></b></span>
 <span id="legenda-foguetes" hidden><i class="r" style="background:#F97316"></i>Próximos lançamentos de foguetes (14 dias), na base de lançamento, com contagem regressiva · dados: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2 (The Space Devs)</a> <b id="foguetes-conta"></b></span>
 <span id="legenda-cameras" hidden><i class="r" style="background:#E11D48"></i>Câmeras ao vivo de prefeituras, portos e cidades. O vídeo só carrega quando você toca em Assistir; algumas abrem no site de quem transmite.</span>
       <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando em qualquer país (vermelho pulsando: alerta real; amarelo: ameaça prévia; roxo, parado: simulado ou exercício) · Ucrânia: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>; outros países: registro da equipe, com selo e fonte. Não é canal de emergência: siga os avisos oficiais do lugar <b id="sirenes-conta"></b></span>
@@ -2077,30 +2077,22 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'sirene-ico', abreSirene); map.on('click', 'sirene-area', abreSirene);
   // ---------- ISS (pedido da equipe, 25/12): posição ao vivo pela API aberta wheretheiss.at, lida direto pelo navegador
   // (não gasta a cota do servidor), a cada 5 s só com a camada ligada e a página na tela; trajeto de ±46 min a cada 10 min ----------
-  // desenho próprio (26/12, pedido da equipe): treliça, 8 asas de painel solar douradas em pares, radiadores brancos, módulos no meio;
-  // fica acima do chão, com uma ligação discreta até o ponto exato no solo (a âncora do ícone é esse ponto)
-  const ISS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300"><defs><linearGradient id="ou" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#d9a425"/><stop offset="1" stop-color="#7a5408"/></linearGradient><linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#64748b"/></linearGradient><linearGradient id="mo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#64748b"/></linearGradient><linearGradient id="ru" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient><radialGradient id="br" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bae6fd" stop-opacity=".55"/><stop offset=".6" stop-color="#38bdf8" stop-opacity=".18"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs><ellipse cx="120" cy="70" rx="118" ry="62" fill="url(#br)"/><path d="M120 124V284" stroke="#e0f2fe" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 4"/><ellipse cx="120" cy="288" rx="12" ry="4.5" fill="#38bdf8" fill-opacity=".45" stroke="#fff" stroke-width="1.2"/><circle cx="120" cy="288" r="2.2" fill="#fff"/><rect x="24" y="16" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M24 26.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 36.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 46.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 56.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M32 16v50" stroke="#5c4006" stroke-width=".6"/><rect x="24" y="74" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M24 84.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 94.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 104.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M24 114.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M32 74v50" stroke="#5c4006" stroke-width=".6"/><rect x="30" y="64" width="4" height="12" fill="#94a3b8"/><rect x="48" y="16" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M48 26.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 36.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 46.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 56.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M56 16v50" stroke="#5c4006" stroke-width=".6"/><rect x="48" y="74" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M48 84.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 94.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 104.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M48 114.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M56 74v50" stroke="#5c4006" stroke-width=".6"/><rect x="54" y="64" width="4" height="12" fill="#94a3b8"/><rect x="176" y="16" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M176 26.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 36.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 46.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 56.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M184 16v50" stroke="#5c4006" stroke-width=".6"/><rect x="176" y="74" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M176 84.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 94.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 104.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M176 114.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M184 74v50" stroke="#5c4006" stroke-width=".6"/><rect x="182" y="64" width="4" height="12" fill="#94a3b8"/><rect x="200" y="16" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M200 26.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 36.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 46.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 56.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M208 16v50" stroke="#5c4006" stroke-width=".6"/><rect x="200" y="74" width="16" height="50" fill="url(#ou)" stroke="#3b2a05" stroke-width=".8"/><path d="M200 84.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 94.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 104.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M200 114.0h16" stroke="#5c4006" stroke-width=".6"/><path d="M208 74v50" stroke="#5c4006" stroke-width=".6"/><rect x="206" y="64" width="4" height="12" fill="#94a3b8"/><rect x="18" y="67" width="204" height="6" fill="url(#tr)" stroke="#334155" stroke-width=".7"/><path d="M22 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M30 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M38 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M46 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M54 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M62 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M70 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M78 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M86 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M94 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M102 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M110 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M118 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M126 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M134 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M142 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M150 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M158 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M166 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M174 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M182 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M190 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M198 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M206 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><path d="M214 67l4 6l4-6" stroke="#475569" stroke-width=".5" fill="none"/><rect x="82" y="75" width="9" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/><path d="M82 82h9" stroke="#cbd5e1" stroke-width=".6"/><path d="M82 89h9" stroke="#cbd5e1" stroke-width=".6"/><path d="M82 96h9" stroke="#cbd5e1" stroke-width=".6"/><rect x="150" y="75" width="9" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/><path d="M150 82h9" stroke="#cbd5e1" stroke-width=".6"/><path d="M150 89h9" stroke="#cbd5e1" stroke-width=".6"/><path d="M150 96h9" stroke="#cbd5e1" stroke-width=".6"/><rect x="113" y="30" width="14" height="36" rx="6" fill="url(#mo)" stroke="#475569" stroke-width=".7"/><rect x="98" y="44" width="44" height="11" rx="5" fill="url(#mo)" stroke="#475569" stroke-width=".7"/><rect x="113" y="74" width="14" height="44" rx="6" fill="url(#mo)" stroke="#475569" stroke-width=".7"/><rect x="92" y="104" width="20" height="8" fill="url(#ru)" stroke="#1e293b" stroke-width=".6"/><rect x="128" y="104" width="20" height="8" fill="url(#ru)" stroke="#1e293b" stroke-width=".6"/><circle cx="120" cy="70" r="6" fill="#e2e8f0" stroke="#475569" stroke-width=".7"/></svg>`;
-  // prévia, opção 2 (26/12): foto da NASA (iss066e080907, Thomas Pesquet), recortada com fundo transparente; ?iss=foto
-  const ISS_FOTO = location.hostname.startsWith('previa.') && new URLSearchParams(location.search).get('iss') === 'foto';
   let issPos: any = null, issTimer: any = null, issRotaEm = 0, issRota: any = { type: 'FeatureCollection', features: [] }, issRastro: number[][] = [], issRotaAberta = false;
   const ISS_API = 'https://api.wheretheiss.at/v1/satellites/25544';
   const montaIss = () => {
-    if (!map.hasImage('iss-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('iss-ico')) { const c = document.createElement('canvas'); const w = ISS_FOTO ? 300 : 240; c.width = w; c.height = 300; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, w, 300); map.addImage('iss-ico', g.getImageData(0, 0, w, 300), { pixelRatio: 2 }); } }; i.src = ISS_FOTO ? '/img/iss-nasa.webp' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ISS_SVG); }
+    // 26/12 (equipe): pequena como os aviões, meio deitada de lado, com sombra deslocada; sem linha nenhuma
+    import('../lib/iss.mjs').then((I) => Promise.all([poeImg('iss-ico', I.svgIss(96)), poeImg('iss-sombra', I.svgIss(96, { sombra: true }))])).catch(() => {});
+    if (!map.getLayer('iss-sombra')) map.addLayer({ id: 'iss-sombra', type: 'symbol', source: 'iss', layout: { visibility: ligado.iss ? 'visible' : 'none', 'icon-image': 'iss-sombra',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.75, 6, 0.95], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      paint: { 'icon-translate': ['interpolate', ['linear'], ['zoom'], 2, ['literal', [7, 10]], 7, ['literal', [12, 16]]] as any, 'icon-translate-anchor': 'viewport' } });
     if (!map.getSource('iss-rota')) map.addSource('iss-rota', { type: 'geojson', data: issRota });
     if (!map.getSource('iss')) map.addSource('iss', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     if (!map.getSource('iss-rastro')) map.addSource('iss-rastro', { type: 'geojson', lineMetrics: true, data: { type: 'FeatureCollection', features: [] } });
     const vis = ligado.iss ? 'visible' : 'none', visRota = ligado.iss && issRotaAberta ? 'visible' : 'none';
     // rastro curto (últimos 8 min) que some aos poucos; o trajeto inteiro só aparece ao tocar na ISS
-    if (!map.getLayer('iss-rastro')) map.addLayer({ id: 'iss-rastro', type: 'line', source: 'iss-rastro', layout: { visibility: vis, 'line-cap': 'round' },
-      paint: { 'line-width': 3, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(56,189,248,0)', 1, 'rgba(186,230,253,0.85)'] } });
-    if (!map.getLayer('iss-rota')) map.addLayer({ id: 'iss-rota', type: 'line', source: 'iss-rota', layout: { visibility: visRota, 'line-cap': 'round' },
-      paint: { 'line-color': '#38BDF8', 'line-width': 2, 'line-opacity': 0.9 } });
-    if (!map.getLayer('iss-rota-futuro')) map.addLayer({ id: 'iss-rota-futuro', type: 'line', source: 'iss-rota', filter: ['==', ['get', 'futuro'], true], layout: { visibility: visRota },
-      paint: { 'line-color': '#38BDF8', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': ['literal', [2, 2]] } });
-    map.setFilter('iss-rota', ['!=', ['get', 'futuro'], true]);
-    if (!map.getLayer('iss')) map.addLayer({ id: 'iss', type: 'symbol', source: 'iss', layout: { visibility: vis, 'icon-image': 'iss-ico', 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 4, 0.66],
-      'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport',
-      'text-field': 'ISS', 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 0.5], 'text-anchor': 'top' },
+    if (!map.getLayer('iss')) map.addLayer({ id: 'iss', type: 'symbol', source: 'iss', layout: { visibility: vis, 'icon-image': 'iss-ico', 'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.75, 6, 0.95],
+      'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'text-field': 'ISS', 'text-font': fonteDoMapa(), 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top' },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
     poeIss();
   };
@@ -2130,7 +2122,7 @@ import Base from '../layouts/Base.astro';
   };
   const lerIss = async () => {
     // na primeira leitura, os 8 minutos anteriores numa chamada só, para o rastro já aparecer
-    if (!issRastro.length) { const t = Math.floor(Date.now() / 1000); try { const r = await fetch(`${ISS_API}/positions?timestamps=${Array.from({ length: 8 }, (_, i) => t - 480 + i * 60).join(',')}&units=kilometers`); if (r.ok) for (const p of await r.json()) issRastro.push([p.longitude, p.latitude, p.timestamp]); } catch {} }
+    if (false && !issRastro.length) { const t = Math.floor(Date.now() / 1000); try { const r = await fetch(`${ISS_API}/positions?timestamps=${Array.from({ length: 8 }, (_, i) => t - 480 + i * 60).join(',')}&units=kilometers`); if (r.ok) for (const p of await r.json()) issRastro.push([p.longitude, p.latitude, p.timestamp]); } catch {} }
     try { const r = await fetch(`${ISS_API}?units=kilometers`); if (r.ok) { issPos = await r.json(); if (!issRastro.length || issRastro[issRastro.length - 1][2] < issPos.timestamp) issRastro.push([issPos.longitude, issPos.latitude, issPos.timestamp]); } } catch {}
     poeIss();
     if (issRotaAberta && Date.now() - issRotaEm > 10 * 6e4) lerRotaIss();
@@ -2141,7 +2133,7 @@ import Base from '../layouts/Base.astro';
     if (sim && Date.now() - issRotaEm > 10 * 6e4) lerRotaIss();
   };
   const ligaIss = () => {
-    ['iss', 'iss-rastro'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.iss ? 'visible' : 'none'));
+    ['iss', 'iss-sombra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.iss ? 'visible' : 'none'));
     mostraRotaIss(ligado.iss && issRotaAberta);
     map.getContainer().classList.toggle('espaco', ligado.iss);
     const leg = document.getElementById('legenda-iss'); if (leg) leg.hidden = !ligado.iss;
@@ -2153,21 +2145,18 @@ import Base from '../layouts/Base.astro';
   map.on('click', 'iss', () => {
     if (!issPos) return;
     const hora = new Date(issPos.timestamp * 1000).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    mostraRotaIss(true);
-    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).on('close', () => mostraRotaIss(false)).setLngLat([issPos.longitude, issPos.latitude]).setHTML(
+    new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([issPos.longitude, issPos.latitude]).setHTML(
       `<div class="pop-a"><small class="tag">ESTAÇÃO ESPACIAL INTERNACIONAL</small><b>ISS</b>
        <span>Posição lida às ${hora} (Brasília)</span>
        <p>${Math.round(issPos.altitude).toLocaleString('pt-BR')} km de altitude, a ${Math.round(issPos.velocity).toLocaleString('pt-BR')} km/h. Dá uma volta na Terra a cada 92 minutos, mais ou menos. ${issPos.visibility === 'daylight' ? 'Agora está no lado iluminado pelo Sol.' : 'Agora está no lado da noite.'}</p>
-       <p>No mapa, a linha cheia é o trajeto dos últimos 46 min e a tracejada, o calculado para os próximos 60 min. Somem quando você fecha este cartão.</p>
-       <p>Fonte: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a>, calculado a partir dos dados orbitais públicos do NORAD.${ISS_FOTO ? ' Imagem: NASA/Thomas Pesquet.' : ''}</p></div>`).addTo(map);
+       
+       <p>Fonte: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a>, calculado a partir dos dados orbitais públicos do NORAD.</p></div>`).addTo(map);
   });
   map.on('mouseenter', 'iss', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'iss', () => (map.getCanvas().style.cursor = ''));
   // ---------- lançamentos de foguetes (pedido da equipe, 25/12): Launch Library 2, base aberta e grátis (15 pedidos/h por
   // endereço, sem chave), lida direto pelo navegador e guardada nele por 30 min (não gasta a cota do servidor) ----------
-  const FOGUETE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="32" height="48"><g stroke="#1f2937" stroke-width="1.2" stroke-linejoin="round">`
-    + `<path d="M16 2c5 5 7 12 7 20v14H9V22c0-8 2-15 7-20z" fill="#f8fafc"/><path d="M9 28l-6 8v6l6-4zM23 28l6 8v6l-6-4z" fill="#F97316"/>`
-    + `<circle cx="16" cy="18" r="3.2" fill="#38BDF8"/><path d="M12 36h8l-1 4h-6z" fill="#64748b"/></g><path d="M13 41c0 3 1.5 5 3 6 1.5-1 3-3 3-6z" fill="#FBBF24"/></svg>`;
+  let fogLib: any = null;
   let foguetes: any[] = [], fogGrupos: any[] = [], fogTimer: any = null, fogLido = 0;
   const FOG_URL = 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=20&mode=normal&format=json';
   const faltaTxt = (t: number) => {
@@ -2179,10 +2168,15 @@ import Base from '../layouts/Base.astro';
     return `em ${Math.round(m / 1440)} dias`;
   };
   const montaFoguetes = () => {
-    if (!map.hasImage('foguete-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('foguete-ico')) { const c = document.createElement('canvas'); c.width = 64; c.height = 96; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, 64, 96); map.addImage('foguete-ico', g.getImageData(0, 0, 64, 96), { pixelRatio: 2 }); } }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FOGUETE_SVG); }
+    // 26/12 (equipe: "o desenho do foguete tá feio"): um desenho por foguete principal, no estilo dos aviões, com sombra deslocada
+    import('../lib/foguetes.mjs').then((F) => { fogLib = F; return Promise.all(F.FOGUETES.flatMap((id) => [poeImg(`fog-${id}`, F.svgFoguete(id)), poeImg(`fog-${id}-chama`, F.svgFoguete(id, { chama: true })), poeImg(`fog-sombra-${id}`, F.svgFoguete(id, { sombra: true }))])); }).then(() => poeFoguetes()).catch(() => {});
+    const tamFog = ['interpolate', ['linear'], ['zoom'], 1, 0.7, 6, 0.95];
     if (!map.getSource('foguetes')) map.addSource('foguetes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    if (!map.getLayer('foguetes')) map.addLayer({ id: 'foguetes', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none', 'icon-image': 'foguete-ico',
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 0.8], 'icon-allow-overlap': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11,
+    if (!map.getLayer('foguetes-sombra')) map.addLayer({ id: 'foguetes-sombra', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none',
+      'icon-image': ['concat', 'fog-sombra-', ['get', 'mod']], 'icon-size': tamFog as any, 'icon-allow-overlap': true },
+      paint: { 'icon-translate': ['literal', [5, 7]], 'icon-translate-anchor': 'viewport' } });
+    if (!map.getLayer('foguetes')) map.addLayer({ id: 'foguetes', type: 'symbol', source: 'foguetes', layout: { visibility: ligado.foguetes ? 'visible' : 'none',
+      'icon-image': ['concat', 'fog-', ['get', 'mod'], ['case', ['get', 'chama'], '-chama', '']], 'icon-size': tamFog as any, 'icon-allow-overlap': true, 'text-field': ['get', 'rotulo'], 'text-font': fonteDoMapa(), 'text-size': 11,
       'text-offset': [0, 1.9], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 14 },
       paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
     poeFoguetes();
@@ -2194,7 +2188,8 @@ import Base from '../layouts/Base.astro';
     for (const l of lista) { const k = `${(+l.pad.latitude).toFixed(2)},${(+l.pad.longitude).toFixed(2)}`; if (!por.has(k)) por.set(k, []); por.get(k)!.push(l); }
     fogGrupos = [...por.values()].map((g) => g.sort((a, b) => Date.parse(a.net) - Date.parse(b.net)));
     (map.getSource('foguetes') as any)?.setData({ type: 'FeatureCollection', features: fogGrupos.map((g, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [+g[0].pad.longitude, +g[0].pad.latitude] },
-      properties: { i, rotulo: `${g[0].rocket?.configuration?.name || 'Foguete'} · ${faltaTxt(Date.parse(g[0].net))}${g.length > 1 ? ` (+${g.length - 1})` : ''}` } })) });
+      properties: { i, mod: fogLib ? fogLib.idFoguete(g[0].rocket?.configuration?.name || '', g[0].missao || '') : 'generico',
+        chama: Date.parse(g[0].net) <= Date.now() && Date.now() - Date.parse(g[0].net) < 20 * 6e4 && !/Fail|TBD|TBC|Hold/i.test(g[0].status || ''), rotulo: `${g[0].rocket?.configuration?.name || 'Foguete'} · ${faltaTxt(Date.parse(g[0].net))}${g.length > 1 ? ` (+${g.length - 1})` : ''}` } })) });
     const leg = document.getElementById('foguetes-conta');
     if (leg) leg.textContent = !ligado.foguetes ? '' : !fogLido ? '· sem sinal agora' : `· ${lista.length} ${lista.length === 1 ? 'lançamento' : 'lançamentos'} · lido às ${new Date(fogLido).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}`;
   };
@@ -2216,7 +2211,7 @@ import Base from '../layouts/Base.astro';
     poeFoguetes();
   };
   const ligaFoguetes = () => {
-    if (map.getLayer('foguetes')) map.setLayoutProperty('foguetes', 'visibility', ligado.foguetes ? 'visible' : 'none');
+    ['foguetes', 'foguetes-sombra'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', ligado.foguetes ? 'visible' : 'none'));
     const leg = document.getElementById('legenda-foguetes'); if (leg) leg.hidden = !ligado.foguetes;
     if (ligado.foguetes) { lerFoguetes(); if (!fogTimer) fogTimer = setInterval(() => { if (!ligado.foguetes || document.hidden) return; if (Date.now() - fogLido > 30 * 6e4) lerFoguetes(); else poeFoguetes(); }, 30e3); }
     else { clearInterval(fogTimer); fogTimer = null; poeFoguetes(); }
