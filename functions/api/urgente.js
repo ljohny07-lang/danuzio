@@ -10,7 +10,7 @@
 //   Alertas que o Gemini escreve na planilha "Alertas do site Danuzio (Gemini)" do Drive da equipe (21/12).
 //   A planilha só é lida depois de aberta para leitura por link; antes disso esta fonte fica vazia.
 import MUNICIPIOS_MS from '../../config/municipios-ms.json';
-import { mesmoFato } from '../../src/lib/fato-comum.mjs';
+import { mesmoFato, fortes } from '../../src/lib/fato-comum.mjs';
 import { lista as listaAvist } from './avistamentos.js';
 import { espacoAereo } from './espaco.js';
 
@@ -731,6 +731,18 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // O Agora, o painel, o Mapa e o Em alta usam o mesmo campo "mat", para ficarem sincronizados.
   const mats = await fetch(new URL('/materias-fatos.json', request.url)).then((r) => (r.ok ? r.json() : { itens: [] })).then((d) => d.itens || []).catch(() => []);
   for (const x of itens) { const m = mesmoFato(x, mats); if (m) x.mat = m; }
+  // Ref repetido (26/12, teste do Antigravity): o Gemini deu o mesmo código a 2 fatos diferentes (enchente em Dom Pedrito e
+  // falta de luz no RS) e o card da enchente abriu a matéria da luz. Com o código em mais de um alerta, a matéria fica só
+  // com o alerta que mais se parece com ela (2 palavras fortes em comum, no mínimo); os outros seguem sem link.
+  const porRef = {};
+  for (const x of itens) if (x.ref && x.mat?.como === 'ref') (porRef[x.ref] ||= []).push(x);
+  for (const lista of Object.values(porRef)) {
+    if (lista.length < 2) continue;
+    const m = mats.find((y) => y.ref === lista[0].ref); const fm = m ? fortes(m.x) : new Set();
+    const nota = (x) => [...fortes(x.texto || '')].filter((w) => fm.has(w)).length;
+    const melhor = lista.reduce((a, b) => (nota(b) > nota(a) ? b : a));
+    for (const x of lista) if (x !== melhor || nota(x) < 2) { delete x.mat; x.refDup = true; }
+  }
   const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), itens: itens.slice(0, 160), falhas, semPonto }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=180', 'x-feito': String(Date.now()) },
   });

@@ -54,7 +54,7 @@ const CIVIS = {
   PA28: ['Piper PA-28 Cherokee', 'PA-28'], PC12: ['Pilatus PC-12', 'PC-12'], BE20: ['Beechcraft Super King Air', 'King Air'], B350: ['Beechcraft Super King Air', 'King Air 350'],
   C25A: ['Cessna CitationJet/M2', 'CJ2'], C25B: ['Cessna CitationJet/M2', 'CJ3'], C56X: ['Cessna Citation Excel', 'Citation Excel'], C68A: ['Cessna Citation Latitude', 'Latitude'],
   C680: ['Cessna Citation Sovereign', 'Sovereign'], LJ45: ['Learjet 45', 'Learjet 45'], LJ60: ['Learjet 60', 'Learjet 60'], CL60: ['Bombardier Challenger 600 series', 'Challenger'],
-  CL35: ['Bombardier Challenger 300', 'Challenger 350'], GLF4: ['Gulfstream IV', 'Gulfstream IV'], GLF5: ['Gulfstream V', 'Gulfstream V'], GLF6: ['Gulfstream G650', 'G650'],
+  CL35: ['Bombardier Challenger 300', 'Challenger 350'], GLF4: ['Gulfstream IV', 'Gulfstream IV'], GLF5: ['Gulfstream V', 'Gulfstream V'], GLF6: ['Gulfstream G650', 'G650'], GA7C: ['Gulfstream G700', 'G700'], GA8C: ['Gulfstream G800', 'G800'], GA6C: ['Gulfstream G600', 'G600'], GA5C: ['Gulfstream G500', 'G500'],
   GLEX: ['Bombardier Global Express', 'Global Express'], F2TH: ['Dassault Falcon 2000', 'Falcon 2000'], FA7X: ['Dassault Falcon 7X', 'Falcon 7X'], FA8X: ['Dassault Falcon 8X', 'Falcon 8X'],
   A139: ['AgustaWestland AW139', 'AW139'], A109: ['AgustaWestland AW109', 'AW109'], EC35: ['Eurocopter EC135', 'EC135'], EC30: ['Eurocopter EC130', 'EC130'],
   AS50: ['Eurocopter AS350 Écureuil', 'AS350'], AS55: ['Eurocopter AS355 Écureuil 2', 'AS355'], R44: ['Robinson R44', 'R44'], R66: ['Robinson R66', 'R66'],
