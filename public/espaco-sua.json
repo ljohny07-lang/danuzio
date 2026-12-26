@@ -1,0 +1,12 @@
+{
+  "nota": "Áreas de uso especial (W, R, MOA) ativadas por NOTAM fora do horário normal. O desenho vem dos dados abertos da FAA (ADDS). Só entra o que tem fonte; some sozinho no fim.",
+  "itens": [
+    {
+      "nome": "W-174C",
+      "de": "2026-12-26T00:30:00Z",
+      "ate": "2026-12-26T14:00:00Z",
+      "fonte": "NOTAM da área W-174C (FAA, centro de Miami), horário em UTC",
+      "url": "https://sua.faa.gov/sua/siteFrame.app"
+    }
+  ]
+}
