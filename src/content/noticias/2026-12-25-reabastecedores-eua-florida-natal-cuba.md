@@ -16,8 +16,10 @@ imagemCredito: "Imagem: Reprodução/Emilee Seiler/Força Aérea dos EUA/DVIDS (
 fato: "reabastecedores-eua-florida-25-12"
 alertaRef: "CU-1225-02"
 telegram: "https://t.me/profdanuzioneto/46309"
-atualizado: 2026-12-25T22:23:00-03:00
+atualizado: 2026-12-25T23:56:00-03:00
 atualizacoes:
+  - hora: 2026-12-25T23:56:00-03:00
+    texto: "Danuzio Neto estima cerca de 36 aviões-tanque na Flórida pelos cálculos dele; número sem confirmação oficial e acima das contagens OSINT de pelo menos 19"
   - hora: 2026-12-25T22:23:00-03:00
     texto: "Danuzio Neto relata avião E-3 Sentry, de alerta aéreo e controle, provavelmente a caminho da Flórida; destino e missão sem confirmação oficial"
   - hora: 2026-12-25T21:45:00-03:00
@@ -46,6 +48,8 @@ fontes:
     url: "https://www.tinker.af.mil/About-Tinker/Fact-Sheets/Display/Article/3141964/e-3-sentry-awacs/"
 tags: ["EUA", "Cuba", "KC-135", "E-3 Sentry", "MacDill", "Flórida", "OSINT"]
 ---
+**Atualização das 23h56:** Danuzio Neto estimou nesta noite **cerca de 36 aviões-tanque** na Flórida, pelos cálculos dele. O número não tem confirmação oficial e fica acima das contagens de contas de rastreio, que falavam em pelo menos 19 aeronaves a caminho do estado. A Flórida é o estado americano mais próximo de Cuba.
+
 **Atualização das 22h23:** um avião relatado como **E-3B Sentry**, de alerta aéreo e controle (AWACS, na sigla em inglês), também estaria a caminho da Flórida, o estado americano mais próximo de Cuba, segundo post de Danuzio Neto às 21h56. O destino e a missão não têm confirmação oficial. O E-3 é a aeronave com o grande radar giratório sobre a fuselagem, usada para vigiar o espaço aéreo e coordenar operações aéreas, segundo a Força Aérea dos Estados Unidos.
 
 **Atualização das 21h45:** contas de rastreio relatam **pelo menos 19 aviões-tanque** KC-135R e KC-46A saindo de bases da Costa Oeste dos Estados Unidos, incluindo Fairchild, em Washington, e Travis, na Califórnia, a caminho de MacDill, em Tampa, ou de outras bases da Flórida, o estado americano mais próximo de Cuba. O número não tem confirmação oficial. O print do Flightradar24 publicado pela OSINTdefender às 21h19 UTC, 18h19 em Brasília, mostra parte dessas aeronaves já no ar seguindo para o leste.
