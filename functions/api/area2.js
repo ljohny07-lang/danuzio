@@ -47,6 +47,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
       h: a.hex, v: (a.flight || '').trim(), la: a.lat, lo: a.lon,
       ru: Number.isFinite(a.track) ? Math.round(a.track) : Number.isFinite(a.true_heading) ? Math.round(a.true_heading) : null,
       al: Number.isFinite(a.alt_baro) ? Math.round(a.alt_baro * 0.3048) : null, t: a.t || '', m: (a.dbFlags || 0) & 1 ? 1 : 0,
+      // 26/12: dados do cartão ao tocar (velocidade em km/h, matrícula, modelo por extenso e operador quando a fonte manda)
+      ve: Number.isFinite(a.gs) ? Math.round(a.gs * 1.852) : null, r: a.r || '', d: a.desc || '', op: a.ownOp || '',
     }));
     const corpo = { avioes, centro: [lo, la], total: avioes.length };
     waitUntil(caches.default.put(ck, new Response(JSON.stringify(corpo), { headers: { 'Cache-Control': `public, max-age=${GUARDA_S}` } })));
