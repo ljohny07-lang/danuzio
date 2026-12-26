@@ -1,0 +1,25 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Teste do satélite (prévia)</title></head><body style="font:14px system-ui"><pre id="o">testando…</pre>
+<script>
+(async () => {
+  const o = document.getElementById('o'), log = (t) => (o.textContent += '\n' + t);
+  const base = new URLSearchParams(location.search).get('de') || '';
+  const c = await fetch(base + '/api/config').then((r) => r.json()).catch(() => ({}));
+  log('chave presente: ' + !!c.esri);
+  const url = 'https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=' + encodeURIComponent(c.esri || '');
+  try {
+    const r = await fetch(url); const t = await r.text(); log('estilo: ' + r.status + ' ' + t.slice(0, 160).replace(c.esri, '[chave]'));
+    const s = JSON.parse(t); const fontes = Object.entries(s.sources || {});
+    for (const [id, f] of fontes) {
+      log('fonte ' + id + ': ' + f.type + ' ' + String(f.url || (f.tiles || [])[0] || '').replace(c.esri, '[chave]').slice(0, 140));
+      let tile = (f.tiles || [])[0];
+      if (!tile && f.url) { const tj = await fetch(f.url).then((x) => x.json()).catch((e) => ({ erro: String(e) })); tile = (tj.tiles || [])[0]; log('  tilejson: ' + (tile ? 'ok' : JSON.stringify(tj).slice(0, 160).replace(c.esri, '[chave]'))); }
+      if (tile) { const u = tile.replace('{z}', '3').replace('{y}', '3').replace('{x}', '2'); const tr = await fetch(u).catch((e) => ({ status: 'erro ' + e })); log('  ladrilho: ' + tr.status + ' ' + (tr.headers?.get?.('content-type') || '') + ' ' + (tr.status !== 200 && tr.text ? (await tr.text()).slice(0, 160) : '')); }
+    }
+  } catch (e) { log('erro: ' + e); }
+  const n = await fetch('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/3/3/2.jpeg').catch((e) => ({ status: 'erro ' + e }));
+  log('NASA: ' + n.status);
+  const p = await fetch((base || '') + '/api/sat?z=3&y=3&x=2').catch((e) => ({ status: 'erro ' + e }));
+  log('satélite pelo site: ' + p.status);
+  log('fim');
+})();
+</script></body></html>
