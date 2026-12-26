@@ -117,6 +117,16 @@ export async function onRequestGet({ request }) {
     try { const r = await fetch(`https://www.fly.faa.gov/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(d)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`, { headers: UA, signal: AbortSignal.timeout(8000) });
       const t = await r.text(); diag.status = r.status; diag.tam = t.length; diag.avisos = lista(t).length; diag.amostra = t.slice(0, 300); } catch (e) { diag.erro = String(e); }
   }
+  if (diag) {
+    // conferência da leitura da planilha do Gemini (26/12: /api/urgente com falha "planilha")
+    const P = '1j6xlUfLBIDQtB-JgS14JKsylmDU0QY-ccSfr1hi3iP4';
+    for (const [n, u, red] of [['export', `https://docs.google.com/spreadsheets/d/${P}/export?format=csv&gid=0`, 'follow'], ['gviz', `https://docs.google.com/spreadsheets/d/${P}/gviz/tq?tqx=out:csv&gid=0`, 'manual']]) {
+      const t0 = Date.now();
+      try { const r = await fetch(u, { headers: UA, redirect: red, signal: AbortSignal.timeout(9000) }); const tx = await r.text();
+        diag[n] = { status: r.status, tipo: r.headers.get('content-type'), ms: Date.now() - t0, tam: tx.length, loc: r.headers.get('location'), ini: tx.slice(0, 120) };
+      } catch (e) { diag[n] = { erro: String(e), ms: Date.now() - t0 }; }
+    }
+  }
   const itens = await espacoAereo().catch((e) => ({ erro: String(e) }));
   return new Response(JSON.stringify({ itens, ...(diag ? { diag } : {}) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=300' } });
 }
