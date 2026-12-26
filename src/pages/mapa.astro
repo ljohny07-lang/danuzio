@@ -40,6 +40,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-cam="sirenes" aria-pressed="false"><i class="pt" style="background:#E31B23"></i>Sirenes (Ucrânia)</button>
           <button type="button" data-cam="iss" aria-pressed="false"><i class="pt" style="background:#38BDF8"></i>Estação Espacial (ISS)</button>
           <button type="button" data-cam="foguetes" aria-pressed="false"><i class="pt" style="background:#F97316"></i>Lançamentos de foguetes</button>
+          <button type="button" data-cam="cameras" aria-pressed="false"><i class="pt" style="background:#E11D48"></i>Câmeras ao vivo</button>
           <button type="button" data-cam="gps" aria-pressed="false"><i class="pt" style="background:#F59E0B"></i>Interferência de GPS</button>
           <button type="button" data-cam="conflitos" aria-pressed="false" hidden><i class="pt pt-g"></i>Conflitos armados</button>
           <button type="button" data-cam="tiroteios" aria-pressed="false" hidden><i class="pt pt-t"></i>Tiroteios</button>
@@ -105,6 +106,7 @@ import Base from '../layouts/Base.astro';
       </span>
       <span id="legenda-iss" hidden><i class="r" style="background:#38BDF8"></i>Estação Espacial Internacional: posição ao vivo, trajeto da última volta (linha cheia) e da próxima (tracejada) · dados: <a href="https://wheretheiss.at/" target="_blank" rel="noopener">wheretheiss.at</a> <b id="iss-conta"></b></span>
 <span id="legenda-foguetes" hidden><i class="r" style="background:#F97316"></i>Próximos lançamentos de foguetes (14 dias), na base de lançamento, com contagem regressiva · dados: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2 (The Space Devs)</a> <b id="foguetes-conta"></b></span>
+<span id="legenda-cameras" hidden><i class="r" style="background:#E11D48"></i>Câmeras ao vivo de prefeituras, portos e cidades. O vídeo só carrega quando você toca em Assistir; algumas abrem no site de quem transmite.</span>
       <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando (vermelho: ataque aéreo; amarelo: ameaça prévia), Ucrânia · dados: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>. Não é canal de emergência: na Ucrânia, siga os avisos oficiais <b id="sirenes-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
@@ -402,7 +404,7 @@ import Base from '../layouts/Base.astro';
   map.on('resize', limites);
   limites();
   // padrão ao abrir (equipe, 25/12, pelo print dele): Satélite nítido, sem Notícias, Estradas e Água perto das estradas; Militar ligada
-  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, sirenes: false, iss: false, foguetes: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
+  const ligado = { noticias: false, alertas: true, areas: true, emergencias: true, rios: true, estradas: false, radarfab: false, radarrv: false, ciclones: true, chuvasat: false, avioes: true, militar: true, sirenes: false, iss: false, foguetes: false, cameras: false, civis: false, gps: false, conflitos: false, tiroteios: false, agua: false, alagada: true, chuva: false, fotos: true };
   const CAMADAS_RISCO: Record<string, string[]> = { gps: ['gps-fill'] };
   let periodo = 7; // dias
   let ciclones: any = { type: 'FeatureCollection', features: [] };
@@ -2174,6 +2176,51 @@ import Base from '../layouts/Base.astro';
   });
   map.on('mouseenter', 'foguetes', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'foguetes', () => (map.getCanvas().style.cursor = ''));
+  // ---------- câmeras ao vivo (pedido da equipe, 25/12), Brasil primeiro. Só câmeras públicas de quem transmite;
+  // o vídeo (YouTube do próprio canal) só carrega quando a pessoa toca em Assistir; as outras abrem no site da fonte ----------
+  const CAMERAS: { nome: string; lugar: string; lat: number; lon: number; fonte: string; site: string; canal?: string }[] = [
+    { nome: 'Entrada do Porto de Santos', lugar: 'Guarujá e Santos (SP)', lat: -23.9962, lon: -46.3039, fonte: 'Praticagem de São Paulo', site: 'https://www.youtube.com/@santospilotsoficial/live', canal: 'UC-5CVLXN0tBhGsqv-DMcHuw' },
+    { nome: 'Praia Central de Balneário Camboriú', lugar: 'Balneário Camboriú (SC)', lat: -26.9879, lon: -48.6325, fonte: 'BNU.tv', site: 'https://bnu.tv/', canal: 'UCQnRFONVlt96xf5lYVr4Tzg' },
+    { nome: 'Fila do ferry boat Navegantes–Itajaí', lugar: 'Navegantes (SC)', lat: -26.9036, lon: -48.6597, fonte: 'Prefeitura de Navegantes', site: 'https://navegantes.sc.gov.br/navega-ao-vivo/' },
+    { nome: 'Praia e avenidas de Guaratuba', lugar: 'Guaratuba (PR)', lat: -25.8825, lon: -48.5717, fonte: 'Portal da Cidade Guaratuba', site: 'https://guaratuba.portaldacidade.com/cameras-ao-vivo' },
+    { nome: 'Câmeras da cidade e da praia', lugar: 'Praia Grande (SP)', lat: -24.0059, lon: -46.4028, fonte: 'Prefeitura de Praia Grande', site: 'https://cameras.praiagrande.sp.gov.br/aovivo' },
+    { nome: 'Mar de Copacabana (Posto 6)', lugar: 'Rio de Janeiro (RJ)', lat: -22.9866, lon: -43.1894, fonte: 'Instituto Mar Urbano', site: 'https://institutomarurbano.com.br/live-cam-imu' },
+    { nome: 'Trânsito de Salvador', lugar: 'Salvador (BA)', lat: -12.9777, lon: -38.5016, fonte: 'Transalvador (Prefeitura de Salvador)', site: 'https://cameras-transalvador.salvador.ba.gov.br/' },
+  ];
+  const CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#E11D48" stroke="#fff" stroke-width="2"/>`
+    + `<rect x="7" y="11" width="13" height="10" rx="2" fill="#fff"/><path d="M20 14.5l5-3v9l-5-3z" fill="#fff"/></svg>`;
+  const montaCameras = () => {
+    if (!map.hasImage('camera-ico')) { const i = new Image(); i.onload = () => { if (!map.hasImage('camera-ico')) { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, 64, 64); map.addImage('camera-ico', g.getImageData(0, 0, 64, 64), { pixelRatio: 2 }); } }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAMERA_SVG); }
+    if (!map.getSource('cameras')) map.addSource('cameras', { type: 'geojson', data: { type: 'FeatureCollection', features: CAMERAS.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: { i, nome: c.lugar } })) } });
+    if (!map.getLayer('cameras')) map.addLayer({ id: 'cameras', type: 'symbol', source: 'cameras', layout: { visibility: ligado.cameras ? 'visible' : 'none', 'icon-image': 'camera-ico',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 2, 0.55, 8, 0.85], 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 5, ['get', 'nome']], 'text-font': fonteDoMapa(), 'text-size': 11,
+      'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3 } });
+  };
+  const ligaCameras = () => {
+    if (map.getLayer('cameras')) map.setLayoutProperty('cameras', 'visibility', ligado.cameras ? 'visible' : 'none');
+    const leg = document.getElementById('legenda-cameras'); if (leg) leg.hidden = !ligado.cameras;
+  };
+  document.querySelector('[data-cam="cameras"]')?.addEventListener('click', () => setTimeout(ligaCameras, 0));
+  map.on('style.load', () => { try { montaCameras(); ligaCameras(); } catch (e) { console.error('cameras', e); } });
+  map.on('click', 'cameras', (e: any) => {
+    const c = CAMERAS[e.features[0].properties.i]; if (!c) return;
+    const pop = new maplibregl.Popup({ maxWidth: '340px', className: 'pop' }).setLngLat([c.lon, c.lat]).setHTML(
+      `<div class="pop-a"><small class="tag">CÂMERA AO VIVO</small><b>${esc(c.nome)}</b><br>${esc(c.lugar)}
+       ${c.canal ? `<div class="cam-video"><button type="button" class="cam-play">▶ Assistir aqui</button></div>` : ''}
+       <p><a href="${esc(c.site)}" target="_blank" rel="noopener">${c.canal ? 'Abrir no canal de quem transmite' : 'Assistir no site de quem transmite'} ›</a></p>
+       <p>Transmissão: ${esc(c.fonte)}. A câmera pode ficar fora do ar por manutenção.</p></div>`).addTo(map);
+    const b = pop.getElement()?.querySelector('.cam-play') as HTMLButtonElement | null;
+    b?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(c.canal!)}&autoplay=1&mute=1&playsinline=1`;
+      f.title = c.nome; f.width = '300'; f.height = '169'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.style.border = '0'; f.style.borderRadius = '6px'; f.style.marginTop = '6px'; f.style.maxWidth = '100%';
+      b.replaceWith(f);
+    });
+  });
+  map.on('mouseenter', 'cameras', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'cameras', () => (map.getCanvas().style.cursor = ''));
   // tsunami: só com alerta oficial (tsunami.gov). Pontos do litoral com a hora prevista da primeira onda.
   let tsunamis: any[] = [];
   const montaTsunami = () => {

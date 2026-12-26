@@ -902,3 +902,4 @@ body.pg-mapa .bn,body.pg-mapa .rodape{display:none}
 .feed li.urg > .urg-links{position:absolute;right:12px;bottom:10px;display:flex;gap:16px}
 .feed li.urg:has(> .urg-links) > a,.feed li.urg:has(> .urg-links) > div{padding-bottom:30px}
 .tr-ver{font-family:inherit;font-size:13px;font-weight:700;line-height:1.2}
+.cam-play{margin-top:6px;padding:8px 12px;border:0;border-radius:6px;background:#E11D48;color:#fff;font-weight:700;cursor:pointer;width:100%}
