@@ -10,7 +10,13 @@ pais: "Bolívia"
 bandeira: "🇧🇴"
 local: { nome: "Santa Cruz de la Sierra (Bolívia)", lat: -17.7833, lon: -63.1821 }
 status: confirmado
+atualizado: 2026-12-26T16:05:00-03:00
+atualizacoes:
+  - hora: 2026-12-26T16:05:00-03:00
+    texto: "Foto da entrada do presídio de Palmasola acrescentada à matéria"
 breaking: false
+imagem: "/imagens/palmasola-entrada-arquivo.webp"
+imagemCredito: "Imagem: Reprodução/Redes sociais (autor não identificado, arquivo)"
 fontes:
   - nome: "El Post: cronologia do caso da juíza Áñez e dos dois juízes em Palmasola"
     url: "https://elpost.com.bo/2026/12/25/jueza-anez-dia-por-dia-de-un-auto-a-dos-jueces-en-palmasola/"
@@ -42,3 +48,5 @@ O caso abriu uma disputa pública entre a Promotoria boliviana e entidades da ma
 > Ministério Público da Bolívia
 
 O Conselho da Magistratura também abriu investigação interna sobre 30 saídas de Áñez ao exterior desde 2013 e uma ausência de 74 dias com vencimentos, segundo registros citados na apuração boliviana. As versões da Promotoria e das defesas ainda serão avaliadas no processo.
+
+Imagem: Reprodução/Redes sociais (autor não identificado, arquivo)

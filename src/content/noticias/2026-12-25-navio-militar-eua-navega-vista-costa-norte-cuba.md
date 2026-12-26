@@ -10,8 +10,10 @@ pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Costa norte, Puerto Padre (Cuba)", lat: 21.3500, lon: -76.6000 }
 status: desenvolvimento
-atualizado: 2026-12-25T20:44:04-03:00
+atualizado: 2026-12-26T16:05:00-03:00
 atualizacoes:
+  - hora: 2026-12-26T16:05:00-03:00
+    texto: "Pentágono diz que movimentações perto de Cuba são rotina de prontidão e que segue pronto para executar qualquer missão ordenada pelo presidente"
   - hora: 2026-12-25T18:02:00-03:00
     texto: "Fotos mostram helicópteros de operações especiais no convés; vídeo incluído"
   - hora: 2026-12-25T20:44:04-03:00
@@ -20,6 +22,7 @@ breaking: false
 imagem: "/imagens/uss-hershel-woody-williams.webp"
 imagemCredito: "Imagem: Reprodução/Dylan Murakami/Força Aérea dos EUA/DVIDS (arquivo, 2022)"
 fato: "navio-eua-costa-cuba-24-12"
+alertaRef: "CU-1225-01"
 fontes:
   - nome: "Defence Blog: navio rastreado por satélite em 24 de dezembro"
     url: "https://defence-blog.com/u-s-navy-sea-base-with-marine-helicopters-spotted-off-cuba/"
@@ -29,6 +32,8 @@ fontes:
     url: "https://www.dvidshub.net/image/7341943/uss-hershel-woody-williams-and-uss-lewis-b-puller-sail-side-side"
   - nome: "OSINTdefender: fotos do navio entre Cuba e Haiti com helicópteros no convés"
     url: "https://www.instagram.com/p/DhYoShNv0vg/"
+  - nome: "VOA News: autoridade do Pentágono chama movimentações perto de Cuba de rotina"
+    url: "https://www.voanews.com/a/pentagon-official-to-voa-military-movements-near-cuba-routine/8240355.html"
 tags: ["Cuba", "Estados Unidos", "Marinha dos EUA", "Guantánamo", "Caribe"]
 ---
 Um navio militar dos Estados Unidos foi rastreado navegando **à vista da costa norte de Cuba** na quinta-feira (24). A embarcação é o USS Hershel "Woody" Williams (ESB-4), uma base flutuante da Marinha americana com helicópteros dos Fuzileiros Navais a bordo.
@@ -59,11 +64,13 @@ O Hershel "Woody" Williams não é um porta-aviões. Com **239 metros de comprim
 
 O navio tinha sido fotografado na base naval de Mayport, na Flórida, em 20 de dezembro, com vários helicópteros no convés. Segundo contas de rastreamento, as aeronaves incluíam helicópteros de ataque AH-1Z Viper e de transporte UH-1Y Venom.
 
-## Pentágono não confirmou a missão
+## Pentágono chama movimentações de rotina
 
-O deslocamento ocorre na mesma semana em que o Comando Sul dos Estados Unidos confirmou exercícios marítimos e anfíbios no Caribe, inclusive perto da base naval de Guantánamo. O presidente Donald Trump também afirmou que decidirá nas próximas semanas sobre uma possível ação militar contra Cuba.
+Neste sábado (26), uma autoridade do Pentágono disse à VOA News que as movimentações militares dos Estados Unidos perto da costa de Cuba, incluindo a do USS Hershel "Woody" Williams, são **"rotina" de prontidão para treinamentos**. A mesma autoridade ressaltou que o Departamento de Guerra segue pronto para executar qualquer missão ordenada pelo presidente.
 
-Até a publicação desta matéria, o Pentágono não tinha confirmado oficialmente a missão específica dos dois navios na costa cubana nem se eles participam dos exercícios perto de Guantánamo.
+O Comando Sul dos Estados Unidos (SOUTHCOM) declarou que não confirma nem nega a localização ou os movimentos de ativos militares, por segurança operacional. O deslocamento ocorre na mesma semana em que o comando confirmou exercícios marítimos e anfíbios no Caribe, inclusive perto da base naval de Guantánamo.
+
+O presidente Donald Trump afirmou que decidirá nas próximas semanas sobre uma possível ação militar contra Cuba. Até esta atualização, o Pentágono não tinha confirmado oficialmente a missão específica dos dois navios na costa cubana nem se eles participam dos exercícios perto de Guantánamo.
 
 **Esta matéria está em desenvolvimento e será atualizada com novas informações confirmadas.**
 
