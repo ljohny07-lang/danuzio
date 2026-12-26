@@ -1181,7 +1181,7 @@ import Base from '../layouts/Base.astro';
     return [lon, lat];
   };
   // 26/12: militar sem posição exata (só a região da antena que ouviu): círculo tracejado, nunca um avião num ponto. Só na prévia.
-  const APROX_PREVIA = location.hostname.startsWith('previa.') || location.hostname === 'localhost';
+  const APROX_PREVIA = true; // no ar com o ok da equipe (26/12, "Pode publicar os 3")
   if (APROX_PREVIA) document.querySelectorAll<HTMLElement>('[data-so-previa]').forEach((el) => el.removeAttribute('hidden'));
   let milAprox: any[] = [];
   const circuloKm = (lon: number, lat: number, km: number) => { const c: number[][] = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI;
@@ -1444,7 +1444,7 @@ import Base from '../layouts/Base.astro';
     if (mudou) (map.getSource('mil-nav') as any)?.setData(milNav);
   };
   // lista fixa do site (sem gastar a cota do servidor); com a camada Sirenes ligada, a lista ao vivo com a aba do Gemini
-  const VF_PREVIA = location.hostname.startsWith('previa.') || location.hostname === 'localhost';
+  const VF_PREVIA = true; // no ar com o ok da equipe (26/12, "Pode publicar os 3")
   let avistFonte = '';
   const carregaAvist = async () => {
     const url = ligado.sirenes ? '/api/avistamentos' : '/avistamentos.json';
@@ -2056,7 +2056,7 @@ import Base from '../layouts/Base.astro';
   // ---------- espaço aéreo restrito ou fechado (26/12, equipe: "Não tem a área notan no mapa? De fechamento aéreo") ----------
   // EUA: áreas das restrições temporárias da FAA. As novas e incomuns abrem visíveis; o botão mostra também as antigas e de rotina.
   // Por enquanto só na prévia.
-  const ESPACO_PREVIA = location.hostname.startsWith('previa.') || location.hostname === 'localhost';
+  const ESPACO_PREVIA = true; // no ar com o ok da equipe (26/12, "Pode publicar os 3")
   let espacoGeo: any = { type: 'FeatureCollection', features: [] }, espacoEm = 0;
   const filtroEspaco = (): any => ligado.espaco ? true : ['==', ['get', 'novo'], true];
   const COR_ESP: any = ['match', ['get', 'classe'], 'fechado', '#DC2626', '#F97316'];
