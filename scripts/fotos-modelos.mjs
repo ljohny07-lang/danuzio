@@ -69,7 +69,13 @@ const TIPO_TXT = { 'porta-avioes': 'porta-avioes', 'porta-aviões': 'porta-avioe
 const navios = JSON.parse(fs.readFileSync('public/navios-eua.json', 'utf8')).navios;
 const LIVRE = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]\d(\.\d)?|gfdl|ogl|attribution|copyrighted free use)/i; // GFDL e OGL: livres com crédito (26/12)
 const limpa = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
-const pega = (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); });
+// com nova tentativa quando a Wikipédia pede calma (429) ou falha (5xx), para a lista não sair diferente a cada deploy
+const pega = async (url, n = 0) => {
+  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }).catch(() => null);
+  if (r?.ok) return r.json();
+  if (n < 3 && (!r || r.status === 429 || r.status >= 500)) { await new Promise((ok) => setTimeout(ok, 1500 * (n + 1))); return pega(url, n + 1); }
+  throw new Error(`${r?.status || 'rede'}`);
+};
 const out = { atualizado: new Date().toISOString(), modelos: {}, civis: {}, navios: {}, iss: null, falhas: [] };
 // nome do arquivo comparável: sem acento, hífen e espaço ("Boeing_737-800" e "737 800" batem)
 const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_\-–/.]+/g, '');
@@ -112,7 +118,7 @@ async function tituloNavio(nome, tipo) {
     const cands = (j.query?.search || []).map((x) => x.title).map((t) => { const m = t.match(new RegExp(`^${esc} \\(([A-Z-]+)-(\\d+)\\)$`)); return m && siglas.includes(m[1]) ? { t, n: +m[2] } : null; }).filter(Boolean);
     cands.sort((a, b) => b.n - a.n);
     return cands[0]?.t || nome; // artigo com o nome sozinho (só um navio com esse nome): a Wikipédia resolve pelo redirecionamento
-  } catch { return nome; }
+  } catch (e) { out.falhas.push('busca do navio ' + nome + ': ' + String(e.message || e).slice(0, 40)); return nome; }
 }
 try {
   // navios da aba (lida como o site lê: sem a aba, só os do código)
@@ -167,7 +173,7 @@ try {
   ];
   const k = (chave, t) => chave + '|' + t;
   const memo = new Map(), fila = [...new Map(tarefas.map((x) => [k(x.chave, x.t), x])).values()];
-  await Promise.all(Array.from({ length: 5 }, async () => { while (fila.length) { const x = fila.shift(); memo.set(k(x.chave, x.t), await outras(x.chave, x.t)); } }));
+  await Promise.all(Array.from({ length: 3 }, async () => { while (fila.length) { const x = fila.shift(); memo.set(k(x.chave, x.t), await outras(x.chave, x.t)); } }));
   const comOutras = (f, chave, t) => {
     const extra = (memo.get(k(chave, t)) || []).filter((x) => x.foto !== f?.foto).slice(0, 2);
     if (!f) { const [a, ...r] = extra; return a ? { ...a, outras: r } : null; } // sem foto no artigo: a 1ª do Commons vira a principal
