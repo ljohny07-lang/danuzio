@@ -1846,11 +1846,16 @@ import Base from '../layouts/Base.astro';
   const caixaLista = document.createElement('div'); caixaLista.className = 'fatos-lista';
   caixaLista.innerHTML = '<button type="button" class="fl-abre" aria-expanded="false">Lista</button><div class="fl-corpo" hidden><div class="fl-topo"><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="0" aria-pressed="true">Tudo</button></div><ol></ol></div>';
   document.querySelector('.mapa-caixa')!.appendChild(caixaLista);
+  // a Lista fica logo abaixo da barra "Brasil agora" (auditoria 27/12: ela cobria a barra)
+  const poeLista = () => { const ag = document.getElementById('mapa-agora'), bu = document.querySelector<HTMLElement>('.mapa-busca');
+    const base = ag && !ag.hidden ? ag.offsetTop + ag.offsetHeight : bu ? bu.offsetTop + bu.offsetHeight : 52; caixaLista.style.top = base + 8 + 'px'; };
+  window.addEventListener('resize', poeLista); setTimeout(poeLista, 0);
   const flCorpo = caixaLista.querySelector<HTMLElement>('.fl-corpo')!, flAbre = caixaLista.querySelector<HTMLButtonElement>('.fl-abre')!;
   flAbre.addEventListener('click', () => { flCorpo.hidden = !flCorpo.hidden; flAbre.setAttribute('aria-expanded', String(!flCorpo.hidden)); });
   caixaLista.querySelectorAll<HTMLButtonElement>('[data-h]').forEach((b) => b.addEventListener('click', () => {
     janelaH = +b.dataset.h!; caixaLista.querySelectorAll('[data-h]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); montaLista(); }));
   function montaLista() {
+    poeLista();
     const ol = caixaLista.querySelector('ol')!; ol.innerHTML = '';
     const agora = Date.now();
     const itens = marcas.filter((m: any) => m._a && !m._estrada).sort((x: any, y: any) => Date.parse(y._a.data) - Date.parse(x._a.data));
@@ -2827,10 +2832,12 @@ import Base from '../layouts/Base.astro';
     }
     return algo;
   };
+  // celular (auditoria 27/12): o movimento dos aviões roda a uns 12 quadros por segundo, para não travar a tela
+  const celularMapa = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const passo = (t: number) => {
     if (!mapaVisivel || document.hidden) { animando = false; return; }
     const algo = quadro(t);
-    if (algo && !poucoMovimento) requestAnimationFrame(passo); else animando = false;
+    if (algo && !poucoMovimento) { if (celularMapa) setTimeout(() => requestAnimationFrame(passo), 70); else requestAnimationFrame(passo); } else animando = false;
   };
   const animaSeguir = () => { if (!animando) { animando = true; requestAnimationFrame(passo); } };
   map.on('move', () => { if (poucoMovimento) quadro(0); else animaSeguir(); });
@@ -3104,5 +3111,7 @@ import Base from '../layouts/Base.astro';
     }
   }, 0));
   // o satélite nítido só fica disponível depois que a chave chega
-  window.addEventListener('esri-pronta', () => { if (!salvo?.fundo || salvo.fundo === 'nitido') map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
+  // celular (auditoria 27/12): abre no mapa simples, mais leve; o satélite nítido fica a um toque, e volta se a pessoa escolher
+  const telaPequena = matchMedia('(max-width: 700px)').matches;
+  window.addEventListener('esri-pronta', () => { if (telaPequena && salvo?.fundo !== 'nitido') return; if (!salvo?.fundo || salvo.fundo === 'nitido') map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
 </script>

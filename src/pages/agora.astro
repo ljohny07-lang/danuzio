@@ -14,7 +14,7 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
     <!-- topo (equipe, 24/12): sem título visível e sem filtros, para os alertas começarem no alto; "Ao vivo" fica no título da primeira seção -->
     <h1 class="sr">Agora</h1>
     <button class="novas" id="novas">Novas notícias, toque para ver</button>
-    <div class="feed" id="feed">
+    <div class="feed" id="feed" data-espera><noscript><style>.feed[data-espera]{visibility:visible}</style></noscript>
       {[...dias].map(([k, itens]) => (
         <div class="dia" data-dia={k}>
           <h2 class="dia-t">{diaLongo(itens[0].data.data)}</h2>
@@ -265,8 +265,10 @@ for (const n of lista) { const k = chaveDia(n.data.data); if (!dias.has(k)) dias
         }
         feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); d.hidden = !d.querySelector('li:not([hidden])'); });
         aplica(); poeVivo(); relativas();
-      } catch (e) {}
+      } catch (e) {} finally { solta(); }
     };
+    // a lista só aparece quando os alertas já entraram, ou em até 1,5 s (auditoria 27/12: a tela pulava ao carregar)
+    const solta = () => feed.removeAttribute('data-espera'); setTimeout(solta, 1500);
     feed.querySelectorAll('.dia[data-dia]').forEach((d) => { d.querySelector('.dia-t').textContent = rotDia(d.dataset.dia); }); poeVivo();
     // Compartilhar nas notícias da lista
     document.querySelectorAll('#feed li:not(.urg) > a').forEach((a) => { const t = a.querySelector('b')?.textContent?.trim() || ''; const z = zap(t, a.getAttribute('href')); z.classList.add('zap-n'); a.parentNode.append(z); });

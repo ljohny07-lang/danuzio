@@ -37,7 +37,7 @@ import Base from '../../layouts/Base.astro';
     const km = (a: number[], b: number[]) => { const r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r;
       return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2)); };
     // tira a rodovia do começo do texto quando ela já vem no título ("BR-163 · BR-163 totalmente...")
-    const semRod = (rod = '', t = '') => { const r = rodNorm(rod); return r && rodNorm(String(t).slice(0, 12)) === r ? String(t).replace(/^\s*(rodovia\s+)?[A-Z]{2}[\s-]?\d{2,3}\s*(\([^)]*\))?\s*/i, '').replace(/^./, (c) => c.toUpperCase()) : t; };
+    const semRod = (rod = '', t = '') => { const r = rodNorm(rod); return r && rodNorm(String(t).slice(0, 12)) === r ? String(t).replace(/^\s*(rodovia\s+)?[A-Z]{2}[\s-]?\d{2,3}(\/[A-Z]{2})?\s*(\([^)]*\))?\s*[:;,–—-]?\s*/i, '').replace(/^./, (c) => c.toUpperCase()) : t; };
     const tag = (s: string) => `<span class="e-tag s-${esc(s || 'fechada')}">${esc(SIT[s] || 'Fechada')}</span>`;
     const $ = (id: string) => document.getElementById(id)!;
 
