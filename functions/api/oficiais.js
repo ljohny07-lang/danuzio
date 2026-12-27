@@ -25,11 +25,12 @@ export function resume(item) {
 }
 
 export async function lista(agora = Date.now()) {
-  const pontos = [], vistos = new Set();
+  const pontos = [], vistos = new Set(); let lidos = 0;
   for (const f of FONTES) {
     let xml = '';
     try { const r = await fetch(f.url, { headers: UA, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 600 } }); if (r.ok) xml = await r.text(); } catch {}
     for (const bruto of xml.split('<item>').slice(1)) {
+      lidos++;
       const d = Date.parse(tag(bruto, 'pubDate')); if (!(d > agora - VALE)) continue;
       const item = { titulo: tira(tag(bruto, 'title')), desc: tag(bruto, 'description'), data: new Date(d).toISOString(), link: tira(tag(bruto, 'link')) };
       if (!/^https:\/\/www\.dvidshub\.net\//.test(item.link)) continue;
@@ -42,10 +43,11 @@ export async function lista(agora = Date.now()) {
         ...(foto ? { foto: { u: foto, cred: 'DVIDS/Departamento de Defesa dos EUA' } } : {}) });
     }
   }
-  return pontos;
+  return { pontos, lidos };
 }
 
 export async function onRequest() {
-  const pontos = await lista();
-  return new Response(JSON.stringify({ pontos }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600' } });
+  // lidos: quantos itens o feed trouxe (0 = a fonte não respondeu)
+  const { pontos, lidos } = await lista();
+  return new Response(JSON.stringify({ pontos, lidos }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }
