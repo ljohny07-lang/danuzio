@@ -62,6 +62,8 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}
     {d.video && <figure><video src={d.video} controls preload="metadata" style="width:100%;border-radius:12px"></video><figcaption>{d.imagemCredito}</figcaption></figure>}
     <div class="corpo"><Content /></div>
+    {/* auditoria 27/12: o crédito "Imagem: ..." já está embaixo da foto; a repetição no fim do texto sai */}
+    {d.imagem && <script is:inline set:html={"(()=>{const c=document.currentScript.previousElementSibling;const u=c&&c.lastElementChild;if(u&&u.tagName==='P'&&/^\\s*(Imagem|Foto|Fotos|Imagens)\\s*:/i.test(u.textContent))u.remove();})();"} />}
     {d.atualizacoes.length > 0 && (
       <div class="caixa"><h2>Atualizações</h2><ol>{d.atualizacoes.map((a: any, i: number) => <li id={`atualizacao-${i + 1}`}><b class="num">{hora(a.hora)}</b> {a.texto}</li>)}</ol></div>
     )}

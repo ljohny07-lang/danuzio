@@ -107,8 +107,12 @@ for (const n of recentes) {
   if (n.d.alertaRef && !/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(String(n.d.alertaRef))) msgs.push(`"alertaRef" fora do formato: ${n.d.alertaRef}`);
   if (n.d.imagem && !n.d.imagemCredito) msgs.push('foto sem crédito (se for gerada por IA, o crédito tem que dizer "Imagem gerada por IA")');
   if (n.d.atualizado && dataDe(n.d.atualizado) < n.t) msgs.push('"atualizado" é anterior à publicação');
+  // auditoria 27/12: link solto do X no texto (o certo é o cartão do post, traduzido)
+  if (/(^|[^"=])https?:\/\/(x|twitter)\.com\/[^\s)]+\/status\//m.test(corpo.replace(/<div class="post-x"[\s\S]*?<\/details>/g, ''))) msgs.push('link do X solto no texto: usar o cartão do post');
   if (msgs.length) avisos.push({ id: n.id, motivos: [...new Set(msgs)] });
 }
+// auditoria 27/12: ano da data diferente do ano no nome do arquivo (ex.: 2026-12-25-... com data de 2025)
+for (const n of lidas) { const a = (n.id.match(/^(\d{4})-/) || [])[1]; if (a && n.t && new Date(n.t).getUTCFullYear() !== +a && Math.abs(new Date(n.t).getUTCFullYear() - +a) >= 1 && !(n.id.startsWith(a + '-01-01') || n.id.startsWith(a + '-12-31'))) avisos.push({ id: n.id, motivos: [`data com ano ${new Date(n.t).getUTCFullYear()}, mas o arquivo é de ${a}`] }); }
 
 // tira da publicação as barradas (só na cópia do GitHub)
 if (!SO_VER && barradas.length) {

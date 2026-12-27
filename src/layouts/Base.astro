@@ -61,6 +61,7 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   {oneSignal && <script is:inline define:vars={{ oneSignal }}>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async o=>{await o.init({appId:oneSignal})});</script>}
 </head>
 <body class={corpo || undefined}>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
     <div class="wrap">
       <div class="linha1">
@@ -123,7 +124,7 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
   }
   </script>
   <BreakingBar />
-  <main><slot /></main>
+  <main id="conteudo" tabindex="-1"><slot /></main>
   {!/^\/agora\/?$/.test(Astro.url.pathname) && <PainelAgora />}
   <footer class="rodape">
     <div class="wrap">
@@ -132,16 +133,16 @@ const ICONES: Record<string, string> = {inicio: `<path d="M3 11l9-7 9 7v9a1 1 0 
           <a class="logo" href="/"><img src="/logo-danuzio-branco.png" alt="Danuzio" width="150" height="40" /></a>
           <p style="font-size:15px;margin:12px 0 0">{SITE.descricao}</p>
         </div>
-        <div><h4>Navegação</h4><ul>
+        <div><h2 class="rod-t">Navegação</h2><ul>
           <li><a href="/agora/">Agora</a></li>
           {['brasil','mundo','geopolitica','osint','analises'].map((e) => <li><a href={`/${e}/`}>{EDITORIAS[e]}</a></li>)}
         </ul></div>
-        <div><h4>Redes</h4><ul>
+        <div><h2 class="rod-t">Redes</h2><ul>
           <li><a href={SITE.redes.telegram}>Telegram</a></li><li><a href={SITE.redes.instagram}>Instagram</a></li>
           <li><a href={SITE.redes.x}>X</a></li><li><a href={SITE.redes.youtube}>YouTube</a></li><li><a href={SITE.redes.tiktok}>TikTok</a></li>
           <li><a href={SITE.redes.facebook}>Facebook</a></li><li><a href={SITE.redes.threads}>Threads</a></li>
         </ul></div>
-        <div><h4>O portal</h4><ul>
+        <div><h2 class="rod-t">O portal</h2><ul>
           <li><a href="/sobre/">Sobre</a></li><li><a href="/contato/">Contato</a></li>
           <li><a href="/metodologia/">Metodologia e correções</a></li>
           <li><a href="/privacidade/">Política de privacidade</a></li>
