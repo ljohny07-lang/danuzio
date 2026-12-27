@@ -2,9 +2,11 @@
 titulo: "38 bombeiros brasileiros partem para ajudar o Paraguai nas enchentes"
 chamada: "Missão com 38 bombeiros do Brasil atua nas enchentes do Paraguai até 7 de janeiro"
 chapeu: "FOZ DO IGUAÇU (PR):"
-linhaFina: "Rio Paraguai bate novo recorde de 9,09 metros em Assunção neste sábado (26), com cidade 95% alagada no norte e evacuação preventiva de até 2.000 famílias em Alberdi."
-atualizado: 2026-12-26T13:25:00-03:00
+linhaFina: "Rio Paraguai chega a 9,14 metros em Assunção e supera em 13 centímetros o recorde de 1983, com 45.610 famílias afetadas no país."
+atualizado: 2026-12-27T08:55:00-03:00
 atualizacoes:
+  - hora: 2026-12-27T08:55:00-03:00
+    texto: "Rio Paraguai chega a 9,14 metros em Assunção na medição das 21h de sábado (26), 13 centímetros acima do recorde de 1983; balanço oficial aponta 45.610 famílias afetadas e mais de 50 mil pessoas evacuadas"
   - hora: 2026-12-26T13:25:00-03:00
     texto: "Rio Paraguai chega a 9,09 metros em Assunção, novo recorde histórico; Puerto Pinasco segue 95% alagada e Alberdi começa evacuação preventiva de até 2.000 famílias"
 data: 2026-12-26T06:06:00-03:00
@@ -25,6 +27,8 @@ fontes:
     url: "https://www.parana.pr.gov.br/aen/Noticia/Forca-tarefa-dos-Bombeiros-leva-ajuda-humanitaria-aos-atingidos-por-inundacoes-no"
   - nome: "Agencia IP (governo do Paraguai): rio Paraguai chega a 9,09 metros em Assunção e supera marca histórica de 1983"
     url: "https://mediosdelestado.gov.py/ip/2026/12/26/rio-paraguay-llega-a-los-909-metros-en-asuncion-superando-marca-historica/"
+  - nome: "Administração Nacional de Navegação e Portos (ANNP) via ABC Color: rio Paraguai chega a 9,14 metros em Assunção"
+    url: "https://www.abc.com.py/nacionales/2026/12/27/el-rio-paraguay-no-da-tregua-y-vuelve-a-romper-su-record/"
 tags: ["Paraguai", "enchentes", "bombeiros", "Foz do Iguaçu", "ajuda humanitária"]
 ---
 Uma missão brasileira com **38 bombeiros militares** parte neste sábado (26) para ajudar nas buscas e nos salvamentos nas áreas inundadas do Paraguai. A equipe reúne 20 militares do Rio Grande do Sul, 17 do Paraná e uma oficial da Paraíba, com ponto de encontro em Foz do Iguaçu (PR) e atuação prevista até 7 de janeiro.
@@ -39,7 +43,7 @@ As cheias ligadas ao El Niño deixaram ao menos **28 mortos** e 45,6 mil famíli
 
 ## Rio bate novo recorde em Assunção
 
-Na manhã deste sábado (26), o rio Paraguai chegou a **9,09 metros** no porto de Assunção, segundo a Administração Nacional de Navegação e Portos (ANNP), novo recorde histórico, acima dos 9,01 metros de maio de 1983. Cerca de 11.600 famílias já foram evacuadas das zonas ribeirinhas da capital, e a prefeitura estima que o número pode chegar a 20.000 famílias até o fim do ano.
+Na noite deste sábado (26), o rio Paraguai chegou a **9,14 metros** no porto de Assunção, na medição das 21h da Administração Nacional de Navegação e Portos (ANNP). O nível superou em 13 centímetros o recorde anterior, de 9,01 metros, registrado em 29 de maio de 1983, depois de três marcas históricas no mesmo dia: 9,09 metros às 7h, 9,11 metros às 14h e 9,14 metros às 21h. O balanço oficial aponta **45.610 famílias afetadas** em todo o país, mais de 50 mil pessoas evacuadas e 230 abrigos ativos. Cerca de 11.600 famílias já foram evacuadas das zonas ribeirinhas da capital, e a prefeitura estima que o número pode chegar a 20.000 famílias até o fim do ano.
 
 No norte do país, Puerto Pinasco segue com **95% da área urbana alagada**, segundo o prefeito Alberto Romero, com mais de 500 famílias evacuadas e cerca de 4.500 famílias isoladas no distrito. No sul, o governo paraguaio iniciou neste sábado a evacuação preventiva de até **2.000 famílias** de Alberdi, cercada pelo rio e por áreas pantanosas.
 
