@@ -204,6 +204,8 @@ import Base from '../layouts/Base.astro';
     if (/missil|misseis|foguete|balistic/.test(t)) return 'missil';
     if (/atirador|baleado|tiroteio|homem armado|homens armados|disparos|\btiros?\b|emboscada/.test(t)) return 'armado';
     if (/protesto|manifesta|panelaco/.test(t)) return 'protesto';
+    if (/combate|confronto|assassinato|agressao/.test(t)) return 'armado';
+    if (/atentado/.test(t)) return 'explosao';
     if (/incendio|queimada/.test(t)) return 'incendio';
     if (/\b(navio|porta-avioes|destroier|fragata|submarino|embarcacao|barco)\b/.test(t)) return 'navio';
     if (/explos|bombarde|ataque aereo|ataques aereos/.test(t)) return 'explosao';
@@ -567,6 +569,13 @@ import Base from '../layouts/Base.astro';
   let noticias: any = { type: 'FeatureCollection', features: [] };
   let areas: any = { type: 'FeatureCollection', features: [] };
   let pontos: any[] = [];
+  // comunicados oficiais e notícias do mundo pelo GDELT (27/12): chegam à parte, sem atrasar os alertas, e são lidos de novo a cada 5 min
+  let fatosExtra: any[] = [];
+  const pegaExtras = async () => {
+    const [o, g] = await Promise.all(['/api/oficiais', '/api/gdelt'].map((u) => fetch(u).then((r) => r.ok ? r.json() : {}).catch(() => ({}))));
+    const base = pontos.filter((p) => !fatosExtra.includes(p)); fatosExtra = [...((o as any).pontos || []), ...((g as any).pontos || [])];
+    pontos = [...base, ...fatosExtra]; poeAlertas();
+  };
   let matAl: Record<string, { u: string; t: string }> = {}; // alerta (código "Ref") -> matéria
   const marcas: maplibregl.Marker[] = [];
   // nomes de países e cidades em português quando o mapa tiver
@@ -1465,10 +1474,14 @@ import Base from '../layouts/Base.astro';
     try {
       // segunda fonte (FlyItalyADSB, 25/12, por enquanto só na prévia): lista separada, com licença própria; o avião que já
       // veio do adsb.lol não é desenhado de novo, e o que só a FlyItalyADSB tem entra com o crédito dela no cartão
-      const [j1, j2] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar', modo).then((r) => r.json()),
-        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2', modo).then((r) => r.json()).catch(() => null) : null]);
+      // terceira leitura (27/12): por área sobre Cuba e o sul da Flórida, com helicópteros, drones e aviões de governo
+      const [j1, j2, j3] = await Promise.all([exMil ? exemploMilitar() : fetch('/api/militar', modo).then((r) => r.json()),
+        !exMil && SEGUNDA_FONTE ? fetch('/api/militar2', modo).then((r) => r.json()).catch(() => null) : null,
+        !exMil ? fetch('/api/militar-area', modo).then((r) => r.json()).catch(() => null) : null]);
       const ja = new Set((j1.avioes || []).map((a: any) => a.hex));
       const extra = (j2?.avioes || []).filter((a: any) => !ja.has(a.hex)).map((a: any) => ({ ...a, fonte2: true }));
+      extra.forEach((a: any) => ja.add(a.hex));
+      for (const a of j3?.avioes || []) if (!ja.has(a.hex)) { extra.push(a); ja.add(a.hex); }
       milInfo.segunda = extra.length;
       if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
       // 26/12 (equipe: "Pode tirar"): os círculos de região aproximada saíram do Mapa
@@ -1715,13 +1728,28 @@ import Base from '../layouts/Base.astro';
   });
   map.on('mouseenter', 'mil-pouso', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'mil-pouso', () => (map.getCanvas().style.cursor = ''));
+  // rastro da última hora ao tocar no avião (27/12): caminho que o site viu nas leituras dos últimos 60 min
+  const mostraRastro = async (hex: string) => {
+    const fonte = () => map.getSource('mil-rastro') as any;
+    if (!fonte()) { map.addSource('mil-rastro', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'mil-rastro', type: 'line', source: 'mil-rastro', paint: { 'line-color': '#ffd400', 'line-width': 2.5, 'line-opacity': 0.85, 'line-dasharray': [2, 1.5] } }, map.getLayer('mil-av') ? 'mil-av' : undefined); }
+    fonte().setData({ type: 'FeatureCollection', features: [] });
+    if (!/^[0-9a-f]{6}$/.test(hex)) return;
+    try { const j = await fetch('/api/rastro?hex=' + hex).then((r) => r.json());
+      const c = (j.pontos || []).map((x: number[]) => [x[0], x[1]]);
+      const av = milBase.find((a: any) => a.hex === hex); if (av) c.push([av.lon, av.lat]);
+      if (c.length > 1) fonte().setData({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: c }, properties: {} }] });
+    } catch {}
+  };
+  map.on('click', (e: any) => { if (!map.getLayer('mil-av') || !map.queryRenderedFeatures(e.point, { layers: ['mil-av'] }).length) (map.getSource('mil-rastro') as any)?.setData({ type: 'FeatureCollection', features: [] }); });
   map.on('click', 'mil-av', (e) => {
     const p: any = e.features![0].properties;
+    mostraRastro(String(p.hex || ''));
     const nome = [p.voo, p.reg].filter(Boolean).join(' · ') || 'Sem identificação';
     const quem = [p.desc || p.tipo, p.dono].filter(Boolean).map((x: string) => esc(x)).join(' · ');
     const os = !p.voo ? osintDe(String(p.reg || '')) : null;
     const pres = p.cor === 'pres', chefe = pres && (p.chefe === true || p.chefe === 'true');
-    const tag = (pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `AVIÃO MILITAR${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`) + (p.exemplo === true || p.exemplo === 'true' ? ' · EXEMPLO' : '');
+    const tag = (pres ? `AVIÃO PRESIDENCIAL · ${esc(String(p.presPais)).toUpperCase()}` : `${p.area === true || p.area === 'true' ? 'AERONAVE PERTO DE CUBA' : 'AVIÃO MILITAR'}${p.pais ? ' · ' + esc(String(p.pais)).toUpperCase() : ''}`) + (p.exemplo === true || p.exemplo === 'true' ? ' · EXEMPLO' : '');
     const extra = pres
       ? `<p>${esc(p.presAviao)}. ${chefe ? 'O indicativo de chamada do voo indica que o chefe de Estado está a bordo.' : 'O avião estar no ar não quer dizer que o presidente ou o premiê esteja a bordo.'}</p>`
       : p.funcao ? `<p><b>${esc(String(p.funcao).trim())}.</b> Voos assim são comuns em treino e rotina e, sozinhos, não indicam crise.</p>` : '';
@@ -1943,10 +1971,11 @@ import Base from '../layouts/Base.astro';
         matAl = mats.itens || {};
         areas = m.areas; pontos = m.pontos || [];
         // comunicados oficiais lidos sozinhos (27/12, só na prévia por enquanto): entram como fatos, com "aguardando confirmação"
-        try { pontos = pontos.concat((await pegaJson('/api/oficiais')).pontos || []); } catch {}
+        pontos = [...pontos, ...fatosExtra];
         (map.getSource('areas') as any)?.setData(areas);
         poeAlertas();
       } catch {}
+      pegaExtras().catch(() => {});
       alertasProntos = true; if (map.loaded()) avisoCarga.remove();
       // só lugar, sem alerta achado (ex.: o alerta já saiu do ar): centra no ponto do link
       if (!pedidoFeito && !pedido.get('noticia')) { const c = latLonPedido(); if (c) { pedidoFeito = true; vaiParaLink(c); } }
@@ -2014,10 +2043,11 @@ import Base from '../layouts/Base.astro';
     if (document.hidden) return;
     try {
       const m = await fetch('/api/mapa').then((r) => r.json());
-      areas = m.areas; pontos = m.pontos || [];
+      areas = m.areas; pontos = [...(m.pontos || []), ...fatosExtra];
       (map.getSource('areas') as any)?.setData(areas);
       poeAlertas();
     } catch {}
+    pegaExtras().catch(() => {});
   }, 10 * 60e3);
   // trocou o tema com o mapa aberto: troca o mapa normal junto
   let temaAntes = preto();

@@ -210,6 +210,54 @@ const responde = (corpo, segundos) => new Response(JSON.stringify(corpo), {
   headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${segundos}` },
 });
 // fonte e licença em toda resposta (ODbL 1.0: atribuição e lista derivada aberta sob a mesma licença, ver /metodologia/#dados-abertos)
+// 27/12 (equipe: "preciso identificar todos na hora de um ataque em Cuba"): consulta por área sobre Cuba e o sul da Flórida,
+// para pegar helicópteros, drones e aviões de governo que não entram na lista militar. Duas áreas de 250 milhas náuticas
+// (oeste: Havana, Pinar del Río, Keys e Miami; leste: Camagüey a Guantánamo), uma lida por vez a cada 4 min (cada uma
+// renova a cada 8 min), para caber na cota diária do adsb.lol junto com a lista militar.
+const AREAS = [[23.0, -81.6], [21.0, -77.0]];
+const GOVERNO = /guard|police|polic[ií]a|gobierno|government|army|navy|air force|fuerza|customs|\bcbp\b|homeland|sheriff|ej[eé]rcito|marina|fab\b/i;
+const naArea = (a) => (a.dbFlags & 1) || a.category === 'A7' || a.category === 'B6' || /^7[567]00$/.test(a.squawk || '') || GOVERNO.test(a.ownOp || '');
+export async function lerArea(env, waitUntil) {
+  const cache = caches.default, agora = Date.now(), vez = Math.floor(agora / 240e3) % AREAS.length;
+  CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
+  const listas = [];
+  let leu = false;
+  for (let i = 0; i < AREAS.length; i++) {
+    const k = CHAVE('area=' + i); const s = await cache.match(k); let g = s ? await s.json().catch(() => null) : null;
+    if ((!g || (g.ate < agora && i === vez)) && !leu) {
+      leu = true;
+      try {
+        const [la, lo] = AREAS[i];
+        const r = await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
+        await conta(r, waitUntil);
+        if (!r.ok) throw new Error('adsb.lol ' + r.status);
+        const j = await r.json();
+        const avioes = enxuga({ ...j, ac: (j.ac || []).filter(naArea) }, agora).map((a) => ({ ...a, area: true }));
+        g = { avioes, lidoEm: agora, ate: agora + 480e3 };
+        waitUntil(cache.put(k, new Response(JSON.stringify(g), { headers: { 'Cache-Control': 'public, max-age=1800' } })));
+      } catch {}
+    }
+    if (g && agora - g.lidoEm < 20 * 6e4) listas.push(...g.avioes);
+  }
+  const vistos = new Set(); return listas.filter((a) => !vistos.has(a.hex) && vistos.add(a.hex));
+}
+// rastro (27/12): a cada leitura nova, a posição de cada avião fica guardada por 1 hora em fatias de 3 min neste data center;
+// ao tocar no avião, o Mapa pede as fatias e desenha o caminho da última hora que o site viu (grátis, sem consulta extra à fonte)
+const FATIA = 180e3;
+export async function guardaRastro(avioes, waitUntil, pref = 'r') {
+  if (!avioes?.length) return;
+  const k = CHAVE(`rastro=${pref}${Math.floor(Date.now() / FATIA)}`);
+  if (await caches.default.match(k)) return;
+  const pos = {}; for (const a of avioes) pos[a.hex] = [a.lon, a.lat, Date.parse(a.t) || Date.now()];
+  waitUntil(caches.default.put(k, new Response(JSON.stringify(pos), { headers: { 'Cache-Control': 'public, max-age=3900' } })));
+}
+export async function leRastro(hex) {
+  const agora = Math.floor(Date.now() / FATIA), pts = [];
+  const ks = []; for (let i = 20; i >= 0; i--) for (const p of ['r', 'a']) ks.push(CHAVE(`rastro=${p}${agora - i}`));
+  const rs = await Promise.all(ks.map((k) => caches.default.match(k).then((r) => (r ? r.json() : null)).catch(() => null)));
+  for (const j of rs) { const p = j?.[hex]; if (p && !pts.some((x) => x[2] === p[2])) pts.push(p); }
+  return pts.sort((a, b) => a[2] - b[2]);
+}
 export const LICENCA_ADSB = { fonte: 'adsb.lol', fonteUrl: 'https://www.adsb.lol/', licenca: 'ODbL 1.0', licencaUrl: 'https://opendatacommons.org/licenses/odbl/1.0/' };
 // 25/12 (site vai ser divulgado; plano grátis = 100 mil chamadas de Function por dia na conta): o navegador guarda a
 // resposta até a próxima leitura esperada (até 4 min), e o mapa pede de novo sem gastar chamada enquanto isso vale
@@ -231,6 +279,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
   if (kv?.corpo?.avioes?.length && idadeKV < KV_FRESCA) {
     const seg = Math.max(30, Math.round((KV_FRESCA - idadeKV) / 1000));
     waitUntil(cache.put(chave, responde({ ...kv.corpo, ate: Date.now() + seg * 1000 }, seg)));
+    guardaRastro(kv.corpo.avioes, waitUntil);
     return aoLeitor(kv.corpo, seg);
   }
   CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
@@ -264,6 +313,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
+    guardaRastro(avioes, waitUntil);
     return aoLeitor(corpo, TRES);
   } catch (e) {
     const velha = await cache.match(reserva);
