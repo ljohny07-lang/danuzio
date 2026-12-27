@@ -1,8 +1,8 @@
 ---
 titulo: "Temporais de Natal matam 2 pessoas no Rio Grande do Sul"
-chamada: "Mulher de 62 anos morre em Passo Fundo e sobe para 2 o número de mortos nos temporais no RS"
+chamada: "Temporais no RS deixam 2 mortos e 34,8 mil afetados em 71 municípios"
 chapeu: "RIO GRANDE DO SUL:"
-linhaFina: "Mulher de 62 anos foi atingida pela queda de uma árvore em Passo Fundo; temporal afetou 340 pessoas em 22 bairros da cidade."
+linhaFina: "Defesa Civil soma 511 pessoas fora de casa e 1.737 casas alagadas; Rosário do Sul decretou situação de emergência."
 data: 2026-12-25T15:55:00-03:00
 editoria: desastres
 editorias: ["brasil", "atualidades"]
@@ -13,12 +13,14 @@ status: desenvolvimento
 breaking: false
 imagem: "/imagens/temporal-porto-alegre-arquivo-2018-2512.webp"
 imagemCredito: "Imagem: Reprodução/Maria Ana Krack/PMPA (arquivo, 2018)"
-atualizado: 2026-12-26T23:54:00-03:00
+atualizado: 2026-12-27T11:52:00-03:00
 atualizacoes:
   - hora: 2026-12-25T21:58:00-03:00
     texto: "Prefeitura de Rosário do Sul confirma morte de professora de 66 anos arrastada pela enxurrada; Defesa Civil eleva balanço para 14.754 afetados e danos em 44 municípios"
   - hora: 2026-12-26T23:54:00-03:00
     texto: "Defesa Civil confirma segunda morte nos temporais: mulher de 62 anos atingida por queda de árvore em Passo Fundo, com 340 pessoas afetadas em 22 bairros"
+  - hora: 2026-12-27T11:52:00-03:00
+    texto: "Balanço da Defesa Civil sobe para 34.800 afetados em 71 municípios, com 511 pessoas fora de casa e 1.737 casas alagadas; Rosário do Sul está em situação de emergência e rios seguem elevados neste domingo"
 fontes:
   - nome: "Prefeitura de Rosário do Sul e Corpo de Bombeiros: morte da professora Amália Gonçalves Pacheco"
   - nome: "Defesa Civil do Rio Grande do Sul: balanço de ocorrências, feridos, afetados e danos"
@@ -50,5 +52,11 @@ O órgão registrou ainda **2 feridos** em Rolante, no Vale do Paranhana, 12 pes
 ## Falta de luz no Natal
 
 Na tarde desta sexta-feira, as concessionárias CEEE Equatorial e CPFL RGE somavam cerca de **64 mil clientes sem energia elétrica** no estado, abaixo dos cerca de 75 mil registrados pela manhã. As equipes seguiam trabalhando no restabelecimento, ainda sem prazo para a normalização total.
+
+## Balanço sobe para 34,8 mil afetados
+
+No boletim preliminar divulgado às 17h39 de sábado (26), a Defesa Civil estadual elevou o balanço dos temporais desde 20 de dezembro para **34.800 pessoas afetadas** em **71 municípios** gaúchos. São **511 pessoas fora de casa**, sendo 451 desalojadas e 60 desabrigadas, além de **1.737 casas alagadas**, a maioria em Rosário do Sul. Os dados ainda passam por validação e podem mudar nos próximos boletins.
+
+Em Rosário do Sul, onde a professora de 66 anos morreu na sexta-feira (25), a prefeitura decretou situação de emergência após a chuva intensa que atingiu o município, com alagamentos, danos em ruas e estradas e prejuízos em pontes. Neste domingo (27), o Cemaden mantém risco muito alto de inundação na região de Uruguaiana, que inclui Alegrete, Quaraí e Rosário do Sul, e a Defesa Civil orienta evitar áreas inundáveis enquanto os rios Ibirapuitã, Quaraí e Santa Maria seguem em níveis elevados.
 
 Imagem: Reprodução/Maria Ana Krack/PMPA (arquivo, 2018)
