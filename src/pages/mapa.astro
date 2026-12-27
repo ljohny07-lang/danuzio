@@ -1937,6 +1937,8 @@ import Base from '../layouts/Base.astro';
         const [m, mats] = await Promise.all([pegaJson('/api/mapa' + (/[?&]exemplo=foto\b/.test(location.search) && location.hostname.startsWith('previa.') ? '?exemplo=foto' : '')), pegaJson('/alertas-materias.json').catch(() => ({}))]);
         matAl = mats.itens || {};
         areas = m.areas; pontos = m.pontos || [];
+        // comunicados oficiais lidos sozinhos (27/12, só na prévia por enquanto): entram como fatos, com "aguardando confirmação"
+        try { pontos = pontos.concat((await pegaJson('/api/oficiais')).pontos || []); } catch {}
         (map.getSource('areas') as any)?.setData(areas);
         poeAlertas();
       } catch {}
