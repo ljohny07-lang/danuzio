@@ -13,7 +13,7 @@ status: desenvolvimento
 breaking: false
 imagem: "/imagens/temporal-porto-alegre-arquivo-2018-2512.webp"
 imagemCredito: "Imagem: Reprodução/Maria Ana Krack/PMPA (arquivo, 2018)"
-atualizado: 2026-12-27T11:52:00-03:00
+atualizado: 2026-12-27T12:58:00-03:00
 atualizacoes:
   - hora: 2026-12-25T21:58:00-03:00
     texto: "Prefeitura de Rosário do Sul confirma morte de professora de 66 anos arrastada pela enxurrada; Defesa Civil eleva balanço para 14.754 afetados e danos em 44 municípios"
@@ -21,6 +21,8 @@ atualizacoes:
     texto: "Defesa Civil confirma segunda morte nos temporais: mulher de 62 anos atingida por queda de árvore em Passo Fundo, com 340 pessoas afetadas em 22 bairros"
   - hora: 2026-12-27T11:52:00-03:00
     texto: "Balanço da Defesa Civil sobe para 34.800 afetados em 71 municípios, com 511 pessoas fora de casa e 1.737 casas alagadas; Rosário do Sul está em situação de emergência e rios seguem elevados neste domingo"
+  - hora: 2026-12-27T12:58:00-03:00
+    texto: "Mais de 35 mil clientes seguem sem energia no RS na manhã de domingo; moradores de Portão completam 4 dias sem luz e sem água"
 fontes:
   - nome: "Prefeitura de Rosário do Sul e Corpo de Bombeiros: morte da professora Amália Gonçalves Pacheco"
   - nome: "Defesa Civil do Rio Grande do Sul: balanço de ocorrências, feridos, afetados e danos"
@@ -58,5 +60,11 @@ Na tarde desta sexta-feira, as concessionárias CEEE Equatorial e CPFL RGE somav
 No boletim preliminar divulgado às 17h39 de sábado (26), a Defesa Civil estadual elevou o balanço dos temporais desde 20 de dezembro para **34.800 pessoas afetadas** em **71 municípios** gaúchos. São **511 pessoas fora de casa**, sendo 451 desalojadas e 60 desabrigadas, além de **1.737 casas alagadas**, a maioria em Rosário do Sul. Os dados ainda passam por validação e podem mudar nos próximos boletins.
 
 Em Rosário do Sul, onde a professora de 66 anos morreu na sexta-feira (25), a prefeitura decretou situação de emergência após a chuva intensa que atingiu o município, com alagamentos, danos em ruas e estradas e prejuízos em pontes. Neste domingo (27), o Cemaden mantém risco muito alto de inundação na região de Uruguaiana, que inclui Alegrete, Quaraí e Rosário do Sul, e a Defesa Civil orienta evitar áreas inundáveis enquanto os rios Ibirapuitã, Quaraí e Santa Maria seguem em níveis elevados.
+
+## Mais de 35 mil clientes seguem sem luz
+
+Na manhã deste domingo (27), **mais de 35 mil clientes** seguiam sem energia elétrica no Rio Grande do Sul: **28.792** na área da CEEE Equatorial, com 6.351 em Porto Alegre e 4.147 em Viamão, e cerca de **7 mil** na área da CPFL RGE, segundo balanço das concessionárias divulgado neste domingo.
+
+Moradores de Portão, no Vale do Sinos, completam **4 dias, ou 96 horas**, sem luz e sem água. As equipes das distribuidoras seguem mobilizadas, ainda sem prazo único para a normalização total do fornecimento.
 
 Imagem: Reprodução/Maria Ana Krack/PMPA (arquivo, 2018)
