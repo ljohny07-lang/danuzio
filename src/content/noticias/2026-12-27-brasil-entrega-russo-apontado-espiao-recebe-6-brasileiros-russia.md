@@ -11,6 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Itamaraty, Brasília (DF)", lat: -15.8007, lon: -47.8673 }
 status: confirmado
 breaking: true
+imagem: "/imagens/cherkasov-espiao-russo-extradicao.jpg"
+imagemCredito: "Imagem: Reprodução/AIVD (arquivo, 2022)"
 fontes:
   - nome: "Ministério das Relações Exteriores e Ministério da Justiça: nota conjunta sobre o retorno dos brasileiros e a extradição do cidadão russo"
     url: "https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/retorno-de-cidadaos-brasileiros-presos-na-russia-nota-conjunta-mre-mjspnota-a-imprensa-no-399"
