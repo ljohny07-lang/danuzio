@@ -1,15 +1,17 @@
 ---
-titulo: "Ataques russos matam 12 na Ucrânia após fim da trégua de Natal"
-chamada: "Ataques russos matam 12 na Ucrânia após fim da trégua de Natal"
+titulo: "Ataques russos matam 13 na Ucrânia após fim da trégua de Natal"
+chamada: "Ataques russos matam 13 na Ucrânia após fim da trégua de Natal"
 chapeu: "GUERRA NA UCRÂNIA:"
-linhaFina: "Foram 4 mortos em Donetsk, 4 em Kharkiv e 1 em cada uma das regiões de Poltava, Kiev, Zaporizhzhia e Ivano-Frankivsk."
+linhaFina: "Foram 4 mortos em Donetsk, 4 em Kharkiv, uma gestante em Mykolaiv e 1 em cada uma das regiões de Poltava, Kiev, Zaporizhzhia e Ivano-Frankivsk."
 data: 2026-12-27T07:54:00-03:00
-atualizado: 2026-12-27T14:52:00-03:00
+atualizado: 2026-12-27T18:52:00-03:00
 atualizacoes:
   - hora: 2026-12-27T08:55:00-03:00
     texto: "Zelensky afirma que a Rússia lançou mais de 1.750 drones, quase 1.000 bombas guiadas e 87 mísseis na última semana, apesar da trégua de Natal de 48 horas"
   - hora: 2026-12-27T14:52:00-03:00
     texto: "Balanço das autoridades ucranianas sobe para ao menos 12 mortos, com 4 em Donetsk, 4 em Kharkiv e 1 em Kremenchuk, Kiev, Zaporizhzhia e Ivano-Frankivsk"
+  - hora: 2026-12-27T18:52:00-03:00
+    texto: "Balanço sobe para ao menos 13 mortos com a confirmação da morte de uma gestante em Mykolaiv"
 editoria: mundo
 editorias: ["geopolitica", "defesa"]
 pais: "Ucrânia"
@@ -28,13 +30,13 @@ fontes:
   - nome: "Kyiv Independent: compilação dos balanços oficiais ucranianos"
     url: "https://kyivindependent.com/russian-attacks-kill-10-injure-36-across-ukraine-over-past-day-leaving-six-regions-partially-without-power/"
   - nome: "Volodymyr Zelensky, presidente da Ucrânia: balanço da semana e dos ataques da noite e da manhã de domingo (27)"
-  - nome: "Al Jazeera: balanço atualizado de ao menos 12 mortos divulgado pelas autoridades locais"
+  - nome: "Al Jazeera: balanço atualizado de ao menos 13 mortos divulgado pelas autoridades locais"
     url: "https://www.aljazeera.com/news/2026/12/27/russian-attacks-kill-at-least-12-across-ukraine"
 tags: ["Ucrânia", "Rússia", "Kiev", "drones", "guerra"]
 ---
-Ataques russos com drones e bombas aéreas mataram ao menos **12 pessoas** na Ucrânia neste domingo (27), dias depois do fim da trégua de Natal de 48 horas, informaram autoridades regionais ucranianas. Foram **4 mortos em Donetsk**, **4 em Kharkiv** e **1 em cada uma** das regiões de Poltava, Kiev, Zaporizhzhia e Ivano-Frankivsk.
+Ataques russos com drones e bombas aéreas mataram ao menos **13 pessoas** na Ucrânia neste domingo (27), dias depois do fim da trégua de Natal de 48 horas, informaram autoridades regionais ucranianas. Foram **4 mortos em Donetsk**, **4 em Kharkiv**, **uma gestante em Mykolaiv** e **1 em cada uma** das regiões de Poltava, Kiev, Zaporizhzhia e Ivano-Frankivsk.
 
-Em Kremenchuk, na região de Poltava, o governador Vitalii Diakivnych relatou 1 morto e ao menos **26 feridos**. Em Donetsk, os ataques destruíram parcialmente 2 prédios residenciais e danificaram outros 10, segundo o governador Vadym Filashkin.
+Em Mykolaiv, no sul do país, o prefeito Oleksandr Senkevych informou a morte de uma gestante em um ataque aéreo russo. Em Kremenchuk, na região de Poltava, o governador Vitalii Diakivnych relatou 1 morto e ao menos **26 feridos**. Em Donetsk, os ataques destruíram parcialmente 2 prédios residenciais e danificaram outros 10, segundo o governador Vadym Filashkin.
 
 A Força Aérea da Ucrânia relatou o lançamento de **229 drones** durante a noite. Segundo Kiev, 192 aparelhos foram abatidos ou neutralizados pela defesa aérea.
 
