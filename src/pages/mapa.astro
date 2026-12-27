@@ -177,6 +177,13 @@ import Base from '../layouts/Base.astro';
     servico: ['Serviço fora do ar', '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],
     explosao: ['Explosão', '<path d="M12 2l1.8 5 4.6-2.4-2.2 4.7 5.3 1.2-4.8 2.6 3.2 4.3-5.2-.9.3 5.3-3-4.4-3 4.4.3-5.3-5.2.9 3.2-4.3L2.5 10.5l5.3-1.2-2.2-4.7 4.6 2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>'],
     aviao: ['Avião ou aeroporto', '<path d="M21 15.5v-1.8l-7.5-4.6V4.3a1.5 1.5 0 0 0-3 0v4.8L3 13.7v1.8l7.5-2.3v4.9l-2 1.5v1.4l3.5-1 3.5 1v-1.4l-2-1.5v-4.9z" fill="currentColor"/>'],
+    // 27/12 (equipe, estilo Liveuamap): ícones próprios do site para o tipo de fato lido no texto do alerta
+    drone: ['Drone', '<path d="M12 9.5l-7.5 2.5v1.6l7.5-1.4 7.5 1.4V12z" fill="currentColor"/><path d="M11 5.5h2l.6 13H10.4z" fill="currentColor"/><path d="M8.5 18.5h7l-1 1.8h-5z" fill="currentColor"/>'],
+    missil: ['Míssil ou foguete', '<path d="M17.8 3.2c1.6-.4 3.4 1.4 3 3L13 14l-3-3z" fill="currentColor"/><path d="M9.2 11.8l3 3-1.3 1.3-1.7-.2-2.4 2.4-1-3.1-3.1-1 2.4-2.4-.2-1.7z" fill="currentColor"/><path d="M5.5 18.5l-2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+    armado: ['Ataque armado', '<circle cx="9" cy="4.6" r="2.4" fill="currentColor"/><path d="M6.6 8.2h4.6l1.2 4.2 7.6-1.4.4 1.8-8.6 1.9-.9-2.2-.6 3.5 1.4 6H9.4l-1.2-4.8-1.4 4.8H4.5l1.9-7z" fill="currentColor"/>'],
+    navio: ['Navio', '<path d="M3 15h18l-2.6 4.5H5.6z" fill="currentColor"/><path d="M6 15V11h12v4M9.5 11V7.5h5V11M12 7.5V4" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>'],
+    protesto: ['Protesto', '<path d="M5 4h11v7H5z" fill="currentColor"/><path d="M6 11v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="14.5" r="2" fill="currentColor"/><path d="M13.5 21v-2.5a3 3 0 0 1 6 0V21" fill="currentColor"/>'],
+    incendio: ['Incêndio', '<path d="M12 2.5c.8 3.4 4.6 5.2 4.6 10a4.6 4.6 0 0 1-9.2 0c0-2.3 1.2-3.6 2.2-4.8.2 1.5.9 2.4 1.8 2.8C10.9 8 11.3 5 12 2.5z" fill="currentColor"/>'],
     estrada: ['Estrada ou ponte fechada', ''],
     onibus: ['Ônibus ou greve de transporte', '<rect x="5" y="3" width="14" height="14.5" rx="2.5" fill="currentColor"/><rect x="7" y="5.5" width="10" height="5.5" rx="1" fill="#fff" opacity=".85"/><circle cx="8.6" cy="14.3" r="1.2" fill="#fff"/><circle cx="15.4" cy="14.3" r="1.2" fill="#fff"/><path d="M7.7 18v2.5M16.3 18v2.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'],
     trem: ['Trem ou metrô', '<rect x="6" y="2.5" width="12" height="13.5" rx="3" fill="currentColor"/><rect x="8" y="5" width="8" height="4.5" rx="1" fill="#fff" opacity=".85"/><circle cx="9" cy="12.8" r="1.1" fill="#fff"/><circle cx="15" cy="12.8" r="1.1" fill="#fff"/><path d="M8.5 16.5 6 21.5M15.5 16.5 18 21.5M7.3 19.3h9.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
@@ -188,6 +195,19 @@ import Base from '../layouts/Base.astro';
     apagao: ['Apagão', '<path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor"/>'],
     agua: ['Falta de água', '<path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" fill="currentColor"/>'],
     saude: ['Saúde', '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'],
+  };
+  // tipo visual pelo texto (27/12): o mesmo alerta de "guerra" vira drone, míssil, homem armado etc. quando o texto diz
+  const catVisual = (a: any) => {
+    if (a.cat === 'estrada') return a.cat;
+    const t = String(a.texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (/\bdrones?\b|shahed/.test(t)) return 'drone';
+    if (/missil|misseis|foguete|balistic/.test(t)) return 'missil';
+    if (/atirador|baleado|tiroteio|homem armado|homens armados|disparos|\btiros?\b|emboscada/.test(t)) return 'armado';
+    if (/protesto|manifesta|panelaco/.test(t)) return 'protesto';
+    if (/incendio|queimada/.test(t)) return 'incendio';
+    if (/\b(navio|porta-avioes|destroier|fragata|submarino|embarcacao|barco)\b/.test(t)) return 'navio';
+    if (/explos|bombarde|ataque aereo|ataques aereos/.test(t)) return 'explosao';
+    return a.cat;
   };
   const pinCat = (cat: string, nivel: string, sit = 'fechada') => cat === 'estrada' ? (PIN_SIT[sit] || PIN_X) : `<span class="cat-pin ${nivel}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${CAT[cat][1]}</svg></span>`;
   // estrada ou ponte fechada: X vermelho, como em boletim de trânsito (o tipo vem do /api/urgente)
@@ -1789,15 +1809,16 @@ import Base from '../layouts/Base.astro';
     (map.getSource('trechos') as any)?.setData(trechosGeo);
     for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
-      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; el.innerHTML = CAT[a.cat] ? pinCat(a.cat, a.nivel, a.sit) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
+      el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; const cv = catVisual(a); el.innerHTML = CAT[cv] ? pinCat(cv, a.nivel, a.sit) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
       // de perto a estrada mostra o nome (ex.: MS-145) ao lado do ícone; de longe só o ícone
       if (a.cat === 'estrada' && a.rod) { el.classList.add('com-rod', 's-' + (a.sit || 'fechada')); const km = String(a.texto || '').match(/\bkm\s*(\d+(?:[.,]\d+)?)/i);
         el.insertAdjacentHTML('beforeend', `<span class="rod-nome">${esc(a.rod)}${km ? ' · ' + km[1].replace('.', ',') : ''}</span>`); }
       el.setAttribute('aria-label', `${a.nivel === 'extremo' ? 'Urgente' : 'Alerta'}: ${a.texto}`);
       const pop = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
-        `<div class="pop-a"><small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : (CAT[a.cat] ? CAT[a.cat][0].toUpperCase() + ' · ' : '') + (a.nivel === 'extremo' ? 'URGENTE' : 'ALERTA')}</small>${a.foto && !a.foto.post ? `<figure class="pop-foto"><img data-src="${esc(a.foto.u)}" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption>${esc(legendaFoto(a.foto))}</figcaption></figure>` : ''}<b>${esc(a.texto)}</b>
+        // cartão enxuto (27/12, equipe: "só uma imagem, notícia resumida, link"): a etiqueta fica só nas estradas e no urgente
+        `<div class="pop-a">${a.cat === 'estrada' || a.nivel === 'extremo' ? `<small class="tag ${a.nivel}${a.cat === 'estrada' && a.sit ? ' sit-' + a.sit : ''}">${a.cat === 'estrada' && a.sit ? 'ESTRADA · ' + SIT_NOME[a.sit].toUpperCase() : 'URGENTE'}</small>` : ''}${a.foto && !a.foto.post ? `<figure class="pop-foto"><img data-src="${esc(a.foto.u)}" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption>${esc(legendaFoto(a.foto))}</figcaption></figure>` : ''}<b>${esc(a.texto)}</b>
          <span>${a.cat === 'estrada' ? (a.desde ? `${SIT_NOME[a.sit] || 'Fechada'} desde ${hora(a.desde)} · Boletim: ${hora(a.data)}` : `Boletim: ${hora(a.data)}`) : hora(a.data)}${a.local ? ' · ' + esc(a.local) : ''}</span>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}${a.curto ? '<p>Ponto do bloqueio. A extensão do trecho não foi informada.</p>' : ''}${a.aprox ? `<p>Posição aproximada: o ponto está no centro de ${esc(a.aprox)}; o lugar exato está no texto do boletim.</p>` : ''}
-         ${a.foto && a.foto.post ? `<p>${esc(legendaFoto(a.foto))} · <a href="${esc(a.foto.u)}" target="_blank" rel="noopener">Ver a imagem no post ›</a></p>` : ''}<p>Fonte: ${esc(a.fonte)}</p>${(a.mat || (a.ref && matAl[a.ref])) ? `<a class="pop-mat" href="${esc((a.mat || matAl[a.ref]).u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
+         ${a.foto && a.foto.post ? `<p>${esc(legendaFoto(a.foto))} · <a href="${esc(a.foto.u)}" target="_blank" rel="noopener">Ver a imagem no post ›</a></p>` : ''}<p class="pop-fonte">Fonte: ${esc(a.fonte)}</p>${(a.mat || (a.ref && matAl[a.ref])) ? `<a class="pop-mat" href="${esc((a.mat || matAl[a.ref]).u)}">Ler a matéria ›</a> ` : ''}${a.url ? `<a href="${esc(a.url)}" ${/^https?:/.test(a.url) ? 'target="_blank" rel="noopener"' : ''}>Ver na fonte ›</a>` : ''}${a.cat === 'estrada' ? ` <a href="/estradas/?id=${encodeURIComponent(idTrecho(a))}">Página do trecho ›</a>` : ''}</div>`);
       if (a.tipo === 'terremoto') pop.on('open', () => {
         const q = sismos.find((x: any) => Math.abs(x.lat - a.lat) < 0.3 && Math.abs(x.lon - a.lon) < 0.3 && Math.abs(Date.parse(x.t) - Date.parse(a.data)) < 36e5);
         const c = pop.getElement()?.querySelector('.pop-a'); if (!q || !c || c.querySelector('.sentido')) return;
@@ -1811,13 +1832,39 @@ import Base from '../layouts/Base.astro';
       (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
       (mk as any)._estrada = a.cat === 'estrada'; (mk as any)._chave = `${a.texto}|${a.data}`;
       (mk as any)._id = String(a.id || ''); (mk as any)._ref = a.ref || '';
-      marcas.push(mk);
+      marcas.push(mk); (mk as any)._a = a;
     }
     afasta();
     visivel();
     barraAgora();
+    montaLista();
     abreDoLink();
   };
+  // lista dos fatos ao lado do Mapa, recolhida (27/12, estilo Liveuamap): mais novo em cima, toque leva ao ponto.
+  // O filtro de tempo (6 h, 24 h, tudo) vale para a lista e para os ícones do mapa.
+  let janelaH = 0;
+  const caixaLista = document.createElement('div'); caixaLista.className = 'fatos-lista';
+  caixaLista.innerHTML = '<button type="button" class="fl-abre" aria-expanded="false">Lista</button><div class="fl-corpo" hidden><div class="fl-topo"><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="0" aria-pressed="true">Tudo</button></div><ol></ol></div>';
+  document.querySelector('.mapa-caixa')!.appendChild(caixaLista);
+  const flCorpo = caixaLista.querySelector<HTMLElement>('.fl-corpo')!, flAbre = caixaLista.querySelector<HTMLButtonElement>('.fl-abre')!;
+  flAbre.addEventListener('click', () => { flCorpo.hidden = !flCorpo.hidden; flAbre.setAttribute('aria-expanded', String(!flCorpo.hidden)); });
+  caixaLista.querySelectorAll<HTMLButtonElement>('[data-h]').forEach((b) => b.addEventListener('click', () => {
+    janelaH = +b.dataset.h!; caixaLista.querySelectorAll('[data-h]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); montaLista(); }));
+  function montaLista() {
+    const ol = caixaLista.querySelector('ol')!; ol.innerHTML = '';
+    const agora = Date.now();
+    const itens = marcas.filter((m: any) => m._a && !m._estrada).sort((x: any, y: any) => Date.parse(y._a.data) - Date.parse(x._a.data));
+    for (const m of marcas as any[]) { if (!m._a) continue; const velho = janelaH > 0 && agora - Date.parse(m._a.data) > janelaH * 36e5; m.getElement().classList.toggle('fora-tempo', velho); }
+    for (const m of itens as any[]) {
+      const a = m._a; if (janelaH > 0 && agora - Date.parse(a.data) > janelaH * 36e5) continue;
+      const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      const cv = catVisual(a);
+      b.innerHTML = `${CAT[cv] ? pinCat(cv, a.nivel) : ''}<span><small>${hora(a.data)}</small>${esc(a.texto)}</span>`;
+      b.addEventListener('click', () => { map.flyTo({ center: m.getLngLat(), zoom: Math.max(map.getZoom(), 7) }); if (!m.getPopup().isOpen()) m.togglePopup(); });
+      li.append(b); ol.append(li);
+    }
+    if (!ol.children.length) ol.innerHTML = '<li class="fl-vazio">Nenhum fato neste período.</li>';
+  }
   // link vindo do Agora ou de uma matéria (equipe, 24/12): /mapa/?alerta=ID&lat=..&lon=.. abre o Mapa já no ponto,
   // com o cartão do alerta aberto; /mapa/?noticia=SLUG faz o mesmo com a notícia. Vale uma vez, na abertura da página.
   const pedido = new URLSearchParams(location.search);
