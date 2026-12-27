@@ -107,7 +107,8 @@ export async function onRequestGet({ request, waitUntil }) {
 }
 // 26/12 (teste do Antigravity): no porto de Map Ta Phut o ponto da planilha caía em terra (ruas e píer). Navio no porto
 // desses lugares vai para um ponto conferido na água, um ao lado do outro, para os ícones não ficarem empilhados.
-const AGUA = [[/Map Ta Phut/i, 12.618, 101.15]];
+// 27/12 (auditoria): Miami também, na entrada do porto (Government Cut), no mar
+const AGUA = [[/Map Ta Phut/i, 12.618, 101.15], [/Miami/i, 25.762, -80.112]];
 function naAgua(lista) {
   for (const [re, la, lo] of AGUA) {
     const aqui = lista.filter((n) => n.porto !== false && /porto/i.test(n.onde || '') && re.test(n.onde || ''));
