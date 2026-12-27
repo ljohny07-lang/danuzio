@@ -11,25 +11,30 @@ const dados = ASSUNTOS.filter((a) => conta.get(a.slug)).map((a) => ({ s: a.slug,
 const alta = emAlta(lista);
 ---
 <Base titulo="Busca" descricao="Busque notícias e assuntos no portal Danuzio Neto.">
-  <link slot="head" href="/pagefind/pagefind-ui.css" rel="stylesheet" />
   <div class="wrap" style="max-width:860px;padding:28px 16px">
     <h1 class="tit">Busca</h1>
+    <form class="busca-form" id="busca-form" role="search">
+      <input type="search" id="busca-q" name="q" placeholder="Buscar notícias e assuntos" autocomplete="off" aria-label="Buscar notícias e assuntos" />
+      <button type="submit">Buscar</button>
+    </form>
     <div class="busca-alta" id="ea-busca">
       <span class="ea-rot">Em alta</span>
       {alta.map((a) => <a href={`/assunto/${a.slug}/`} class={a.destaque ? 'ea-top' : ''}>{a.nome}</a>)}
     </div>
     <div id="ass-achados" class="assuntos ass-busca" hidden><span>Assuntos</span><div></div></div>
-    <div id="busca"></div>
+    <p class="busca-conta" id="busca-conta" aria-live="polite"></p>
+    <ol class="busca-res" id="busca-res"></ol>
+    <button type="button" class="busca-mais" id="busca-mais" hidden>Ver mais</button>
     <noscript>A busca precisa de JavaScript ligado.</noscript>
   </div>
-  <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline define:vars={{ dados }}>
-  { const q = new URLSearchParams(location.search).get('q') || '';
-    const ui = new PagefindUI({ element: '#busca', showSubResults: false, showImages: false,
-      translations: { placeholder: 'Buscar notícias e assuntos', zero_results: 'Nada encontrado para [SEARCH_TERM]', many_results: '[COUNT] resultados para [SEARCH_TERM]', one_result: '1 resultado para [SEARCH_TERM]', load_more: 'Ver mais' } });
-    const caixa = document.getElementById('ass-achados'), alvo = caixa.querySelector('div');
-    const alta = document.getElementById('ea-busca');
-    const norm = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  { // 27/12 (auditoria): busca própria sobre o índice do Pagefind. Só entra a matéria que tem todas as palavras buscadas
+    // (como começo de palavra); antes um termo que não existe trazia dezenas de resultados pela letra "X".
+    const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const form = document.getElementById('busca-form'), inp = document.getElementById('busca-q');
+    const res = document.getElementById('busca-res'), conta = document.getElementById('busca-conta'), mais = document.getElementById('busca-mais');
+    const caixa = document.getElementById('ass-achados'), alvo = caixa.querySelector('div'), alta = document.getElementById('ea-busca');
     const mostra = (txt) => {
       const t = norm(txt); alvo.textContent = '';
       if (t.length < 2) { caixa.hidden = true; alta.hidden = false; return; }
@@ -37,7 +42,28 @@ const alta = emAlta(lista);
       achados.forEach((a) => { const l = document.createElement('a'); l.href = `/assunto/${a.s}/`; l.textContent = `${a.n} (${a.c})`; alvo.appendChild(l); });
       caixa.hidden = !achados.length; alta.hidden = !!achados.length;
     };
-    document.addEventListener('input', (e) => { if (e.target.matches('.pagefind-ui__search-input')) mostra(e.target.value); });
-    if (q) { ui.triggerSearch(q); mostra(q); } }
+    let pf = null, vez = 0, fila = [], feitos = 0;
+    const carrega = () => pf || (pf = import('/pagefind/pagefind.js'));
+    const tem = (d, ps) => { const txt = ' ' + norm((d.meta?.title || '') + ' ' + d.content); return ps.every((w) => txt.includes(' ' + w)); };
+    const lote = async (minha, ps) => {
+      const out = [];
+      while (fila.length && out.length < 10) { const d = await fila.shift().data(); if (minha !== vez) return; if (tem(d, ps)) out.push(d); }
+      for (const d of out) { const li = document.createElement('li'); li.innerHTML = `<a href="${esc(d.url)}"><b>${esc(d.meta?.title || d.url)}</b></a><p>${d.excerpt}</p>`; res.appendChild(li); }
+      feitos += out.length; mais.hidden = !fila.length;
+      conta.textContent = feitos ? `${feitos}${fila.length ? '+' : ''} ${feitos === 1 && !fila.length ? 'resultado' : 'resultados'}` : 'Nada encontrado. Tente outra palavra.';
+    };
+    const busca = async (q) => {
+      const minha = ++vez; const ps = norm(q).split(' ').filter((w) => w.length > 1);
+      res.textContent = ''; conta.textContent = ''; mais.hidden = true; fila = []; feitos = 0;
+      if (!ps.length) return;
+      const s = await (await carrega()).search(q); if (minha !== vez) return;
+      fila = s.results.slice(0, 200); await lote(minha, ps);
+    };
+    let tempo = 0;
+    inp.addEventListener('input', () => { mostra(inp.value); clearTimeout(tempo); tempo = setTimeout(() => busca(inp.value), 250); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(tempo); history.replaceState(null, '', '?q=' + encodeURIComponent(inp.value)); busca(inp.value); inp.blur(); });
+    mais.addEventListener('click', () => lote(vez, norm(inp.value).split(' ').filter((w) => w.length > 1)));
+    const q = new URLSearchParams(location.search).get('q') || '';
+    if (q) { inp.value = q; mostra(q); busca(q); } }
   </script>
 </Base>

@@ -7,7 +7,7 @@
   "start_url": "/?origem=app",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#152C41",
   "theme_color": "#152C41",
   "categories": ["news"],

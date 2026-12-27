@@ -985,3 +985,27 @@ button.urg-zap{border:0;background:none;padding:0;margin:0;cursor:pointer;font:i
 .fatos-lista .cat-pin{flex:none}
 .fl-vazio{padding:8px 4px;color:var(--suave)}
 .pop-a .pop-fonte{font-size:12px;color:var(--suave)}
+/* 27/12 auditoria do Antigravity: Mapa sem sobreposições */
+.pg-mapa .mapa-busca{z-index:6}
+.pg-mapa .maplibregl-ctrl-top-right{z-index:5}
+.pg-mapa .mapa-carregando{top:auto;bottom:44px}
+.tv-painel{max-height:min(55%,calc(100% - 20px))}
+@media (orientation:landscape) and (max-height:500px){
+  body.pg-mapa .menu{display:none}
+  body.pg-mapa .aba-agora{display:none}
+  .pg-mapa .maplibregl-ctrl-group button{width:32px;height:32px}
+  .pg-mapa .mapa-busca{height:40px;top:8px}
+  .pg-mapa .mapa-agora{top:56px;max-width:52%}
+  .fl-corpo{max-height:calc(100dvh - 190px)}
+}
+.feed[data-espera]{visibility:hidden}
+.busca-form{display:flex;gap:8px;margin:0 0 14px}
+.busca-form input{flex:1;min-width:0;height:46px;border:1px solid var(--linha);border-radius:12px;background:var(--card);color:var(--texto);font:inherit;font-size:16px;padding:0 14px}
+.busca-form button{height:46px;border:0;border-radius:12px;background:var(--breaking);color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+.busca-conta{color:var(--suave);font-size:14px;margin:12px 0 6px;min-height:1.2em}
+.busca-res{list-style:none;margin:0;padding:0}
+.busca-res li{padding:12px 0;border-top:1px solid var(--linha)}
+.busca-res a{color:var(--texto);text-decoration:none}.busca-res b{font-size:17px}
+.busca-res p{margin:4px 0 0;color:var(--suave);font-size:14px;line-height:1.4}
+.busca-res mark{background:none;color:var(--texto);font-weight:700}
+.busca-mais{margin:12px 0;border:1px solid var(--linha);background:var(--card);color:var(--texto);border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer}
