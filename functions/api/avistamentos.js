@@ -93,12 +93,15 @@ export async function lista(origem, agora = Date.now()) {
     }
     if (esc.origem === 'planilha' && NAVAIS.has(esc.tipo) && !Number.isFinite(esc.rumo)) { const m = movDoTexto(esc.texto); if (m) esc = { ...esc, ...m, aproximada: true }; }
     if (!esc.foto) { const f = g.find((a) => a.foto && a.origem === 'planilha') || g.find((a) => a.foto); if (f) esc = { ...esc, foto: f.foto, credito: f.credito || '' }; }
-    // 28/12 (equipe): alerta de avião da planilha que começa com "MOVIMENTO INCOMUM:" liga o anel nos aviões dele, sem cadastro no código.
-    // Os modelos (KC-135, E-3...) saem do texto no mapa; o indicativo escrito no texto (ex.: SENTRY 03) vira o do rádio (SNTRY03).
-    // O anel só aparece em avião com posição real ao vivo; o alerta não desenha avião nenhum
-    if (esc.origem === 'planilha' && esc.tipo === 'aviao' && !esc.etiqueta && /^\s*MOVIMENTO INCOMUM\s*:/i.test(esc.texto || '')) {
-      const ind = [...new Set([...`${esc.nome} ${esc.texto}`.matchAll(/\b([A-Z]{3,6}) ?(\d{2,3})\b/g)].map((m) => (m[1] === 'SENTRY' ? 'SNTRY' : m[1]) + m[2]).filter((k) => !/^(NOTAM|FIR|ICAO|UTC|BRT|MS|BR|FL)\d/.test(k)))];
-      esc = { ...esc, etiqueta: 'MOVIMENTO INCOMUM', texto: esc.texto.replace(/^\s*MOVIMENTO INCOMUM\s*:\s*/i, ''), ...(ind.length && !esc.indicativos ? { indicativos: ind } : {}) };
+    // 28/12 (equipe: "somente os que forem mais suspeito mesmo"): alerta de avião da planilha com "MOVIMENTO INCOMUM:" só liga o anel
+    // quando é perto de Cuba e cita avião de vigilância, radar, drone ou reabastecedor; o anel vale só no avião ao vivo a até 300 km do ponto
+    // e fora da Flórida (soPerto). Os outros alertas da planilha ficam como estão, sem etiqueta
+    const SUSP = [[/\b(E-?3|AWACS|SENTRY|SNTRY)/i, 'e3'], [/\bRC-?135/i, 'rc135'], [/\bP-?8\b|Poseidon/i, 'p8'], [/\bU-?2\b/i, 'u2'], [/\b(MQ-?4C?|RQ-?4|Triton|Global Hawk)/i, 'q4'], [/\bKC-?135/i, 'kc135'], [/\bKC-?46/i, 'kc46']];
+    const txtA = `${esc.nome} ${esc.texto || ''}`, modsA = SUSP.filter(([r]) => r.test(txtA)).map(([, id]) => id);
+    if (esc.origem === 'planilha' && esc.tipo === 'aviao' && !esc.etiqueta && /^\s*MOVIMENTO INCOMUM\s*:/i.test(esc.texto || '') && modsA.length
+      && esc.lat >= 17.5 && esc.lat <= 25.5 && esc.lon >= -87 && esc.lon <= -72) {
+      const ind = [...new Set([...txtA.matchAll(/\b([A-Z]{3,6}) ?(\d{2,3})\b/g)].map((m) => (m[1] === 'SENTRY' ? 'SNTRY' : m[1]) + m[2]).filter((k) => !/^(NOTAM|FIR|ICAO|UTC|BRT|FL)\d/.test(k)))];
+      esc = { ...esc, etiqueta: 'MOVIMENTO INCOMUM', modelos: modsA, soPerto: true, texto: esc.texto.replace(/^\s*MOVIMENTO INCOMUM\s*:\s*/i, ''), ...(ind.length && !esc.indicativos ? { indicativos: ind } : {}) };
     }
     unicos.push(esc);
   }
