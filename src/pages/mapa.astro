@@ -1376,7 +1376,7 @@ import Base from '../layouts/Base.astro';
     ['C30J', '', 'C-130J Hercules, cargueiro', 'ex17'], ['K35R', 'reabast', 'KC-135, reabastecimento', 'ex18'], ['KC46', 'reabast', 'KC-46 Pegasus, reabastecimento', 'ex19'],
     ['E3TF', 'espiao', 'E-3 Sentry, avião-radar (AWACS)', 'ex20'], ['R135', 'espiao', 'RC-135, espionagem eletrônica', 'ex21'], ['P8', 'espiao', 'P-8 Poseidon, patrulha marítima', 'ex22'],
     ['U2', 'espiao', 'U-2, avião espião', 'ex23'], ['E4B', 'juizo', 'E-4B Nightwatch, posto de comando aéreo', 'ex24'], ['Q9', '', 'MQ-9 Reaper, drone', 'ex25'],
-    ['Q4', 'espiao', 'RQ-4 Global Hawk, drone de vigilância', 'ex26'], ['H60', '', 'UH-60 Black Hawk, helicóptero', 'ex27'], ['H64', '', 'AH-64 Apache, helicóptero de ataque', 'ex28'],
+    ['Q4', 'espiao', 'RQ-4 Global Hawk ou MQ-4C Triton, drone de vigilância', 'ex26'], ['H60', '', 'UH-60 Black Hawk, helicóptero', 'ex27'], ['H64', '', 'AH-64 Apache, helicóptero de ataque', 'ex28'],
     ['H47', '', 'CH-47 Chinook, helicóptero', 'ex29'],
   ];
   const EX_NAV: [string, string][] = [['USS Gerald R. Ford', 'ford'], ['USS Nimitz', 'nimitz'], ['USS America', 'america'], ['USS San Antonio', 'sanantonio'],
@@ -1396,7 +1396,8 @@ import Base from '../layouts/Base.astro';
     [/\bKC-?135/i, 'kc135', /^(K35R|K35E|K35T|C135)$/, 'KC-135'], [/\bKC-?46/i, 'kc46', /^KC46$/, 'KC-46'], [/\bB-?52/i, 'b52', /^B52$/, 'B-52'],
     [/\bB-?1B?\b/i, 'b1', /^B1$/, 'B-1'], [/\bB-?2\b/i, 'b2', /^B2$/, 'B-2'], [/\bC-?17\b/i, 'c17', /^C17$/, 'C-17'], [/\bC-?5M?\b/i, 'c5', /^C5M?$/, 'C-5'],
     [/\bP-?8\b/i, 'p8', /^P8$/, 'P-8'], [/\bE-?3\b/i, 'e3', /^E3(TF|CF)$/, 'E-3'], [/\bRC-?135/i, 'rc135', /^R135$/, 'RC-135'],
-    [/\bC-?130/i, 'c130', /^(C130|C30J|H30J)$/, 'C-130'], [/\bF-?35/i, 'f35', /^F35$/, 'F-35'], [/\bF-?22\b/i, 'f22', /^F22$/, 'F-22']];
+    [/\bC-?130/i, 'c130', /^(C130|C30J|H30J)$/, 'C-130'], [/\bF-?35/i, 'f35', /^F35$/, 'F-35'], [/\bF-?22\b/i, 'f22', /^F22$/, 'F-22'],
+    [/\bU-?2\b/i, 'u2', /^U2$/, 'U-2'], [/\b(MQ-?4C?|RQ-?4|Triton|Global Hawk)/i, 'q4', /^(Q4|RQ4)$/, 'MQ-4C ou RQ-4']];
   // 26/12: indicativo que observadores OSINT atribuem a uma matrícula, quando o avião voa sem mandar o nome do voo.
   // Vem da tabela "indicativosOsint" do avistamento (matrícula -> indicativo), com fonte e validade; vale para qualquer movimento.
   const osintDe = (reg: string) => {
@@ -1439,10 +1440,13 @@ import Base from '../layouts/Base.astro';
     const v = String(b.voo || '').toUpperCase(), hex = String(b.hex || '').toLowerCase();
     for (const m of avistLista) {
       if (!m.etiqueta || m.relatado || m.status !== 'ATIVO' || !((Date.now() - Date.parse(m.quando)) / 36e5 <= 48)) continue;
+      // 28/12: alerta da planilha (soPerto) só marca avião ao vivo a até 300 km do ponto e fora da Flórida, sem a regra do rumo
+      const perto = !m.soPerto || (Number.isFinite(b.lat) && b.lat < 25 && kmMov(b.lat, b.lon, m.lat, m.lon) < 300);
+      if (!perto) continue;
       if ((m.hexes || []).includes(hex) || (v && (m.indicativos || []).some((k: string) => v.startsWith(String(k).toUpperCase())))) return m;
       const g = grupoDe(m); if (!g || !g.mods.some((id: string) => doModelo(b, id)) || !Number.isFinite(b.lat)) continue;
       const d = kmMov(b.lat, b.lon, m.lat, m.lon);
-      if (d < 150) return m;
+      if (d < 150 || m.soPerto) return m;
       if (d > 5000 || !Number.isFinite(b.rumo)) continue;
       if (Math.abs(((b.rumo - rumoPara(b.lat, b.lon, m.lat, m.lon)) % 360 + 540) % 360 - 180) <= 45) return m;
     }

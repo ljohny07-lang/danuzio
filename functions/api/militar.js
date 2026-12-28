@@ -70,7 +70,7 @@ const TIPOS = {
   E2: 'E-2 Hawkeye, avião-radar', E6: 'E-6 Mercury, comando e comunicação', P8: 'P-8 Poseidon, patrulha marítima', R135: 'RC-135, avião de espionagem eletrônica',
   B52: 'B-52, bombardeiro', B1: 'B-1 Lancer, bombardeiro', B2: 'B-2 Spirit, bombardeiro', F16: 'F-16, caça', F15: 'F-15, caça', F18H: 'F/A-18 Super Hornet, caça',
   F18S: 'F/A-18 Super Hornet, caça', F35: 'F-35, caça', F22: 'F-22 Raptor, caça', A10: 'A-10, avião de ataque', EUFI: 'Eurofighter Typhoon, caça', RFAL: 'Rafale, caça',
-  GRIF: 'Gripen, caça', Q4: 'RQ-4 Global Hawk, drone de vigilância', Q9: 'MQ-9 Reaper, drone', MQ9: 'MQ-9 Reaper, drone',
+  GRIF: 'Gripen, caça', Q4: 'RQ-4 Global Hawk ou MQ-4C Triton, drone de vigilância', Q9: 'MQ-9 Reaper, drone', MQ9: 'MQ-9 Reaper, drone',
   H60: 'Black Hawk ou Seahawk, helicóptero', H47: 'Chinook, helicóptero', H53S: 'CH-53, helicóptero', H64: 'Apache, helicóptero de ataque', EC45: 'UH-72 Lakota, helicóptero',
   AS65: 'MH-65 Dolphin, helicóptero da Guarda Costeira', V22: 'V-22 Osprey, convertiplano', BE20: 'King Air, transporte ou vigilância', LJ35: 'Learjet C-21, transporte',
   C560: 'Cessna Citation, transporte', GLF5: 'Gulfstream, transporte de autoridades', PC12: 'Pilatus PC-12 (U-28), operações especiais', TEX2: 'T-6 Texan II, treinamento',
