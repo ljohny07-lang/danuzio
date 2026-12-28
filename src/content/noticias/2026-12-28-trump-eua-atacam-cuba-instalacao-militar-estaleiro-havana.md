@@ -4,8 +4,10 @@ chamada: "Caças F-35 dos EUA atingiram galpões de drones em Havana, diz Hegset
 chapeu: "EUA E CUBA:"
 linhaFina: "Ataque começou às 4h, no horário de Brasília, atingiu 4 galpões com drones em Havana e foi feito por caças F-35, segundo autoridades dos Estados Unidos."
 data: 2026-12-28T04:52:00-03:00
-atualizado: 2026-12-28T06:55:00-03:00
+atualizado: 2026-12-28T07:56:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T07:56:00-03:00
+    texto: "Kremlin chama o ataque de agressão não provocada e diz que ele pode afetar as relações com os Estados Unidos; Rubio está em contato com autoridades cubanas e a FAA proibiu voos americanos no espaço aéreo de Havana até as 16h, no horário de Brasília"
   - hora: 2026-12-28T06:55:00-03:00
     texto: "Cuba condena o ataque e vice-chanceler responde \"Pátria ou morte\"; Trump diz que foram 32 munições de precisão e embaixada da Rússia alerta cidadãos a ficar longe de instalações militares"
   - hora: 2026-12-28T05:50:00-03:00
@@ -39,6 +41,8 @@ fontes:
     url: "https://www.dp.ru/a/2026/12/28/rossijan-na-kube-posle-ataki"
   - nome: "Cubadebate, com declarações do assessor presidencial russo Yuri Ushakov e do senador Grigory Karasin: Rússia chama o ataque de agressão não provocada"
     url: "http://www.cubadebate.cu/noticias/2026/12/28/trump-anuncia-ataque-de-ee-uu-contra-el-puerto-de-la-habana/"
+  - nome: "Yuri Ushakov, assessor do Kremlin, à Reuters e à televisão estatal russa: ataque foi agressão não provocada e pode afetar as relações entre Rússia e Estados Unidos"
+  - nome: "Administração Federal de Aviação dos Estados Unidos (FAA), NOTAM A0059/26: proibição de voos de operadores americanos na região de informação de voo de Havana até as 16h, no horário de Brasília"
 tags: ["Trump", "Cuba", "Estados Unidos", "Havana", "drones", "mísseis", "Comando Sul"]
 ---
 Os Estados Unidos lançaram um **ataque de precisão contra Cuba** na madrugada desta segunda-feira (28). O anúncio foi feito pelo presidente Donald Trump na Truth Social às 4h08, no horário de Brasília.
@@ -79,5 +83,9 @@ No comunicado, Trump advertiu que, se Cuba fizer qualquer movimento ofensivo con
 Horas antes, no domingo (27), o presidente de Cuba, Miguel Díaz-Canel, havia afirmado que uma agressão militar americana não teria justificativa, legitimidade nem legalidade. Ele disse ainda que Cuba não é uma ameaça para os Estados Unidos e que o país defenderia a soberania "até as últimas consequências".
 
 O ataque ocorreu um dia depois de Trump afirmar à Fox News que os Estados Unidos têm uma "chance de libertar Cuba" e acusar a ilha de construir mísseis e drones em todo o território cubano.
+
+O Kremlin condenou o ataque como **"ato de agressão não provocado"**. O assessor presidencial russo Yuri Ushakov afirmou à televisão estatal que a ação pode afetar as relações entre Rússia e Estados Unidos "em alguma medida".
+
+O secretário de Estado americano, Marco Rubio, está em contato com autoridades cubanas, segundo relatos da imprensa americana. A Administração Federal de Aviação dos Estados Unidos (FAA) proibiu voos de companhias e aeronaves americanas no espaço aéreo controlado por Cuba até as **16h, no horário de Brasília**, citando atividade militar em curso.
 
 Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)
