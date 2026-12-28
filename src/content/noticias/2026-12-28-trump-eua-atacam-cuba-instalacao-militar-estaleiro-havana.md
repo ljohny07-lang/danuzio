@@ -1,9 +1,13 @@
 ---
 titulo: "Trump diz que EUA atacaram Cuba e destruíram instalação militar e estaleiro em Havana"
-chamada: "EUA lançam ataque de precisão contra Cuba e atingem porto de Havana, diz Trump"
+chamada: "Caças F-35 dos EUA atingiram galpões de drones em Havana, diz Hegseth"
 chapeu: "EUA E CUBA:"
-linhaFina: "Operação começou às 4h, no horário de Brasília, e atingiu 4 galpões com drones em Havana, segundo autoridades americanas ouvidas pela CBS News."
+linhaFina: "Ataque começou às 4h, no horário de Brasília, atingiu 4 galpões com drones em Havana e foi feito por caças F-35, segundo autoridades dos Estados Unidos."
 data: 2026-12-28T04:52:00-03:00
+atualizado: 2026-12-28T05:50:00-03:00
+atualizacoes:
+  - hora: 2026-12-28T05:50:00-03:00
+    texto: "Hegseth diz que caças F-35 fizeram o ataque; Rubio defende a ação, Irã condena e Washington avisa Havana de que não há novos ataques planejados sem retaliação"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Cuba"
@@ -22,6 +26,12 @@ fontes:
   - nome: "CBS News, citando autoridades dos Estados Unidos: operação começou às 2h do horário do leste americano e atingiu 4 galpões em Havana"
   - nome: "Fox News: operação militar dos EUA contra Cuba após meses de pressão de Trump"
     url: "https://foxnews.com/world/us-launches-military-operation-cuba-after-months-trump-pressure-communist-regime"
+  - nome: "Pete Hegseth, secretário de Guerra dos Estados Unidos: caças F-35 fizeram os ataques ao estaleiro naval de Havana, sob comando do Comando Sul"
+  - nome: "Marco Rubio, secretário de Estado dos Estados Unidos: ataque direcionado ao programa de drones de Cuba, ameaça à segurança nacional americana"
+  - nome: "Tasnim, citando o porta-voz da Chancelaria do Irã, Esmaeil Baghaei: condenação do ataque como agressão militar e violação da Carta da ONU"
+    url: "https://www.tasnimnews.ir/en/news/2026/12/28/3782958/iran-condemns-us-military-aggression-against-cuba"
+  - nome: "CNN, citando autoridade americana: Washington comunicou a Havana que não há novos ataques planejados, salvo retaliação cubana"
+    url: "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk?cid=external-feeds_iluminar_meta"
 tags: ["Trump", "Cuba", "Estados Unidos", "Havana", "drones", "mísseis", "Comando Sul"]
 ---
 Os Estados Unidos lançaram um **ataque de precisão contra Cuba** na madrugada desta segunda-feira (28). O anúncio foi feito pelo presidente Donald Trump na Truth Social às 4h08, no horário de Brasília.
@@ -35,7 +45,17 @@ Segundo Trump, as Forças Armadas americanas e o Comando Sul dos Estados Unidos 
 
 Autoridades americanas ouvidas pela CBS News disseram que a operação começou às **4h, no horário de Brasília**, e atingiu **4 galpões em Havana** que guardariam drones aéreos e subaquáticos. Segundo essas autoridades, os disparos foram feitos de fora do espaço aéreo cubano, a operação foi limitada e não há novos ataques previstos.
 
-Trump não informou quais aeronaves, navios ou munições foram usados. Também não havia, até a publicação desta matéria, balanço de mortos ou feridos, confirmação independente dos danos no porto nem pronunciamento do governo de Cuba sobre o ataque.
+O secretário de Guerra dos Estados Unidos, Pete Hegseth, afirmou que os ataques foram feitos por **caças F-35**, sob comando do Comando Sul. Segundo ele, foram destruídos drones de ataque aéreos e marítimos que ameaçavam os Estados Unidos, e qualquer retaliação cubana será respondida com **"força esmagadora"**.
+
+Um repórter da AFP em Havana ouviu **6 explosões** na cidade durante a operação. Não havia, até a última atualização desta matéria, balanço de mortos ou feridos, confirmação independente dos danos no porto nem pronunciamento do governo de Cuba sobre o ataque.
+
+## Rubio defende ataque e Irã condena
+
+O secretário de Estado dos Estados Unidos, Marco Rubio, defendeu a operação como um **"ataque direcionado e bem-sucedido"** contra o programa de drones do regime cubano, que ele classificou como ameaça à segurança nacional americana. Rubio afirmou ainda que o povo cubano merece liberdade, prosperidade e paz.
+
+O Irã condenou o ataque. O porta-voz da Chancelaria iraniana, Esmaeil Baghaei, chamou a ação de **"crime"** e **"agressão militar"**, disse que ela viola a Carta da Organização das Nações Unidas (ONU) e pediu que outros países também a condenem.
+
+Autoridades americanas comunicaram a Havana que a ação foi localizada e que **não há novos ataques planejados**, salvo se Cuba retaliar, segundo a CNN e a CBS News.
 
 ## Trump ameaça ataque maior se Cuba reagir
 
