@@ -14,9 +14,8 @@ import Base from '../layouts/Base.astro';
           <button type="button" data-proj="globe" aria-pressed="false">Globo 3D</button>
           <button type="button" data-proj="mercator" aria-pressed="true">Plano</button>
         </div>
-        <div class="seg seg-fundo" role="radiogroup" aria-label="Fundo" data-titulo="Tipo de mapa" hidden>
+        <div class="seg seg-fundo" role="radiogroup" aria-label="Fundo" data-titulo="Tipo de mapa">
           <button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button>
-          <button type="button" data-fundo="satelite" aria-pressed="false">Satélite</button>
           <button type="button" data-fundo="nitido" aria-pressed="false" disabled title="Aguardando a chave da Esri">Satélite nítido</button>
         </div>
         <div class="seg camadas" aria-label="Mostrar" data-titulo="Camadas">
@@ -116,7 +115,7 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
-    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (ligada ao abrir): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 a 5 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: navios militares dos EUA (porta-aviões, anfíbios, destróieres, cruzadores, submarinos, apoio, hospital e Guarda Costeira) na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Escoltas ficam no mesmo ponto do navio principal e aparecem em volta dele ao aproximar. Submarino só aparece quando o resumo dá o nome e o lugar; tropas não aparecem. O período vale para notícias, terremotos e conflitos. Fundo: satélite nítido, foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. No mapa, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
+    <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (ligada ao abrir): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 a 5 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: navios militares dos EUA (porta-aviões, anfíbios, destróieres, cruzadores, submarinos, apoio, hospital e Guarda Costeira) na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Escoltas ficam no mesmo ponto do navio principal e aparecem em volta dele ao aproximar. Submarino só aparece quando o resumo dá o nome e o lugar; tropas não aparecem. O período vale para notícias, terremotos e conflitos. Satélite nítido (abre por padrão): foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos dois tipos de mapa, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
 </Base>
 
@@ -917,6 +916,11 @@ import Base from '../layouts/Base.astro';
   map.on('error', (e: any) => {
     const st = e?.error?.status;
     if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
+    // satélite nítido recusado pela Esri: volta para o Mapa (reserva), em vez de ficar sem fundo
+    if (fundo === 'nitido' && (st === 401 || st === 403 || st === 498 || st === 499)) {
+      esriFalhou = true; fundo = 'mapa'; map.setStyle(estiloMapa());
+      document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.fundo === 'mapa')));
+    }
   });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
@@ -1138,6 +1142,9 @@ import Base from '../layouts/Base.astro';
     });
     // aplica o modelo e o tamanho nos aviões e navios que já estão na lista
     milBase.forEach(marcaModelo); if (milBase.length) desenhaMil();
+    // 28/12 (teste com o vídeo do Gerson): os navios que chegaram antes dos desenhos ficavam sem desenho até religar a camada;
+    // agora recebem o modelo e são postos de novo no mapa assim que os desenhos ficam prontos
+    if (milNav.features.length) { milNav.features.forEach((f: any) => marcaNavio(f.properties)); (map.getSource('mil-nav') as any)?.setData(milNav); }
     if (avistLista.length) montaAvist();
     milNav.features.forEach((f: any) => marcaNavio(f.properties)); (map.getSource('mil-nav') as any)?.setData(milNav);
     return icoMil;
@@ -1495,7 +1502,7 @@ import Base from '../layouts/Base.astro';
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
       // a lista continua (o cartão diz "sem sinal novo"), em vez de os aviões sumirem e voltarem a cada leitura
-      if (!exMil && !(j.avioes || []).length && !milBase.length && ligado.militar && milTentativas < 4) { milTentativas++; clearTimeout(milRetry); milRetry = setTimeout(carregaMilitar, 15e3); }
+      if (!exMil && !(j.avioes || []).length && !milBase.length && ligado.militar && milTentativas < 4) { milTentativas++; clearTimeout(milRetry); milRetry = setTimeout(carregaMilitar, [4e3, 8e3, 15e3, 30e3][milTentativas - 1] || 30e3); }
       else if ((j.avioes || []).length) { milTentativas = 0; const av = document.getElementById('mapa-aviso'); if (av && av.textContent === 'Carregando aviões…') av.hidden = true; }
       if (!exMil && j.semSinal && milBase.length && Date.now() - milBoaEm < 10 * 6e4) { milInfo.falha = true; contaMilitar(); return; }
       if (!exMil && !j.semSinal && (j.avioes || []).length) milBoaEm = Date.now();
@@ -1517,7 +1524,10 @@ import Base from '../layouts/Base.astro';
       creditoSegunda();
       if (avistLista.length) montaAvist();
       desenhaPousos();
-    } catch {}
+    } catch {
+      // 28/12: a leitura falhou (rede ou servidor): tenta de novo logo, em vez de esperar o relógio de 30 s
+      if (!exMil && !milBase.length && ligado.militar && milTentativas < 4) { milTentativas++; clearTimeout(milRetry); milRetry = setTimeout(carregaMilitar, [4e3, 8e3, 15e3, 30e3][milTentativas - 1]); }
+    }
     if (exMil && !milInfo.navios) {
       milInfo.navios = 'exemplo'; milInfo.url = '';
       // o Ford vem com 2 escoltas no mesmo ponto, como o Gemini vai mandar: aparecem em volta dele ao aproximar
@@ -2168,7 +2178,6 @@ import Base from '../layouts/Base.astro';
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
     if (b) { b.disabled = false; b.removeAttribute('title'); }
     window.dispatchEvent(new Event('esri-pronta'));
-    if (fundo === 'mapa') map.setStyle(estiloMapa());
   }).catch(() => {});
   setInterval(() => { if (!document.hidden) carrega(); }, 5 * 60e3);
 
@@ -3150,6 +3159,9 @@ import Base from '../layouts/Base.astro';
     if (salvo.periodo) aperta(`[data-per="${salvo.periodo}"]`);
     // 28/12 (equipe): só o satélite nítido como fundo; o mapa simples fica escondido, só para quando a Esri falhar
     for (const [k, v] of Object.entries(salvo.cam || {})) {
+      // 28/12 (vídeo do Gerson): a camada Militar abria desligada porque o aparelho lembrava um "desligado" antigo;
+      // ela sempre abre ligada, para ver os aviões na hora de um ataque
+      if (k === 'militar') continue;
       const b = document.querySelector<HTMLButtonElement>(`[data-cam="${k}"]`);
       if (b && !b.hidden && (b.getAttribute('aria-pressed') === 'true') !== v) b.click();
     }
@@ -3157,5 +3169,10 @@ import Base from '../layouts/Base.astro';
   // o satélite nítido só fica disponível depois que a chave chega
   // celular (auditoria 27/12): abre no mapa simples, mais leve; o satélite nítido fica a um toque, e volta se a pessoa escolher
   const telaPequena = matchMedia('(max-width: 700px)').matches;
-  void telaPequena; window.addEventListener('esri-pronta', () => { map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
+  // 28/12: troca para o satélite nítido assim que a chave chega, uma vez só (antes passava pelo mapa da Esri no meio)
+  // e não troca se a pessoa escolheu "Mapa" no botão (28/12, equipe: tirar o "Satélite" simples; nítido por padrão;
+  // a escolha só fica guardada quando ela mesma toca)
+  void telaPequena;
+  document.querySelectorAll<HTMLElement>('[data-fundo]').forEach((b) => b.addEventListener('click', (ev) => { if ((ev as MouseEvent).isTrusted) try { localStorage.setItem('mapa-fundo', b.dataset.fundo!); } catch {} }));
+  window.addEventListener('esri-pronta', () => { let escolha = ''; try { escolha = localStorage.getItem('mapa-fundo') || ''; } catch {} if (escolha !== 'mapa') aperta('[data-fundo="nitido"]'); else if (fundo === 'mapa') map.setStyle(estiloMapa()); });
 </script>
