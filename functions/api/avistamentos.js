@@ -93,6 +93,13 @@ export async function lista(origem, agora = Date.now()) {
     }
     if (esc.origem === 'planilha' && NAVAIS.has(esc.tipo) && !Number.isFinite(esc.rumo)) { const m = movDoTexto(esc.texto); if (m) esc = { ...esc, ...m, aproximada: true }; }
     if (!esc.foto) { const f = g.find((a) => a.foto && a.origem === 'planilha') || g.find((a) => a.foto); if (f) esc = { ...esc, foto: f.foto, credito: f.credito || '' }; }
+    // 28/12 (equipe): alerta de avião da planilha que começa com "MOVIMENTO INCOMUM:" liga o anel nos aviões dele, sem cadastro no código.
+    // Os modelos (KC-135, E-3...) saem do texto no mapa; o indicativo escrito no texto (ex.: SENTRY 03) vira o do rádio (SNTRY03).
+    // O anel só aparece em avião com posição real ao vivo; o alerta não desenha avião nenhum
+    if (esc.origem === 'planilha' && esc.tipo === 'aviao' && !esc.etiqueta && /^\s*MOVIMENTO INCOMUM\s*:/i.test(esc.texto || '')) {
+      const ind = [...new Set([...`${esc.nome} ${esc.texto}`.matchAll(/\b([A-Z]{3,6}) ?(\d{2,3})\b/g)].map((m) => (m[1] === 'SENTRY' ? 'SNTRY' : m[1]) + m[2]).filter((k) => !/^(NOTAM|FIR|ICAO|UTC|BRT|MS|BR|FL)\d/.test(k)))];
+      esc = { ...esc, etiqueta: 'MOVIMENTO INCOMUM', texto: esc.texto.replace(/^\s*MOVIMENTO INCOMUM\s*:\s*/i, ''), ...(ind.length && !esc.indicativos ? { indicativos: ind } : {}) };
+    }
     unicos.push(esc);
   }
   const porNome = new Map();
