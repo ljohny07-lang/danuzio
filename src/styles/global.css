@@ -504,6 +504,7 @@ img.flag{display:inline-block;width:22px;height:16px;object-fit:cover;border-rad
 .mapa-barra h1{font-size:26px;font-weight:900;margin:0;display:flex;align-items:center;gap:12px}
 .mapa-ops{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--linha);border-radius:999px;padding:3px}
+.seg[hidden]{display:none}
 .seg button{font:700 13px "DM Sans";color:var(--suave);background:none;border:0;border-radius:999px;padding:7px 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:34px}
 .seg button[aria-pressed=true]{background:var(--texto);color:var(--fundo)}
 .seg.camadas button[aria-pressed=true]{background:var(--fundo2);color:var(--texto);box-shadow:inset 0 0 0 1px var(--azul-claro)}
