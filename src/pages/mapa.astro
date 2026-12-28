@@ -1166,7 +1166,7 @@ import Base from '../layouts/Base.astro';
   };
   const tamAviao = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.78, ['coalesce', ['get', 'tam'], 0.72]], 6, ['coalesce', ['get', 'tam'], 0.72]];
   // diagnóstico (28/12, só com ?diag=1 no endereço): mostra na tela as chamadas dos aviões e o que foi desenhado
-  const DIAG = new URLSearchParams(location.search).get('diag') === '1';
+  const DIAG = /^previa\./.test(location.hostname) && new URLSearchParams(location.search).get('diag') === '1';
   let milIniciada = false;
   const diagT0 = Date.now(), diagChamadas: string[] = [], diagFaltas: string[] = []; let diagEstilos = 0;
   const diagFalta = (id: string) => { if (DIAG && diagFaltas.length < 4 && !diagFaltas.includes(id)) diagFaltas.push(id); };
