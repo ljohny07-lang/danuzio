@@ -4,8 +4,10 @@ chamada: "Caças F-35 dos EUA atingiram galpões de drones em Havana, diz Hegset
 chapeu: "EUA E CUBA:"
 linhaFina: "Ataque começou às 4h, no horário de Brasília, atingiu 4 galpões com drones em Havana e foi feito por caças F-35, segundo autoridades dos Estados Unidos."
 data: 2026-12-28T04:52:00-03:00
-atualizado: 2026-12-28T05:50:00-03:00
+atualizado: 2026-12-28T06:55:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T06:55:00-03:00
+    texto: "Cuba condena o ataque e vice-chanceler responde \"Pátria ou morte\"; Trump diz que foram 32 munições de precisão e embaixada da Rússia alerta cidadãos a ficar longe de instalações militares"
   - hora: 2026-12-28T05:50:00-03:00
     texto: "Hegseth diz que caças F-35 fizeram o ataque; Rubio defende a ação, Irã condena e Washington avisa Havana de que não há novos ataques planejados sem retaliação"
 editoria: geopolitica
@@ -32,6 +34,11 @@ fontes:
     url: "https://www.tasnimnews.ir/en/news/2026/12/28/3782958/iran-condemns-us-military-aggression-against-cuba"
   - nome: "CNN, citando autoridade americana: Washington comunicou a Havana que não há novos ataques planejados, salvo retaliação cubana"
     url: "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk?cid=external-feeds_iluminar_meta"
+  - nome: "Ministério das Comunicações de Cuba e vice-ministro das Relações Exteriores Carlos Fernández de Cossío, no X: condenação do ataque e exigência de respeito à soberania cubana"
+  - nome: "Embaixada da Rússia em Cuba, em comunicado aos cidadãos russos na ilha: ficar longe de instalações militares e do governo e manter reserva de comida e água"
+    url: "https://www.dp.ru/a/2026/12/28/rossijan-na-kube-posle-ataki"
+  - nome: "Cubadebate, com declarações do assessor presidencial russo Yuri Ushakov e do senador Grigory Karasin: Rússia chama o ataque de agressão não provocada"
+    url: "http://www.cubadebate.cu/noticias/2026/12/28/trump-anuncia-ataque-de-ee-uu-contra-el-puerto-de-la-habana/"
 tags: ["Trump", "Cuba", "Estados Unidos", "Havana", "drones", "mísseis", "Comando Sul"]
 ---
 Os Estados Unidos lançaram um **ataque de precisão contra Cuba** na madrugada desta segunda-feira (28). O anúncio foi feito pelo presidente Donald Trump na Truth Social às 4h08, no horário de Brasília.
@@ -47,7 +54,7 @@ Autoridades americanas ouvidas pela CBS News disseram que a operação começou 
 
 O secretário de Guerra dos Estados Unidos, Pete Hegseth, afirmou que os ataques foram feitos por **caças F-35**, sob comando do Comando Sul. Segundo ele, foram destruídos drones de ataque aéreos e marítimos que ameaçavam os Estados Unidos, e qualquer retaliação cubana será respondida com **"força esmagadora"**.
 
-Um repórter da AFP em Havana ouviu **6 explosões** na cidade durante a operação. Não havia, até a última atualização desta matéria, balanço de mortos ou feridos, confirmação independente dos danos no porto nem pronunciamento do governo de Cuba sobre o ataque.
+Um repórter da AFP em Havana ouviu **6 explosões** na cidade durante a operação. Não havia, até a última atualização desta matéria, balanço de mortos ou feridos nem confirmação independente dos danos no porto.
 
 ## Rubio defende ataque e Irã condena
 
@@ -56,6 +63,14 @@ O secretário de Estado dos Estados Unidos, Marco Rubio, defendeu a operação c
 O Irã condenou o ataque. O porta-voz da Chancelaria iraniana, Esmaeil Baghaei, chamou a ação de **"crime"** e **"agressão militar"**, disse que ela viola a Carta da Organização das Nações Unidas (ONU) e pediu que outros países também a condenem.
 
 Autoridades americanas comunicaram a Havana que a ação foi localizada e que **não há novos ataques planejados**, salvo se Cuba retaliar, segundo a CNN e a CBS News.
+
+## Cuba condena e Rússia alerta cidadãos na ilha
+
+O governo de Cuba condenou o ataque. O Ministério das Comunicações cubano afirmou que a agressão viola o direito internacional e exigiu **respeito à soberania cubana**. O vice-ministro das Relações Exteriores, Carlos Fernández de Cossío, respondeu com a frase **"Pátria ou morte! Venceremos!"**.
+
+Trump afirmou à Fox News que as forças americanas lançaram **32 munições guiadas de precisão** contra as instalações cubanas.
+
+A Rússia também condenou a ação. O assessor presidencial russo Yuri Ushakov chamou o ataque de **agressão não provocada**, e o senador Grigory Karasin afirmou que ele é uma violação flagrante do direito internacional. A Embaixada da Rússia em Cuba orientou os cidadãos russos na ilha a **ficar longe de instalações militares e do governo**, manter em casa reserva de comida e água potável e deixar os telefones carregados.
 
 ## Trump ameaça ataque maior se Cuba reagir
 
