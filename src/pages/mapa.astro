@@ -1857,7 +1857,8 @@ import Base from '../layouts/Base.astro';
         i.onerror = () => i.closest('.pop-foto')?.remove(); i.src = i.dataset.src; i.removeAttribute('data-src'); }));
       // ícone redondo e pequeno, centrado no lugar exato, como no Google Maps (pedido da equipe, 21/12)
       const mk = new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: 0 } as any).setLngLat([a.lon, a.lat]).setPopup(pop).addTo(map);
-      (mk as any)._prio = (a.nivel === 'extremo' ? 1e13 : 0) + (Date.parse(a.data) || 0);
+      // 28/12: o alerta da equipe sempre fica por cima do GDELT (não confirmado); antes o GDELT, mais novo, escondia o NOTAM de Guantánamo
+      (mk as any)._prio = (a.nivel === 'extremo' ? 2e13 : 0) + (a.gdelt || a.tipo === 'gdelt' ? 0 : 1e13) + (Date.parse(a.data) || 0);
       (mk as any)._estrada = a.cat === 'estrada'; (mk as any)._chave = `${a.texto}|${a.data}`;
       (mk as any)._id = String(a.id || ''); (mk as any)._ref = a.ref || '';
       marcas.push(mk); (mk as any)._a = a;
