@@ -274,9 +274,10 @@ import Base from '../layouts/Base.astro';
   if (/^previa\./.test(location.hostname) && new URLSearchParams(location.search).has('diag')) {
     const t0 = performance.now(), log: string[] = [], seg = () => ((performance.now() - t0) / 1000).toFixed(1) + 's';
     const anota = (s: string) => { log.push(seg() + ' ' + s); if (log.length > 40) log.splice(0, log.length - 40); };
+    (window as any).__diagLog = log; // 28/12: um painel só; o registro antigo entra no painel novo
     const caixa = document.createElement('pre');
     caixa.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;max-height:55vh;overflow:auto;z-index:99999;background:rgba(0,0,0,.88);color:#9f9;font:10px/1.3 monospace;padding:6px;margin:0;white-space:pre-wrap;border:1px solid #9f9';
-    document.body.appendChild(caixa);
+    document.body.appendChild(caixa); caixa.style.display = 'none';
     window.addEventListener('error', (e) => anota('ERRO JS: ' + (e.message || e.error)));
     window.addEventListener('unhandledrejection', (e: any) => anota('PROMESSA: ' + String(e.reason?.message || e.reason).slice(0, 120)));
     map.on('error', (e: any) => anota('ERRO MAPA: ' + String(e?.error?.message || e?.error || e).slice(0, 140)));
@@ -1166,6 +1167,7 @@ import Base from '../layouts/Base.astro';
   const tamAviao = ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.78, ['coalesce', ['get', 'tam'], 0.72]], 6, ['coalesce', ['get', 'tam'], 0.72]];
   // diagnóstico (28/12, só com ?diag=1 no endereço): mostra na tela as chamadas dos aviões e o que foi desenhado
   const DIAG = new URLSearchParams(location.search).get('diag') === '1';
+  let milIniciada = false;
   const diagT0 = Date.now(), diagChamadas: string[] = [], diagFaltas: string[] = []; let diagEstilos = 0;
   const diagFalta = (id: string) => { if (DIAG && diagFaltas.length < 4 && !diagFaltas.includes(id)) diagFaltas.push(id); };
   if (DIAG) {
@@ -1177,9 +1179,10 @@ import Base from '../layouts/Base.astro';
     const caixaD = document.createElement('pre'); caixaD.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.35 monospace;padding:6px;margin:0;white-space:pre-wrap;pointer-events:none;max-height:45vh;overflow:hidden';
     document.body.appendChild(caixaD);
     setInterval(() => { let des = '-', desN = '-'; try { if (map.getLayer('mil-av')) des = String(map.queryRenderedFeatures({ layers: ['mil-av'] } as any).length); if (map.getLayer('mil-nav')) desN = String(map.queryRenderedFeatures({ layers: ['mil-nav'] } as any).length); } catch {}
-      caixaD.textContent = `diag ${((Date.now() - diagT0) / 1000).toFixed(0)}s · fundo ${fundo} · estilos ${diagEstilos} · Militar ${ligado.militar ? 'ligada' : 'desligada'}\n`
+      caixaD.textContent = `CHAMADAS: ${diagChamadas.length ? '' : 'nenhuma ainda'}\n` + diagChamadas.slice(-5).join('\n')
+        + `\n---\ndiag ${((Date.now() - diagT0) / 1000).toFixed(0)}s · fundo ${fundo} · estilos ${diagEstilos} · Militar ${ligado.militar ? 'ligada' : 'desligada'} · carga ${milIniciada ? 'iniciada' : 'não iniciada'}\n`
         + `aviões recebidos ${milBase.length} · na fonte ${milAv.features.length} · desenhados na tela ${des}\nnavios ${milNav.features.length} · desenhados ${desN}\n`
-        + `desenhos ${icoMil ? 'prontos' : 'carregando'} · faltaram: ${diagFaltas.join(', ') || 'nenhum'}\n` + diagChamadas.slice(-6).join('\n'); }, 1000);
+        + `desenhos ${icoMil ? 'prontos' : 'carregando'} · faltaram: ${diagFaltas.join(', ') || 'nenhum'}\n---\n` + ((window as any).__diagLog || []).slice(-6).join('\n'); }, 1000);
     map.on('style.load', () => diagEstilos++);
   }
   const montaMilitar = () => {
@@ -1736,7 +1739,17 @@ import Base from '../layouts/Base.astro';
   };
   // camada Militar ligada no padrão: os desenhos, as fotos e a lista só carregam depois que o mapa já apareceu, para abrir leve
   // a abertura segue o mesmo caminho do toque no botão (visivel + ligaMilitar)
-  map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) { visivel(); ligaMilitar(); } }, 300));
+  // 28/12 (diagnóstico no celular do Gerson): a carga esperava o mapa ficar "ocioso", e no celular, com o mapa sempre
+  // desenhando alguma coisa, isso não acontecia: a camada ficava ligada sem nenhum avião nem navio até religar o botão.
+  // Agora a abertura usa a mesma carga do botão, assim que o mapa carrega ou no máximo 3 s depois, sem esperar ociosidade
+  const iniciaMilitar = () => { if (milIniciada || !ligado.militar || milTimer) return; milIniciada = true; visivel(); ligaMilitar(); };
+  map.once('load', () => setTimeout(iniciaMilitar, 300));
+  map.once('idle', () => setTimeout(iniciaMilitar, 300));
+  setTimeout(iniciaMilitar, 3000);
+  // vigia: camada ligada e nada carregado (nem avião nem navio): tenta a carga de novo a cada 8 s, até 5 vezes
+  let milVigia = 0;
+  const vigiaMil = setInterval(() => { if (++milVigia > 5 || milBase.length || milNav.features.length) { clearInterval(vigiaMil); return; }
+    if (ligado.militar && !document.hidden) { if (!milIniciada) iniciaMilitar(); else { milTentativas = 0; carregaMilitar(); } } }, 8000);
   // desenho de avião ou navio pedido e ainda não registrado (o fundo trocou): põe os desenhos de novo, uma vez por troca
   let pedeIcones: any = null;
   // 28/12: antes conferia só um desenho ('sombra-grande'); se o fundo trocava no meio da carga, os desenhos dos aviões
