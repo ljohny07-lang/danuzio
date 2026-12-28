@@ -494,6 +494,8 @@ import Base from '../layouts/Base.astro';
   let milTimer: any = null;
   // nível dos rios (estações telemétricas da ANA), atualizado a cada 15 minutos
   let trechosGeo: any = { type: 'FeatureCollection', features: [] };
+  // áreas de NOTAM e zonas que o Gemini manda na coluna T "Área" (28/12): desenhadas em vermelho, enquanto o alerta está no ar
+  let zonasGeo: any = { type: 'FeatureCollection', features: [] };
   // radar de chuva: duas opções, as duas desligadas no início (pedido da equipe, 22/12)
   // FAB (REDEMET): só aparece quando a chave da API estiver no Cloudflare. RainViewer: só liga com a autorização deles para uso no site.
   const RAINVIEWER_LIBERADO = false;
@@ -651,6 +653,9 @@ import Base from '../layouts/Base.astro';
     divisas();
     if (!map.getSource('trechos')) map.addSource('trechos', { type: 'geojson', data: trechosGeo });
     if (!map.getSource('areas')) map.addSource('areas', { type: 'geojson', data: areas });
+    if (!map.getSource('zonas')) map.addSource('zonas', { type: 'geojson', data: zonasGeo });
+    if (!map.getLayer('zonas-fill')) map.addLayer({ id: 'zonas-fill', type: 'fill', source: 'zonas', paint: { 'fill-color': '#E31B23', 'fill-opacity': 0.35 } });
+    if (!map.getLayer('zonas-linha')) map.addLayer({ id: 'zonas-linha', type: 'line', source: 'zonas', paint: { 'line-color': '#E31B23', 'line-width': 2 } });
     if (!map.getSource('noticias')) map.addSource('noticias', { type: 'geojson', data: noticias, cluster: true, clusterRadius: 38, clusterMaxZoom: 12, clusterProperties: { total: ['+', ['get', 'n']] } });
     const cor = ['match', ['get', 'nivel'], 3, '#E31B23', 2, '#F28C28', '#FFC400'];
     if (!map.getLayer('areas-fill')) map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': cor as any, 'fill-opacity': 0.28 } });
@@ -752,6 +757,7 @@ import Base from '../layouts/Base.astro';
     legendaRadar();
     barraAgora();
     marcas.forEach((m) => (m.getElement().style.display = ligado.alertas ? '' : 'none'));
+    ['zonas-fill', 'zonas-linha'].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', v(ligado.alertas)));
   };
 
   // ===== Cheias (equipe, 23/12: "o que o Cheias MS tem de melhor") =====
@@ -1835,6 +1841,9 @@ import Base from '../layouts/Base.astro';
     trechosGeo = { type: 'FeatureCollection', features: pontos.filter((a) => a.cat === 'estrada' && Array.isArray(a.linha) && a.linha.length > 1)
       .map((a) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: a.linha }, properties: { sit: a.sit || 'fechada', chave: `${a.texto}|${a.data}` } })) };
     (map.getSource('trechos') as any)?.setData(trechosGeo);
+    zonasGeo = { type: 'FeatureCollection', features: pontos.filter((a) => Array.isArray(a.poligono) && a.poligono.length > 3)
+      .map((a) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [a.poligono] }, properties: { id: String(a.id || '') } })) };
+    (map.getSource('zonas') as any)?.setData(zonasGeo);
     for (const a of [...pontos].sort((x, y) => Date.parse(x.data) - Date.parse(y.data))) {
       const el = document.createElement('button');
       el.type = 'button'; el.className = `alerta-pin ${a.nivel}`; const cv = catVisual(a); el.innerHTML = CAT[cv] ? pinCat(cv, a.nivel, a.sit) : ICONE[a.nivel as 'alerta' | 'extremo'] || ICONE.alerta;
