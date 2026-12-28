@@ -4,8 +4,10 @@ chamada: "Caças F-35 dos EUA atingiram galpões de drones em Havana, diz Hegset
 chapeu: "EUA E CUBA:"
 linhaFina: "Ataque começou às 4h, no horário de Brasília, atingiu 4 galpões com drones em Havana e foi feito por caças F-35, segundo autoridades dos Estados Unidos."
 data: 2026-12-28T04:52:00-03:00
-atualizado: 2026-12-28T07:56:00-03:00
+atualizado: 2026-12-28T08:55:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T08:55:00-03:00
+    texto: "Díaz-Canel confirma 1 ferido e incêndio apagado pelos bombeiros; Trump diz que caças voaram sobre a ilha e autoridades americanas afirmam que os disparos foram de fora do espaço aéreo cubano"
   - hora: 2026-12-28T07:56:00-03:00
     texto: "Kremlin chama o ataque de agressão não provocada e diz que ele pode afetar as relações com os Estados Unidos; Rubio está em contato com autoridades cubanas e a FAA proibiu voos americanos no espaço aéreo de Havana até as 16h, no horário de Brasília"
   - hora: 2026-12-28T06:55:00-03:00
@@ -20,7 +22,13 @@ local: { nome: "Porto de Havana, Havana (Cuba)", lat: 23.1367, lon: -82.3589 }
 status: urgente
 breaking: true
 imagem: "/imagens/ataque-eua-cuba-arma-divulgada-trump-2026.webp"
-imagemCredito: "Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)"
+imagemCredito: "## Trump e autoridades divergem sobre os caças
+
+Trump afirmou à Fox News que os caças americanos voaram sobre a ilha e que as forças cubanas não atiraram contra as aeronaves. Autoridades dos Estados Unidos disseram à mesma emissora que os F-35 usaram munições lançadas à distância, de fora do espaço aéreo cubano.
+
+O Conselho de Defesa Nacional de Cuba se reuniu após o ataque. A chancelaria cubana afirmou que o país não representa ameaça e que não há justificativa para a agressão.
+
+Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)"
 alertaRef: "CU-1228-01"
 fato: "eua-ataque-cuba-28-12"
 fontes:
@@ -58,7 +66,7 @@ Autoridades americanas ouvidas pela CBS News disseram que a operação começou 
 
 O secretário de Guerra dos Estados Unidos, Pete Hegseth, afirmou que os ataques foram feitos por **caças F-35**, sob comando do Comando Sul. Segundo ele, foram destruídos drones de ataque aéreos e marítimos que ameaçavam os Estados Unidos, e qualquer retaliação cubana será respondida com **"força esmagadora"**.
 
-Um repórter da AFP em Havana ouviu **6 explosões** na cidade durante a operação. Não havia, até a última atualização desta matéria, balanço de mortos ou feridos nem confirmação independente dos danos no porto.
+Um repórter da AFP em Havana ouviu **6 explosões** na cidade durante a operação. O presidente de Cuba, Miguel Díaz-Canel, confirmou depois **1 ferido** e afirmou que bombeiros extinguiram o incêndio. Havana não informou a identidade nem a gravidade do ferido, e não há confirmação independente dos danos no porto.
 
 ## Rubio defende ataque e Irã condena
 
@@ -87,5 +95,11 @@ O ataque ocorreu um dia depois de Trump afirmar à Fox News que os Estados Unido
 O Kremlin condenou o ataque como **"ato de agressão não provocado"**. O assessor presidencial russo Yuri Ushakov afirmou à televisão estatal que a ação pode afetar as relações entre Rússia e Estados Unidos "em alguma medida".
 
 O secretário de Estado americano, Marco Rubio, está em contato com autoridades cubanas, segundo relatos da imprensa americana. A Administração Federal de Aviação dos Estados Unidos (FAA) proibiu voos de companhias e aeronaves americanas no espaço aéreo controlado por Cuba até as **16h, no horário de Brasília**, citando atividade militar em curso.
+
+## Trump e autoridades divergem sobre os caças
+
+Trump afirmou à Fox News que os caças americanos voaram sobre a ilha e que as forças cubanas não atiraram contra as aeronaves. Autoridades dos Estados Unidos disseram à mesma emissora que os F-35 usaram munições lançadas à distância, de fora do espaço aéreo cubano.
+
+O Conselho de Defesa Nacional de Cuba se reuniu após o ataque. A chancelaria cubana afirmou que o país não representa ameaça e que não há justificativa para a agressão.
 
 Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)
