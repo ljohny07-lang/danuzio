@@ -30,14 +30,16 @@ export function fatos(tsv, agora = Date.now()) {
     const cod = c[26], rotulo = nome(cod); if (!rotulo) continue;
     if (!['3', '4'].includes(c[51])) continue; // só cidade (1 = país, 2 = estado: ponto impreciso)
     const lat = +c[56], lon = +c[57]; if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) continue;
-    const art = +c[33] || 0, protesto = /^14/.test(cod);
-    if (art < (protesto ? 6 : 3)) continue; // pouca cobertura fica de fora
+    const art = +c[33] || 0, fontes = +c[32] || 0, protesto = /^14/.test(cod);
+    // 28/12: o GDELT classifica por máquina e erra (ex.: 'confronto' em matéria de escritório de advocacia); só entra com muitas
+    // notícias de vários sites sobre o mesmo fato
+    if (art < (protesto ? 15 : 8) || fontes < 3) continue;
     const url = c[60].trim(); let host = ''; try { host = new URL(url).hostname; } catch { continue; }
     if (!url.startsWith('http') || /\.br$/i.test(host)) continue;
     const k = `${lat.toFixed(1)}|${lon.toFixed(1)}|${rotulo}`; if (vistos.has(k)) continue; vistos.add(k);
     const d = c[59]; const t = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10, 12));
     const lugar = c[52].split(',').map((x) => x.trim()).filter(Boolean); const local = lugar[0] || ''; // só a cidade: o nome do país vem em inglês na fonte
-    out.push({ id: 'gd-' + c[0], tipo: 'gdelt', nivel: 'alerta', data: new Date(Number.isFinite(t) ? t : agora).toISOString(), horas: 1, texto: `${rotulo} relatado em ${local}`,
+    out.push({ id: 'gd-' + c[0], tipo: 'gdelt', nivel: 'alerta', data: new Date(Number.isFinite(t) ? t : agora).toISOString(), horas: 1, texto: `${rotulo} em ${local}`,
       local, lat: Math.round(lat * 1000) / 1000, lon: Math.round(lon * 1000) / 1000, cat: protesto ? 'protesto' : 'guerra', art, fonte: 'GDELT · não confirmado', url, gdelt: true });
   }
   return out.sort((a, b) => b.art - a.art).slice(0, 40);
