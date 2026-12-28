@@ -11,6 +11,10 @@ bandeira: "🇨🇺"
 local: { nome: "Hotel Nacional, Havana (Cuba)", lat: 23.1436, lon: -82.3803 }
 status: confirmado
 breaking: true
+atualizado: 2026-12-28T15:00:00-03:00
+atualizacoes:
+  - hora: 2026-12-28T15:00:00-03:00
+    texto: "Bruno Rodríguez afirma que Raúl Castro e Díaz-Canel seguirão em Cuba e morrerão no país se for necessário"
 imagem: "/imagens/2026-12-28-cuba-rompe-relacoes-eua.jpg"
 imagemCredito: "Imagem: Reprodução/Cubahora (arquivo, 2025)"
 fato: "eua-ataque-cuba-28-12"
@@ -37,7 +41,10 @@ O chanceler também anunciou a suspensão dos voos em que os Estados Unidos devo
 
 Rodríguez negou que houvesse material militar ofensivo no local atingido pelo ataque americano e afirmou que Cuba tem o direito de se defender. Ele também rejeitou as versões de que haveria negociações com Washington antes, durante ou depois do ataque.
 
-O chanceler afirmou ainda que o líder revolucionário Raúl Castro e o presidente Miguel Díaz-Canel estão em Cuba. Díaz-Canel havia confirmado mais cedo que o ataque deixou 1 ferido e classificou a ação como limitada e injustificada.
+O chanceler afirmou ainda que o líder revolucionário Raúl Castro e o presidente Miguel Díaz-Canel estão em Cuba e não deixarão o país. Díaz-Canel havia confirmado mais cedo que o ataque deixou 1 ferido e classificou a ação como limitada e injustificada.
+
+> "O general de Exército Raúl Castro Ruz e o presidente Miguel Díaz-Canel estão aqui, em Cuba, seguirão aqui, combaterão aqui e morrerão aqui, se for necessário"
+> Bruno Rodríguez Parrilla, chanceler de Cuba
 
 ## Embaixada americana suspende serviços
 
