@@ -131,6 +131,11 @@ import Base from '../layouts/Base.astro';
   let chaveEsri = '';
   let esriFalhou = false;
   const usaEsri = () => !!chaveEsri && !esriFalhou;
+  // 28/12 (equipe: "satélite demorou pra carregar"): o fundo é só o satélite nítido. A chave pública da Esri fica guardada
+  // no aparelho depois da 1ª visita, e o mapa já abre no satélite, sem desenhar outro mapa antes
+  const NITIDO = (k: string) => `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(k)}`;
+  let chaveGuardada = ''; try { chaveGuardada = localStorage.getItem('esri-k') || ''; } catch {}
+  if (chaveGuardada) chaveEsri = chaveGuardada;
   const estiloMapa = () => usaEsri()
     ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/${preto() ? 'navigation-night' : 'navigation'}?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
     : `${OFM}/styles/${preto() ? 'dark' : 'liberty'}`;
@@ -258,7 +263,7 @@ import Base from '../layouts/Base.astro';
   const laIni = parseFloat(linkIni.get('lat') || ''), loIni = parseFloat(linkIni.get('lon') || ''), zIni = parseFloat(linkIni.get('z') || '') || 11;
   const noPonto = Math.abs(laIni) <= 90 && Math.abs(loIni) <= 180;
   const map = new maplibregl.Map({
-    container: 'mapa', style: estiloMapa(),
+    container: 'mapa', style: chaveGuardada ? NITIDO(chaveGuardada) : estiloMapa(),
     center: noPonto ? [loIni, laIni] : [-52, -12], zoom: noPonto ? Math.min(15, Math.max(4, zIni)) : (celular ? 1.6 : 2.4),
     attributionControl: { compact: true }, maxPitch: 60,
     // celular: um dedo rola a página, dois dedos mexem o mapa (como o Google Maps dentro de sites); na tela cheia, um dedo volta a mexer
@@ -582,7 +587,8 @@ import Base from '../layouts/Base.astro';
   const marcas: maplibregl.Marker[] = [];
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
-  let fundo = 'mapa';
+  let fundo = chaveGuardada ? 'nitido' : 'mapa';
+  if (chaveGuardada) document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.fundo === 'nitido')));
   (window as any).__fundo = () => fundo;
   const portugues = () => {
     if (fundo === 'nitido' || (fundo === 'mapa' && usaEsri())) return; // os estilos da Esri já vêm em português
@@ -917,6 +923,12 @@ import Base from '../layouts/Base.astro';
   map.on('error', (e: any) => {
     const st = e?.error?.status;
     if (fundo === 'mapa' && usaEsri() && (st === 401 || st === 403 || st === 498 || st === 499)) { esriFalhou = true; map.setStyle(estiloMapa()); }
+    // chave guardada que deixou de valer: volta ao mapa simples e esquece a chave
+    if (fundo === 'nitido' && (st === 401 || st === 403 || st === 498 || st === 499)) {
+      try { localStorage.removeItem('esri-k'); } catch {}
+      esriFalhou = true; fundo = 'mapa'; map.setStyle(estiloMapa());
+      document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.fundo === 'mapa')));
+    }
   });
 
   // linha do tempo: notícias, terremotos e conflitos do período escolhido
@@ -1711,6 +1723,10 @@ import Base from '../layouts/Base.astro';
   map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) { visivel(); ligaMilitar(); } }, 300));
   // desenho de avião ou navio pedido e ainda não registrado (o fundo trocou): põe os desenhos de novo, uma vez por troca
   let pedeIcones: any = null;
+  // 28/12 (equipe: "aviões militares só aparecem se apertar duas vezes"): depois de cada troca de fundo, se os desenhos
+  // dos aviões sumiram, põe todos de novo, mesmo que a carga anterior ainda estivesse no meio
+  map.on('style.load', () => { if (!ligado.militar || !icoMilPromessa) return;
+    icoMilPromessa.then(() => { if (!map.hasImage('sombra-grande')) { icoMilPromessa = null; carregaIcones(); } }).catch(() => {}); });
   map.on('styleimagemissing', (e: any) => { if (/^(mil-|eua-|sombra-)/.test(String(e.id)) && !pedeIcones) pedeIcones = setTimeout(() => { pedeIcones = null; if (map.isStyleLoaded()) carregaIcones(); }, 200); });
   if (exMil) map.once('load', () => { document.querySelector<HTMLButtonElement>('[data-cam="militar"]')?.click(); map.jumpTo({ center: [-80, 25], zoom: 4.6 }); });
   // ao voltar para a aba, busca a lista nova na hora, em vez de esperar o próximo minuto
@@ -2164,11 +2180,14 @@ import Base from '../layouts/Base.astro';
   // satélite nítido: só liga depois que a chave da Esri estiver no Cloudflare
   fetch('/api/config').then((r) => r.json()).then((c) => {
     if (!c.esri) return;
-    chaveEsri = c.esri;
+    const nova = c.esri !== chaveEsri; chaveEsri = c.esri; esriFalhou = false;
+    try { localStorage.setItem('esri-k', c.esri); } catch {}
     const b = document.querySelector<HTMLButtonElement>('[data-fundo="nitido"]');
     if (b) { b.disabled = false; b.removeAttribute('title'); }
+    // uma troca só: antes trocava para o mapa da Esri e depois para o satélite, e os aviões militares se perdiam no meio
+    if (fundo !== 'nitido') { if (b) { b.setAttribute('aria-pressed', 'false'); b.click(); } }
+    else if (nova) map.setStyle(NITIDO(chaveEsri));
     window.dispatchEvent(new Event('esri-pronta'));
-    if (fundo === 'mapa') map.setStyle(estiloMapa());
   }).catch(() => {});
   setInterval(() => { if (!document.hidden) carrega(); }, 5 * 60e3);
 
@@ -2269,7 +2288,7 @@ import Base from '../layouts/Base.astro';
     if (b.getAttribute('aria-pressed') === 'true') return;
     fundo = b.dataset.fundo!;
     map.setStyle(fundo === 'satelite' ? estiloSat('') : fundo === 'nitido'
-      ? `https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?language=pt-BR&token=${encodeURIComponent(chaveEsri)}`
+      ? NITIDO(chaveEsri)
       : estiloMapa());
     document.querySelectorAll('[data-fundo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
@@ -3157,5 +3176,5 @@ import Base from '../layouts/Base.astro';
   // o satélite nítido só fica disponível depois que a chave chega
   // celular (auditoria 27/12): abre no mapa simples, mais leve; o satélite nítido fica a um toque, e volta se a pessoa escolher
   const telaPequena = matchMedia('(max-width: 700px)').matches;
-  void telaPequena; window.addEventListener('esri-pronta', () => { map.isStyleLoaded() ? aperta('[data-fundo="nitido"]') : map.once('style.load', () => setTimeout(() => aperta('[data-fundo="nitido"]'), 0)); });
+  void telaPequena;
 </script>
