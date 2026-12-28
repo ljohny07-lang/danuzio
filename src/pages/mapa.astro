@@ -580,6 +580,10 @@ import Base from '../layouts/Base.astro';
   };
   let matAl: Record<string, { u: string; t: string }> = {}; // alerta (código "Ref") -> matéria
   const marcas: maplibregl.Marker[] = [];
+  // abre o cartão do próprio alerta, também quando ele está numa pilha (28/12)
+  const abreCartao = (m: any) => { const pp = m._popUnico || m.getPopup(); if (pp && !pp.isOpen()) pp.setLngLat(m.getLngLat()).addTo(map); };
+  // espera o mapa ficar parado, mas no máximo 2,5 s (28/12: no celular ele quase nunca fica parado)
+  const quandoPronto = (f: () => void) => { let feito = false; const vai = () => { if (!feito) { feito = true; f(); } }; map.once('idle', vai); setTimeout(vai, 2500); };
   // nomes de países e cidades em português quando o mapa tiver
   const NOME_PT = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']];
   let fundo = 'mapa';
@@ -1877,7 +1881,7 @@ import Base from '../layouts/Base.astro';
   // tocar no traço pintado da estrada abre o mesmo cartão do ícone da estrada (teste de 22/12)
   map.on('click', 'trechos-borda', (e: any) => {
     const ch = e.features?.[0]?.properties?.chave; const mk: any = marcas.find((m: any) => m._chave === ch);
-    if (mk && !mk.getPopup()?.isOpen()) mk.togglePopup();
+    if (mk) abreCartao(mk);
   });
   map.on('mouseenter', 'trechos-borda', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'trechos-borda', () => (map.getCanvas().style.cursor = ''));
@@ -1919,6 +1923,7 @@ import Base from '../layouts/Base.astro';
       (mk as any)._id = String(a.id || ''); (mk as any)._ref = a.ref || '';
       marcas.push(mk); (mk as any)._a = a;
     }
+    empilha();
     afasta();
     visivel();
     barraAgora();
@@ -1950,7 +1955,7 @@ import Base from '../layouts/Base.astro';
       const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
       const cv = catVisual(a);
       b.innerHTML = `${CAT[cv] ? pinCat(cv, a.nivel) : ''}<span><small>${hora(a.data)}</small>${esc(a.texto)}</span>`;
-      b.addEventListener('click', () => { map.flyTo({ center: m.getLngLat(), zoom: Math.max(map.getZoom(), 7) }); if (!m.getPopup().isOpen()) m.togglePopup(); });
+      b.addEventListener('click', () => { map.flyTo({ center: m.getLngLat(), zoom: Math.max(map.getZoom(), 7) }); abreCartao(m); });
       li.append(b); ol.append(li);
     }
     if (!ol.children.length) ol.innerHTML = '<li class="fl-vazio">Nenhum fato neste período.</li>';
@@ -1984,7 +1989,7 @@ import Base from '../layouts/Base.astro';
     const mk: any = achados.sort((x, y) => perto(x) - perto(y))[0];
     if (!ligado.alertas) document.querySelector<HTMLButtonElement>('[data-cam="alertas"]')?.click();
     if (!movPedido) vaiParaLink(mk ? [mk.getLngLat().lng, mk.getLngLat().lat] : c!);
-    if (mk) { map.once('idle', () => { mk.getElement().classList.remove('oculto'); if (!mk.getPopup().isOpen()) mk.togglePopup(); }); }
+    if (mk) { quandoPronto(() => { mk.getElement().classList.remove('oculto'); abreCartao(mk); }); }
   }
   const abreNoticiaDoLink = () => {
     const slug = pedido.get('noticia');
@@ -1995,12 +2000,35 @@ import Base from '../layouts/Base.astro';
     if (!c) return;
     pedidoFeito = true;
     vaiParaLink(c);
-    if (i) map.once('idle', () => new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c).setHTML(popNoticia(i)).addTo(map));
+    if (i) quandoPronto(() => new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat(c).setHTML(popNoticia(i)).addTo(map));
   };
   // padrão de mapas como Google Maps e Mapbox (colisão de ícones): nenhum ícone sai do lugar. Quando dois se encostam na tela,
   // fica o do mais importante (urgente primeiro, depois o mais novo) e os outros se escondem até o mapa ser aproximado.
+  // 28/12 (equipe: "Sim" à bolinha com número): alertas no mesmo ponto exato viram um só ícone com o número de alertas;
+  // o toque abre a lista (urgente e mais novo em cima) e cada item abre o cartão daquele alerta. Os outros ícones ficam
+  // escondidos, mas continuam na Lista e nos links do Agora
+  const empilha = () => {
+    const grupos = new Map<string, maplibregl.Marker[]>();
+    for (const m of marcas) { const a = (m as any)._a; if (!a || a.cat === 'estrada') continue;
+      const k = `${Number(a.lat).toFixed(4)}|${Number(a.lon).toFixed(4)}`; (grupos.get(k) || grupos.set(k, []).get(k)!).push(m); }
+    for (const g of grupos.values()) {
+      if (g.length < 2) continue;
+      g.sort((x: any, y: any) => (y._prio || 0) - (x._prio || 0));
+      const [topo, ...resto] = g;
+      resto.forEach((m: any) => { m._empilhado = true; m.getElement().classList.add('empilhado'); });
+      const el = topo.getElement(), urg = g.some((m: any) => m._a.nivel === 'extremo');
+      el.insertAdjacentHTML('beforeend', `<span class="pilha-n${urg ? ' urg' : ''}">${g.length}</span>`);
+      el.setAttribute('aria-label', `${g.length} alertas neste ponto`);
+      const lista = new maplibregl.Popup({ maxWidth: '300px', className: 'pop', offset: 16 }).setHTML(
+        `<div class="pop-a pop-pilha"><b>${g.length} alertas neste ponto</b><ul>${g.map((m: any, i) => `<li><button type="button" data-k="${i}"${m._a.nivel === 'extremo' ? ' class="urg"' : ''}>${esc(String(m._a.texto).length > 90 ? String(m._a.texto).slice(0, 87).trim() + '…' : m._a.texto)}<small>${hora(m._a.data)}</small></button></li>`).join('')}</ul></div>`);
+      lista.on('open', () => lista.getElement()?.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => b.addEventListener('click', () => {
+        lista.remove(); abreCartao(g[+b.dataset.k!]);
+      })));
+      (topo as any)._popUnico = topo.getPopup(); topo.setPopup(lista);
+    }
+  };
   const afasta = () => {
-    const ordem = marcas.map((m, i) => ({ m, i, p: (m as any)._prio || 0 })).sort((a, b) => b.p - a.p);
+    const ordem = marcas.filter((m: any) => !m._empilhado).map((m, i) => ({ m, i, p: (m as any)._prio || 0 })).sort((a, b) => b.p - a.p);
     const cheios: { x: number; y: number }[] = [];
     const z = map.getZoom(), lado = 22; // tamanho fixo em qualquer zoom (pedido da equipe, 22/12)
     const caixa = document.getElementById('mapa');
