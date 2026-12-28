@@ -19,6 +19,12 @@ let TRES = 180;
 // por dia, dentro das 1.000 do plano grátis do KV). Sem o KV, tudo segue como antes, cada data center por conta própria.
 const KV_MIL = 'militar:v1', KV_FRESCA = 240e3, KV_RESERVA = 600e3;
 const lerKV = async (env) => { if (!env?.LEITURAS) return null; try { return await env.LEITURAS.get(KV_MIL, { type: 'json', cacheTtl: 30 }); } catch { return null; } };
+// 28/12 (equipe: espaçar as consultas e respeitar o limite do adsb.lol): depois de uma recusa, nenhum data center pergunta de novo
+// antes do prazo; cada recusa seguida dobra a espera (2, 4, 8... até 30 min, ou o Retry-After deles, se for maior). Volta ao normal na 1ª leitura boa
+const KV_PAUSA = 'militar:pausa';
+const lerPausa = async (env) => { if (!env?.LEITURAS) return null; try { return await env.LEITURAS.get(KV_PAUSA, { type: 'json', cacheTtl: 30 }); } catch { return null; } };
+const gravaPausa = (env, n, retry, w) => { if (!env?.LEITURAS) return 0; const seg = Math.min(Math.max(retry || 0, 120 * 2 ** Math.min(n - 1, 4)), 1800);
+  w(env.LEITURAS.put(KV_PAUSA, JSON.stringify({ ate: Date.now() + seg * 1000, n }), { expirationTtl: 7200 }).catch(() => {})); return seg; };
 const gravaKV = (env, corpo, w) => { if (env?.LEITURAS) w(env.LEITURAS.put(KV_MIL, JSON.stringify({ lidoEm: Date.now(), corpo }), { expirationTtl: 3600 }).catch(() => {})); };
 const VOO = (q) => new Request(`https://danuzio.pages.dev/api/voo?${q}`);
 const diaUTC = () => new Date().toISOString().slice(0, 10);
@@ -284,7 +290,9 @@ export async function onRequestGet({ request, waitUntil, env }) {
   }
   CHAVE_ADSB = env?.ADSBLOL_KEY && (await podeChave()) ? env.ADSBLOL_KEY : '';
   TRES = CHAVE_ADSB ? 300 : 180;
+  const pausa = teste ? null : await lerPausa(env);
   try {
+    if (pausa?.ate > Date.now()) throw Object.assign(new Error(`adsb.lol em pausa por limite, nova consulta às ${new Date(pausa.ate).toISOString().slice(11, 16)} UTC`), { espera: Math.round((pausa.ate - Date.now()) / 1000), pausado: true });
     // sem número no fim do endereço (23/12): com ele o pedido furava a cópia rápida do próprio adsb.lol e voltava 429
     let r = await fetch('https://api.adsb.lol/v2/mil', { headers: cab('https://api.adsb.lol/'), cache: 'no-store', signal: AbortSignal.timeout(12000) });
     await conta(r, waitUntil);
@@ -295,6 +303,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
       await conta(r, waitUntil);
     }
     if (r.status === 429 && CHAVE_ADSB) gravaNum('bloqueio', Date.now() + 15 * 6e4, waitUntil);
+    if (r.status === 429 || r.status === 503) { const seg = gravaPausa(env, (pausa?.n || 0) + 1, parseInt(r.headers.get('Retry-After') || '', 10), waitUntil); if (seg) throw Object.assign(new Error(`adsb.lol respondeu ${r.status}, nova consulta em ${Math.round(seg / 60)} min`), { espera: seg }); }
     if (!r.ok) {
       const espera = Math.min(Math.max(parseInt(r.headers.get('Retry-After') || '', 10) || TRES, 60), 3600);
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });
@@ -313,6 +322,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
+    if (pausa && env?.LEITURAS) waitUntil(env.LEITURAS.delete(KV_PAUSA).catch(() => {}));
     guardaRastro(avioes, waitUntil);
     return aoLeitor(corpo, TRES);
   } catch (e) {
