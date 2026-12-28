@@ -1,8 +1,8 @@
 ---
-titulo: "Temporais de Natal matam 2 pessoas no Rio Grande do Sul"
-chamada: "Temporais no RS deixam 2 mortos e 34,8 mil afetados em 71 municípios"
+titulo: "Temporais matam 3 pessoas no Rio Grande do Sul desde 20 de dezembro"
+chamada: "Temporais no RS deixam 3 mortos e 34.502 afetados em 78 municípios"
 chapeu: "RIO GRANDE DO SUL:"
-linhaFina: "Defesa Civil soma 511 pessoas fora de casa e 1.737 casas alagadas; Rosário do Sul decretou situação de emergência."
+linhaFina: "Defesa Civil soma 1.143 pessoas fora de casa e 1.903 casas alagadas; terceira morte foi confirmada em Muliterno."
 data: 2026-12-25T15:55:00-03:00
 editoria: desastres
 editorias: ["brasil", "atualidades"]
@@ -13,7 +13,7 @@ status: desenvolvimento
 breaking: false
 imagem: "/imagens/temporal-porto-alegre-arquivo-2018-2512.webp"
 imagemCredito: "Imagem: Reprodução/Maria Ana Krack/PMPA (arquivo, 2018)"
-atualizado: 2026-12-27T12:58:00-03:00
+atualizado: 2026-12-28T12:57:00-03:00
 atualizacoes:
   - hora: 2026-12-25T21:58:00-03:00
     texto: "Prefeitura de Rosário do Sul confirma morte de professora de 66 anos arrastada pela enxurrada; Defesa Civil eleva balanço para 14.754 afetados e danos em 44 municípios"
@@ -23,13 +23,23 @@ atualizacoes:
     texto: "Balanço da Defesa Civil sobe para 34.800 afetados em 71 municípios, com 511 pessoas fora de casa e 1.737 casas alagadas; Rosário do Sul está em situação de emergência e rios seguem elevados neste domingo"
   - hora: 2026-12-27T12:58:00-03:00
     texto: "Mais de 35 mil clientes seguem sem energia no RS na manhã de domingo; moradores de Portão completam 4 dias sem luz e sem água"
+  - hora: 2026-12-28T12:57:00-03:00
+    texto: "Defesa Civil confirma terceira morte nos temporais, em Muliterno, e eleva balanço para 34.502 afetados em 78 municípios"
 fontes:
   - nome: "Prefeitura de Rosário do Sul e Corpo de Bombeiros: morte da professora Amália Gonçalves Pacheco"
   - nome: "Defesa Civil do Rio Grande do Sul: balanço de ocorrências, feridos, afetados e danos"
   - nome: "CEEE Equatorial e CPFL RGE: número de clientes sem energia"
 tags: ["Rio Grande do Sul", "temporais", "Natal", "Defesa Civil", "Rosário do Sul", "Passo Fundo", "falta de luz"]
 ---
-Uma mulher de 62 anos morreu após ser atingida pela queda de uma árvore durante um temporal em Passo Fundo, no norte do Rio Grande do Sul, na tarde deste sábado (26). É a **segunda morte** relacionada às chuvas no estado durante o feriado de Natal, segundo a Defesa Civil estadual.
+Subiu para **3 o número de mortos** nos temporais que atingem o Rio Grande do Sul desde 20 de dezembro, segundo balanço da Defesa Civil estadual divulgado nesta segunda-feira (28). A terceira vítima é um homem de 79 anos que morreu no sábado (26) após ser atingido por uma árvore em Muliterno, no norte do estado.
+
+O levantamento registra **34.502 pessoas afetadas** e ocorrências em **78 municípios**, dos quais 72 tiveram danos humanos ou materiais. São 243 desabrigados, 900 desalojados e **1.903 casas alagadas**, além de 3 feridos.
+
+As outras duas mortes ocorreram em Rosário do Sul, onde uma professora de 66 anos foi arrastada pela enxurrada na sexta-feira (25), e em Passo Fundo, onde uma mulher de 62 anos foi atingida pela queda de uma árvore no sábado (26). Os números ainda passam por validação e podem mudar.
+
+## Segunda morte foi em Passo Fundo
+
+Uma mulher de 62 anos morreu após ser atingida pela queda de uma árvore durante um temporal em Passo Fundo, no norte do Rio Grande do Sul, na tarde deste sábado (26). Foi a **segunda morte** relacionada às chuvas no estado durante o feriado de Natal, segundo a Defesa Civil estadual.
 
 A vítima foi levada ao Hospital São Vicente de Paulo, em Passo Fundo, mas não resistiu. A identidade dela não foi divulgada. O vendaval acompanhado de chuva atingiu a cidade no início da tarde.
 
