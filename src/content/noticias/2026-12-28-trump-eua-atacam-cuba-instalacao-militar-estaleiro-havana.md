@@ -4,8 +4,10 @@ chamada: "Caças F-35 dos EUA atingiram galpões de drones em Havana, diz Hegset
 chapeu: "EUA E CUBA:"
 linhaFina: "Ataque começou às 4h, no horário de Brasília, atingiu 4 galpões com drones em Havana e foi feito por caças F-35, segundo autoridades dos Estados Unidos."
 data: 2026-12-28T04:52:00-03:00
-atualizado: 2026-12-28T08:55:00-03:00
+atualizado: 2026-12-28T09:57:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T09:57:00-03:00
+    texto: "China condena fortemente o ataque e pede fim das operações e do bloqueio; American Airlines cancela os 6 voos Miami-Havana desta segunda-feira"
   - hora: 2026-12-28T08:55:00-03:00
     texto: "Díaz-Canel confirma 1 ferido e incêndio apagado pelos bombeiros; Trump diz que caças voaram sobre a ilha e autoridades americanas afirmam que os disparos foram de fora do espaço aéreo cubano"
   - hora: 2026-12-28T07:56:00-03:00
@@ -22,13 +24,7 @@ local: { nome: "Porto de Havana, Havana (Cuba)", lat: 23.1367, lon: -82.3589 }
 status: urgente
 breaking: true
 imagem: "/imagens/ataque-eua-cuba-arma-divulgada-trump-2026.webp"
-imagemCredito: "## Trump e autoridades divergem sobre os caças
-
-Trump afirmou à Fox News que os caças americanos voaram sobre a ilha e que as forças cubanas não atiraram contra as aeronaves. Autoridades dos Estados Unidos disseram à mesma emissora que os F-35 usaram munições lançadas à distância, de fora do espaço aéreo cubano.
-
-O Conselho de Defesa Nacional de Cuba se reuniu após o ataque. A chancelaria cubana afirmou que o país não representa ameaça e que não há justificativa para a agressão.
-
-Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)"
+imagemCredito: "Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)"
 alertaRef: "CU-1228-01"
 fato: "eua-ataque-cuba-28-12"
 fontes:
@@ -51,6 +47,9 @@ fontes:
     url: "http://www.cubadebate.cu/noticias/2026/12/28/trump-anuncia-ataque-de-ee-uu-contra-el-puerto-de-la-habana/"
   - nome: "Yuri Ushakov, assessor do Kremlin, à Reuters e à televisão estatal russa: ataque foi agressão não provocada e pode afetar as relações entre Rússia e Estados Unidos"
   - nome: "Administração Federal de Aviação dos Estados Unidos (FAA), NOTAM A0059/26: proibição de voos de operadores americanos na região de informação de voo de Havana até as 16h, no horário de Brasília"
+  - nome: "Ministério das Relações Exteriores da China: condenação forte ao ataque, pedido de fim imediato das operações militares, do bloqueio e das sanções contra Cuba"
+    url: "https://fm.china-embassy.gov.cn/eng/fyrth/202612/t20261228_12087549.htm"
+  - nome: "American Airlines, via CNN: os 6 voos Miami-Havana desta segunda-feira foram cancelados"
 tags: ["Trump", "Cuba", "Estados Unidos", "Havana", "drones", "mísseis", "Comando Sul"]
 ---
 Os Estados Unidos lançaram um **ataque de precisão contra Cuba** na madrugada desta segunda-feira (28). O anúncio foi feito pelo presidente Donald Trump na Truth Social às 4h08, no horário de Brasília.
@@ -101,5 +100,13 @@ O secretário de Estado americano, Marco Rubio, está em contato com autoridades
 Trump afirmou à Fox News que os caças americanos voaram sobre a ilha e que as forças cubanas não atiraram contra as aeronaves. Autoridades dos Estados Unidos disseram à mesma emissora que os F-35 usaram munições lançadas à distância, de fora do espaço aéreo cubano.
 
 O Conselho de Defesa Nacional de Cuba se reuniu após o ataque. A chancelaria cubana afirmou que o país não representa ameaça e que não há justificativa para a agressão.
+
+## China condena e voos são cancelados
+
+A China condenou fortemente o ataque. A Chancelaria chinesa afirmou que os Estados Unidos voltaram a usar força contra um Estado soberano, em grave violação do direito internacional e da Carta da Organização das Nações Unidas (ONU), e pediu o fim imediato das operações militares, do bloqueio e das sanções contra Cuba.
+
+Segundo Pequim, não há relatos de chineses mortos ou feridos no ataque. A China afirmou que apoiará Cuba na defesa da soberania e da segurança nacional.
+
+A American Airlines cancelou os **6 voos Miami-Havana** desta segunda-feira (28), segundo a CNN. O cancelamento ocorre enquanto companhias e aeronaves americanas estão proibidas de operar no espaço aéreo controlado por Cuba até as 16h, no horário de Brasília, por causa da atividade militar em curso.
 
 Imagem: Reprodução/Truth Social/Donald Trump (arma divulgada com o anúncio do ataque)
