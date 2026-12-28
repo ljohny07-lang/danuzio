@@ -1721,13 +1721,6 @@ import Base from '../layouts/Base.astro';
   // camada Militar ligada no padrão: os desenhos, as fotos e a lista só carregam depois que o mapa já apareceu, para abrir leve
   // a abertura segue o mesmo caminho do toque no botão (visivel + ligaMilitar)
   map.once('idle', () => setTimeout(() => { if (ligado.militar && !milTimer) { visivel(); ligaMilitar(); } }, 300));
-  // 28/12 (equipe: "não aparece os aviões, só uns 3 navios; desligo e ligo e pega na segunda"): confere a camada 4 s e 12 s
-  // depois de abrir; faltando desenhos ou dados, carrega de novo sozinho, como o toque duplo fazia
-  const confereMil = () => { if (!ligado.militar || !map.isStyleLoaded()) return;
-    if (!map.hasImage('sombra-grande')) { icoMilPromessa = null; carregaIcones(); }
-    if (!milBase.length) { milTentativas = 0; carregaMilitar(); }
-    if (!avistLista.length) carregaAvist(); visivel(); };
-  map.once('idle', () => { setTimeout(confereMil, 4000); setTimeout(confereMil, 12000); });
   // desenho de avião ou navio pedido e ainda não registrado (o fundo trocou): põe os desenhos de novo, uma vez por troca
   let pedeIcones: any = null;
   // 28/12 (equipe: "aviões militares só aparecem se apertar duas vezes"): depois de cada troca de fundo, se os desenhos
