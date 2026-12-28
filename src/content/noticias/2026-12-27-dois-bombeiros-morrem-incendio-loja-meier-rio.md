@@ -1,11 +1,13 @@
 ---
-titulo: "Polícia investiga incêndio criminoso que matou 2 bombeiros no Méier, no Rio"
-chamada: "Homem é filmado com objeto em chamas em loja do Méier antes de incêndio que matou 2 bombeiros"
+titulo: "Polícia prende suspeito de incêndio que matou 2 bombeiros no Méier, no Rio"
+chamada: "Polícia prende no Morro do Queto suspeito de incêndio que matou 2 bombeiros no Méier"
 chapeu: "RIO DE JANEIRO:"
-linhaFina: "Câmeras flagraram um homem com um objeto em chamas dentro da loja Casa & Lazer às 5h16 deste domingo (27); a 26ª DP investiga o caso."
+linhaFina: "Darlan Rodrigues, conhecido como \"Homem-Aranha\", tem 29 anotações criminais e foi preso na noite de domingo (27), segundo a Polícia Civil."
 data: 2026-12-27T13:55:00-03:00
-atualizado: 2026-12-27T18:52:00-03:00
+atualizado: 2026-12-28T04:52:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T04:52:00-03:00
+    texto: "Polícia Civil prende Darlan Rodrigues, suspeito de provocar o incêndio na loja Casa & Lazer"
   - hora: 2026-12-27T18:52:00-03:00
     texto: "Polícia Civil investiga incêndio criminoso após câmeras flagrarem homem com objeto em chamas dentro da loja às 5h16; vítimas foram identificadas"
 editoria: desastres
@@ -24,6 +26,8 @@ fontes:
   - nome: "Polícia Civil do Rio de Janeiro: investigação da 26ª DP sobre incêndio criminoso e imagens das câmeras de segurança"
   - nome: "Metrópoles, coluna Mirelle Pinheiro: identificação das vítimas e imagens do suspeito na loja"
     url: "https://www.metropoles.com/colunas/mirelle-pinheiro/rj-homem-invade-loja-e-e-suspeito-de-provocar-incendio-que-matou-bombeiros"
+  - nome: "Polícia Civil do Rio de Janeiro: prisão de Darlan Rodrigues, suspeito do incêndio, com 29 anotações criminais"
+    url: "https://www.cnnbrasil.com.br/nacional/sudeste/rj/suspeito-incendio-loja-bairro-meier-rj-preso/"
 tags: ["bombeiros", "incêndio", "Méier", "Rio de Janeiro", "Casa & Lazer"]
 ---
 **Dois bombeiros morreram** neste domingo (27) durante o combate a um incêndio em uma loja de artigos para casa no Méier, na Zona Norte do Rio de Janeiro. A Secretaria Estadual de Defesa Civil confirmou as mortes. As vítimas foram identificadas como o soldado temporário **Guilherme Alexander de Castro Souza** e o aspirante a oficial **Renato Rodrigues de Carvalho Junior**.
@@ -42,6 +46,8 @@ A loja estava fechada quando o fogo começou e nenhum funcionário ficou ferido.
 
 A Polícia Civil investiga o caso como **incêndio criminoso**. Imagens das câmeras de segurança mostram um homem com a cabeça coberta por uma camisa ateando fogo na loja às **5h16** e deixando o local por um basculante gradeado, segundo a corporação.
 
-A investigação está a cargo da **26ª DP (Todos os Santos)**. A perícia foi acionada e diligências estão em andamento para identificar o homem filmado e esclarecer as circunstâncias do incêndio. Até a última atualização, ele não havia sido identificado publicamente.
+A investigação está a cargo da **26ª DP (Todos os Santos)**. Na noite de domingo (27), a Polícia Civil prendeu **Darlan Rodrigues**, conhecido como "Homem-Aranha", no Morro do Queto, suspeito de provocar o incêndio.
+
+Segundo a corporação, o suspeito arrombou o acesso pelos fundos da loja e usou uma tocha para iluminar o interior do estabelecimento, o que teria causado o fogo no subsolo. Ele tem **29 anotações criminais** por delitos patrimoniais e infrações semelhantes, segundo a Polícia Civil. A perícia foi acionada para esclarecer as circunstâncias do incêndio.
 
 É o segundo incêndio em loja na Rua Dias da Cruz nesta semana: no dia de Natal, o fogo atingiu uma loja de roupas na mesma via, sem registro de feridos.
