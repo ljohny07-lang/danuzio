@@ -285,6 +285,23 @@ async function planilhaGuardada(env, origem, waitUntil) {
     return JSON.parse(ant.corpo).filter((x) => x.sit && x.sit !== 'liberada' ? true : Date.parse(x.data) + (x.horas || 12) * H > agora);
   }
 }
+// coluna T "Área" (28/12): vértices no formato do NOTAM (2004N07505W ou 200400N0750500W) ou "lat, lon; lat, lon".
+// De 3 a 60 pontos; devolve o anel fechado em [lon, lat], ou nada se o texto não servir
+const poligono = (txt = '') => {
+  const pts = [];
+  const icao = txt.toUpperCase().match(/\d{4,6}(?:\.\d+)?[NS]\s*\d{5,7}(?:\.\d+)?[EW]/g);
+  if (icao) for (const t of icao) {
+    const m = t.replace(/\s+/g, '').match(/^(\d{2})(\d{2})(\d{2}(?:\.\d+)?)?([NS])(\d{3})(\d{2})(\d{2}(?:\.\d+)?)?([EW])$/); if (!m) continue;
+    const la = (+m[1] + +m[2] / 60 + (+m[3] || 0) / 3600) * (m[4] === 'S' ? -1 : 1), lo = (+m[5] + +m[6] / 60 + (+m[7] || 0) / 3600) * (m[8] === 'W' ? -1 : 1);
+    pts.push([Math.round(lo * 1e5) / 1e5, Math.round(la * 1e5) / 1e5]);
+  } else for (const par of txt.split(';')) {
+    const m = par.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/); if (m) pts.push([+m[2], +m[1]]);
+  }
+  const ok = pts.filter(([lo, la]) => Math.abs(la) <= 90 && Math.abs(lo) <= 180);
+  if (ok.length < 3 || ok.length > 60 || ok.length !== pts.length) return null;
+  const [a, b] = [ok[0], ok[ok.length - 1]]; if (a[0] !== b[0] || a[1] !== b[1]) ok.push([...a]);
+  return ok;
+};
 export async function planilha(env = {}, origem = 'https://danuzio.pages.dev', depois = null) {
   // "export" devolve o texto como aparece na planilha; o "gviz" adivinha o tipo de cada coluna e apagava a hora
   // das linhas que o Gemini escreveu como data de verdade (22/12: só 2 rodovias apareciam no mapa)
@@ -299,7 +316,7 @@ export async function planilha(env = {}, origem = 'https://danuzio.pages.dev', d
   const agora = Date.now();
   const itens = linhas.map((c) => {
     // coluna H "Local": cidade, estado ou país (o site acha o ponto no mapa); também aceita "lat, lon" ou lat em H e lon em I
-    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = '', siglaTxt = '', inicioTxt = ''] = c.map((x) => (x || '').trim());
+    const [status = '', hora, nivel = '', texto = '', fonte = '', link = '', horas = '', local = '', lo = '', trecho = '', situ = '', desdeTxt = '', refTxt = '', pedeTxt = '', fotoTxt = '', credTxt = '', horaFotoTxt = '', siglaTxt = '', inicioTxt = '', areaTxt = ''] = c.map((x) => (x || '').trim());
     // colunas M "Ref" e N "Matéria" (24/12, opcionais: linhas antigas sem elas seguem iguais). Ref é o código curto do alerta
     // (ex.: MS-1223-01) que a matéria do Muse repete em "alertaRef"; Matéria = SIM quando o Gemini acha que o fato pede matéria.
     const ref = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(refTxt) ? refTxt.toUpperCase() : '';
@@ -359,6 +376,8 @@ export async function planilha(env = {}, origem = 'https://danuzio.pages.dev', d
       ...(ref ? { ref } : {}),
       ...(pedeMateria ? { pedeMateria: true } : {}),
       ...(foto ? { foto } : {}),
+      // coluna T "Área" (28/12, opcional): polígono do NOTAM ou da zona, desenhado em vermelho no Mapa
+      ...(poligono(areaTxt) ? { poligono: poligono(areaTxt) } : {}),
       // coluna R "Sigla" (24/12, opcional): corrige a sigla do lugar que o site acha sozinho
       ...(/^[A-Za-zÀ-ú][A-Za-zÀ-ú .-]{1,15}$/.test(siglaTxt) ? { sigla: siglaTxt.toUpperCase() } : {}),
     };
