@@ -1,11 +1,13 @@
 ---
 titulo: "Polícia prende suspeito de incêndio que matou 2 bombeiros no Méier, no Rio"
-chamada: "Polícia prende no Morro do Queto suspeito de incêndio que matou 2 bombeiros no Méier"
+chamada: "Combate a incêndio no Méier passa de 24 horas com 141 bombeiros e suspeito é indiciado"
 chapeu: "RIO DE JANEIRO:"
-linhaFina: "Darlan Rodrigues, conhecido como \"Homem-Aranha\", tem 29 anotações criminais e foi preso na noite de domingo (27), segundo a Polícia Civil."
+linhaFina: "Operação mobilizou 141 bombeiros de 26 quartéis; Darlan Rodrigues foi indiciado por furto qualificado e incêndio doloso, segundo a Polícia Civil."
 data: 2026-12-27T13:55:00-03:00
-atualizado: 2026-12-28T04:52:00-03:00
+atualizado: 2026-12-28T10:53:00-03:00
 atualizacoes:
+  - hora: 2026-12-28T10:53:00-03:00
+    texto: "Combate ao incêndio passa de 24 horas com 141 bombeiros de 26 quartéis; suspeito é indiciado por furto qualificado e incêndio doloso"
   - hora: 2026-12-28T04:52:00-03:00
     texto: "Polícia Civil prende Darlan Rodrigues, suspeito de provocar o incêndio na loja Casa & Lazer"
   - hora: 2026-12-27T18:52:00-03:00
@@ -26,6 +28,8 @@ fontes:
   - nome: "Polícia Civil do Rio de Janeiro: investigação da 26ª DP sobre incêndio criminoso e imagens das câmeras de segurança"
   - nome: "Metrópoles, coluna Mirelle Pinheiro: identificação das vítimas e imagens do suspeito na loja"
     url: "https://www.metropoles.com/colunas/mirelle-pinheiro/rj-homem-invade-loja-e-e-suspeito-de-provocar-incendio-que-matou-bombeiros"
+  - nome: "Corpo de Bombeiros do Rio de Janeiro: combate ao incêndio por mais de 24 horas, com 141 bombeiros de 26 quartéis"
+  - nome: "Polícia Civil do Rio de Janeiro: indiciamento de Darlan Rodrigues por furto qualificado e incêndio doloso"
   - nome: "Polícia Civil do Rio de Janeiro: prisão de Darlan Rodrigues, suspeito do incêndio, com 29 anotações criminais"
     url: "https://www.cnnbrasil.com.br/nacional/sudeste/rj/suspeito-incendio-loja-bairro-meier-rj-preso/"
 tags: ["bombeiros", "incêndio", "Méier", "Rio de Janeiro", "Casa & Lazer"]
@@ -49,5 +53,9 @@ A Polícia Civil investiga o caso como **incêndio criminoso**. Imagens das câm
 A investigação está a cargo da **26ª DP (Todos os Santos)**. Na noite de domingo (27), a Polícia Civil prendeu **Darlan Rodrigues**, conhecido como "Homem-Aranha", no Morro do Queto, suspeito de provocar o incêndio.
 
 Segundo a corporação, o suspeito arrombou o acesso pelos fundos da loja e usou uma tocha para iluminar o interior do estabelecimento, o que teria causado o fogo no subsolo. Ele tem **29 anotações criminais** por delitos patrimoniais e infrações semelhantes, segundo a Polícia Civil. A perícia foi acionada para esclarecer as circunstâncias do incêndio.
+
+Nesta segunda-feira (28), o combate ao incêndio passou de **24 horas**. Segundo o Corpo de Bombeiros, a operação mobilizou **141 bombeiros de 26 quartéis**, com saldo de 2 mortos e 2 feridos.
+
+Darlan Rodrigues foi **indiciado por furto qualificado e incêndio doloso**, segundo a Polícia Civil. O indiciamento é a conclusão da investigação policial e não uma condenação; o caso segue sob apuração da 26ª DP.
 
 É o segundo incêndio em loja na Rua Dias da Cruz nesta semana: no dia de Natal, o fogo atingiu uma loja de roupas na mesma via, sem registro de feridos.
