@@ -266,7 +266,7 @@ class Terminal(App):
     CSS = f"""
     Screen {{ background: #000000; color: #f2f2f2; }}
     #faixa {{ height: 5; }}
-    Indice {{ width: 1fr; height: 5; border: round #6b4a00; border-title-color: {AMBAR}; padding: 0 1; }}
+    Indice {{ width: 1fr; height: 5; border: round #6b4a00; border-title-color: {AMBAR}; border-subtitle-color: {FRACO}; padding: 0 1; }}
     #corpo {{ height: 1fr; }}
     #esquerda {{ width: 1fr; }}
     Lista {{ height: {len(ACOES) + 3}; }}
@@ -306,7 +306,7 @@ class Terminal(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.query_one(Lista).border_subtitle = "Fonte: Yahoo Finance · Brasília"
+        self.query_one(Lista).border_subtitle = "Yahoo Finance · hora de Brasília"
         self.query_one("#direita").border_title = "BRASIL"
         self.query_one("#direita").border_subtitle = "Fonte: Banco Central"
         self.buscar(COTACOES + BANCO_CENTRAL)
