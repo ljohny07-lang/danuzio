@@ -15,6 +15,7 @@ const nome = EDITORIAS[editoria!];
   <div class="wrap">
     <section>
       <h1 class="tit bloco">{nome}</h1>
+      {editoria === 'economia' && <p style="margin:0 0 16px"><a class="ver" style="margin:0" href="/investidor/">Painel do investidor: ações, juros, inflação e dólar ›</a></p>}
       {itens.length ? <div class="grade-ed">{itens.map((n: any) => <Card n={n} />)}</div> : <p>Ainda não há notícias nesta editoria. <a class="ver" href="/agora/">Ver o Agora</a></p>}
     </section>
   </div>
