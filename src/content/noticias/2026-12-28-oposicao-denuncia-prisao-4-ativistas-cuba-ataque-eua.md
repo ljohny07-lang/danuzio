@@ -1,10 +1,12 @@
 ---
-titulo: "Oposição denuncia prisão de pelo menos 4 ativistas em Cuba após ataque dos EUA"
-chamada: "Oposição denuncia prisão de pelo menos 4 ativistas em Cuba após o ataque dos EUA"
+titulo: "ONGs denunciam prisão de ao menos 7 opositores em Cuba após ataque dos EUA"
+chamada: "Manuel Cuesta Morúa segue sem paradeiro mais de 24 horas após ser detido em Havana"
 chapeu: "HAVANA:"
-linhaFina: "Manuel Cuesta Morúa, levado de casa em Alamar na madrugada de segunda-feira (28), segue sem paradeiro conhecido mais de 24 horas depois, segundo a organização que ele preside."
-atualizado: 2026-12-29T11:55:00-03:00
+linhaFina: "Cubalex e Justicia 11J relatam detenções desde segunda-feira e vigilância sobre outros dissidentes, entre eles Berta Soler, das Damas de Blanco."
+atualizado: 2026-12-29T19:00:00-03:00
 atualizacoes:
+  - hora: 2026-12-29T19:00:00-03:00
+    texto: "Cubalex e Justicia 11J sobem para ao menos 7 o número de opositores detidos desde segunda-feira; um foi libertado na manhã de terça-feira"
   - hora: 2026-12-29T11:55:00-03:00
     texto: "Conselho para a Transição Democrática em Cuba diz que Manuel Cuesta Morúa segue sem paradeiro conhecido mais de 24 horas após a detenção e cobra informações e libertação"
 data: 2026-12-28T21:56:00-03:00
@@ -12,7 +14,7 @@ editoria: geopolitica
 editorias: ["mundo", "politica"]
 pais: "Cuba"
 bandeira: "🇨🇺"
-local: { nome: "Alamar, Havana (Cuba)", lat: 23.1367, lon: -82.3589 }
+local: { nome: "Alamar, Havana (Cuba)", lat: 23.1550, lon: -82.2730 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/2026-12-28-cuesta-morua-oposicao-cuba.jpg"
@@ -28,9 +30,15 @@ fontes:
     url: "https://blog.radiopacuba.org/es/represion-ataque-cuba-detenidos-opositores"
   - nome: "Conselho para a Transição Democrática em Cuba (CTDC), à agência AFP nesta terça-feira (29): Cuesta Morúa segue sem paradeiro conhecido mais de 24 horas após a detenção, sem informação sobre situação ou acusações"
     url: "https://prensalibrecuba.com/la-seguridad-del-estado-detiene-a-manuel-cuesta-morua-y-mantiene-oculto-su-paradero-tras-el-ataque-de-ee-uu-a-cuba/"
-tags: ["Cuba", "Manuel Cuesta Morúa", "oposição cubana", "Havana", "Camagüey", "direitos humanos"]
+  - nome: "AFP: Cubalex e Justicia 11J denunciam a prisão de ao menos 7 opositores em Cuba, um deles libertado na manhã de terça-feira"
+    url: "https://g1.globo.com/mundo/noticia/2026/12/29/governo-cubano-detem-opositores-apos-ataques-dos-estados-unidos.ghtml"
+  - nome: "El País: governo cubano aumenta a vigilância domiciliar e as detenções de ativistas e opositores"
+    url: "https://elpais.com/america/2026-12-29/el-gobierno-cubano-aumenta-la-vigilancia-domiciliaria-y-las-detenciones-de-activistas-y-opositores-tras-el-ataque-de-estados-unidos.html"
+tags: ["Cuba", "Manuel Cuesta Morúa", "oposição cubana", "Havana", "Camagüey", "direitos humanos", "Cubalex", "Justicia 11J", "Damas de Blanco"]
 ---
-Organizações de oposição e de direitos humanos denunciaram nesta segunda-feira (28) a prisão de **pelo menos 4 ativistas em Cuba**, horas depois do [ataque dos Estados Unidos a instalações militares no porto de Havana](/noticia/2026-12-28-trump-eua-atacam-cuba-instalacao-militar-estaleiro-havana/). As autoridades cubanas não confirmaram as prisões nem apresentaram acusações contra os detidos.
+Organizações de direitos humanos denunciaram nesta terça-feira (29) que o governo de Cuba prendeu **ao menos 7 opositores** desde segunda-feira (28), após o [ataque dos Estados Unidos a instalações militares no porto de Havana](/noticia/2026-12-28-trump-eua-atacam-cuba-instalacao-militar-estaleiro-havana/). Um dos detidos foi libertado na manhã desta terça-feira, segundo a Cubalex informou à AFP. As autoridades cubanas não confirmaram as prisões nem apresentaram acusações contra os detidos.
+
+As detenções foram documentadas pela Cubalex, sediada em Miami, e pela Justicia 11J, sediada no México. Entre os presos citados pelas organizações estão a ativista Ienelis Delgado e Mario Alberto Hernández Leyva, promotor da plataforma Cuba Decide em Havana.
 
 O caso mais conhecido é o de Manuel Cuesta Morúa, presidente do Conselho para a Transição Democrática em Cuba (CTDC). Agentes da Segurança do Estado o levaram de casa, em Alamar, na zona leste de Havana, ainda de madrugada. A organização confirmou a prisão à agência EFE e disse desconhecer o paradeiro dele.
 
@@ -48,7 +56,7 @@ Em Havana, David Espinosa Martínez, ativista cristão e produtor audiovisual da
 
 ## Vigilância sobre jornalistas e Damas de Blanco
 
-A diretora do portal independente 14ymedio, Yoani Sánchez, relatou uma operação da polícia política nos baixos do prédio onde funciona a redação, em Havana. A organização Justicia 11J denunciou ainda que integrantes das Damas de Blanco estavam sitiadas em suas casas, sob vigilância e ameaça de prisão, e que as presas da prisão feminina de Kilo 5, em Camagüey, foram confinadas nas celas.
+A diretora do portal independente 14ymedio, Yoani Sánchez, relatou uma operação da polícia política nos baixos do prédio onde funciona a redação, em Havana. A organização Justicia 11J denunciou ainda que integrantes das Damas de Blanco, entre elas a líder Berta Soler e o marido dela, o dissidente Ángel Moya, estavam sitiados em casa, sob vigilância e ameaça de prisão, e que as presas da prisão feminina de Kilo 5, em Camagüey, foram confinadas nas celas. A Justicia 11J afirmou temer que a tensão militar entre Estados Unidos e Cuba leve a mais repressão contra ativistas e opositores. Segundo a organização Prisoners Defenders, Cuba tinha **1.360 presos políticos** registrados no fim de novembro.
 
 O OCDH exigiu a libertação imediata dos presos políticos e o fim da repressão. O governo do Peru também pediu a libertação imediata de Cuesta Morúa. No domingo (27), antes do ataque americano, a Segurança do Estado já havia prendido outro opositor, Fernando Vázquez Guerra, da União Patriótica de Cuba, segundo o OCDH.
 
