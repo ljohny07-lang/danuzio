@@ -1479,9 +1479,24 @@ import Base from '../layouts/Base.astro';
     return melhor;
   };
   let pousoConta = { n: 0, em: 0 };
+  // 29/12 (equipe: "Quero esses que faltaram aparecendo no mapa urgente"): relatos de hoje, lidos pela equipe em vídeo do Flightradar24
+  // recebido às 21h25 de 28/12 (hora da gravação desconhecida); posição aproximada, não ao vivo. Somem às 0h25 de 29/12 (Brasília)
+  // ou antes, se o avião aparecer pelas fontes abertas. Nada é lido do Flightradar24 por aqui
+  const RELATOS_AV: any[] = [
+    { hex: 'relato-blkcat6', voo: 'BLKCAT6', reg: '', tipo: 'Q4', desc: 'provável MQ-4C Triton, drone de vigilância', grupo: 'espiao', forma: 'drone', pais: 'EUA', lat: 18.8, lon: -75.3, alt: 14640 },
+    { hex: 'ae07a5', voo: '', reg: '59-1471', tipo: 'K35R', desc: 'KC-135, avião de reabastecimento', grupo: 'reabast', forma: 'grande', pais: 'EUA', lat: 22.8, lon: -75.6, alt: 11870 },
+    { hex: 'af9e2a', voo: 'SHELL31', reg: '23-46120', tipo: 'B762', desc: 'KC-46 Pegasus, avião de reabastecimento', grupo: 'reabast', forma: 'grande', pais: 'EUA', lat: 24.7, lon: -77.15, alt: 8840 },
+    { hex: 'ae04cc', voo: '', reg: '62-3499', tipo: 'K35R', desc: 'KC-135, avião de reabastecimento', grupo: 'reabast', forma: 'grande', pais: 'EUA', lat: 26.0, lon: -79.0, alt: 9450 },
+  ].map((a) => ({ ...a, rumo: null, estado: 'relato', t: '2026-12-29T00:25:00Z', ate: '2026-12-29T03:25:00Z' }));
+  let milSemPos: any[] = [];
   const desenhaPousos = () => {
     const vagas = new Map<string, number>();
-    const ligados = milPousos.map((p0: any) => {
+    // quem está ao vivo em qualquer das fontes não aparece parado; um avião só uma vez (pouso > última posição > aproximada > relato)
+    const vivos = new Set(milBase.map((b: any) => b.hex)), vistos = new Set<string>(), agora = Date.now();
+    const triton = avistLista.some((a: any) => a.status === 'ATIVO' && /BLKCAT|MQ-?4C|Triton/i.test(`${a.nome} ${a.texto}`) && agora - Date.parse(a.quando) < 6 * 36e5);
+    const todos = [...milPousos, ...milSemPos, ...RELATOS_AV.filter((r) => Date.parse(r.ate) > agora && !(r.voo === 'BLKCAT6' && (triton || milBase.some((b: any) => String(b.voo || '').startsWith('BLKCAT')))))]
+      .filter((p: any) => { if (vivos.has(p.hex) || vistos.has(p.hex) || (p.estado === 'perdido' && agora - Date.parse(p.t) > 60 * 6e4 && !alertaDe(p))) return false; vistos.add(p.hex); return true; });
+    const ligados = todos.map((p0: any) => {
       let p = p0;
       if (p.estado === 'pousou' || p.estado === 'provavel') {
         const b = baseDoPouso(p);
@@ -1491,19 +1506,20 @@ import Base from '../layouts/Base.astro';
         else p = Date.now() - Date.parse(p.t) > 90 * 6e4 ? null : { ...p, estado: 'perdido' };
       }
       return p ? { p, m: alertaDe(p0) } : null;
-    }).filter((x: any) => x && x.m && Number.isFinite(x.p.lat));
+    }).filter((x: any) => x && (x.m || x.p.estado === 'perdido' || x.p.estado === 'aprox' || x.p.estado === 'relato') && Number.isFinite(x.p.lat));
     pousoConta = { n: ligados.filter((x: any) => x.p.base).length, em: Date.now() };
     const grupos: any[] = [];
     // vários no mesmo lugar: um ícone só, com o número, e a lista no cartão (sem empilhar nem mexer na posição)
     for (const x of ligados) {
-      const g = x.p.estado !== 'perdido' && !x.p.base && grupos.find((y) => y.estado !== 'perdido' && !y.base && kmMov(y.lat, y.lon, x.p.lat, x.p.lon) < 5);
+      const g = (x.p.estado === 'pousou' || x.p.estado === 'provavel') && !x.p.base && grupos.find((y) => y.estado !== 'perdido' && !y.base && kmMov(y.lat, y.lon, x.p.lat, x.p.lon) < 5);
       if (g) g.itens.push(x); else grupos.push({ lat: x.p.lat, lon: x.p.lon, estado: x.p.estado, base: x.p.base || '', itens: [x] });
     }
     pousoGrupos = grupos;
     pousoGeo = { type: 'FeatureCollection', features: grupos.map((g, i) => {
       const p = g.itens[0].p, b: any = { ...p, props: { ...p, cor: p.grupo || (p.forma === 'outro' ? 'outro' : 'mil') } }; marcaModelo(b);
-      const rotulo = g.estado === 'perdido' ? 'sinal perdido' : g.itens.length > 1 ? `${g.itens.length} pousados` : p.estado === 'pousou' ? 'pousou' : 'provavelmente pousou';
-      return { type: 'Feature', geometry: { type: 'Point', coordinates: [g.lon, g.lat] }, properties: { ...b.props, i, perdido: g.estado === 'perdido', rotulo } };
+      const min = Math.max(1, Math.round((Date.now() - Date.parse(p.t)) / 6e4));
+      const rotulo = g.estado === 'perdido' ? `última posição, há ${min} min` : g.estado === 'aprox' ? 'posição aproximada' : g.estado === 'relato' ? 'relato, não é ao vivo' : g.itens.length > 1 ? `${g.itens.length} pousados` : p.estado === 'pousou' ? 'pousou' : 'provavelmente pousou';
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [g.lon, g.lat] }, properties: { ...b.props, i, perdido: g.estado === 'perdido' || g.estado === 'aprox' || g.estado === 'relato', rotulo } };
     }) };
     (map.getSource('mil-pouso') as any)?.setData(pousoGeo);
   };
@@ -1527,6 +1543,7 @@ import Base from '../layouts/Base.astro';
       for (const a of j3?.avioes || []) if (!ja.has(a.hex)) { extra.push(a); ja.add(a.hex); }
       milInfo.segunda = extra.length;
       if (!exMil && Array.isArray(j1.pousados)) milPousos = j1.pousados;
+      if (!exMil && Array.isArray(j1.semPos)) milSemPos = j1.semPos;
       // 26/12 (equipe: "Pode tirar"): os círculos de região aproximada saíram do Mapa
       const j: any = extra.length ? { ...j1, avioes: [...(j1.avioes || []), ...extra], semSinal: false, atualizado: j1.atualizado || j2.atualizado } : j1;
       // cada ponto do Cloudflare tem a sua cota na fonte: se este respondeu "sem sinal" mas a última lista boa tem menos de 10 min,
@@ -1684,7 +1701,7 @@ import Base from '../layouts/Base.astro';
     (map.getSource('avist') as any)?.setData(avistGeo);
     ['avist-alerta', 'avist', 'avist-terra', 'avist-navio-sombra', 'avist-navio', 'avist-nome'].forEach((l) => map.getLayer(l) && map.moveLayer(l));
     if (milBase.length) { milBase.forEach(marcaAlerta); desenhaMil(); }
-    if (milPousos.length) desenhaPousos();
+    if (milPousos.length || milSemPos.length || RELATOS_AV.length) desenhaPousos();
     enquadraMovimento();
     // o mesmo navio na lista semanal e num avistamento mais novo: fica só o avistamento
     const novos = new Map(avistLista.map((a) => [String(a.nome).toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim(), Date.parse(a.quando)]));
@@ -1778,14 +1795,16 @@ import Base from '../layouts/Base.astro';
       const alt = Number.isFinite(p.alt) && p.alt > 0 ? `, a ${p.alt.toLocaleString('pt-BR')} m de altura` : '';
       const estado = p.estado === 'pousou' ? `<b>Pousou${perto && lugar ? ` em ${esc(lugar)}` : ''}</b> · no solo na leitura das ${hora(p.t)}`
         : p.estado === 'provavel' ? `<b>Provavelmente pousou${perto && lugar ? ` em ${esc(lugar)}` : ''}</b> · último sinal às ${hora(p.t)}${alt}${p.base ? ', voando baixo em direção à base. O desenho fica no pátio da base provável, não no ponto do último sinal' : ''}`
-        : `<b>Sinal perdido às ${hora(p.t)}</b>${alt}. É a última posição lida; o avião pode seguir voando sem transmitir`;
-      return `<li>${esc(nome)}${modelo ? ` (${esc(modelo)})` : ''}: ${estado}. Pode fazer parte deste movimento: ${esc(m.nome)}.</li>`;
+        : p.estado === 'aprox' ? `<b>Posição aproximada</b>${alt}. A fonte ouve o avião, mas sem a posição; o ponto é a região da antena que o captou, não ao vivo`
+        : p.estado === 'relato' ? `<b>Visto no Flightradar24 em vídeo recebido às 21h25 de 28/12</b>${alt}. Posição aproximada, não é ao vivo`
+        : `<b>Última posição às ${hora(p.t)}</b>${alt}. Depois disso a fonte não mandou mais a posição; o avião pode seguir voando sem transmitir`;
+      return `<li>${esc(nome)}${modelo ? ` (${esc(modelo)})` : ''}: ${estado}.${m ? ` Pode fazer parte deste movimento: ${esc(m.nome)}.` : ''}</li>`;
     }).join('');
     new maplibregl.Popup({ maxWidth: '320px', className: 'pop' }).setLngLat([g.lon, g.lat]).setHTML(
-      `<div class="pop-a"><small class="tag extremo">MOVIMENTO INCOMUM</small> <small class="tag alerta">${g.estado === 'perdido' ? 'SINAL PERDIDO' : g.itens.length > 1 ? `${g.itens.length} AVIÕES POUSADOS` : 'AVIÃO POUSADO'}</small>
+      `<div class="pop-a">${g.itens.some((x: any) => x.m) ? '<small class="tag extremo">MOVIMENTO INCOMUM</small> ' : ''}<small class="tag alerta">${g.estado === 'aprox' ? 'POSIÇÃO APROXIMADA' : g.estado === 'relato' ? 'RELATO, NÃO AO VIVO' : g.estado === 'perdido' ? 'SEM SINAL AO VIVO' : g.itens.length > 1 ? `${g.itens.length} AVIÕES POUSADOS` : 'AVIÃO POUSADO'}</small>
        <ul>${linhas}</ul>
-       <p>${g.base ? 'Avião pousado ou provavelmente pousado aparece no pátio da base, ao lado dos outros.' : 'O ícone fica parado na última posição lida pelo radar aberto.'} Sai em 24 horas (sinal perdido: 90 min) ou quando o avião volta a aparecer voando.</p>
-       <p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)</p></div>`).addTo(map);
+       <p>${g.base ? 'Avião pousado ou provavelmente pousado aparece no pátio da base, ao lado dos outros.' : g.estado === 'relato' ? 'Ícone apagado e parado: não é rastreio ao vivo.' : 'O ícone fica apagado e parado: não é rastreio ao vivo.'} ${g.estado === 'relato' ? 'Sai em 3 horas' : 'Sai em 24 horas (sem sinal: até 90 min)'} ou quando o avião volta a aparecer voando.</p>
+       ${g.estado === 'relato' ? '' : `<p>Fonte: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> (dados abertos, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a>)</p>`}</div>`).addTo(map);
   });
   map.on('mouseenter', 'mil-pouso', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'mil-pouso', () => (map.getCanvas().style.cursor = ''));

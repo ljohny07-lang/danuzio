@@ -130,13 +130,15 @@ export function atualizaPousos(antes, pousosAntes, atual, bruto, agora = Date.no
   const lista = (pousosAntes || []).filter((p) => Date.parse(p.ate) > agora && !vivos.has(p.hex) && doMov(p));
   const ja = new Set(lista.map((p) => p.hex));
   for (const p of antes || []) {
-    if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat) || !doMov(p)) continue;
+    if (!p?.hex || vivos.has(p.hex) || ja.has(p.hex) || !Number.isFinite(p.lat)) continue;
     // baixo: até 1.500 m, ou até 4.000 m já devagar (em descida para pousar), porque a leitura é de 4 em 4 min
     const g = chao.get(p.hex), baixo = Number.isFinite(p.alt) && (p.alt <= 1500 || p.alt <= 4500); // 26/12: até 4.500 m; a página só desenha como pousado se houver base no rumo
     const estado = g ? 'pousou' : baixo ? 'provavel' : 'perdido';
+    // 29/12 (equipe: "deveria ser automático"): qualquer militar que some voando alto fica 60 min na última posição; pousos seguem só os do movimento
+    if (!doMov(p) && estado !== 'perdido') continue;
     lista.push({ hex: p.hex, reg: p.reg || '', voo: p.voo || '', tipo: p.tipo || '', desc: p.desc || '', grupo: p.grupo || '', forma: p.forma || 'outro', pais: p.pais || '',
       lat: g ? +g.lat.toFixed(3) : p.lat, lon: g ? +g.lon.toFixed(3) : p.lon, alt: g ? 0 : p.alt, rumo: p.rumo ?? null,
-      t: g ? new Date(agora).toISOString() : p.t, estado, ate: new Date(agora + (estado === 'perdido' ? 90 * 6e4 : 24 * 36e5)).toISOString() });
+      t: g ? new Date(agora).toISOString() : p.t, estado, ate: new Date(agora + (estado === 'perdido' ? (doMov(p) ? 90 : 60) * 6e4 : 24 * 36e5)).toISOString() });
   }
   return lista.slice(-300);
 }
@@ -154,6 +156,25 @@ export const civil = (a) => {
   const regCivil = /^[A-Z0-9]{1,2}-[A-Z0-9]{3,5}$/.test(reg) || /^N\d[0-9A-Z]{0,4}$/.test(reg);
   return regCivil && EXECUTIVOS.has(a.t || '') && !a.ownOp;
 };
+// 29/12 (equipe: "Quero esses que faltaram aparecendo no mapa", "deveria ser automático"): militar que a fonte manda sem posição de agora.
+// Com a última posição lida (lastPosition) de até 60 min: fica nela, como "última posição". Só com a região da antena (rr_lat/rr_lon):
+// fica no ponto aproximado, como "posição aproximada". Nada disso para quem está no chão ou baixo (abaixo de 1.500 m)
+export function semPosicao(j, agora = Date.now()) {
+  const out = [];
+  for (const a of j?.ac || []) {
+    if (Number.isFinite(a.lat) && (a.seen_pos ?? 0) <= 600) continue;
+    if (a.alt_baro === 'ground' || (typeof a.alt_baro === 'number' && (a.alt_baro < 5000 || a.alt_baro > 70000))) continue;
+    if (a.t === 'TWR' || a.r === 'TWR' || civil(a) || (!a.r && !a.t)) continue;
+    const ult = Number.isFinite(a.lastPosition?.lat) && (a.lastPosition.seen_pos ?? 9e9) <= 3600 ? a.lastPosition : Number.isFinite(a.lat) && (a.seen_pos ?? 9e9) <= 3600 ? a : null;
+    const est = ult ? 'perdido' : Number.isFinite(a.rr_lat) && Number.isFinite(a.rr_lon) ? 'aprox' : null;
+    if (!est) continue;
+    const [b] = enxuga({ ac: [{ ...a, lat: ult ? ult.lat : a.rr_lat, lon: ult ? ult.lon : a.rr_lon, seen_pos: 0, lastPosition: undefined }], now: agora }, agora);
+    if (!b) continue;
+    out.push({ ...b, lat: +b.lat.toFixed(est === 'aprox' ? 1 : 3), lon: +b.lon.toFixed(est === 'aprox' ? 1 : 3), rumo: est === 'aprox' ? null : b.rumo, estado: est,
+      t: new Date(agora - (ult ? (ult.seen_pos ?? 0) : (a.seen ?? 0)) * 1000).toISOString() });
+  }
+  return out.slice(0, 80);
+}
 export function aproximados(j) {
   const out = [];
   for (const a of j?.ac || []) {
@@ -320,6 +341,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     let anterior = kv?.corpo || null;
     if (!anterior) { const v = await cache.match(reserva); anterior = v ? await v.json().catch(() => null) : null; }
     corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
+    corpo.semPos = semPosicao(bruto);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
     if (pausa && env?.LEITURAS) waitUntil(env.LEITURAS.delete(KV_PAUSA).catch(() => {}));
