@@ -1494,7 +1494,7 @@ import Base from '../layouts/Base.astro';
     // quem está ao vivo em qualquer das fontes não aparece parado; um avião só uma vez (pouso > última posição > aproximada > relato)
     const vivos = new Set(milBase.map((b: any) => b.hex)), vistos = new Set<string>(), agora = Date.now();
     const triton = avistLista.some((a: any) => a.status === 'ATIVO' && /BLKCAT|MQ-?4C|Triton/i.test(`${a.nome} ${a.texto}`) && agora - Date.parse(a.quando) < 6 * 36e5);
-    const todos = [...milPousos, ...milSemPos, ...RELATOS_AV.filter((r) => Date.parse(r.ate) > agora && !(r.voo === 'BLKCAT6' && (triton || milBase.some((b: any) => String(b.voo || '').startsWith('BLKCAT')))))]
+    const todos = [...milPousos, ...milSemPos, ...RELATOS_AV.filter((r) => Date.parse(r.ate) > agora && !(r.voo === 'BLKCAT6' && (triton || [...milBase, ...milSemPos].some((b: any) => String(b.voo || '').startsWith('BLKCAT') || ((b.tipo === 'Q4' || b.tipo === 'P8') && b.alt > 12500 && b.lat > 10 && b.lat < 30 && b.lon > -90 && b.lon < -60)))))]
       .filter((p: any) => { if (vivos.has(p.hex) || vistos.has(p.hex) || (p.estado === 'perdido' && agora - Date.parse(p.t) > 60 * 6e4 && !alertaDe(p))) return false; vistos.add(p.hex); return true; });
     const ligados = todos.map((p0: any) => {
       let p = p0;
