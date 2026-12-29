@@ -2284,7 +2284,9 @@ import Base from '../layouts/Base.astro';
   // busca de voo e "Todos os aviões" só aparecem quando o servidor tem chave e cota do dia (25/12);
   // sem isso, o visitante não vê recurso quebrado. O botão do Flightradar24 continua nos cartões.
   let vooLigado = false;
-  fetch('/api/voo?estado=1').then((r) => r.json()).then((e) => {
+  // 29/12 (equipe: "Tira a busca"): busca e acompanhamento de 1 voo fora do Mapa até haver fonte nova. Para religar: VOOS = true
+  const VOOS = false;
+  if (VOOS) fetch('/api/voo?estado=1').then((r) => r.json()).then((e) => {
     vooLigado = !!e.voo;
     if (vooLigado) (document.getElementById('busca-txt') as HTMLInputElement).placeholder = 'Buscar lugar ou voo (ex.: LA 3794)';
     civisFI = !e.todos && AREA2;
@@ -3203,6 +3205,7 @@ import Base from '../layouts/Base.astro';
     }
   };
   const abreVoo = (q: string) => {
+    if (!VOOS) return;
     fechaVoo(); vooQ = q.trim(); seguirVoo = true; mostraVoo();
     lerVoo(true); vooRelogio = setInterval(() => { if (mapaVisivel && !document.hidden) lerVoo(false); }, 10e3);
     // entre as leituras o avião anda pela velocidade e pelo rumo, de 1 em 1 segundo
