@@ -159,6 +159,8 @@ export const civil = (a) => {
 // 29/12 (equipe: "Quero esses que faltaram aparecendo no mapa", "deveria ser automático"): militar que a fonte manda sem posição de agora.
 // Com a última posição lida (lastPosition) de até 60 min: fica nela, como "última posição". Só com a região da antena (rr_lat/rr_lon):
 // fica no ponto aproximado, como "posição aproximada". Nada disso para quem está no chão ou baixo (abaixo de 1.500 m)
+// 29/12: P-8 não voa acima de ~12.500 m; a essa altura, com tipo P-8 na fonte, é quase sempre o MQ-4C Triton (indicativo BLKCAT)
+export const corrigeTriton = (a) => (a.tipo === 'P8' && a.alt > 12500 ? { ...a, forma: 'drone', desc: 'provável MQ-4C Triton, drone de vigilância (a fonte diz P-8)' } : a);
 export function semPosicao(j, agora = Date.now()) {
   const out = [];
   for (const a of j?.ac || []) {
@@ -330,7 +332,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
       throw Object.assign(new Error(`adsb.lol respondeu ${r.status}${teste ? ' | retry-after ' + r.headers.get('Retry-After') + ' | ' + (await r.text().catch(() => '')).slice(0, 200) : ''}`), { espera });
     }
     const bruto = await r.json();
-    const avioes = enxuga(bruto, Date.now());
+    const avioes = enxuga(bruto, Date.now()).map(corrigeTriton);
     // os presidenciais que não são militares (ex.: Turquia, Índia) vêm de uma consulta à parte, guardada por 30 min
     const ja = new Set(avioes.map((a) => a.hex));
     const pres = await presidenciais(request, waitUntil).catch(() => []);
@@ -341,7 +343,7 @@ export async function onRequestGet({ request, waitUntil, env }) {
     let anterior = kv?.corpo || null;
     if (!anterior) { const v = await cache.match(reserva); anterior = v ? await v.json().catch(() => null) : null; }
     corpo.pousados = atualizaPousos(anterior?.avioes, anterior?.pousados, avioes, bruto);
-    corpo.semPos = semPosicao(bruto);
+    corpo.semPos = semPosicao(bruto).map(corrigeTriton);
     waitUntil(Promise.all([cache.put(chave, responde({ ...corpo, ate: Date.now() + TRES * 1000 }, TRES)), cache.put(reserva, responde({ ...corpo, ate: Date.now() + 600e3 }, 600))]));
     if (avioes.length) gravaKV(env, corpo, waitUntil);
     if (pausa && env?.LEITURAS) waitUntil(env.LEITURAS.delete(KV_PAUSA).catch(() => {}));

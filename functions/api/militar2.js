@@ -5,7 +5,7 @@
 // Lista separada da do adsb.lol (ODbL 1.0), porque as licenças são outras: o avião que está nas duas só deixa de ser
 // desenhado duas vezes no aparelho do visitante; nada é juntado aqui.
 // 1 leitura a cada 3 min por data center (480 por dia em cada um), só quando alguém está com a camada ligada.
-import { enxuga } from './militar.js';
+import { enxuga, corrigeTriton } from './militar.js';
 const LIC = { fonte: 'FlyItalyADSB', fonteUrl: 'https://flyitalyadsb.com/', licenca: 'CC BY-SA 4.0', licencaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const UA = { 'User-Agent': 'DanuzioNeto-mapa/1.0 (+https://danuzio.pages.dev)' };
 const json = (corpo) => new Response(JSON.stringify({ ...corpo, ...LIC, agora: new Date().toISOString() }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const r = await fetch('https://api.flyitalyadsb.com/v2/mil', { headers: { ...UA, 'X-Api-Key': chave }, cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!r.ok) throw Object.assign(new Error(`FlyItalyADSB respondeu ${r.status}`), { status: r.status });
     const bruto = await r.json();
-    const avioes = enxuga(bruto, Date.now());
+    const avioes = enxuga(bruto, Date.now()).map(corrigeTriton);
     const corpo = { atualizado: new Date().toISOString(), avioes };
     if (estado) {
       const caribe = avioes.filter((a) => a.lat >= 8 && a.lat <= 35 && a.lon >= -100 && a.lon <= -58).length;
