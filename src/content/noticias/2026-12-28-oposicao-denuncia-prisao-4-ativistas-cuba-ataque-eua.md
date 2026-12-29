@@ -2,7 +2,11 @@
 titulo: "Oposição denuncia prisão de pelo menos 4 ativistas em Cuba após ataque dos EUA"
 chamada: "Oposição denuncia prisão de pelo menos 4 ativistas em Cuba após o ataque dos EUA"
 chapeu: "HAVANA:"
-linhaFina: "Entre os detidos está Manuel Cuesta Morúa, levado de casa em Alamar na madrugada, com paradeiro desconhecido."
+linhaFina: "Manuel Cuesta Morúa, levado de casa em Alamar na madrugada de segunda-feira (28), segue sem paradeiro conhecido mais de 24 horas depois, segundo a organização que ele preside."
+atualizado: 2026-12-29T11:55:00-03:00
+atualizacoes:
+  - hora: 2026-12-29T11:55:00-03:00
+    texto: "Conselho para a Transição Democrática em Cuba diz que Manuel Cuesta Morúa segue sem paradeiro conhecido mais de 24 horas após a detenção e cobra informações e libertação"
 data: 2026-12-28T21:56:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "politica"]
@@ -22,11 +26,19 @@ fontes:
     url: "https://www.diarioestrategia.cl/texto-diario/mostrar/6147656/oposicion-cubana-denuncia-despliegue-policial-habana-arresto-cuatro-activistas"
   - nome: "Justicia 11J e Centro de Documentação de Prisões Cubanas: Damas de Blanco sitiadas em casa e presas de Kilo 5 confinadas nas celas"
     url: "https://blog.radiopacuba.org/es/represion-ataque-cuba-detenidos-opositores"
+  - nome: "Conselho para a Transição Democrática em Cuba (CTDC), à agência AFP nesta terça-feira (29): Cuesta Morúa segue sem paradeiro conhecido mais de 24 horas após a detenção, sem informação sobre situação ou acusações"
+    url: "https://prensalibrecuba.com/la-seguridad-del-estado-detiene-a-manuel-cuesta-morua-y-mantiene-oculto-su-paradero-tras-el-ataque-de-ee-uu-a-cuba/"
 tags: ["Cuba", "Manuel Cuesta Morúa", "oposição cubana", "Havana", "Camagüey", "direitos humanos"]
 ---
 Organizações de oposição e de direitos humanos denunciaram nesta segunda-feira (28) a prisão de **pelo menos 4 ativistas em Cuba**, horas depois do [ataque dos Estados Unidos a instalações militares no porto de Havana](/noticia/2026-12-28-trump-eua-atacam-cuba-instalacao-militar-estaleiro-havana/). As autoridades cubanas não confirmaram as prisões nem apresentaram acusações contra os detidos.
 
 O caso mais conhecido é o de Manuel Cuesta Morúa, presidente do Conselho para a Transição Democrática em Cuba (CTDC). Agentes da Segurança do Estado o levaram de casa, em Alamar, na zona leste de Havana, ainda de madrugada. A organização confirmou a prisão à agência EFE e disse desconhecer o paradeiro dele.
+
+Nesta terça-feira (29), o CTDC afirmou que Cuesta Morúa, de 63 anos, **segue sem paradeiro conhecido mais de 24 horas depois** de ser levado de casa, por volta das 5h da madrugada de segunda-feira (28). A responsável de comunicação do conselho, Eugenia Gutiérrez, disse à agência AFP que a organização não tem nenhuma informação sobre a situação dele nem sobre onde ele está detido, e cobrou informações imediatas, a libertação dele e o respeito aos direitos e à integridade física dele. As autoridades cubanas não informaram publicamente o motivo da detenção, eventuais acusações nem o local onde ele permanece.
+
+> "Estamos preocupados porque já se passaram 24 horas."
+>
+> Eugenia Gutiérrez, responsável de comunicação do Conselho para a Transição Democrática em Cuba, à agência AFP
 
 ## Quem são os outros detidos
 
