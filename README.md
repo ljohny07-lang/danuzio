@@ -27,7 +27,7 @@ Se o Yahoo bloquear, troque por Twelve Data ou brapi.dev (grátis com chave). At
 Para ver valores de exemplo sem internet: `PUBLIC_COTACOES_EXEMPLO=1 npm run build`.
 
 ## Painel do investidor
-A página `/investidor/` (link em Economia) lê `/api/investidor` (`functions/api/investidor.js`): Ibovespa, bitcoin e 7 ações do Yahoo Finance; Selic, IPCA, PTAX e Focus do Banco Central. Cada painel mostra fonte e data. Se uma fonte falha, aparece o último dado guardado no cache, com a data dele. Versão para o computador, na linha de comando: `terminal-mercado/`.
+A página `/investidor/` (link em Economia) lê `/api/investidor` (`functions/api/investidor.js`): Ibovespa e bitcoin do Yahoo Finance; Selic, IPCA, PTAX e Focus do Banco Central. As empresas vêm de `/api/empresas?grupo=...` (`functions/api/empresas.js`), com a lista de `terminal-mercado/empresas.json` e os valores de mercado de partida em `terminal-mercado/valores.json`. Cada painel mostra fonte e data. Se uma fonte falha, aparece o último dado guardado no cache, com a data dele. Versão para o computador, na linha de comando: `terminal-mercado/`.
 
 ## Nova notícia
 Copiar `modelo-noticia.md` para `src/content/noticias/<slug>.md`. O link fica `/noticia/<slug>/`.
