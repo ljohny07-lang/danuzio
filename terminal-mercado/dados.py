@@ -13,13 +13,15 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
-ARQUIVO = Path(__file__).resolve().parent / ".dados" / "ultimos.json"
+PASTA = Path(__file__).resolve().parent
+ARQUIVO = PASTA / ".dados" / "ultimos.json"
+VALORES = PASTA / "valores.json"  # valores de mercado que vêm com o programa, com a data deles
 ESPERA = 10  # segundos por pedido
 
 # (código no Yahoo, código na tela, nome, moeda/unidade)
@@ -29,15 +31,18 @@ INDICES = [
     ("GC=F", "OURO (futuro)", "Ouro", "US$"),
     ("BTC-USD", "BITCOIN", "Bitcoin", "US$"),
 ]
-ACOES = [
-    ("PETR4.SA", "PETR4", "Petrobras", "R$"),
-    ("VALE3.SA", "VALE3", "Vale", "R$"),
-    ("ITUB4.SA", "ITUB4", "Itaú", "R$"),
-    ("BBAS3.SA", "BBAS3", "Banco do Brasil", "R$"),
-    ("WEGE3.SA", "WEGE3", "WEG", "R$"),
-    ("EMBJ3.SA", "EMBJ3", "Embraer", "R$"),  # era EMBR3 até nov/2025
-    ("MGLU3.SA", "MGLU3", "Magazine Luiza", "R$"),
-]
+# Lista única, usada também pelo site: [{id, nome, curto, empresas: [[código, nome]]}]
+GRUPOS = json.loads((PASTA / "empresas.json").read_text("utf-8"))
+NOMES = {t: n for g in GRUPOS for t, n in g["empresas"]}
+# Rankings por valor de mercado: (id, nome, curto, grupos de onde saem, quantas)
+RANKINGS = [("eua15", "15 mais valiosas dos EUA", "Top EUA", ("eua",), 15),
+            ("mundo20", "20 mais valiosas do mundo", "Top mundo", ("brasil", "eua", "europa", "asia"), 20)]
+# moeda no Yahoo -> (símbolo, divisor); Londres cota em centavos de libra
+MOEDAS = {"BRL": ("R$", 1), "USD": ("US$", 1), "EUR": ("€", 1), "GBp": ("£", 100), "CHF": ("CHF", 1),
+          "JPY": ("¥", 1), "HKD": ("HK$", 1), "KRW": ("₩", 1), "SAR": ("SAR", 1), "DKK": ("DKK", 1), "SEK": ("SEK", 1)}
+# O Yahoo dá valores que se contradizem para a mesma empresa (US$ 26 bi x US$ 36 bi): melhor não mostrar
+SEM_VALOR = {"SANB11.SA", "BSBR"}
+LOTE = 20  # máximo que o Yahoo aceita por pedido
 FOCUS = [("IPCA", "IPCA", "%"), ("Selic", "Selic", "% a.a."),
          ("Câmbio", "Dólar", "R$"), ("PIB Total", "PIB", "%")]
 
@@ -98,6 +103,63 @@ def buscar_cotacao(ticker: str) -> tuple[dict, str]:
         "precos": [numero(p) for p in fech],
     }
     return valor, datetime.fromtimestamp(momento, BRASILIA).isoformat(timespec="minutes")
+
+
+def buscar_lote(tickers: list[str]) -> dict[str, tuple[dict, str]]:
+    """Preço, variação e 6 meses de várias empresas, pela sessão do yfinance."""
+    from yfinance.data import YfData
+
+    r = YfData().get("https://query1.finance.yahoo.com/v7/finance/spark", timeout=ESPERA,
+                     params={"symbols": ",".join(tickers), "range": "6mo", "interval": "1d"})
+    r.raise_for_status()
+    saida = {}
+    for item in r.json()["spark"]["result"] or []:
+        try:
+            saida[item["symbol"]] = _ler_empresa(item["response"][0])
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass  # quem ficou de fora é marcado como falha, com o último dado
+    return saida
+
+
+def _ler_empresa(r: dict) -> tuple[dict, str]:
+    m = r["meta"]
+    simbolo, divisor = MOEDAS.get(m["currency"], (m["currency"], 1))
+    fuso = timezone(timedelta(seconds=m["gmtoffset"]))
+    barras = [(datetime.fromtimestamp(t, fuso).date().isoformat(), p / divisor)
+              for t, p in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if p]
+    if len(barras) < 2:
+        raise ValueError("resposta sem cotações suficientes")
+    var = m.get("regularMarketChangePercent")
+    valor = {"preco": numero(m["regularMarketPrice"]) / divisor, "moeda": simbolo,
+             "variacao": None if var is None else numero(var),
+             "dias": [d for d, _ in barras], "precos": [p for _, p in barras]}
+    return valor, datetime.fromtimestamp(m["regularMarketTime"], BRASILIA).isoformat(timespec="minutes")
+
+
+def buscar_valores() -> tuple[dict, str]:
+    """Valor de mercado de todas as empresas, convertido para dólar."""
+    from yfinance.data import YfData
+
+    moedas = sorted({"GBP" if m == "GBp" else m for m in MOEDAS} - {"USD"})
+    pedir = list(NOMES) + [f"{m}=X" for m in moedas]
+    linhas = {}
+    for i in range(0, len(pedir), 100):
+        r = YfData().get_raw_json("https://query1.finance.yahoo.com/v7/finance/quote", timeout=ESPERA,
+                                  params={"symbols": ",".join(pedir[i:i + 100])})
+        linhas.update({x["symbol"]: x for x in r["quoteResponse"]["result"]})
+    por_dolar = {"USD": 1.0}
+    for m in moedas:
+        if linhas.get(f"{m}=X", {}).get("regularMarketPrice"):
+            por_dolar[m] = numero(linhas[f"{m}=X"]["regularMarketPrice"])
+    usd = {}
+    for t in NOMES:
+        x = linhas.get(t, {})
+        moeda = "GBP" if x.get("currency") == "GBp" else x.get("currency")
+        if x.get("marketCap") and moeda in por_dolar and t not in SEM_VALOR:
+            usd[t] = round(numero(x["marketCap"]) / por_dolar[moeda])
+    if len(usd) < len(NOMES) * 0.8:
+        raise ValueError("resposta sem valores de mercado")
+    return usd, agora().isoformat(timespec="minutes")
 
 
 def _sgs(codigo: int, dias: int) -> list[tuple[date, float]]:
@@ -165,7 +227,7 @@ def buscar_focus() -> tuple[dict, str]:
 
 
 def duas_vezes(buscar: Callable[[], tuple[dict, str]]) -> tuple[dict, str]:
-    """O servidor do Banco Central oscila: uma segunda chance antes de desistir."""
+    """A fonte oscila (o Banco Central mais que o Yahoo): uma segunda chance antes de desistir."""
     try:
         return buscar()
     except Exception:
@@ -181,9 +243,10 @@ FONTES: dict[str, tuple[str, str, Callable[[], tuple[dict, str]]]] = {
     "ptax": ("Banco Central", "PTAX", lambda: duas_vezes(buscar_ptax)),
     "focus": ("Banco Central", "Focus", lambda: duas_vezes(buscar_focus)),
 }
-for _t, _cod, _, _ in INDICES + ACOES:
+for _t, _cod, _, _ in INDICES:
     FONTES[_t] = ("Yahoo Finance", _cod, lambda t=_t: buscar_cotacao(t))
-COTACOES = [t for t, *_ in INDICES + ACOES]
+FONTES["valores"] = ("Yahoo Finance", "valor de mercado", buscar_valores)
+COTACOES = [t for t, *_ in INDICES]
 BANCO_CENTRAL = ["selic", "ipca_mes", "ipca_12m", "ptax", "focus"]
 
 
@@ -217,13 +280,45 @@ class Base:
     def __init__(self, arquivo: Path = ARQUIVO):
         self.arquivo = arquivo
         self.trava = threading.Lock()
-        self.dados = {k: Dado() for k in FONTES}
+        self.dados = {k: Dado() for k in [*FONTES, *NOMES]}
         try:
             for k, d in json.loads(arquivo.read_text("utf-8")).items():
                 if k in self.dados and d["valor"] and d["data"]:
                     self.dados[k] = Dado(d["valor"], d["data"], d["consultado"])
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass  # sem arquivo (ou estragado): começa vazio
+        if not self.dados["valores"].valor:
+            try:
+                v = json.loads(VALORES.read_text("utf-8"))
+                self.dados["valores"] = Dado(v["usd"], v["data"], v["data"])
+            except (OSError, ValueError, KeyError):
+                pass
+
+    def empresas(self, grupo: str) -> list[str]:
+        """Códigos do grupo; os rankings seguem o último valor de mercado conhecido."""
+        for g in GRUPOS:
+            if g["id"] == grupo:
+                return [t for t, _ in g["empresas"]]
+        _, _, _, origem, n = next(r for r in RANKINGS if r[0] == grupo)
+        usd = self.dados["valores"].valor or {}
+        todas = [t for g in GRUPOS if g["id"] in origem for t, _ in g["empresas"] if t in usd]
+        return sorted(todas, key=lambda t: -usd[t])[:n]
+
+    def atualizar_lote(self, tickers: list[str]) -> None:
+        for t in tickers:
+            self.dados[t].buscando = True
+        try:
+            novos, erro = duas_vezes(lambda: buscar_lote(tickers)), "sem cotação na resposta"
+        except Exception as e:
+            novos, erro = {}, motivo(e)
+        hora = agora().isoformat(timespec="seconds")
+        with self.trava:
+            for t in tickers:
+                velho = self.dados[t]
+                self.dados[t] = (Dado(*novos[t], hora, None, False) if t in novos
+                                 else Dado(velho.valor, velho.data, velho.consultado, erro, False))
+            if novos:
+                self._gravar()
 
     def atualizar(self, chave: str) -> None:
         self.dados[chave].buscando = True
@@ -248,3 +343,9 @@ class Base:
             os.replace(tmp, self.arquivo)
         except OSError:
             pass
+
+
+if __name__ == "__main__":  # renova o valores.json que vai com o programa e com o site
+    _usd, _data = buscar_valores()
+    VALORES.write_text(json.dumps({"data": _data, "usd": _usd}, indent=0), "utf-8")
+    print(f"{len(_usd)} de {len(NOMES)} empresas, {_data}")
