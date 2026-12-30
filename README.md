@@ -21,7 +21,14 @@ Se o Yahoo bloquear, troque por Twelve Data ou brapi.dev (grátis com chave). At
 Para ver valores de exemplo sem internet: `PUBLIC_COTACOES_EXEMPLO=1 npm run build`.
 
 ## Painel do investidor
-A página `/investidor/` (link em Economia) lê `/api/investidor` (`functions/api/investidor.js`): Ibovespa e bitcoin do Yahoo Finance. Selic, IPCA, PTAX e Focus são lidos do Banco Central pelo navegador do leitor (`src/lib/banco-central.js`), porque ele não respondeu às consultas feitas pelo Cloudflare; o último dado fica guardado no aparelho e na publicação do site. As empresas vêm de `/api/empresas?grupo=...` (`functions/api/empresas.js`), com a lista de `terminal-mercado/empresas.json` e os valores de mercado de partida em `terminal-mercado/valores.json`. Cada painel mostra fonte e data. Se uma fonte falha, aparece o último dado guardado no cache, com a data dele. Versão para o computador, na linha de comando: `terminal-mercado/`.
+A página `/investidor/` (link em Economia, no bloco Mercado da capa e nas páginas `/cotacao/`) junta tudo do mercado. Cada painel mostra fonte e data; se uma fonte falha, aparece o último dado guardado, com a data dele.
+
+- Dólar, Ibovespa, Nasdaq e bitcoin: `/api/cotacoes`, os mesmos números do bloco Mercado da capa.
+- Empresas: `/api/empresas?grupo=...` (Yahoo Finance). A lista é `terminal-mercado/empresas.json`: empresa nova ali entra no painel e, se a bolsa permitir, ganha página `/cotacao/<código>/` com gráfico ao vivo (`src/lib/cotacoes.ts`; ação nova da Nasdaq precisa entrar na lista `NASDAQ`). O TradingView não libera gráfico grátis de Londres, Tóquio, Hong Kong, Seul e Arábia Saudita: essas ficam só no painel.
+- Brasil: Selic, IPCA, PTAX e Focus, lidos do Banco Central pelo navegador do leitor (`src/lib/banco-central.js`), porque ele não respondeu às consultas feitas pelo Cloudflare.
+- Estados Unidos: juros do Fed, inflação, emprego, PIB, Tesouro e hipoteca, do FRED (`src/lib/eua.js` e `/api/eua`).
+
+Versão para o computador, na linha de comando: `terminal-mercado/`.
 
 ## Nova notícia
 Copiar `modelo-noticia.md` para `src/content/noticias/<slug>.md`. O link fica `/noticia/<slug>/`.

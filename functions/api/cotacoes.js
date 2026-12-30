@@ -10,12 +10,13 @@ async function yahoo(s) {
   if (!r.ok) throw new Error(s);
   const m = (await r.json()).chart.result[0].meta;
   const ant = m.chartPreviousClose || m.previousClose;
-  return { v: m.regularMarketPrice, var: ant ? ((m.regularMarketPrice - ant) / ant) * 100 : null };
+  return { v: m.regularMarketPrice, var: ant ? ((m.regularMarketPrice - ant) / ant) * 100 : null, data: new Date(m.regularMarketTime * 1000).toISOString(), fonte: 'Yahoo Finance' };
 }
 async function awesome() {
   const r = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,BTC-USD');
   const j = await r.json();
-  return { 'BRL=X': { v: +j.USDBRL.bid, var: +j.USDBRL.pctChange }, 'BTC-USD': { v: +j.BTCUSD.bid, var: +j.BTCUSD.pctChange } };
+  const item = (x) => ({ v: +x.bid, var: +x.pctChange, data: +x.timestamp ? new Date(+x.timestamp * 1000).toISOString() : null, fonte: 'AwesomeAPI' });
+  return { 'BRL=X': item(j.USDBRL), 'BTC-USD': item(j.BTCUSD) };
 }
 
 export async function onRequestGet({ request, waitUntil }) {
@@ -28,7 +29,13 @@ export async function onRequestGet({ request, waitUntil }) {
   res.forEach((r, i) => { if (r.status === 'fulfilled') dados[SIMBOLOS[i]] = r.value; });
   // dólar comercial: a AwesomeAPI segue o mercado brasileiro (o BRL=X do Yahoo é câmbio internacional e diverge no fechamento)
   try { const aw = await awesome(); dados['BRL=X'] = aw['BRL=X']; if (!dados['BTC-USD']) dados['BTC-USD'] = aw['BTC-USD']; } catch (e) {}
-  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), dados }), {
+  // quem não respondeu vai à parte, com o último dado guardado (7 dias): a página /investidor/ mostra com a data
+  const chaveUlt = new Request(new URL('/api/cotacoes?memoria=1', request.url).toString());
+  let antes = {};
+  try { const r = await cache.match(chaveUlt); if (r) antes = await r.json(); } catch (e) {}
+  const ultimos = Object.fromEntries(SIMBOLOS.filter((s) => !dados[s]).map((s) => [s, antes[s] || null]));
+  waitUntil(cache.put(chaveUlt, new Response(JSON.stringify({ ...antes, ...dados }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })));
+  const resp = new Response(JSON.stringify({ atualizado: new Date().toISOString(), dados, ultimos }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
   });
   waitUntil(cache.put(chave, resp.clone()));
