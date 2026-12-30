@@ -3,7 +3,9 @@
 // /api/empresas
 // (functions/api/); a lista de empresas é a do terminal (terminal-mercado/empresas.json). Cada painel mostra a fonte e a data do dado.
 import Base from '../layouts/Base.astro';
+import { bancoCentral } from '../lib/banco-central.js';
 import GRUPOS from '../../terminal-mercado/empresas.json';
+const bcNaPublicacao = JSON.stringify(await bancoCentral());
 const g = GRUPOS.map((x) => [x.id, x.nome]);
 const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20', '20 mais valiosas do mundo'], ...g.slice(2)];
 ---
@@ -39,7 +41,7 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
         <p class="f" id="inv-lista-fonte">Fonte: Yahoo Finance</p>
       </section>
 
-      <section class="inv-cx inv-br" aria-labelledby="inv-br"><h2 id="inv-br">Brasil</h2><div id="inv-brasil"></div></section>
+      <section class="inv-cx inv-br" aria-labelledby="inv-br"><h2 id="inv-br">Brasil</h2><div id="inv-brasil" data-guardado={bcNaPublicacao}><p class="f">Consultando o Banco Central…</p></div></section>
     </div>
     <p class="f" style="margin:4px 0 26px">Cotações com possível atraso. Conteúdo informativo, não é recomendação de investimento.</p>
   </div>
@@ -90,7 +92,8 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     @media(max-width:420px){#inv-lista [role=option]{grid-template-columns:minmax(0,1fr) 60px 112px;gap:8px}.inv .g{font-size:19px}.inv-graf .g{font-size:28px}}
   </style>
 
-  <script is:inline>
+  <script>
+    import { bancoCentral } from '../lib/banco-central.js';
   {
     const $ = (id) => document.getElementById(id);
     const fmt = (v, c = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
@@ -108,7 +111,8 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     const NOMES = { '^BVSP': 'Ibovespa', 'BTC-USD': 'Bitcoin', selic: 'Selic (Banco Central)', ipca_mes: 'IPCA do mês (Banco Central)', ipca_12m: 'IPCA 12 meses (Banco Central)', ptax: 'Dólar PTAX (Banco Central)', focus: 'Focus (Banco Central)' };
     const abas = [...document.querySelectorAll('.inv-abas button')];
     // E: resposta de /api/empresas da aba aberta; sel: código da empresa escolhida
-    let D = {}, E = null, erroE = '', aba = 'brasil', sel = null, ops = [];
+    // B: Banco Central, começa com o último dado guardado no aparelho ou na publicação do site
+    let B = {}, D = {}, E = null, erroE = '', aba = 'brasil', sel = null, ops = [];
     const grande = (v) => (v >= 1e12 ? `US$ ${fmt(v / 1e12)} tri` : `US$ ${fmt(v / 1e9, 1)} bi`);
     const din = (m, v) => `${m} ${fmt(v, v < 1 ? 3 : v >= 1e4 && m !== 'US$' ? 0 : 2)}`;
     const cod = (t) => t.split('.')[0];
@@ -196,10 +200,11 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     };
 
     const brasil = () => {
+      if (!B.selic) return; // ainda consultando
       const c = $('inv-brasil'); c.replaceChildren();
       const par = (r, v) => { const p = cria('p', 'par'); const b = cria('b', 'num'); if (typeof v === 'string') b.textContent = v; else poeVar(b, v.variacao, '', 'num'); p.append(cria('span', '', r), b); c.append(p); };
       const bloco = (k, titulo, nome, faz, data) => {
-        const x = D[k]; if (titulo) c.append(cria('h3', '', titulo));
+        const x = B[k]; if (titulo) c.append(cria('h3', '', titulo));
         if (!x || !x.valor) { c.append(cria('p', 'f falhou', `${NOMES[k]}: ${x ? x.erro : 'sem resposta'}. Não há dado guardado.`)); return; }
         faz(x.valor); const f = cria('p', 'f'); fonte(f, nome, x, data && data(x.data)); c.append(f);
       };
@@ -208,7 +213,7 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       bloco('ipca_mes', 'Inflação', 'Banco Central, SGS 433', (v) => par('IPCA do mês', `${fmt(v)}%`), ref);
       bloco('ipca_12m', '', 'Banco Central, SGS 13522', (v) => par('IPCA em 12 meses', `${fmt(v)}%`), ref);
       bloco('ptax', 'Dólar PTAX', 'Banco Central', (v) => { par('Venda', `R$ ${fmt(v.venda, 4)}`); par('Compra', `R$ ${fmt(v.compra, 4)}`); if (v.variacao != null) par('Venda no dia', { variacao: v.variacao }); });
-      bloco('focus', `O que o mercado espera para ${D.focus && D.focus.valor ? D.focus.valor.ano : 'o ano que vem'}`, 'Banco Central, Focus (mediana)', (v) => {
+      bloco('focus', `O que o mercado espera para ${B.focus && B.focus.valor ? B.focus.valor.ano : 'o ano que vem'}`, 'Banco Central, Focus (mediana)', (v) => {
         const t = cria('table'), h = cria('tr'); h.append(cria('th', '', ''), cria('th', '', 'Há 4 semanas'), cria('th', '', 'Agora')); t.append(h);
         [['IPCA', 'IPCA', (n) => `${fmt(n)}%`], ['Selic', 'Selic', (n) => `${fmt(n)}%`], ['Câmbio', 'Dólar', (n) => `R$ ${fmt(n)}`], ['PIB Total', 'PIB', (n) => `${fmt(n)}%`]].forEach(([k, r, f]) => {
           const m = v.medianas[k], tr = cria('tr'), b = cria('td'); b.append(cria('b', '', f(m.agora)));
@@ -229,14 +234,15 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     const aviso = () => {
       const a = $('inv-aviso'), partes = [];
       const ult = (x) => (x && x.data ? `último dado: ${quando(x.data)}` : 'sem dado guardado');
-      const ruins = D.erro ? [] : Object.keys(NOMES).filter((k) => !D[k] || D[k].erro).map((k) => `${NOMES[k]} (${ult(D[k])})`);
-      if (D.erro) partes.push('O servidor de índices e dados do Banco Central do site não respondeu');
+      const base = { ...D, ...B };
+      const ruins = Object.keys(NOMES).filter((k) => (base[k] ? base[k].erro : k in B)).map((k) => `${NOMES[k]} (${ult(base[k])})`);
+      if (D.erro) partes.push('O servidor do Ibovespa e do bitcoin no site não respondeu');
       if (erroE) partes.push(erroE);
       const emp = E ? E.empresas.filter((x) => x.erro) : [];
       if (emp.length) ruins.push(...emp.slice(0, 5).map((x) => `${x.nome} (${ult(x)})`), ...(emp.length > 5 ? [`e mais ${emp.length - 5} empresas`] : []));
       if (ruins.length) partes.push('Não respondeu: ' + ruins.join('; '));
       a.classList.toggle('falha', partes.length > 0);
-      a.textContent = partes.length ? '⚠ ' + partes.join('. ') : E ? 'Todas as fontes responderam. Horários de Brasília.' : 'Consultando as fontes…';
+      a.textContent = partes.length ? '⚠ ' + partes.join('. ') : E && B.selic && D['^BVSP'] ? 'Todas as fontes responderam. Horários de Brasília.' : 'Consultando as fontes…';
     };
     const pede = async (url) => { const r = await fetch(url); if (!r.ok) throw 0; return r.json(); };
     const carregaBase = async () => {
@@ -270,7 +276,15 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       sel = o.dataset.t; escolhida(); o.scrollIntoView({ block: 'nearest' });
     });
     let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if (E) escolhida(); } });
-    carregaBase(); carregaAba();
+    const carregaBC = async () => {
+      let g = {}, a = {};
+      try { g = JSON.parse($('inv-brasil').dataset.guardado); } catch (e) {}
+      try { a = JSON.parse(localStorage.getItem('inv-bc')) || {}; } catch (e) {}
+      for (const k in a) if (a[k].valor && !(g[k] && g[k].valor && g[k].data > a[k].data)) g[k] = a[k]; // fica o mais novo
+      B = await bancoCentral(g); desenha();
+      try { localStorage.setItem('inv-bc', JSON.stringify(B)); } catch (e) {}
+    };
+    carregaBase(); carregaAba(); carregaBC(); setInterval(() => { if (!document.hidden) carregaBC(); }, 1800000);
     setInterval(() => { if (!document.hidden) { carregaBase(); carregaAba(); } }, 300000);
   }
   </script>
