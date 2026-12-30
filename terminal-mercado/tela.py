@@ -11,7 +11,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widget import Widget
 from textual.widgets import Footer, Static
 
-from dados import BANCO_CENTRAL, COTACOES, FOCUS, FONTES, GRUPOS, INDICES, LOTE, NOMES, RANKINGS, Base, Dado, agora
+from dados import COTACOES, FOCUS, FONTES, GRUPOS, INDICES, LOTE, NOMES, PAISES, RANKINGS, Base, Dado, agora
 
 AMBAR, ALTA, BAIXA, FRACO, AVISO = "#ffb000", "#3ddc84", "#ff5c5c", "#9a9a9a", "#ffd75f"
 # abas: brasil, exterior, rankings, eua, europa, asia -> (id, nome, nome curto)
@@ -252,10 +252,15 @@ class Grafico(Painel):
         return t
 
 
-class Brasil(Static):
-    def compor(self) -> Text:
-        D = self.app.base.dados
-        larg = max(self.content_size.width, 28)
+def trimestre(data: str) -> str:
+    return f"{(int(data[5:7]) + 2) // 3}º tri. de {data[:4]}"
+
+
+class Pais(Static):
+    """Coluna da direita: um país por vez, ou os dois quando a janela é alta."""
+
+    @staticmethod
+    def ajudas(larg: int):
         t = Text()
 
         def titulo(s: str) -> None:
@@ -269,6 +274,17 @@ class Brasil(Static):
             t.append(f"{s} · {data}\n", FRACO)
             if d.erro:
                 t.append(f"⚠ não respondeu ({d.erro}); este é o último dado\n", AVISO)
+
+        return t, titulo, par, fonte
+
+
+class Brasil(Pais):
+    nome, origem = "BRASIL", "Banco Central"
+
+    def compor(self) -> Text:
+        D = self.app.base.dados
+        larg = max(self.content_size.width, 28)
+        t, titulo, par, fonte = self.ajudas(larg)
 
         titulo("JUROS")
         d = D["selic"]
@@ -314,6 +330,53 @@ class Brasil(Static):
         return t
 
 
+class EstadosUnidos(Pais):
+    nome, origem = "ESTADOS UNIDOS", "FRED"
+
+    def compor(self) -> Text:
+        D = self.app.base.dados
+        larg = max(self.content_size.width, 28)
+        t, titulo, par, fonte = self.ajudas(larg)
+
+        def item(chave: str, faz, orgao: str, data=quando) -> None:
+            d = D[chave]
+            if d.valor:
+                faz(d.valor)
+                fonte(d, orgao, data(d.data))
+            else:
+                t.append(FONTES[chave][1] + ": ").append_text(vazio(d)).append("\n")
+
+        titulo("JUROS DO FED")
+        item("eua_fed", lambda v: par("Meta", f"{num(v['min'])}% a {num(v['max'])}%"), "Fed")
+        d = D["eua_mensais"]
+        v = d.valor
+        pct = lambda x: f"{num(x, 1)}%"  # noqa: E731
+        vagas = lambda x: f"{'+' if x > 0 else ''}{num(x, 0)} mil"  # noqa: E731
+        for nome, orgao, linhas in (
+            ("INFLAÇÃO", "BLS e BEA", (("cpi_mes", "CPI do mês", pct), ("cpi_12m", "CPI 12 meses", pct),
+                                       ("nucleo_12m", "Núcleo do CPI 12 meses", pct), ("pce_12m", "PCE 12 meses", pct),
+                                       ("nucleo_pce_12m", "Núcleo do PCE 12 meses", pct))),
+            ("EMPREGO", "BLS", (("desemprego", "Desemprego", pct), ("vagas", "Vagas no mês", vagas)))):
+            titulo(nome)
+            if not v:
+                t.append_text(vazio(d)).append("\n")
+                continue
+            for chave, rot, f in linhas:
+                par(rot, f(v[chave]["v"]) if v[chave] else "n/d")
+            refs = dict.fromkeys(mes(v[c]["data"]) for c, _, _ in linhas if v[c])
+            fonte(d, orgao, "ref. " + " e ".join(refs))
+        item("eua_pedidos", lambda v: par("Seguro-desemprego", f"{num(v['v'] / 1000, 0)} mil"), "Trabalho",
+             lambda x: f"semana até {quando(x)}")
+        titulo("PIB")
+        item("eua_pib", lambda v: par("Ritmo anual no trimestre", pct(v["v"])), "BEA",
+             trimestre)
+        titulo("JUROS DE MERCADO")
+        item("eua_tesouro", lambda v: [par(f"Tesouro {n} anos", f"{num(v[f'a{n}'])}% a.a.") for n in (2, 10, 30)], "Fed")
+        item("eua_hipoteca", lambda v: par("Hipoteca 30 anos", f"{num(v['v'])}% a.a."), "Freddie Mac")
+        t.rstrip()
+        return t
+
+
 # ---------------------------------------------------------------- aplicativo
 
 class Terminal(App):
@@ -331,7 +394,8 @@ class Terminal(App):
     Lista, Grafico, #direita {{ border: round #6b4a00; border-title-color: {AMBAR}; border-subtitle-color: {FRACO}; }}
     #direita {{ width: 44; padding: 0 1; scrollbar-size-vertical: 1; }}
     .estreita #direita {{ width: 36; padding: 0; }}
-    Brasil {{ height: auto; }}
+    Pais {{ height: auto; }}
+    #divisa {{ height: 2; color: {AMBAR}; text-style: bold; }}
     #aviso {{ height: auto; max-height: 6; padding: 0 1; }}
     Footer {{ background: #1a1200; }}
     """
@@ -343,6 +407,7 @@ class Terminal(App):
         Binding("pagedown", "mover(10)", show=False, priority=True),
         Binding("pageup", "mover(-10)", show=False, priority=True),
         *[Binding(str(i + 1), f"aba({i})", show=False) for i in range(len(ABAS))],
+        Binding("p", "trocar_pais", "Brasil/EUA"),
         Binding("r", "consultar", "Consultar de novo"),
         Binding("q", "quit", "Sair"),
     ]
@@ -351,6 +416,7 @@ class Terminal(App):
         super().__init__()
         self.base = base or Base()
         self.aba = ABAS[0][0]
+        self.pais = 0  # 0 Brasil, 1 Estados Unidos
         self.escolhida = self.lista()[0]  # código, para não trocar de empresa se o ranking mudar
         self.em_curso: set[str] = set()
         self.vagas = threading.Semaphore(4)  # sem afogar as fontes
@@ -366,19 +432,19 @@ class Terminal(App):
                 yield Grafico()
             with VerticalScroll(id="direita", can_focus=False):
                 yield Brasil()
+                yield Static("\n─── ESTADOS UNIDOS", id="divisa")
+                yield EstadosUnidos()
         yield Static(id="aviso")
         yield Footer()
 
     def on_mount(self) -> None:
         self.query_one(Lista).border_subtitle = "Yahoo Finance · hora de Brasília"
-        self.query_one("#direita").border_title = "BRASIL"
-        self.query_one("#direita").border_subtitle = "Fonte: Banco Central"
         self.action_consultar()
-        # a cada 2 minutos: índices, empresas da aba aberta e o que falhou no Banco Central
+        # a cada 2 minutos: índices, empresas da aba aberta e o que falhou no Banco Central e no FRED
         self.set_interval(120, lambda: self.buscar(
-            COTACOES + [k for k in BANCO_CENTRAL if self.base.dados[k].erro], self.lista()))
+            COTACOES + [k for k in PAISES if self.base.dados[k].erro], self.lista()))
         # o valor de mercado tem limite de consultas no Yahoo, por isso vai devagar
-        self.set_interval(1800, lambda: self.buscar([*BANCO_CENTRAL, "valores"]))
+        self.set_interval(1800, lambda: self.buscar([*PAISES, "valores"]))
         self.call_after_refresh(self.redesenhar)
 
     def on_resize(self, ev) -> None:
@@ -391,15 +457,34 @@ class Terminal(App):
         self.query_one(Grafico).titulos()
         for w in self.query(Painel):
             w.refresh()
-        b = self.query_one(Brasil)
-        b.update(b.compor())
+        for w in self.query(Pais):
+            w.update(w.compor())
+        self.mostrar_paises()
         self.query_one("#aviso", Static).update(self.aviso())
+
+    def mostrar_paises(self) -> None:
+        """Os dois países quando cabem na altura; se não, um por vez, trocados com a tecla p."""
+        caixa = self.query_one("#direita")
+        paises = list(self.query(Pais))
+        linhas = sum(str(w.compor()).count("\n") + 1 for w in paises) + 2
+        juntos = caixa.content_size.height >= linhas
+        for i, w in enumerate(paises):
+            w.display = juntos or i == self.pais
+        self.query_one("#divisa").display = juntos
+        outro = paises[1 - self.pais].nome
+        caixa.border_title = "BRASIL" if juntos else f"{paises[self.pais].nome} (p: {outro})"
+        caixa.border_subtitle = "Fontes: Banco Central e FRED" if juntos else f"Fonte: {paises[self.pais].origem}"
+
+    def action_trocar_pais(self) -> None:
+        self.pais = 1 - self.pais
+        self.query_one("#direita").scroll_home(animate=False)
+        self.redesenhar()
 
     def aviso(self) -> Text:
         """Diz qual fonte falhou, por quê, e de quando é o último dado."""
         if self.em_curso:
             return Text("Consultando as fontes…", FRACO)
-        chaves = [*COTACOES, *BANCO_CENTRAL, "valores", *self.lista()]  # só o que está na tela
+        chaves = [*COTACOES, *PAISES, "valores", *self.lista()]  # só o que está na tela
         na_tela = [(k, self.base.dados[k]) for k in chaves]
         falhas = [(k, d) for k, d in na_tela if d.erro]
         if not falhas:
@@ -412,8 +497,10 @@ class Terminal(App):
             fonte, nome = FONTES[k][:2] if k in FONTES else ("Yahoo Finance", codigo(k))
             if not d.valor:
                 data = "sem dado guardado"
-            elif k.startswith("ipca"):
+            elif k.startswith("ipca") or k == "eua_mensais":
                 data = f"último: {mes(d.data)}"
+            elif k == "eua_pib":
+                data = f"último: {trimestre(d.data)}"
             else:
                 data = f"último: {quando(d.data[:10])}"
             grupos.setdefault((fonte, d.erro), {}).setdefault(data, []).append(nome)
@@ -480,5 +567,5 @@ class Terminal(App):
         self.action_aba([a[0] for a in ABAS].index(self.aba) + passo)
 
     def action_consultar(self) -> None:
-        self.buscar([*COTACOES, *BANCO_CENTRAL, "valores"], self.lista())
+        self.buscar([*COTACOES, *PAISES, "valores"], self.lista())
         self.redesenhar()

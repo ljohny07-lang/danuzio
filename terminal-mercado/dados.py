@@ -226,6 +226,60 @@ def buscar_focus() -> tuple[dict, str]:
     return {"ano": ano, "medianas": medianas}, min(datas)
 
 
+def _fred(series: list[str], dias: int) -> dict[str, list[tuple[str, float]]]:
+    """Séries do FRED, o banco de dados do Fed de St. Louis (as de um pedido têm a mesma frequência)."""
+    import csv
+    import httpx  # vem com o python-bcb
+
+    desde = agora().date() - timedelta(days=dias)
+    r = httpx.get("https://fred.stlouisfed.org/graph/fredgraph.csv", timeout=ESPERA,
+                  params={"id": ",".join(series), "cosd": desde.isoformat()})
+    r.raise_for_status()
+    linhas = list(csv.DictReader(r.text.splitlines()))
+    # dia sem dado vem em branco (feriado, por exemplo)
+    saida = {s: [(l["observation_date"], numero(l[s])) for l in linhas if l.get(s)] for s in series}
+    if not all(saida.values()):
+        raise ValueError("resposta sem dados")
+    return saida
+
+
+def _compara(serie: list[tuple[str, float]], atras: int, conta: Callable) -> dict | None:
+    """Último mês contra o de "atras" meses antes; se esse mês não existe na série, não calcula."""
+    dia, v = serie[-1]
+    d = date.fromisoformat(dia)
+    m = d.year * 12 + d.month - 1 - atras
+    antes = dict(serie).get(date(m // 12, m % 12 + 1, 1).isoformat())
+    return None if antes is None else {"data": dia, "v": conta(v, antes)}
+
+
+def buscar_fed() -> tuple[dict, str]:
+    s = _fred(["DFEDTARL", "DFEDTARU"], 15)
+    return {"min": s["DFEDTARL"][-1][1], "max": s["DFEDTARU"][-1][1]}, s["DFEDTARU"][-1][0]
+
+
+def buscar_mensais_eua() -> tuple[dict, str]:
+    """As mesmas contas de src/lib/eua.js, do site."""
+    s = _fred(["CPIAUCSL", "CPIAUCNS", "CPILFENS", "PCEPI", "PCEPILFE", "UNRATE", "PAYEMS"], 500)
+    pct = lambda a, b: (a / b - 1) * 100  # noqa: E731
+    dia, desemprego = s["UNRATE"][-1]
+    return {
+        "cpi_mes": _compara(s["CPIAUCSL"], 1, pct), "cpi_12m": _compara(s["CPIAUCNS"], 12, pct),
+        "nucleo_12m": _compara(s["CPILFENS"], 12, pct), "pce_12m": _compara(s["PCEPI"], 12, pct),
+        "nucleo_pce_12m": _compara(s["PCEPILFE"], 12, pct), "desemprego": {"data": dia, "v": desemprego},
+        "vagas": _compara(s["PAYEMS"], 1, lambda a, b: a - b),
+    }, dia
+
+
+def buscar_tesouro() -> tuple[dict, str]:
+    s = _fred(["DGS2", "DGS10", "DGS30"], 20)
+    return {"a2": s["DGS2"][-1][1], "a10": s["DGS10"][-1][1], "a30": s["DGS30"][-1][1]}, s["DGS10"][-1][0]
+
+
+def buscar_ultimo_fred(serie: str, dias: int) -> tuple[dict, str]:
+    dia, v = _fred([serie], dias)[serie][-1]
+    return {"v": v}, dia
+
+
 def duas_vezes(buscar: Callable[[], tuple[dict, str]]) -> tuple[dict, str]:
     """A fonte oscila (o Banco Central mais que o Yahoo): uma segunda chance antes de desistir."""
     try:
@@ -242,12 +296,20 @@ FONTES: dict[str, tuple[str, str, Callable[[], tuple[dict, str]]]] = {
     "ipca_12m": ("Banco Central", "IPCA 12 meses", lambda: duas_vezes(lambda: buscar_sgs(13522, 150))),
     "ptax": ("Banco Central", "PTAX", lambda: duas_vezes(buscar_ptax)),
     "focus": ("Banco Central", "Focus", lambda: duas_vezes(buscar_focus)),
+    "eua_fed": ("FRED", "juros do Fed", lambda: duas_vezes(buscar_fed)),
+    "eua_mensais": ("FRED", "inflação e emprego dos EUA", lambda: duas_vezes(buscar_mensais_eua)),
+    "eua_pedidos": ("FRED", "seguro-desemprego", lambda: duas_vezes(lambda: buscar_ultimo_fred("ICSA", 40))),
+    "eua_pib": ("FRED", "PIB dos EUA", lambda: duas_vezes(lambda: buscar_ultimo_fred("A191RL1Q225SBEA", 400))),
+    "eua_tesouro": ("FRED", "títulos dos EUA", lambda: duas_vezes(buscar_tesouro)),
+    "eua_hipoteca": ("FRED", "hipoteca nos EUA", lambda: duas_vezes(lambda: buscar_ultimo_fred("MORTGAGE30US", 40))),
 }
 for _t, _cod, _, _ in INDICES:
     FONTES[_t] = ("Yahoo Finance", _cod, lambda t=_t: buscar_cotacao(t))
 FONTES["valores"] = ("Yahoo Finance", "valor de mercado", buscar_valores)
 COTACOES = [t for t, *_ in INDICES]
 BANCO_CENTRAL = ["selic", "ipca_mes", "ipca_12m", "ptax", "focus"]
+EUA = [k for k in FONTES if k.startswith("eua_")]
+PAISES = BANCO_CENTRAL + EUA
 
 
 def motivo(e: BaseException) -> str:

@@ -140,6 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cot{padding:18px 0 0}
 .cot-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .cot-t b{font-size:18px}
+.cot-t .cot-mais{margin:0 auto 0 12px;font-size:14px;font-weight:700;color:var(--azul-claro)}
 .cot-pista{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;padding-bottom:6px}
 .cot-pista:active{cursor:grabbing}
 .cot-l{list-style:none;margin:0;padding:0;display:flex;width:max-content;will-change:transform}
