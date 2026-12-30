@@ -15,6 +15,11 @@ imagem: "/imagens/2026-12-30-moraes-bolsonaro-dosimetria.webp"
 imagemCredito: "Montagem: Reprodução/Antonio Augusto/STF (arquivo, 2026) e Isac Nóbrega/PR (arquivo, 2019)"
 telegram: "https://t.me/profdanuzioneto/46424"
 fato: "dosimetria-bolsonaro-30-12"
+alertaRef: "DF-1230-01"
+atualizado: 2026-12-30T17:55:00-03:00
+atualizacoes:
+  - hora: 2026-12-30T17:55:00-03:00
+    texto: "Decisão alcança os 7 condenados do núcleo 1; penas mantidas incluídas"
 fontes:
   - nome: "Reuters: ministro do STF nega pedido para reduzir a pena de Bolsonaro"
     url: "https://www.reuters.com/world/americas/brazils-supreme-court-justice-denies-request-lower-ex-president-bolsonaros-2026-12-30/"
@@ -42,6 +47,8 @@ Apesar de negar a redução, Moraes reconheceu que outras mudanças da Lei da Do
 
 O ministro determinou que a Vara de Execuções Penais do Distrito Federal atualize os cálculos e envie ao STF, em até 5 dias, um novo atestado de pena a cumprir. A determinação não concede progressão imediata, mas deve indicar quanto tempo resta e quais requisitos serão exigidos.
 
-A decisão também manteve as penas do general Augusto Heleno e de integrantes do chamado núcleo 4. Para esses condenados, Moraes aplicou o mesmo entendimento de que os dois crimes foram praticados em etapas distintas.
+A decisão alcança os **7 condenados do chamado núcleo 1**. Além de Bolsonaro, Moraes negou a redução e manteve as penas de Walter Braga Netto (26 anos), Almir Garnier (24 anos), Anderson Torres (24 anos), Augusto Heleno (21 anos), Paulo Sérgio Nogueira (19 anos) e Alexandre Ramagem (16 anos, 1 mês e 15 dias).
+
+Para esses condenados, Moraes aplicou o mesmo entendimento de que os dois crimes foram praticados em etapas distintas e de que eles ocuparam posição de liderança, sem o benefício previsto para crimes em contexto de multidão.
 
 Montagem: Reprodução/Antonio Augusto/STF (arquivo, 2026) e Isac Nóbrega/PR (arquivo, 2019)
