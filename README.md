@@ -32,7 +32,7 @@ A página `/investidor/` (link em Economia, no bloco Mercado da capa e nas pági
 - Dólar, Ibovespa, Nasdaq e bitcoin: `/api/cotacoes`, os mesmos números do bloco Mercado da capa.
 - Empresas: `/api/empresas?grupo=...` (Yahoo Finance). A lista é `terminal-mercado/empresas.json`: empresa nova ali entra no painel e, se a bolsa permitir, ganha página `/cotacao/<código>/` com gráfico ao vivo (`src/lib/cotacoes.ts`; ação nova da Nasdaq precisa entrar na lista `NASDAQ`). O TradingView não libera gráfico grátis de Londres, Tóquio, Hong Kong, Seul e Arábia Saudita: essas ficam só no painel.
 - Brasil: Selic, IPCA, PTAX e Focus, lidos do Banco Central pelo navegador do leitor (`src/lib/banco-central.js`), porque ele não respondeu às consultas feitas pelo Cloudflare.
-- Estados Unidos: juros do Fed, inflação, emprego, PIB, Tesouro e hipoteca, do FRED (`src/lib/eua.js` e `/api/eua`).
+- Estados Unidos: juros do Fed, inflação, emprego, PIB, Tesouro e hipoteca, do FRED (`src/lib/eua.js`), consultados a cada publicação do site porque o FRED não respondeu às consultas feitas pelo Cloudflare.
 
 Versão para o computador, na linha de comando: `terminal-mercado/`.
 
