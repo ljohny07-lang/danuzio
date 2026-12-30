@@ -1,13 +1,13 @@
 ---
 // Painel do investidor. Índices de /api/cotacoes (os mesmos números do bloco Mercado da capa), empresas de /api/empresas,
-// EUA de /api/eua e Banco Central direto pelo navegador. A lista de empresas é a do terminal
+// EUA consultados a cada publicação do site e Banco Central direto pelo navegador. A lista de empresas é a do terminal
 // (terminal-mercado/empresas.json). Cada painel mostra a fonte e a data do dado.
 import Base from '../layouts/Base.astro';
 import { bancoCentral } from '../lib/banco-central.js';
-import { dadosEUA } from '../lib/eua.js';
+import { euaNaPublicacao } from '../lib/eua.js';
 import { ATIVOS, AO_VIVO } from '../lib/cotacoes';
 import GRUPOS from '../../terminal-mercado/empresas.json';
-const [bcNaPublicacao, euaNaPublicacao] = (await Promise.all([bancoCentral(), dadosEUA()])).map((x) => JSON.stringify(x));
+const [bcNaPublicacao, euaGuardado] = (await Promise.all([bancoCentral(), euaNaPublicacao()])).map((x) => JSON.stringify(x));
 const INDICES = ATIVOS.filter((a) => ['usd', 'ibov', 'nasdaq', 'btc', 'brent', 'ouro'].includes(a.id));
 const g = GRUPOS.map((x) => [x.id, x.nome]);
 const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20', '20 mais valiosas do mundo'], ...g.slice(2)];
@@ -45,7 +45,7 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       </section>
 
       <section class="inv-cx inv-br" aria-labelledby="inv-br"><h2 id="inv-br">Brasil</h2><div id="inv-brasil" data-guardado={bcNaPublicacao}><p class="f">Consultando o Banco Central…</p></div></section>
-      <section class="inv-cx inv-br inv-us" aria-labelledby="inv-us"><h2 id="inv-us">Economia dos EUA</h2><div id="inv-eua" data-guardado={euaNaPublicacao}><p class="f">Consultando o FRED…</p></div></section>
+      <section class="inv-cx inv-br inv-us" aria-labelledby="inv-us"><h2 id="inv-us">Economia dos EUA</h2><div id="inv-eua" data-guardado={euaGuardado}></div><p class="f" id="inv-eua-hora"></p></section>
     </div>
     <p class="f" style="margin:4px 0 26px">Cotações com possível atraso. Conteúdo informativo, não é recomendação de investimento.</p>
   </div>
@@ -336,14 +336,13 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     };
     const guarda = (chave, x) => { try { localStorage.setItem(chave, JSON.stringify(x)); } catch (e) {} };
     const carregaBC = async () => { B = await bancoCentral(guardado('inv-brasil', 'inv-bc')); desenha(); guarda('inv-bc', B); };
-    const carregaEUA = async () => {
-      const g = guardado('inv-eua', 'inv-eua'); let n = {};
-      try { n = await pede('/api/eua'); } catch (e) {}
-      // se o servidor não tem um item, ou tem um mais velho que o guardado, fica o guardado, com o aviso
-      U = Object.fromEntries(['fed', 'mensais', 'pedidos', 'pib', 'tesouro', 'hipoteca'].map((k) => {
-        const x = n[k] || { erro: 'sem resposta' };
-        return [k, x.erro && g[k] && g[k].valor && !(x.data > g[k].data) ? { ...g[k], erro: x.erro } : { valor: null, data: null, ...x }];
-      }));
+    // EUA: consultados na publicação do site; se um item falhou nela, vale o último guardado, com o aviso
+    const carregaEUA = () => {
+      const p = JSON.parse($('inv-eua').dataset.guardado); let a = {};
+      try { a = JSON.parse(localStorage.getItem('inv-eua')) || {}; } catch (e) {}
+      U = p.itens;
+      for (const k in U) if (U[k].erro && a[k] && a[k].valor && !(U[k].data >= a[k].data)) U[k] = { ...a[k], erro: U[k].erro };
+      $('inv-eua-hora').textContent = `Consultado em ${quando(p.consultado)}, na última atualização do site.`;
       desenha(); guarda('inv-eua', U);
     };
     // /investidor/?empresa=NVDA abre direto na empresa (link das páginas /cotacao/)
@@ -354,7 +353,7 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       abas.forEach((q) => { const on = q.dataset.g === aba; q.setAttribute('aria-selected', on); q.tabIndex = on ? 0 : -1; if (on) $('inv-acoes').textContent = q.textContent; });
     }
     carregaBase(); carregaAba().then(() => { const o = abaDela && ops.find((q) => q.dataset.t === sel); if (o) $('inv-lista').scrollTop = o.offsetTop - 120; });
-    carregaBC(); carregaEUA(); setInterval(() => { if (!document.hidden) { carregaBC(); carregaEUA(); } }, 1800000);
+    carregaEUA(); carregaBC(); setInterval(() => { if (!document.hidden) carregaBC(); }, 1800000);
     setInterval(() => { if (!document.hidden) { carregaBase(); carregaAba(); } }, 300000);
   }
   </script>

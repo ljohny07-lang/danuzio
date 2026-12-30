@@ -1,7 +1,6 @@
-// Juros, inflação, emprego, PIB e títulos dos EUA (página /investidor/ e /api/eua).
-// Fonte: FRED, o banco de dados do Fed de St. Louis, que republica as séries oficiais (Fed, BLS, BEA, Tesouro, Freddie Mac).
-// Roda no servidor (/api/eua), porque o FRED não aceita consulta direta do navegador, e na construção do site,
-// para haver um último dado com data se ele não responder. O terminal faz as mesmas contas em terminal-mercado/dados.py.
+// Juros, inflação, emprego, PIB e títulos dos EUA (página /investidor/), do FRED, o banco de dados do Fed de St. Louis.
+// Consultado a cada publicação do site (quase de hora em hora): o FRED não aceita consulta direta do navegador
+// nem respondeu às consultas feitas pelo Cloudflare.
 const desde = (dias) => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
 
 // CSV -> { SERIE: [[data, número], ...] }, sem os dias em branco. As séries de um pedido precisam ter a mesma frequência.
@@ -50,3 +49,15 @@ export async function dadosEUA(guardado = {}) {
     catch (e) { return [k, { valor: null, data: null, ...guardado[k], erro: e.name === 'TimeoutError' ? 'tempo esgotado' : 'sem resposta' }]; }
   })));
 }
+
+// Uma consulta por publicação. Quem falhar traz o último dado bom da publicação anterior, com o aviso.
+let consulta;
+export const euaNaPublicacao = () => (consulta ??= (async () => {
+  const itens = await dadosEUA();
+  if (Object.values(itens).some((x) => x.erro)) {
+    const site = process.env.SITE_URL || 'https://danuzio.pages.dev';
+    const velho = await fetch(`${site}/investidor/eua.json`, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => null);
+    if (velho) for (const k in itens) if (itens[k].erro && velho.itens[k]?.valor) itens[k] = { ...velho.itens[k], erro: itens[k].erro };
+  }
+  return { consultado: new Date().toISOString(), itens };
+})());
