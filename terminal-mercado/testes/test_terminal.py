@@ -91,6 +91,13 @@ def test_libra_vem_em_centavos():
     assert (v["moeda"], v["preco"], v["precos"]) == ("£", 38.875, [38.0, 38.875])
 
 
+def test_eua_so_compara_com_o_mes_certo():
+    pct = lambda a, b: (a / b - 1) * 100  # noqa: E731
+    serie = [("2025-11-01", 100.0), ("2026-09-01", 104.0), ("2026-11-01", 105.0)]
+    assert dados._compara(serie, 12, pct) == {"data": "2026-11-01", "v": pytest.approx(5.0)}
+    assert dados._compara(serie, 1, pct) is None  # outubro não existe: não inventa
+
+
 def test_lista_sem_codigo_repetido():
     codigos = [t for g in dados.GRUPOS for t, _ in g["empresas"]]
     assert len(codigos) == len(set(codigos))
@@ -116,5 +123,9 @@ async def test_setas_trocam_de_acao_e_falha_aparece(tmp_path, monkeypatch, taman
         assert app.escolhida == app.lista()[-1]
         await p.press("2", "down", "down")
         assert app.escolhida == "PICS"
+        visiveis = lambda: [w.nome for w in app.query(tela.Pais) if w.display]  # noqa: E731
+        assert visiveis() == (["BRASIL"] if tamanho[1] == 24 else ["BRASIL", "ESTADOS UNIDOS"])
+        await p.press("p")
+        assert "ESTADOS UNIDOS" in visiveis() and (len(visiveis()) == 1) == (tamanho[1] == 24)
         await p.press("tab")
         assert (app.aba, app.escolhida) == ("eua15", "AAPL")

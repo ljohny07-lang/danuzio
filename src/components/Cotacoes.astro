@@ -7,7 +7,7 @@ const exemplo = import.meta.env.PUBLIC_COTACOES_EXEMPLO === '1';
 const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: v < 1000 ? 2 : 0, maximumFractionDigits: v < 1000 ? 2 : 0 });
 ---
 <section class="cot" aria-label="Cotações" data-pagefind-ignore>
-  <div class="cot-t"><b>Mercado</b><span class="hora" id="cot-hora">{exemplo ? 'Valores de exemplo' : 'Atualiza a cada 5 min'}</span></div>
+  <div class="cot-t"><b>Mercado</b><a class="cot-mais" href="/investidor/">Todas as empresas ›</a><span class="hora" id="cot-hora">{exemplo ? 'Valores de exemplo' : 'Atualiza a cada 5 min'}</span></div>
   <div class="cot-pista" id="cot-pista">
     <ul class="cot-l" id="cot-l">
       {[0, 1].map((copia) => ATIVOS.map((a) => (

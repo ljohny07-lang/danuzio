@@ -1,6 +1,6 @@
 # Terminal Brasil
 
-Terminal de mercado na linha de comando, com dados do Banco Central (python-bcb) e do Yahoo Finance (yfinance). Tela feita com o Textual.
+Terminal de mercado na linha de comando, com dados do Banco Central (python-bcb), do Yahoo Finance (yfinance) e do FRED, do Fed de St. Louis. Tela feita com o Textual.
 
 ## Abrir
 
@@ -10,7 +10,7 @@ python3 mercado.py
 
 Precisa do Python 3.10 ou mais novo. Na primeira vez ele instala as bibliotecas numa pasta própria (`.venv`). No Windows, use `python mercado.py`. A janela fica melhor com 120 colunas ou mais; funciona a partir de 80x24.
 
-Teclas: setas trocam de empresa, `Tab` ou `1` a `7` trocam de aba, `PageUp`/`PageDown` andam de 10 em 10, `r` consulta de novo, `q` sai. As cotações se atualizam a cada 2 minutos e o Banco Central a cada 30.
+Teclas: setas trocam de empresa, `Tab` ou `1` a `7` trocam de aba, `PageUp`/`PageDown` andam de 10 em 10, `p` alterna entre Brasil e Estados Unidos (com a janela alta, aparecem os dois), `r` consulta de novo, `q` sai. As cotações se atualizam a cada 2 minutos e o Banco Central a cada 30.
 
 ## De onde vem cada número
 
@@ -23,6 +23,10 @@ Teclas: setas trocam de empresa, `Tab` ou `1` a `7` trocam de aba, `PageUp`/`Pag
 | IPCA do mês e em 12 meses | Banco Central, SGS 433 e 13522 |
 | Dólar | Banco Central, PTAX de fechamento |
 | Focus | Banco Central, mediana das expectativas para o ano que vem (base de 30 dias) |
+| Juros do Fed | FRED, `DFEDTARL` e `DFEDTARU` |
+| Inflação dos EUA (CPI e PCE, com núcleo) | FRED, `CPIAUCSL` (mês), `CPIAUCNS` e `CPILFENS` (12 meses), `PCEPI`, `PCEPILFE` |
+| Emprego nos EUA | FRED, `UNRATE`, `PAYEMS`, `ICSA` |
+| PIB, Tesouro e hipoteca dos EUA | FRED, `A191RL1Q225SBEA`, `DGS2`, `DGS10`, `DGS30`, `MORTGAGE30US` |
 
 - A variação do dia compara com o fechamento anterior informado pelo Yahoo.
 - Petróleo e ouro são contratos futuros, então podem diferir do preço à vista.
