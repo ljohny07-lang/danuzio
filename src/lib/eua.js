@@ -5,9 +5,9 @@
 const desde = (dias) => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
 
 // CSV -> { SERIE: [[data, número], ...] }, sem os dias em branco. As séries de um pedido precisam ter a mesma frequência.
-// Sem User-Agent de navegador: o FRED derruba a conexão de quem se identifica assim sem ser.
+// O FRED não responde a pedido sem User-Agent (o padrão do Cloudflare) nem a quem finge ser navegador.
 async function fred(series, dias) {
-  const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series.join(',')}&cosd=${desde(dias)}`, { signal: AbortSignal.timeout(10000) });
+  const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series.join(',')}&cosd=${desde(dias)}`, { headers: { 'User-Agent': 'portal-noticias/1.0' }, signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const linhas = (await r.text()).trim().split(/\r?\n/).map((l) => l.split(',')), nomes = linhas.shift().slice(1);
   const saida = Object.fromEntries(series.map((s) => [s, []]));
