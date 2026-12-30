@@ -1,13 +1,13 @@
 ---
-// Painel do investidor: ações, índice e dados do Banco Central. Os números vêm de /api/investidor
-// (functions/api/investidor.js); cada painel mostra a fonte e a data do dado.
+// Painel do investidor: ações, índice e dados do Banco Central. Os números vêm de /api/investidor e
+// /api/empresas
+// (functions/api/); a lista de empresas é a do terminal (terminal-mercado/empresas.json). Cada painel mostra a fonte e a data do dado.
 import Base from '../layouts/Base.astro';
-const ACOES = [
-  ['PETR4.SA', 'PETR4', 'Petrobras'], ['VALE3.SA', 'VALE3', 'Vale'], ['ITUB4.SA', 'ITUB4', 'Itaú'], ['BBAS3.SA', 'BBAS3', 'Banco do Brasil'],
-  ['WEGE3.SA', 'WEGE3', 'WEG'], ['EMBJ3.SA', 'EMBJ3', 'Embraer'], ['MGLU3.SA', 'MGLU3', 'Magazine Luiza'],
-];
+import GRUPOS from '../../terminal-mercado/empresas.json';
+const g = GRUPOS.map((x) => [x.id, x.nome]);
+const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20', '20 mais valiosas do mundo'], ...g.slice(2)];
 ---
-<Base titulo="Investidor: ações, juros, inflação e dólar" descricao="Ibovespa, principais ações, Selic, IPCA, dólar PTAX e projeções do Focus, com fonte e data de cada dado." ativo="economia">
+<Base titulo="Investidor: ações, juros, inflação e dólar" descricao="Ações do Brasil e do mundo, Ibovespa, Selic, IPCA, dólar PTAX e projeções do Focus, com fonte e data de cada dado." ativo="economia">
   <div class="wrap inv" data-pagefind-ignore>
     <p class="hora" style="margin:22px 0 6px"><a href="/economia/">← Economia</a></p>
     <h1 class="tit bloco">Investidor</h1>
@@ -20,25 +20,22 @@ const ACOES = [
       <a class="inv-cx" href="/cotacao/ouro/"><h2>Ouro</h2><p class="g">Ver ao vivo ›</p><p class="f">TradingView</p></a>
     </div>
 
+    <div class="inv-abas" role="tablist" aria-label="Grupo de empresas">
+      {ABAS.map(([id, nome], i) => <button role="tab" id={`aba-${id}`} data-g={id} aria-selected={i ? 'false' : 'true'} aria-controls="inv-painel" tabindex={i ? -1 : 0}>{nome}</button>)}
+    </div>
     <div class="inv-corpo">
       <section class="inv-cx inv-graf" aria-labelledby="inv-nome">
         <h2 id="inv-nome">—</h2>
         <p class="linha"><span class="g num" id="inv-preco">—</span> <span class="v num" id="inv-var"></span></p>
+        <p class="f" id="inv-valor"></p>
         <div id="inv-svg" class="svg"></div>
         <p class="f" id="inv-fonte"></p>
         <details><summary>Ver em tabela</summary><div class="tab"><table><thead><tr><th>Dia</th><th>Fechamento</th></tr></thead><tbody id="inv-tab"></tbody></table></div></details>
       </section>
 
-      <section class="inv-cx inv-lista" aria-labelledby="inv-acoes">
-        <h2 id="inv-acoes">Ações</h2>
-        <div role="listbox" aria-label="Escolha a ação (use as setas)" tabindex="0" id="inv-lista">
-          {ACOES.map(([t, c, n]) => (
-            <div role="option" id={`op-${c}`} data-t={t} data-c={c} data-n={n} aria-selected="false">
-              <span class="n"><b>{c}</b><small>{n}</small></span><span class="mini" aria-hidden="true"></span>
-              <span class="p num"><b>—</b><small></small></span>
-            </div>
-          ))}
-        </div>
+      <section class="inv-cx inv-lista" id="inv-painel" role="tabpanel" aria-labelledby="inv-acoes">
+        <h2 id="inv-acoes">{ABAS[0][1]}</h2>
+        <div role="listbox" aria-label="Escolha a empresa (use as setas)" tabindex="0" id="inv-lista"></div>
         <p class="f" id="inv-lista-fonte">Fonte: Yahoo Finance</p>
       </section>
 
@@ -60,6 +57,9 @@ const ACOES = [
     .inv .falhou{color:var(--texto);font-weight:700}
     .inv .sobe{color:#5fcf72}.inv .cai{color:#ff8a8a}
     :root[data-tema=claro] .inv .sobe{color:#2b6426}:root[data-tema=claro] .inv .cai{color:#b00000}
+    .inv-abas{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:3px;scrollbar-width:thin}
+    .inv-abas button{flex:none;border:1px solid var(--linha);background:var(--card);color:var(--texto);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px}
+    .inv-abas button[aria-selected=true]{background:var(--azul);border-color:var(--azul);color:#fff}
     .inv-corpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start;margin-bottom:12px}
     .inv-graf{grid-column:1}.inv-lista{grid-column:1}
     .inv-br{grid-column:2;grid-row:1/span 2}
@@ -76,8 +76,8 @@ const ACOES = [
     .inv th{color:var(--suave);font-weight:700}
     .inv th,.inv td{padding:5px 4px;text-align:right;border-top:1px solid var(--linha)}
     .inv th:first-child,.inv td:first-child{text-align:left}
-    #inv-lista{border-radius:8px}
-    #inv-lista [role=option]{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:12px;align-items:center;padding:7px 8px;border-top:1px solid var(--linha);cursor:pointer}
+    #inv-lista{border-radius:8px;max-height:640px;overflow-y:auto;position:relative}
+    #inv-lista [role=option]{display:grid;grid-template-columns:minmax(0,1fr) 110px 128px;gap:12px;align-items:center;padding:7px 8px;border-top:1px solid var(--linha);cursor:pointer}
     #inv-lista [aria-selected=true]{background:var(--card2);box-shadow:inset 4px 0 0 var(--azul-claro)}
     #inv-lista small{display:block;font-size:13px;color:var(--suave)}
     #inv-lista small.sobe{color:#5fcf72}#inv-lista small.cai{color:#ff8a8a}
@@ -87,7 +87,7 @@ const ACOES = [
     .inv-br .par{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--linha);padding-top:8px;margin-top:8px}
     .inv-br h3{font-size:16px;margin:20px 0 4px}
     @media(max-width:900px){.inv-corpo{grid-template-columns:minmax(0,1fr)}.inv-corpo>*{grid-column:1;grid-row:auto}.inv-faixa{grid-template-columns:1fr 1fr}.inv-graf .svg{height:230px}}
-    @media(max-width:420px){#inv-lista [role=option]{grid-template-columns:minmax(0,1fr) 70px 92px;gap:8px}.inv .g{font-size:19px}.inv-graf .g{font-size:28px}}
+    @media(max-width:420px){#inv-lista [role=option]{grid-template-columns:minmax(0,1fr) 60px 112px;gap:8px}.inv .g{font-size:19px}.inv-graf .g{font-size:28px}}
   </style>
 
   <script is:inline>
@@ -106,9 +106,12 @@ const ACOES = [
       e.textContent = (r == null ? 'variação indisponível' : `${r > 0 ? '▲' : r < 0 ? '▼' : '='} ${fmt(Math.abs(r))}%`) + extra;
     };
     const NOMES = { '^BVSP': 'Ibovespa', 'BTC-USD': 'Bitcoin', selic: 'Selic (Banco Central)', ipca_mes: 'IPCA do mês (Banco Central)', ipca_12m: 'IPCA 12 meses (Banco Central)', ptax: 'Dólar PTAX (Banco Central)', focus: 'Focus (Banco Central)' };
-    const ops = [...document.querySelectorAll('#inv-lista [role=option]')];
-    ops.forEach((o) => { NOMES[o.dataset.t] = o.dataset.c; });
-    let D = {}, sel = 0;
+    const abas = [...document.querySelectorAll('.inv-abas button')];
+    // E: resposta de /api/empresas da aba aberta; sel: código da empresa escolhida
+    let D = {}, E = null, erroE = '', aba = 'brasil', sel = null, ops = [];
+    const grande = (v) => (v >= 1e12 ? `US$ ${fmt(v / 1e12)} tri` : `US$ ${fmt(v / 1e9, 1)} bi`);
+    const din = (m, v) => `${m} ${fmt(v, v < 1 ? 3 : v >= 1e4 && m !== 'US$' ? 0 : 2)}`;
+    const cod = (t) => t.split('.')[0];
     const NS = 'http://www.w3.org/2000/svg';
     const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
     const fonte = (e, nome, x, data) => {
@@ -123,14 +126,14 @@ const ACOES = [
       caixa.replaceChildren(s);
     };
 
-    const grafico = (caixa, { dias, precos }) => {
-      const W = caixa.clientWidth, H = caixa.clientHeight, L = 48, R = 10, T = 12, B = 24;
+    const grafico = (caixa, { dias, precos, moeda }) => {
+      const W = caixa.clientWidth, H = caixa.clientHeight, L = 62, R = 10, T = 12, B = 24;
       const lo = Math.min(...precos), hi = Math.max(...precos), n = precos.length;
       const bruto = (hi - lo || 1) / 4, pot = 10 ** Math.floor(Math.log10(bruto)), passo = [1, 2, 5, 10].find((k) => k * pot >= bruto) * pot;
       const y0 = Math.floor(lo / passo) * passo, y1 = Math.ceil(hi / passo) * passo || 1;
       const X = (i) => L + i / (n - 1) * (W - L - R), Y = (v) => T + (y1 - v) / (y1 - y0 || 1) * (H - T - B);
       const s = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Fechamentos de ${quando(dias[0])} a ${quando(dias[n - 1])}: mínimo ${fmt(lo)}, máximo ${fmt(hi)}, último ${fmt(precos[n - 1])}` });
-      const casas = passo < 1 ? 2 : 0;
+      const casas = passo < 0.01 ? 3 : passo < 1 ? 2 : 0;
       for (let v = y0; v <= y1 + passo / 2; v += passo) {
         s.append(el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'var(--linha)' }), el('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v, casas)));
       }
@@ -149,28 +152,47 @@ const ACOES = [
         const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - caixa.getBoundingClientRect().left - L) / (W - L - R) * (n - 1))));
         mira.setAttribute('x1', X(i)); mira.setAttribute('x2', X(i)); mira.setAttribute('visibility', 'visible');
         ponto.setAttribute('cx', X(i)); ponto.setAttribute('cy', Y(precos[i]));
-        dica.hidden = false; dica.textContent = `${quando(dias[i])}  R$ ${fmt(precos[i])}`;
+        dica.hidden = false; dica.textContent = `${quando(dias[i])}  ${din(moeda, precos[i])}`;
         dica.style.left = `${Math.max(0, Math.min(W - dica.offsetWidth, X(i) - dica.offsetWidth / 2))}px`;
       };
       caixa.onpointerleave = () => { dica.hidden = true; mira.setAttribute('visibility', 'hidden'); ponto.setAttribute('cx', X(n - 1)); ponto.setAttribute('cy', Y(precos[n - 1])); };
     };
 
     const escolhida = () => {
-      const o = ops[sel], x = D[o.dataset.t];
-      ops.forEach((q) => q.setAttribute('aria-selected', q === o));
-      $('inv-lista').setAttribute('aria-activedescendant', o.id);
-      $('inv-nome').textContent = `${o.dataset.n} (${o.dataset.c})`;
+      const x = E && E.empresas.find((q) => q.t === sel), c = $('inv-svg');
+      ops.forEach((o) => o.setAttribute('aria-selected', o.dataset.t === sel));
+      if (x) $('inv-lista').setAttribute('aria-activedescendant', `op-${x.t}`); else $('inv-lista').removeAttribute('aria-activedescendant');
+      $('inv-nome').textContent = x ? `${x.nome} (${cod(x.t)})` : '—';
+      $('inv-valor').textContent = x && x.valorMercado ? `Vale ${grande(x.valorMercado)} na Bolsa (Yahoo Finance, ${quando(E.valorMercadoEm)})` : x ? 'Valor de mercado: n/d' : '';
       if (!x || !x.valor) {
         $('inv-preco').textContent = '—'; $('inv-var').textContent = '';
-        const c = $('inv-svg'); c.replaceChildren(); c.onpointermove = c.onpointerdown = c.onpointerleave = null;
+        c.replaceChildren(); c.onpointermove = c.onpointerdown = c.onpointerleave = null;
         $('inv-tab').replaceChildren(); $('inv-fonte').textContent = x ? `Yahoo Finance: ${x.erro}. Não há dado guardado.` : ''; return;
       }
       const v = x.valor;
-      $('inv-preco').textContent = `R$ ${fmt(v.preco)}`;
-      poeVar($('inv-var'), v.variacao, v.anterior ? ` sobre o fechamento anterior (${fmt(v.anterior)})` : '');
-      grafico($('inv-svg'), v);
+      $('inv-preco').textContent = din(v.moeda, v.preco);
+      poeVar($('inv-var'), v.variacao, v.variacao == null ? '' : ' no dia');
+      grafico(c, v);
       fonte($('inv-fonte'), 'Yahoo Finance', x);
-      $('inv-tab').replaceChildren(...v.dias.map((d, i) => { const tr = cria('tr'); tr.append(cria('td', '', quando(d)), cria('td', '', fmt(v.precos[i]))); return tr; }).reverse());
+      $('inv-tab').replaceChildren(...v.dias.map((d, i) => { const tr = cria('tr'); tr.append(cria('td', '', quando(d)), cria('td', '', din(v.moeda, v.precos[i]))); return tr; }).reverse());
+    };
+
+    const lista = () => {
+      const caixa = $('inv-lista'), topo = caixa.scrollTop, itens = E ? E.empresas : [];
+      if (!itens.some((x) => x.t === sel)) sel = itens.length ? itens[0].t : null;
+      ops = itens.map((x, i) => {
+        const o = cria('div'); o.setAttribute('role', 'option'); o.id = `op-${x.t}`; o.dataset.t = x.t;
+        const n = cria('span', 'n'), m = cria('span', 'mini'), p = cria('span', 'p num'), s = cria('small'); m.setAttribute('aria-hidden', 'true');
+        n.append(cria('b', '', /^(eua15|mundo20)$/.test(aba) ? `${i + 1}. ${x.nome}` : x.nome), cria('small', '', cod(x.t) + (x.valorMercado ? ` · ${grande(x.valorMercado)}` : '')));
+        p.append(cria('b', '', x.valor ? din(x.valor.moeda, x.valor.preco) : '—'), s);
+        if (x.valor) { poeVar(s, x.valor.variacao, x.erro ? ' ⚠' : '', ''); mini(m, x.valor.precos); } else s.textContent = 'sem dado';
+        o.append(n, m, p); o.addEventListener('click', () => { sel = x.t; escolhida(); });
+        return o;
+      });
+      caixa.replaceChildren(...ops); caixa.scrollTop = topo;
+      const datas = itens.filter((x) => x.data).map((x) => x.data).sort(), ini = quando(datas[0]), fim = quando(datas.at(-1));
+      $('inv-lista-fonte').textContent = 'Fonte: Yahoo Finance' + (datas.length ? `, ${ini === fim ? ini : `cotações de ${ini} a ${fim}`}. Linha: até 6 meses. Valor de mercado de ${quando(E.valorMercadoEm)}.` : '');
+      escolhida();
     };
 
     const brasil = () => {
@@ -202,37 +224,54 @@ const ACOES = [
         b.querySelector('.g').textContent = b.dataset.un === 'pts' ? `${fmt(x.valor.preco, 0)} pts` : `US$ ${fmt(x.valor.preco, 0)}`;
         poeVar(b.querySelector('.v'), x.valor.variacao); fonte(f, 'Yahoo Finance', x);
       });
-      const datas = [];
-      ops.forEach((o) => {
-        const x = D[o.dataset.t], b = o.querySelector('.p b'), s = o.querySelector('.p small');
-        if (!x || !x.valor) { b.textContent = '—'; s.className = ''; s.textContent = 'sem dado'; return; }
-        datas.push(x.data); b.textContent = `R$ ${fmt(x.valor.preco)}`; poeVar(s, x.valor.variacao, x.erro ? ' ⚠' : '', ''); mini(o.querySelector('.mini'), x.valor.precos);
+      brasil(); aviso();
+    };
+    const aviso = () => {
+      const a = $('inv-aviso'), partes = [];
+      const ult = (x) => (x && x.data ? `último dado: ${quando(x.data)}` : 'sem dado guardado');
+      const ruins = D.erro ? [] : Object.keys(NOMES).filter((k) => !D[k] || D[k].erro).map((k) => `${NOMES[k]} (${ult(D[k])})`);
+      if (D.erro) partes.push('O servidor de índices e dados do Banco Central do site não respondeu');
+      if (erroE) partes.push(erroE);
+      const emp = E ? E.empresas.filter((x) => x.erro) : [];
+      if (emp.length) ruins.push(...emp.slice(0, 5).map((x) => `${x.nome} (${ult(x)})`), ...(emp.length > 5 ? [`e mais ${emp.length - 5} empresas`] : []));
+      if (ruins.length) partes.push('Não respondeu: ' + ruins.join('; '));
+      a.classList.toggle('falha', partes.length > 0);
+      a.textContent = partes.length ? '⚠ ' + partes.join('. ') : E ? 'Todas as fontes responderam. Horários de Brasília.' : 'Consultando as fontes…';
+    };
+    const pede = async (url) => { const r = await fetch(url); if (!r.ok) throw 0; return r.json(); };
+    const carregaBase = async () => {
+      try { D = await pede('/api/investidor'); desenha(); } catch (e) { D = { ...D, erro: true }; aviso(); }
+    };
+    const carregaAba = async () => {
+      const pedida = aba;
+      try { const r = await pede(`/api/empresas?grupo=${pedida}`); if (pedida !== aba) return; E = r; erroE = ''; }
+      catch (e) { if (pedida !== aba) return; erroE = 'O servidor de cotações do site não respondeu' + (E ? '; os preços são da última consulta, com a data ao lado' : '. Tente de novo em alguns minutos'); }
+      lista(); aviso();
+    };
+    const trocaAba = (b) => {
+      if (b.dataset.g === aba) return;
+      abas.forEach((q) => { q.setAttribute('aria-selected', q === b); q.tabIndex = q === b ? 0 : -1; });
+      b.scrollIntoView({ block: 'nearest', inline: 'center' });
+      aba = b.dataset.g; E = null; erroE = ''; sel = null; $('inv-acoes').textContent = b.textContent; $('inv-lista').scrollTop = 0;
+      lista(); aviso(); carregaAba();
+    };
+    abas.forEach((b, i) => {
+      b.addEventListener('click', () => trocaAba(b));
+      b.addEventListener('keydown', (e) => {
+        const p = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!p) return;
+        e.preventDefault(); const n = abas[(i + p + abas.length) % abas.length]; n.focus(); trocaAba(n);
       });
-      datas.sort();
-      const ini = quando(datas[0]), fim = quando(datas.at(-1));
-      $('inv-lista-fonte').textContent = 'Fonte: Yahoo Finance' + (datas.length ? `, ${ini === fim ? ini : `de ${ini} a ${fim}`}. Linha: 6 meses` : '');
-      brasil(); escolhida();
-      const ruins = Object.keys(NOMES).filter((k) => !D[k] || D[k].erro);
-      $('inv-aviso').classList.toggle('falha', ruins.length > 0);
-      $('inv-aviso').textContent = ruins.length
-        ? '⚠ Não respondeu: ' + ruins.map((k) => `${NOMES[k]} (${D[k] && D[k].data ? `último dado: ${quando(D[k].data)}` : 'sem dado guardado'})`).join('; ')
-        : 'Todas as fontes responderam. Horários de Brasília.';
-    };
-    const carrega = async () => {
-      try { const r = await fetch('/api/investidor'); if (!r.ok) throw 0; D = await r.json(); desenha(); }
-      catch (e) {
-        $('inv-aviso').classList.add('falha');
-        $('inv-aviso').textContent = '⚠ O servidor de cotações do site não respondeu.' + (Object.keys(D).length ? ' Os números abaixo são da última consulta, com a data em cada painel.' : ' Tente de novo em alguns minutos.');
-      }
-    };
-    const vai = (i, rolar) => { sel = (i + ops.length) % ops.length; escolhida(); if (rolar) ops[sel].scrollIntoView({ block: 'nearest' }); };
-    ops.forEach((o, i) => o.addEventListener('click', () => vai(i)));
+    });
     $('inv-lista').addEventListener('keydown', (e) => {
       const p = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (p) { e.preventDefault(); vai(sel + p, true); }
+      if (!p || !ops.length) return;
+      e.preventDefault();
+      const o = ops[(ops.findIndex((q) => q.dataset.t === sel) + p + ops.length) % ops.length];
+      sel = o.dataset.t; escolhida(); o.scrollIntoView({ block: 'nearest' });
     });
-    let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if (D[ops[sel].dataset.t]) escolhida(); } });
-    carrega(); setInterval(() => { if (!document.hidden) carrega(); }, 300000);
+    let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if (E) escolhida(); } });
+    carregaBase(); carregaAba();
+    setInterval(() => { if (!document.hidden) { carregaBase(); carregaAba(); } }, 300000);
   }
   </script>
 </Base>

@@ -1,8 +1,9 @@
 // Cloudflare Pages Function: /api/investidor (página /investidor/)
-// Cotações do Yahoo Finance (grátis, não oficial) e dados do Banco Central (SGS, PTAX e Focus).
+// Ibovespa e bitcoin do Yahoo Finance (grátis, não oficial) e dados do Banco Central (SGS, PTAX e Focus).
 // Cada item leva a data do dado. Se uma fonte falha, vai o último dado guardado, com a data dele e o erro.
+// As empresas ficam em /api/empresas.
 // Brent e ouro ficam fora pelo mesmo motivo de cotacoes.js: o Yahoo usa outros contratos.
-const TICKERS = ['^BVSP', 'BTC-USD', 'PETR4.SA', 'VALE3.SA', 'ITUB4.SA', 'BBAS3.SA', 'WEGE3.SA', 'EMBJ3.SA', 'MGLU3.SA'];
+const TICKERS = ['^BVSP', 'BTC-USD'];
 const FOCUS = ['IPCA', 'Selic', 'Câmbio', 'PIB Total'];
 const OLINDA = 'https://olinda.bcb.gov.br/olinda/servico/';
 const diaBR = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -21,16 +22,11 @@ async function json(url) {
 
 async function cotacao(t) {
   const base = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?interval=1d&range=`;
-  const [hoje, meses] = (await Promise.all([json(base + '1d'), json(base + '6mo')])).map((j) => j.chart.result[0]);
+  const hoje = (await json(base + '1d')).chart.result[0];
   // variação sobre o fechamento anterior informado pela fonte, e não sobre a barra diária anterior
   const preco = num(hoje.meta.regularMarketPrice);
   const anterior = hoje.meta.previousClose || hoje.meta.chartPreviousClose || null;
-  const f = meses.indicators.quote[0].close, dias = [], precos = [];
-  meses.timestamp.forEach((s, i) => {
-    if (f[i] > 0) { dias.push(new Date((s + meses.meta.gmtoffset) * 1000).toISOString().slice(0, 10)); precos.push(+f[i].toFixed(2)); }
-  });
-  if (precos.length < 2) throw new Error('sem histórico');
-  return { data: new Date(num(hoje.meta.regularMarketTime) * 1000).toISOString(), valor: { preco, anterior, variacao: anterior ? (preco / anterior - 1) * 100 : null, dias, precos } };
+  return { data: new Date(num(hoje.meta.regularMarketTime) * 1000).toISOString(), valor: { preco, variacao: anterior ? (preco / anterior - 1) * 100 : null } };
 }
 async function sgs(serie, dias) {
   const br = (iso) => iso.split('-').reverse().join('/');

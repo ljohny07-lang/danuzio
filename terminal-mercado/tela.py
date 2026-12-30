@@ -11,9 +11,12 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widget import Widget
 from textual.widgets import Footer, Static
 
-from dados import ACOES, BANCO_CENTRAL, COTACOES, FOCUS, FONTES, INDICES, Base, Dado, agora
+from dados import BANCO_CENTRAL, COTACOES, FOCUS, FONTES, GRUPOS, INDICES, LOTE, NOMES, RANKINGS, Base, Dado, agora
 
 AMBAR, ALTA, BAIXA, FRACO, AVISO = "#ffb000", "#3ddc84", "#ff5c5c", "#9a9a9a", "#ffd75f"
+# abas: brasil, exterior, rankings, eua, europa, asia -> (id, nome, nome curto)
+_G = [(g["id"], g["nome"], g["curto"]) for g in GRUPOS]
+ABAS = _G[:2] + [(i, n, c) for i, n, c, _, _ in RANKINGS] + _G[2:]
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
 
@@ -53,8 +56,18 @@ def vazio(d: Dado) -> Text:
     return Text("consultando…", FRACO) if d.buscando else Text(f"sem dado: {d.erro}", AVISO)
 
 
+def codigo(ticker: str) -> str:
+    return ticker.split(".")[0]
+
+
+def grande(usd: float | None) -> str:
+    if not usd:
+        return "n/d"
+    return f"US$ {num(usd / 1e12)} tri" if usd >= 1e12 else f"US$ {num(usd / 1e9, 1)} bi"
+
+
 def preco(v: float, unidade: str) -> str:
-    return f"{num(v, 0)} pts" if unidade == "pts" else f"{unidade} {num(v)}"
+    return f"{num(v, 0)} pts" if unidade == "pts" else f"{unidade} {num(v, 0 if v >= 10000 and unidade != 'US$' else 2)}"
 
 
 # ---------------------------------------------------------------- desenhos
@@ -117,30 +130,62 @@ class Indice(Painel):
         return t
 
 
+class Abas(Painel):
+    def render(self) -> Text:
+        curto = self.size.width < 150
+        t = Text(no_wrap=True, overflow="crop")
+        for i, (id_, nome, nome_curto) in enumerate(ABAS):
+            estilo = f"bold black on {AMBAR}" if id_ == self.app.aba else FRACO
+            t.append(f" {i + 1} {nome_curto if curto else nome} ", estilo)
+        return t
+
+    def on_click(self, ev) -> None:
+        x = 0
+        for i, (_, nome, nome_curto) in enumerate(ABAS):
+            x += len(f" {i + 1} {nome_curto if self.size.width < 150 else nome} ")
+            if ev.x < x:
+                return self.app.action_aba(i)
+
+
 class Lista(Painel):
-    BORDER_TITLE = "AÇÕES"
+    inicio = 0  # primeira linha visível
 
     def render(self) -> Text:
-        larg = self.content_size.width
-        nome = 16 if larg >= 74 else 0
-        fixo = 2 + 7 + nome + 10 + 11 + 14
+        larg, alt = self.content_size
+        lista = self.app.lista()
+        cabem = max(alt - 1, 1)
+        escolhida = self.app.posicao()
+        self.inicio = max(min(self.inicio, escolhida, max(len(lista) - cabem, 0)), escolhida - cabem + 1)
+        estreita = larg < 60  # sem espaço para tudo: fica o nome, sem código e sem hora
+        cod = 0 if estreita else 7
+        nome = 24 if larg >= 100 else 16 if larg >= 74 else 12 if estreita else 0
+        lp, ld = (12, 6) if estreita else (14, 12)
+        cap = 16 if larg >= 88 else 0
+        fixo = 2 + cod + nome + lp + 11 + cap + ld + 2
         graf = max(larg - fixo, 0)
+        usd = self.dado("valores").valor or {}
         t = Text(no_wrap=True, overflow="crop")
-        t.append(f"  {'CÓDIGO':<7}{'NOME'[:nome]:<{nome}}{'PREÇO R$':>10}{'DIA':>10} "
-                 f"{'DADO DE':>12}  {'6 MESES'[:graf]:<{graf}}", f"bold {AMBAR}")
-        for i, (ticker, cod, n, _) in enumerate(ACOES):
-            d, on = self.dado(ticker), i == self.app.escolhida
-            l = Text(f"{'▶' if on else ' '} {cod:<7}", "bold")
-            l.append(f"{n:<{nome}}" if nome else "", "not bold")
+        t.append(f"  {'CÓDIGO'[:cod]:<{cod}}{'NOME'[:nome]:<{nome}}{'PREÇO':>{lp}}{'DIA':>10}{'' if estreita else ' '}"
+                 f"{'VALOR'[:cap]:>{cap}}{'DATA' if estreita else 'DADO DE':>{ld}}  {'6 MESES'[:graf]:<{graf}}", f"bold {AMBAR}")
+        t.truncate(larg)
+        if not lista:
+            t.append("\n").append_text(Text("  Falta o valor de mercado para montar este ranking: ", AVISO))
+            t.append_text(vazio(self.dado("valores")))
+        for i in range(self.inicio, min(self.inicio + cabem, len(lista))):
+            ticker = lista[i]
+            d, on = self.dado(ticker), i == escolhida
+            l = Text(f"{'▶' if on else ' '} {codigo(ticker)[:cod]:<{cod}}", "bold")
+            l.append(f"{NOMES[ticker][:nome - 1]:<{nome}}" if nome else "", "not bold")
             if d.valor:
                 v = variacao(d.valor["variacao"])
-                l.append(f"{num(d.valor['preco']):>10}")
-                l.append(" " * max(10 - len(v), 0)).append_text(v).append(" ")
-                l.append(f"{('⚠' if d.erro else '') + quando(d.data, True):>12}  ",
+                l.append(f"{preco(d.valor['preco'], d.valor['moeda']):>{lp}}")
+                l.append(" " * max(10 - len(v), 0)).append_text(v).append("" if estreita else " ")
+                l.append(f"{grande(usd.get(ticker)):>{cap}}" if cap else "", "not bold")
+                l.append(f"{('⚠' if d.erro else '') + quando(d.data[:10] if estreita else d.data, True):>{ld}}  ",
                          AVISO if d.erro else FRACO)
                 if graf > 0:
                     p = d.valor["precos"]
-                    if len(p) > graf:  # amostra os 6 meses inteiros na largura que houver
+                    if len(p) > graf:  # amostra o período inteiro na largura que houver
                         p = [p[round(k * (len(p) - 1) / max(graf - 1, 1))] for k in range(graf)]
                     l.append(mini(p, graf), cor(p[-1] - p[0]))
             else:
@@ -153,28 +198,39 @@ class Lista(Painel):
 
     def on_click(self, ev) -> None:
         i = ev.get_content_offset(self)
-        if i and 1 <= i.y <= len(ACOES):
-            self.app.escolher(i.y - 1)
+        if i and i.y >= 1 and self.inicio + i.y - 1 < len(self.app.lista()):
+            self.app.escolher(self.inicio + i.y - 1)
 
 
 class Grafico(Painel):
-    def render(self) -> Text:
-        ticker, cod, nome, un = ACOES[self.app.escolhida]
+    def titulos(self) -> None:
+        ticker = self.app.escolhida
+        if not ticker:
+            self.border_title = self.border_subtitle = ""
+            return
         d = self.dado(ticker)
-        self.border_title = f"{cod}  {nome.upper()}"
-        self.border_subtitle = f"{'Fonte: ' if self.size.width >= 70 else ''}Yahoo Finance · {quando(d.data)}" if d.valor else "Fonte: Yahoo Finance"
+        self.border_title = f"{codigo(ticker)}  {NOMES[ticker].upper()}"
+        self.border_subtitle = "Fonte: Yahoo Finance" + (f" · {quando(d.data)}" if d.valor else "")
+
+    def render(self) -> Text:
+        ticker = self.app.escolhida
+        if not ticker:
+            return Text("")
+        d, un = self.dado(ticker), (self.dado(ticker).valor or {}).get("moeda", "")
         if not d.valor:
             return vazio(d)
         p, dias = d.valor["precos"], d.valor["dias"]
         larg, alt = self.content_size
         t = Text(no_wrap=True, overflow="crop")
         t.append(preco(d.valor["preco"], un), "bold").append("  ").append_text(variacao(d.valor["variacao"]))
-        if d.valor["anterior"]:
-            t.append(f" {'sobre o fechamento anterior,' if larg >= 70 else 'ant.'} {num(d.valor['anterior'])}", FRACO)
+        t.append(" no dia", FRACO)
+        cap = self.dado("valores")
+        if larg >= 70 and cap.valor and ticker in cap.valor:
+            t.append(f"   vale {grande(cap.valor[ticker])} na Bolsa (Yahoo, {quando(cap.data[:10])})", FRACO)
         if d.erro:
             t.append(f"  ⚠ Yahoo: {d.erro}", AVISO)
         t.append(f"\nMín {num(min(p))}  Máx {num(max(p))}", FRACO)
-        t.append(f" (fechamentos de {quando(dias[0])} até {quando(dias[-1])})" if larg >= 70 else " em 6 meses", FRACO)
+        t.append(f" (fechamentos de {quando(dias[0])} até {quando(dias[-1])})" if larg >= 70 else "", FRACO)
         lo, hi = min(p), max(p)
         eixo = max(len(num(hi)), len(num(lo))) + 1
         gw, gh = larg - eixo - 1, alt - 3
@@ -269,7 +325,8 @@ class Terminal(App):
     Indice {{ width: 1fr; height: 5; border: round #6b4a00; border-title-color: {AMBAR}; border-subtitle-color: {FRACO}; padding: 0 1; }}
     #corpo {{ height: 1fr; }}
     #esquerda {{ width: 1fr; }}
-    Lista {{ height: {len(ACOES) + 3}; }}
+    Abas {{ height: 1; }}
+    Lista {{ height: 1fr; min-height: 9; }}
     Grafico {{ height: 1fr; }}
     Lista, Grafico, #direita {{ border: round #6b4a00; border-title-color: {AMBAR}; border-subtitle-color: {FRACO}; }}
     #direita {{ width: 44; padding: 0 1; scrollbar-size-vertical: 1; }}
@@ -281,6 +338,11 @@ class Terminal(App):
     BINDINGS = [
         Binding("up,left", "mover(-1)", "Ação anterior", key_display="↑←", priority=True),
         Binding("down,right", "mover(1)", "Próxima ação", key_display="↓→", priority=True),
+        Binding("tab", "trocar_aba(1)", "Próxima aba", key_display="Tab", priority=True),
+        Binding("shift+tab", "trocar_aba(-1)", show=False, priority=True),
+        Binding("pagedown", "mover(10)", show=False, priority=True),
+        Binding("pageup", "mover(-10)", show=False, priority=True),
+        *[Binding(str(i + 1), f"aba({i})", show=False) for i in range(len(ABAS))],
         Binding("r", "consultar", "Consultar de novo"),
         Binding("q", "quit", "Sair"),
     ]
@@ -288,7 +350,8 @@ class Terminal(App):
     def __init__(self, base: Base | None = None):
         super().__init__()
         self.base = base or Base()
-        self.escolhida = 0
+        self.aba = ABAS[0][0]
+        self.escolhida = self.lista()[0]  # código, para não trocar de empresa se o ranking mudar
         self.em_curso: set[str] = set()
         self.vagas = threading.Semaphore(4)  # sem afogar as fontes
 
@@ -296,6 +359,7 @@ class Terminal(App):
         with Horizontal(id="faixa"):
             for item in INDICES:
                 yield Indice(item)
+        yield Abas()
         with Horizontal(id="corpo"):
             with Vertical(id="esquerda"):
                 yield Lista()
@@ -309,11 +373,12 @@ class Terminal(App):
         self.query_one(Lista).border_subtitle = "Yahoo Finance · hora de Brasília"
         self.query_one("#direita").border_title = "BRASIL"
         self.query_one("#direita").border_subtitle = "Fonte: Banco Central"
-        self.buscar(COTACOES + BANCO_CENTRAL)
-        # a cada 2 minutos: cotações e o que tiver falhado no Banco Central
+        self.action_consultar()
+        # a cada 2 minutos: índices, empresas da aba aberta e o que falhou no Banco Central
         self.set_interval(120, lambda: self.buscar(
-            COTACOES + [k for k in BANCO_CENTRAL if self.base.dados[k].erro]))
-        self.set_interval(1800, lambda: self.buscar(BANCO_CENTRAL))
+            COTACOES + [k for k in BANCO_CENTRAL if self.base.dados[k].erro], self.lista()))
+        # o valor de mercado tem limite de consultas no Yahoo, por isso vai devagar
+        self.set_interval(1800, lambda: self.buscar([*BANCO_CENTRAL, "valores"]))
         self.call_after_refresh(self.redesenhar)
 
     def on_resize(self, ev) -> None:
@@ -321,6 +386,9 @@ class Terminal(App):
         self.call_after_refresh(self.redesenhar)
 
     def redesenhar(self) -> None:
+        nome = next(n for i, n, _ in ABAS if i == self.aba)
+        self.query_one(Lista).border_title = f"{nome.upper()} ({self.posicao() + 1 if self.escolhida else 0} de {len(self.lista())})"
+        self.query_one(Grafico).titulos()
         for w in self.query(Painel):
             w.refresh()
         b = self.query_one(Brasil)
@@ -329,17 +397,19 @@ class Terminal(App):
 
     def aviso(self) -> Text:
         """Diz qual fonte falhou, por quê, e de quando é o último dado."""
-        falhas = [(k, d) for k, d in self.base.dados.items() if d.erro and not d.buscando]
         if self.em_curso:
-            return Text(f"Consultando as fontes… faltam {len(self.em_curso)}", FRACO)
+            return Text("Consultando as fontes…", FRACO)
+        chaves = [*COTACOES, *BANCO_CENTRAL, "valores", *self.lista()]  # só o que está na tela
+        na_tela = [(k, self.base.dados[k]) for k in chaves]
+        falhas = [(k, d) for k, d in na_tela if d.erro]
         if not falhas:
-            horas = [d.consultado for d in self.base.dados.values() if d.consultado]
+            horas = [d.consultado for _, d in na_tela if d.consultado]
             return Text(f"Todas as fontes responderam. Consulta mais antiga na tela: {quando(min(horas))[:16]}"
                         if horas else "", FRACO)
         # agrupa por fonte e motivo; dentro, por data do último dado
         grupos: dict[tuple, dict[str, list[str]]] = {}
         for k, d in falhas:
-            fonte, nome, _ = FONTES[k]
+            fonte, nome = FONTES[k][:2] if k in FONTES else ("Yahoo Finance", codigo(k))
             if not d.valor:
                 data = "sem dado guardado"
             elif k.startswith("ipca"):
@@ -348,37 +418,67 @@ class Terminal(App):
                 data = f"último: {quando(d.data[:10])}"
             grupos.setdefault((fonte, d.erro), {}).setdefault(data, []).append(nome)
         partes = [f"{fonte} ({erro}): " + "; ".join(
-            ("todas as cotações" if len(n) == len(COTACOES) else ", ".join(n)) + f", {data}"
+            (", ".join(n) if len(n) <= 5 else ", ".join(n[:4]) + f" e mais {len(n) - 4}") + f", {data}"
             for data, n in datas.items()) for (fonte, erro), datas in grupos.items()]
         return Text("\n".join("⚠ Não respondeu: " + p for p in partes), AVISO)
 
     # ------------------------------------------------------------ ações
 
-    def buscar(self, chaves: list[str]) -> None:
-        for k in chaves:
-            if k not in self.em_curso:
-                self.em_curso.add(k)
-                threading.Thread(target=self._busca, args=(k,), daemon=True).start()
+    def lista(self) -> list[str]:
+        return self.base.empresas(self.aba)
 
-    def _busca(self, chave: str) -> None:
+    def posicao(self) -> int:
+        lista = self.lista()
+        return lista.index(self.escolhida) if self.escolhida in lista else 0
+
+    def buscar(self, chaves: list[str], empresas: list[str] = ()) -> None:
+        livres = [t for t in empresas if t not in self.em_curso]
+        pedidos = [[k] for k in chaves if k not in self.em_curso]
+        pedidos += [livres[i:i + LOTE] for i in range(0, len(livres), LOTE)]
+        for p in pedidos:
+            self.em_curso.update(p)
+            threading.Thread(target=self._busca, args=(p,), daemon=True).start()
+
+    def _busca(self, pedido: list[str]) -> None:
         with self.vagas:
-            self.base.atualizar(chave)
+            if pedido[0] in FONTES:
+                self.base.atualizar(pedido[0])
+            else:
+                self.base.atualizar_lote(pedido)
         try:
-            self.call_from_thread(self._chegou, chave)
+            self.call_from_thread(self._chegou, pedido)
         except Exception:
             pass  # a tela já fechou
 
-    def _chegou(self, chave: str) -> None:
-        self.em_curso.discard(chave)
+    def _chegou(self, pedido: list[str]) -> None:
+        self.em_curso.difference_update(pedido)
+        if pedido == ["valores"]:  # o ranking pode ter mudado de integrantes
+            self.buscar([], [t for t in self.lista() if not self.base.dados[t].consultado])
         self.redesenhar()
 
     def escolher(self, i: int) -> None:
-        self.escolhida = i % len(ACOES)
+        lista = self.lista()
+        if lista:
+            self.escolhida = lista[i]
         self.redesenhar()
 
     def action_mover(self, passo: int) -> None:
-        self.escolher(self.escolhida + passo)
+        n = len(self.lista())
+        i = self.posicao() + passo
+        # de um em um dá a volta; de dez em dez para na ponta
+        self.escolher(i % n if n and abs(passo) == 1 else max(0, min(i, n - 1)))
+
+    def action_aba(self, i: int) -> None:
+        self.aba = ABAS[i % len(ABAS)][0]
+        lista = self.lista()
+        self.escolhida = lista[0] if lista else ""
+        self.query_one(Lista).inicio = 0
+        self.buscar([], lista)
+        self.redesenhar()
+
+    def action_trocar_aba(self, passo: int) -> None:
+        self.action_aba([a[0] for a in ABAS].index(self.aba) + passo)
 
     def action_consultar(self) -> None:
-        self.buscar(COTACOES + BANCO_CENTRAL)
+        self.buscar([*COTACOES, *BANCO_CENTRAL, "valores"], self.lista())
         self.redesenhar()
