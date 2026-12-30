@@ -13,9 +13,9 @@ const g = GRUPOS.map((x) => [x.id, x.nome]);
 const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20', '20 mais valiosas do mundo'], ...g.slice(2)];
 ---
 <Base titulo="Investidor: ações, juros, inflação e dólar" descricao="Ações do Brasil e do mundo, Ibovespa, Nasdaq, Selic, IPCA, dólar, Focus e juros, inflação e emprego dos EUA, com fonte e data de cada dado." ativo="economia">
-  <div class="wrap inv" data-pagefind-ignore>
+  <div class="wrap inv" id="inv" data-pais="br" data-pagefind-ignore>
     <p class="hora" style="margin:22px 0 6px"><a href="/economia/">← Economia</a></p>
-    <h1 class="tit bloco">Investidor</h1>
+    <div class="inv-topo"><h1 class="tit bloco">Investidor</h1><button type="button" id="inv-mon">Modo monitor</button></div>
     <p class="inv-aviso" id="inv-aviso" role="status">Consultando as fontes…</p>
 
     <div class="inv-faixa">
@@ -47,7 +47,8 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       <section class="inv-cx inv-br" aria-labelledby="inv-br"><h2 id="inv-br">Brasil</h2><div id="inv-brasil" data-guardado={bcNaPublicacao}><p class="f">Consultando o Banco Central…</p></div></section>
       <section class="inv-cx inv-br inv-us" aria-labelledby="inv-us"><h2 id="inv-us">Economia dos EUA</h2><div id="inv-eua" data-guardado={euaGuardado}></div><p class="f" id="inv-eua-hora"></p></section>
     </div>
-    <p class="f" style="margin:4px 0 26px">Cotações com possível atraso. Conteúdo informativo, não é recomendação de investimento.</p>
+    <p class="f inv-nota">Cotações com possível atraso. Conteúdo informativo, não é recomendação de investimento.</p>
+    <p class="inv-teclas"><span><kbd>↑</kbd> <kbd>↓</kbd> troca a ação</span><span><kbd>1</kbd> a <kbd>{ABAS.length}</kbd> troca a aba</span><button type="button" id="inv-pais"><kbd>P</kbd> Brasil/EUA</button><button type="button" id="inv-sair"><kbd>Esc</kbd> Sair do modo monitor</button></p>
   </div>
 
   <style is:global>
@@ -97,9 +98,72 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
     #inv-lista .mini svg{display:block;width:100%;height:30px}
     .inv-br .par{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--linha);padding-top:8px;margin-top:8px}
     .inv-br h3{font-size:16px;margin:20px 0 4px}
+    .inv .inv-nota{margin:4px 0 26px}
+    .inv-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    #inv-mon{border:1px solid #ffb000;background:#000;color:#ffb000;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px}
+    .inv-teclas{display:none}
+    @media not all and (min-width:1000px) and (min-height:520px){#inv-mon{display:none}}
     @media(max-width:900px){.inv-corpo{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.inv-corpo>*{grid-column:1;grid-row:auto}.inv-faixa{grid-template-columns:repeat(3,1fr)}.inv-graf .svg{height:230px}}
     @media(max-width:560px){.inv-faixa{grid-template-columns:1fr 1fr}}
     @media(max-width:420px){#inv-lista [role=option]{grid-template-columns:minmax(0,1fr) 60px 112px;gap:8px}.inv .g{font-size:19px}.inv-graf .g{font-size:28px}}
+
+    /* modo monitor: a mesma página, preta e âmbar, inteira numa tela (como o terminal-mercado). Só em tela grande; ver "monitor" no script */
+    .inv.monitor{--fundo:#000;--card:#000;--card2:#3b2a00;--texto:#f2f2f2;--suave:#a6a6a6;--linha:#4a3500;--azul:#ffb000;--azul-claro:#ffb000;--mf:12px;
+      position:fixed;inset:0;z-index:2147483000;max-width:none;width:auto;margin:0;padding:8px;background:#000;color:var(--texto);
+      display:flex;flex-direction:column;gap:6px;overflow:hidden;font:var(--mf)/1.35 ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+    @media(min-height:800px){.inv.monitor{--mf:13px}}
+    @media(min-height:980px) and (min-width:1700px){.inv.monitor{--mf:15px}}
+    .inv.monitor .hora,.inv.monitor #inv-mon,.inv.monitor .inv-topo,.inv.monitor details,.inv.monitor #inv-acoes{display:none}
+    .inv.monitor *{font-family:inherit;letter-spacing:0}
+    .inv.monitor :is(p,small,span,b,td,th,a,button,h2,h3,summary){font-size:var(--mf)}
+    .inv.monitor .f,.inv.monitor .f span{font-size:calc(var(--mf) - 1px);line-height:1.25}
+    .inv.monitor :is(h2,h3){color:#ffb000;text-transform:uppercase;margin:0 0 2px}
+    .inv.monitor .inv-br h3,.inv.monitor #inv-eua>h3:first-child{margin-top:6px}
+    .inv.monitor .inv-cx{border-radius:0;padding:5px 9px;min-width:0}
+    .inv.monitor .inv-faixa{margin:0;gap:6px;flex:none}
+    .inv.monitor .inv-faixa .inv-cx{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-content:start}
+    .inv.monitor .inv-faixa :is(h2,.f){grid-column:1/-1}
+    .inv.monitor .inv-abas{margin:0;padding:0;gap:0;flex:none;border-bottom:1px solid var(--linha);counter-reset:aba}
+    .inv.monitor .inv-abas button{border:0;border-radius:0;background:none;color:var(--suave);padding:3px 10px;counter-increment:aba}
+    .inv.monitor .inv-abas button::before{content:counter(aba) " "}
+    .inv.monitor .inv-abas button[aria-selected=true]{background:#ffb000;color:#000}
+    .inv.monitor .inv-corpo{flex:1;min-height:0;margin:0;gap:6px;align-items:stretch;grid-template-columns:minmax(0,1fr) 330px 350px;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+    .inv.monitor .inv-lista{grid-area:1/1;display:flex;flex-direction:column}
+    .inv.monitor #inv-lista{flex:1;min-height:0;max-height:none;border-radius:0;scrollbar-width:thin;scrollbar-color:#6b4d00 #000}
+    .inv.monitor .inv-graf{grid-area:2/1;display:flex;flex-direction:column}
+    .inv.monitor .inv-graf .svg{flex:1;min-height:0;height:auto;margin:2px 0}
+    .inv.monitor .inv-graf svg text{font-size:12px}
+    .inv.monitor .inv-graf .dica{border-radius:0}
+    .inv.monitor .inv-graf .g{font-size:calc(var(--mf) + 5px)}
+    .inv.monitor #inv-vivo{position:absolute;right:9px;top:5px}
+    .inv.monitor #inv-vivo a{margin:0!important}
+    .inv.monitor .inv-graf{position:relative}
+    .inv.monitor .inv-br{grid-area:1/2/3/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#6b4d00 #000}
+    .inv.monitor .inv-us{grid-area:1/3/3/4}
+    .inv.monitor #inv-eua{columns:auto}
+    .inv.monitor .inv-br .par{border:0;padding:0;margin:0}
+    .inv.monitor :is(th,td){padding:1px 0;border:0}
+    .inv.monitor #inv-lista [role=option]{grid-template-columns:minmax(0,1fr) 110px 23ch;gap:14px;padding:3px 6px;border:0}
+    .inv.monitor #inv-lista :is(.n,.p){display:flex;justify-content:space-between;gap:10px;white-space:nowrap;min-width:0}
+    .inv.monitor #inv-lista .p b{flex:1}
+    .inv.monitor #inv-lista .p small{min-width:9ch}
+    .inv.monitor #inv-lista .n b{overflow:hidden;text-overflow:ellipsis}
+    .inv.monitor #inv-lista .mini svg{height:calc(var(--mf) + 5px)}
+    .inv.monitor #inv-lista small{font-size:var(--mf)}
+    :root .inv.monitor .sobe,:root .inv.monitor #inv-lista small.sobe{color:#3ddc84}
+    :root .inv.monitor .cai,:root .inv.monitor #inv-lista small.cai{color:#ff6b6b}
+    .inv.monitor .inv-aviso{order:1;margin:0!important;flex:none;max-height:4.2em;overflow-y:auto}
+    .inv.monitor .inv-aviso.falha{border-radius:0;padding:3px 8px;color:#fff}
+    .inv.monitor .inv-nota{order:2;margin:0;flex:none}
+    .inv.monitor .inv-teclas{order:3;flex:none;display:flex;gap:22px;align-items:center;background:#1a1200;padding:2px 8px}
+    .inv.monitor .inv-teclas :is(span,button){white-space:nowrap}
+    .inv.monitor .inv-teclas button{border:0;background:none;color:inherit;padding:2px 0}
+    .inv.monitor kbd{color:#ffb000;font-weight:700}
+    .inv.monitor :focus-visible{outline:1px solid #ffb000;outline-offset:-1px}
+    @media(min-width:1360px){.inv.monitor #inv-pais{display:none}.inv.monitor .inv-nota{position:absolute;right:16px;bottom:13px}}
+    @media(min-height:980px) and (min-width:1700px){.inv.monitor .inv-corpo{grid-template-columns:minmax(0,1fr) 400px 420px}}
+    @media(max-width:1359.9px){.inv.monitor .inv-corpo{grid-template-columns:minmax(0,1fr) 320px}.inv.monitor :is(.inv-br,.inv-us){grid-area:1/2/3/3}
+      .inv.monitor[data-pais=br] .inv-us,.inv.monitor[data-pais=us] .inv-br:not(.inv-us){display:none}}
   </style>
 
   <script>
@@ -190,8 +254,8 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       const v = x.valor;
       $('inv-preco').textContent = din(v.moeda, v.preco);
       poeVar($('inv-var'), v.variacao, v.variacao == null ? '' : ' no dia');
+      fonte($('inv-fonte'), 'Yahoo Finance', x); // antes do gráfico: no modo monitor o texto muda a altura que sobra para ele
       grafico(c, v);
-      fonte($('inv-fonte'), 'Yahoo Finance', x);
       $('inv-tab').replaceChildren(...v.dias.map((d, i) => { const tr = cria('tr'); tr.append(cria('td', '', quando(d)), cria('td', '', din(v.moeda, v.precos[i]))); return tr; }).reverse());
     };
 
@@ -312,20 +376,53 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       lista(); aviso(); carregaAba();
     };
     abas.forEach((b, i) => {
-      b.addEventListener('click', () => trocaAba(b));
+      b.addEventListener('click', () => { trocaAba(b); if (inv.classList.contains('monitor')) $('inv-lista').focus(); });
       b.addEventListener('keydown', (e) => {
         const p = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!p) return;
         e.preventDefault(); const n = abas[(i + p + abas.length) % abas.length]; n.focus(); trocaAba(n);
       });
     });
-    $('inv-lista').addEventListener('keydown', (e) => {
-      const p = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!p || !ops.length) return;
-      e.preventDefault();
+    const setas = (tecla) => {
+      const p = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[tecla];
+      if (!p || !ops.length) return false;
       const o = ops[(ops.findIndex((q) => q.dataset.t === sel) + p + ops.length) % ops.length];
-      sel = o.dataset.t; escolhida(); o.scrollIntoView({ block: 'nearest' });
-    });
+      sel = o.dataset.t; escolhida(); o.scrollIntoView({ block: 'nearest' }); return true;
+    };
+    $('inv-lista').addEventListener('keydown', (e) => { if (setas(e.key)) e.preventDefault(); });
     let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if (E) escolhida(); } });
+
+    // modo monitor: /investidor/?monitor=1. A classe só entra em tela grande; o resto da página fica fora do alcance do teclado
+    const inv = $('inv'), cabe = matchMedia('(min-width:1000px) and (min-height:520px)');
+    let quer = new URLSearchParams(location.search).has('monitor'), parados = [];
+    const monitor = (abrindo) => {
+      const on = quer && cabe.matches;
+      if (on === inv.classList.contains('monitor')) return;
+      inv.classList.toggle('monitor', on); document.documentElement.style.overflow = on ? 'hidden' : '';
+      if (on) {
+        parados = [...document.body.children, ...$('conteudo').children].filter((e) => !e.contains(inv) && !e.inert);
+        parados.forEach((e) => { e.inert = true; });
+      } else { parados.forEach((e) => { e.inert = false; }); parados = []; }
+      if (E) { escolhida(); const o = ops.find((q) => q.dataset.t === sel); if (o) $('inv-lista').scrollTop = o.offsetTop - 120; }
+      if (on) $('inv-lista').focus({ preventScroll: true }); else if (abrindo === false) $('inv-mon').focus();
+    };
+    const muda = (v) => {
+      quer = v; const u = new URL(location.href);
+      if (v) u.searchParams.set('monitor', '1'); else u.searchParams.delete('monitor');
+      history.replaceState(history.state, '', u); monitor(v);
+    };
+    new ResizeObserver(() => { if (E && inv.classList.contains('monitor')) escolhida(); }).observe($('inv-svg'));
+    const outroPais = () => { inv.dataset.pais = inv.dataset.pais === 'br' ? 'us' : 'br'; };
+    cabe.addEventListener('change', () => monitor());
+    $('inv-mon').addEventListener('click', () => muda(true));
+    $('inv-sair').addEventListener('click', () => muda(false));
+    $('inv-pais').addEventListener('click', outroPais);
+    addEventListener('keydown', (e) => {
+      if (!inv.classList.contains('monitor') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') muda(false);
+      else if (e.key.toLowerCase() === 'p') outroPais();
+      else if (abas[+e.key - 1]) trocaAba(abas[+e.key - 1]);
+      else if (setas(e.key)) e.preventDefault();
+    });
     // último dado guardado: o mais novo entre o deste aparelho e o da publicação do site
     const guardado = (id, chave) => {
       let g = {}, a = {};
@@ -352,6 +449,7 @@ const ABAS = [...g.slice(0, 2), ['eua15', '15 mais valiosas dos EUA'], ['mundo20
       aba = abaDela; sel = pedida;
       abas.forEach((q) => { const on = q.dataset.g === aba; q.setAttribute('aria-selected', on); q.tabIndex = on ? 0 : -1; if (on) $('inv-acoes').textContent = q.textContent; });
     }
+    monitor(true);
     carregaBase(); carregaAba().then(() => { const o = abaDela && ops.find((q) => q.dataset.t === sel); if (o) $('inv-lista').scrollTop = o.offsetTop - 120; });
     carregaEUA(); carregaBC(); setInterval(() => { if (!document.hidden) carregaBC(); }, 1800000);
     setInterval(() => { if (!document.hidden) { carregaBase(); carregaAba(); } }, 300000);

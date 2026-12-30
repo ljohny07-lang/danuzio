@@ -34,6 +34,8 @@ A página `/investidor/` (link em Economia, no bloco Mercado da capa e nas pági
 - Brasil: Selic, IPCA, PTAX e Focus, lidos do Banco Central pelo navegador do leitor (`src/lib/banco-central.js`), porque ele não respondeu às consultas feitas pelo Cloudflare.
 - Estados Unidos: juros do Fed, inflação, emprego, PIB, Tesouro e hipoteca, do FRED (`src/lib/eua.js`), consultados a cada publicação do site porque o FRED não respondeu às consultas feitas pelo Cloudflare.
 
+**Modo monitor** (botão no topo da página ou `/investidor/?monitor=1`): a mesma página em preto e âmbar, inteira numa tela, com setas para trocar a ação e 1 a 7 para trocar a aba. É só CSS (`.inv.monitor`) sobre os mesmos dados; aparece a partir de 1000 px de largura.
+
 Versão para o computador, na linha de comando: `terminal-mercado/`.
 
 ## Nova notícia
