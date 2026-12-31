@@ -1,13 +1,15 @@
 ---
-titulo: "Vendaval no RS mata 2 mulheres e deixa 1,16 milhão de imóveis sem luz"
-chamada: "Vendaval no RS mata 2 mulheres e deixa 1,16 milhão de imóveis sem luz"
+titulo: "Apagão no RS chega a 1,21 milhão de clientes sem luz, maior desde janeiro de 2024"
+chamada: "Ciclone deixa 1,21 milhão de clientes sem luz no RS, maior apagão desde 2024"
 chapeu: "RIO GRANDE DO SUL:"
 linhaFina: "Rajadas chegaram a 134 km/h em Lajeado e a 122 km/h em Porto Alegre; mortes foram em Gaurama e em Cachoeira do Sul."
 data: 2026-12-30T17:55:00-03:00
-atualizado: 2026-12-30T21:52:00-03:00
+atualizado: 2026-12-30T22:52:00-03:00
 atualizacoes:
   - hora: 2026-12-30T21:52:00-03:00
     texto: "Segunda morte confirmada em Cachoeira do Sul; 1,16 milhão de imóveis sem luz às 19h e rajadas de até 134 km/h"
+  - hora: 2026-12-30T22:52:00-03:00
+    texto: "Total sobe para 1.215.286 clientes sem luz, maior apagão no estado desde janeiro de 2024; CEEE Equatorial mobiliza 530 equipes sem previsão de restabelecimento"
 editoria: desastres
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
@@ -28,7 +30,7 @@ fontes:
     url: "https://defesacivil.rs.gov.br/centro-de-monitoramento-da-defesa-civil-do-estado-atualiza-as-condicoes-meteorologicas-para-os-proximos-dias-no-rs"
 tags: ["Rio Grande do Sul", "vendaval", "temporal", "Gaurama", "Cachoeira do Sul", "Porto Alegre", "Defesa Civil"]
 ---
-Vendavais intensos atingiram o Rio Grande do Sul nesta quarta-feira (30), **mataram 2 mulheres** e deixaram **1,16 milhão de imóveis sem luz** às 19h. As rajadas chegaram a **134 km/h em Lajeado**, a 122 km/h em Porto Alegre e a 119 km/h em São Jerônimo.
+Vendavais intensos atingiram o Rio Grande do Sul nesta quarta-feira (30), **mataram 2 mulheres** e deixaram **1.215.286 clientes sem luz**, no maior apagão do estado desde janeiro de 2024. As rajadas chegaram a **134 km/h em Lajeado**, a 122 km/h em Porto Alegre e a 119 km/h em São Jerônimo.
 
 Em Gaurama, no norte do estado, uma mulher de 38 anos morreu depois que uma árvore caiu sobre o carro em que ela estava na ERS-331, no sentido de Erechim, por volta das 14h30. Ela estava no banco do carona e morreu no local; o motorista foi socorrido em estado estável.
 
@@ -36,7 +38,7 @@ Em Cachoeira do Sul, na região central, uma mulher de 46 anos morreu no desabam
 
 ## Falta de luz e transporte parado
 
-Às 19h, eram 734 mil imóveis sem energia na área da RGE e 427 mil na área da CEEE Equatorial, totalizando 1,16 milhão de unidades, o equivalente a quase 4 milhões de pessoas. Em Caxias do Sul, a falta de eletricidade comprometeu o bombeamento de água das barragens do Faxinal, da Maestra e dos Marrecas, e mais de 90% da cidade poderia enfrentar problemas de abastecimento, segundo o Serviço Autônomo Municipal de Água e Esgoto (Samae).
+No balanço das concessionárias, eram **787.660 clientes sem energia na área da RGE** e **427.626 na área da CEEE Equatorial**, totalizando 1.215.286 unidades. A CEEE Equatorial mobilizou 530 equipes para reparar os danos severos à rede e informou que ainda não havia previsão para o restabelecimento do fornecimento. Em Caxias do Sul, a falta de eletricidade comprometeu o bombeamento de água das barragens do Faxinal, da Maestra e dos Marrecas, e mais de 90% da cidade poderia enfrentar problemas de abastecimento, segundo o Serviço Autônomo Municipal de Água e Esgoto (Samae).
 
 A circulação dos trens da Empresa de Trens Urbanos de Porto Alegre (Trensurb) ficou interrompida após a queda de uma árvore perto da Estação Sapucaia e problemas em uma subestação de energia, com ônibus emergenciais acionados. Em Porto Alegre, parte do palco montado para o Réveillon no Parque Harmonia desabou, e a prefeitura iniciou uma avaliação técnica dos danos.
 
