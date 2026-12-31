@@ -4,7 +4,7 @@ chamada: "Chuvas no RS deixam 2 mortos, 16 feridos e 195,7 mil afetados"
 chapeu: "RIO GRANDE DO SUL:"
 linhaFina: "Defesa Civil registra 199 desalojados, 9 desabrigados e mais de 2,9 mil casas atingidas; cerca de 500 mil estabelecimentos seguem sem energia."
 data: 2026-12-30T17:55:00-03:00
-atualizado: 2026-12-31T12:55:00-03:00
+atualizado: 2026-12-31T13:52:00-03:00
 atualizacoes:
   - hora: 2026-12-30T21:52:00-03:00
     texto: "Segunda morte confirmada em Cachoeira do Sul; 1,16 milhão de imóveis sem luz às 19h e rajadas de até 134 km/h"
@@ -14,6 +14,8 @@ atualizacoes:
     texto: "Balanço da manhã de quinta-feira aponta cerca de 538 mil clientes ainda sem luz no RS, abaixo dos 969,5 mil da noite anterior"
   - hora: 2026-12-31T12:55:00-03:00
     texto: "Novo balanço da Defesa Civil aponta 2 mortos, 16 feridos, 195.695 afetados em 165 municípios e cerca de 500 mil estabelecimentos sem energia"
+  - hora: 2026-12-31T13:52:00-03:00
+    texto: "Defesa Civil emite alerta de risco muito alto de inundação para o Rio Ibicuí em Manoel Viana e para o Rio Jacuí em Cachoeira do Sul; Inmet prevê de 100 a 250 mm de chuva no RS até 4 de janeiro"
 editoria: desastres
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
@@ -34,9 +36,13 @@ fontes:
     url: "https://www.estado.rs.gov.br/defesa-civil-estadual-emite-alerta-cell-broadcast-para-tempestades-com-rajadas-de-vento-nas-proximidades-de-porto-alegre"
   - nome: "Defesa Civil do Rio Grande do Sul: aviso hidrometeorológico atualizado"
     url: "https://defesacivil.rs.gov.br/centro-de-monitoramento-da-defesa-civil-do-estado-atualiza-as-condicoes-meteorologicas-para-os-proximos-dias-no-rs"
+  - nome: "Agência Brasil: sul do país terá maiores volumes de chuva até 4 de janeiro, com alerta de inundação no Rio Ibicuí e no Rio Jacuí"
+    url: "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/sul-do-pais-tera-maiores-volumes-de-chuva-ate-4-de-janeiro"
 tags: ["Rio Grande do Sul", "vendaval", "temporal", "Gaurama", "Cachoeira do Sul", "Porto Alegre", "Defesa Civil"]
 ---
 As chuvas e os vendavais que atingem o Rio Grande do Sul desde segunda-feira (28) deixaram **2 mortos, 16 feridos e 195.695 pessoas afetadas em 165 municípios**, segundo novo balanço da Defesa Civil estadual divulgado nesta quinta-feira (31). São **199 pessoas desalojadas e 9 desabrigadas**, além de **mais de 2,9 mil casas destruídas, danificadas, destelhadas ou alagadas**.
+
+A Defesa Civil do Rio Grande do Sul emitiu alerta de **risco muito alto de inundação para o Rio Ibicuí, em Manoel Viana, e para o Rio Jacuí, em Cachoeira do Sul**. O Instituto Nacional de Meteorologia (Inmet) prevê acumulados de **100 a 250 milímetros de chuva no estado até 4 de janeiro**, os maiores volumes do país no período.
 
 O governador Eduardo Leite informou que **cerca de 500 mil estabelecimentos continuavam sem energia elétrica** no estado. Na manhã desta quinta-feira, eram cerca de 538 mil clientes sem luz, abaixo dos 969,5 mil pontos registrados na noite anterior: 322 mil na área da RGE, no balanço das 7h30, e 215.938 na área da CEEE Equatorial, às 8h21, com a concessionária operando em nível 3 crítico e 350 equipes em campo.
 
