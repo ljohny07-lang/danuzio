@@ -1,10 +1,10 @@
 ---
-titulo: "RS ainda tem cerca de 538 mil clientes sem luz após temporal que matou 2"
-chamada: "RS ainda tem cerca de 538 mil clientes sem luz após temporal"
+titulo: "Chuvas no RS deixam 2 mortos, 16 feridos e 195,7 mil afetados em 165 cidades"
+chamada: "Chuvas no RS deixam 2 mortos, 16 feridos e 195,7 mil afetados"
 chapeu: "RIO GRANDE DO SUL:"
-linhaFina: "Rajadas chegaram a 134 km/h em Lajeado e a 122 km/h em Porto Alegre; mortes foram em Gaurama e em Cachoeira do Sul."
+linhaFina: "Defesa Civil registra 199 desalojados, 9 desabrigados e mais de 2,9 mil casas atingidas; cerca de 500 mil estabelecimentos seguem sem energia."
 data: 2026-12-30T17:55:00-03:00
-atualizado: 2026-12-31T10:57:00-03:00
+atualizado: 2026-12-31T12:55:00-03:00
 atualizacoes:
   - hora: 2026-12-30T21:52:00-03:00
     texto: "Segunda morte confirmada em Cachoeira do Sul; 1,16 milhão de imóveis sem luz às 19h e rajadas de até 134 km/h"
@@ -12,6 +12,8 @@ atualizacoes:
     texto: "Total sobe para 1.215.286 clientes sem luz, maior apagão no estado desde janeiro de 2024; CEEE Equatorial mobiliza 530 equipes sem previsão de restabelecimento"
   - hora: 2026-12-31T10:57:00-03:00
     texto: "Balanço da manhã de quinta-feira aponta cerca de 538 mil clientes ainda sem luz no RS, abaixo dos 969,5 mil da noite anterior"
+  - hora: 2026-12-31T12:55:00-03:00
+    texto: "Novo balanço da Defesa Civil aponta 2 mortos, 16 feridos, 195.695 afetados em 165 municípios e cerca de 500 mil estabelecimentos sem energia"
 editoria: desastres
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
@@ -24,6 +26,8 @@ imagemCredito: "Imagem: Reprodução/Redes sociais (autor não identificado)"
 fato: "temporal-rs-30-12"
 alertaRef: "RS-1230-01"
 fontes:
+  - nome: "Agência Brasil: chuvas no Rio Grande do Sul causam duas mortes e deixam 16 feridos, com balanço da Defesa Civil estadual"
+    url: "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/chuvas-no-rio-grande-do-sul-causam-duas-mortes-e-deixam-16-feridos"
   - nome: "MetSul Meteorologia: vendavais de até 134 km/h, duas mortes e 1,16 milhão de imóveis sem luz no Rio Grande do Sul"
     url: "https://metsul.com/2026-12-30-vendavais-rajadas-previsao/"
   - nome: "Defesa Civil do Rio Grande do Sul: alerta vermelho com Cell Broadcast para rajadas acima de 100 km/h"
@@ -32,7 +36,11 @@ fontes:
     url: "https://defesacivil.rs.gov.br/centro-de-monitoramento-da-defesa-civil-do-estado-atualiza-as-condicoes-meteorologicas-para-os-proximos-dias-no-rs"
 tags: ["Rio Grande do Sul", "vendaval", "temporal", "Gaurama", "Cachoeira do Sul", "Porto Alegre", "Defesa Civil"]
 ---
-Na manhã desta quinta-feira (31), **cerca de 538 mil clientes continuavam sem energia elétrica no Rio Grande do Sul** após o temporal que matou 2 pessoas e atingiu 63 cidades. Eram **322 mil clientes sem luz na área da RGE**, no balanço das 7h30, e **215.938 na área da CEEE Equatorial**, às 8h21, com a concessionária operando em nível 3 crítico e 350 equipes em campo. O total caiu em relação aos 969,5 mil pontos sem luz registrados na noite anterior.
+As chuvas e os vendavais que atingem o Rio Grande do Sul desde segunda-feira (28) deixaram **2 mortos, 16 feridos e 195.695 pessoas afetadas em 165 municípios**, segundo novo balanço da Defesa Civil estadual divulgado nesta quinta-feira (31). São **199 pessoas desalojadas e 9 desabrigadas**, além de **mais de 2,9 mil casas destruídas, danificadas, destelhadas ou alagadas**.
+
+O governador Eduardo Leite informou que **cerca de 500 mil estabelecimentos continuavam sem energia elétrica** no estado. Na manhã desta quinta-feira, eram cerca de 538 mil clientes sem luz, abaixo dos 969,5 mil pontos registrados na noite anterior: 322 mil na área da RGE, no balanço das 7h30, e 215.938 na área da CEEE Equatorial, às 8h21, com a concessionária operando em nível 3 crítico e 350 equipes em campo.
+
+Desde o dia 28, a Defesa Civil registrou **178 ocorrências** ligadas a vendavais, chuvas intensas, inundações, alagamentos e deslizamentos. Os municípios com mais moradores atingidos são Guaíba, Novo Hamburgo, Cidreira, Mostardas, Eldorado do Sul, São Sebastião do Caí, Cerro Grande do Sul, Encruzilhada do Sul, Porto Alegre e Maquiné.
 
 Vendavais intensos atingiram o Rio Grande do Sul nesta quarta-feira (30), **mataram 2 mulheres** e deixaram **1.215.286 clientes sem luz**, no maior apagão do estado desde janeiro de 2024. As rajadas chegaram a **134 km/h em Lajeado**, a 122 km/h em Porto Alegre e a 119 km/h em São Jerônimo.
 
