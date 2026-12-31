@@ -1,15 +1,17 @@
 ---
-titulo: "Apagão no RS chega a 1,21 milhão de clientes sem luz, maior desde janeiro de 2024"
-chamada: "Ciclone deixa 1,21 milhão de clientes sem luz no RS, maior apagão desde 2024"
+titulo: "RS ainda tem cerca de 538 mil clientes sem luz após temporal que matou 2"
+chamada: "RS ainda tem cerca de 538 mil clientes sem luz após temporal"
 chapeu: "RIO GRANDE DO SUL:"
 linhaFina: "Rajadas chegaram a 134 km/h em Lajeado e a 122 km/h em Porto Alegre; mortes foram em Gaurama e em Cachoeira do Sul."
 data: 2026-12-30T17:55:00-03:00
-atualizado: 2026-12-30T22:52:00-03:00
+atualizado: 2026-12-31T10:57:00-03:00
 atualizacoes:
   - hora: 2026-12-30T21:52:00-03:00
     texto: "Segunda morte confirmada em Cachoeira do Sul; 1,16 milhão de imóveis sem luz às 19h e rajadas de até 134 km/h"
   - hora: 2026-12-30T22:52:00-03:00
     texto: "Total sobe para 1.215.286 clientes sem luz, maior apagão no estado desde janeiro de 2024; CEEE Equatorial mobiliza 530 equipes sem previsão de restabelecimento"
+  - hora: 2026-12-31T10:57:00-03:00
+    texto: "Balanço da manhã de quinta-feira aponta cerca de 538 mil clientes ainda sem luz no RS, abaixo dos 969,5 mil da noite anterior"
 editoria: desastres
 editorias: ["brasil", "atualidades"]
 pais: "Brasil"
@@ -30,6 +32,8 @@ fontes:
     url: "https://defesacivil.rs.gov.br/centro-de-monitoramento-da-defesa-civil-do-estado-atualiza-as-condicoes-meteorologicas-para-os-proximos-dias-no-rs"
 tags: ["Rio Grande do Sul", "vendaval", "temporal", "Gaurama", "Cachoeira do Sul", "Porto Alegre", "Defesa Civil"]
 ---
+Na manhã desta quinta-feira (31), **cerca de 538 mil clientes continuavam sem energia elétrica no Rio Grande do Sul** após o temporal que matou 2 pessoas e atingiu 63 cidades. Eram **322 mil clientes sem luz na área da RGE**, no balanço das 7h30, e **215.938 na área da CEEE Equatorial**, às 8h21, com a concessionária operando em nível 3 crítico e 350 equipes em campo. O total caiu em relação aos 969,5 mil pontos sem luz registrados na noite anterior.
+
 Vendavais intensos atingiram o Rio Grande do Sul nesta quarta-feira (30), **mataram 2 mulheres** e deixaram **1.215.286 clientes sem luz**, no maior apagão do estado desde janeiro de 2024. As rajadas chegaram a **134 km/h em Lajeado**, a 122 km/h em Porto Alegre e a 119 km/h em São Jerônimo.
 
 Em Gaurama, no norte do estado, uma mulher de 38 anos morreu depois que uma árvore caiu sobre o carro em que ela estava na ERS-331, no sentido de Erechim, por volta das 14h30. Ela estava no banco do carona e morreu no local; o motorista foi socorrido em estado estável.
