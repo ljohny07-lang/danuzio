@@ -2,9 +2,11 @@
 titulo: "38 bombeiros brasileiros partem para ajudar o Paraguai nas enchentes"
 chamada: "Missão com 38 bombeiros do Brasil atua nas enchentes do Paraguai até 7 de janeiro"
 chapeu: "FOZ DO IGUAÇU (PR):"
-linhaFina: "Rio Paraguai chega a 9,23 metros em Assunção, novo recorde histórico, com 49.895 famílias afetadas e 30 mortos no país."
-atualizado: 2026-12-28T15:52:00-03:00
+linhaFina: "Rio Paraguai chega a 9,41 metros em Assunção, novo recorde histórico, com 51.248 famílias afetadas no país."
+atualizado: 2027-01-01T15:55:00-03:00
 atualizacoes:
+  - hora: 2027-01-01T15:55:00-03:00
+    texto: "Rio Paraguai chega a 9,41 metros em Assunção nesta sexta-feira (1º), novo recorde histórico; cheia afeta 51.248 famílias, cerca de 256,2 mil pessoas, com 24.833 moradores em 471 abrigos"
 
   - hora: 2026-12-28T15:52:00-03:00
 
@@ -34,6 +36,8 @@ fontes:
   - nome: "Administração Nacional de Navegação e Portos (ANNP) via ABC Color: rio Paraguai chega a 9,14 metros em Assunção"
     url: "https://www.abc.com.py/nacionales/2026/12/27/el-rio-paraguay-no-da-tregua-y-vuelve-a-romper-su-record/"
   - nome: "Administração Nacional de Navegação e Portos (ANNP) e Ministério do Interior do Paraguai via EFE: rio Paraguai chega a 9,23 metros em Assunção e mortes sobem para 30"
+  - nome: "Administração Nacional de Navegação e Portos (ANNP) e Cecam via La Nación: rio Paraguai chega a 9,41 metros em Assunção e cheia afeta 51.248 famílias"
+    url: "https://www.lanacion.com.py/pais/2027/01/01/el-rio-paraguay-marca-otro-record-historico-en-asuncion-al-llegar-a-los-941-metros/"
 
     url: "https://revistaplus.com.py/2026/12/28/suben-a-30-los-fallecidos-por-los-estragos-del-fenomeno-el-nino/"
 
@@ -51,11 +55,11 @@ As cheias ligadas ao El Niño deixaram ao menos **30 mortos** e 49.895 famílias
 
 ## Rio bate novo recorde em Assunção
 
-Nesta segunda-feira (28), o rio Paraguai chegou a **9,23 metros** no porto de Assunção, segundo a Administração Nacional de Navegação e Portos (ANNP). O nível superou em 22 centímetros o recorde anterior, de 9,01 metros, registrado em 29 de maio de 1983, depois de marcas históricas seguidas: 9,09 metros no sábado (26), 9,14 metros na noite do mesmo dia e 9,20 metros no domingo (27).
+Nesta sexta-feira (1º), o rio Paraguai chegou a **9,41 metros** no porto de Assunção, segundo a Administração Nacional de Navegação e Portos (ANNP), 2 centímetros acima do dia anterior. O nível está **40 centímetros acima** do recorde de 1983, de 9,01 metros, depois de marcas históricas seguidas desde o sábado (26), quando o rio chegou a 9,09 metros, e de 9,23 metros na segunda-feira (28).
 
-O balanço oficial aponta **49.895 famílias afetadas** em todo o país, o equivalente a cerca de 249 mil pessoas, com mais de 51 mil evacuadas e 260 abrigos ativos. Na capital, as águas alagaram bairros ribeirinhos e deslocaram ao menos 40.978 moradores, segundo o Portal Municipal de Emergência de Assunção.
+O balanço do Centro de Coordenação de Apoio Militar (Cecam) aponta **51.248 famílias afetadas** em todo o país, cerca de **256,2 mil pessoas**, com 24.833 moradores em 471 abrigos. Na capital, as águas alagaram bairros ribeirinhos e deslocaram dezenas de milhares de moradores.
 
-A Direção de Meteorologia e Hidrologia informou nível de desastre também em Alberdi, onde o rio chegou a **10,55 metros**, além de Concepción, Pilar, Rosario, Villeta e Vallemí. As projeções da ANNP indicam que o nível em Assunção pode chegar a entre 9,40 e 9,50 metros nos próximos dias.
+O rio também segue em nível de desastre em Alberdi, onde chegou a **11,03 metros**, e em Pilar, com **9,92 metros**. Em Concepción, o nível recuou 11 centímetros, para 9,02 metros. As projeções indicam que Assunção pode se aproximar de **9,50 metros** nos próximos dias.
 
 No norte do país, Puerto Pinasco segue com **95% da área urbana alagada**, segundo o prefeito Alberto Romero, com mais de 500 famílias evacuadas e cerca de 4.500 famílias isoladas no distrito. No sul, o governo paraguaio iniciou neste sábado a evacuação preventiva de até **2.000 famílias** de Alberdi, cercada pelo rio e por áreas pantanosas.
 
