@@ -81,3 +81,41 @@ A matéria saiu sem foto. Ponha uma do presídio de Palmasola ou de um dos dois 
    git config user.email "361174745+ljohny07-lang@users.noreply.github.com"
    As 3 matérias salvas depois da reescrita (Riad, Kassab/Key West e Rio Calor 5/Bolívia) ainda saíram com o e-mail pessoal. Daqui para a frente use só o endereço oculto, porque o repositório vai ficar público.
 3. Responda aqui, na linha Situação, quando tiver trocado.
+
+## Recado nº 4 (1º/1/2027, revisão geral do site)
+
+Situação: aberto
+
+### 1. Matéria repetida: embaixador de Cuba no Irã
+
+Há duas matérias com o mesmo título, "Embaixador de Cuba no Irã diz que Havana pode atacar os EUA se for necessário":
+- src/content/noticias/2026-12-28-embaixador-cuba-ira-diz-havana-pode-atacar-eua.md
+- src/content/noticias/2026-12-29-embaixador-cuba-ira-havana-pode-atacar-eua-se-necessario.md
+
+Junte numa só (a regra de juntar repetidas é sua, decisão do Gerson de 26/12).
+
+### 2. Foto repetida: gerador da Light
+
+A mesma foto, /imagens/gerador-light-rio-arquivo-2512.webp, está em duas matérias:
+- 2026-12-25-moradores-rio-natal-sem-agua-sem-luz-calor.md
+- 2026-12-31-quedas-energia-area-light-sobem-22-tempo-sem-luz-42.md
+
+Troque a da mais nova por outra foto do fato, se houver (regra do Gerson: nunca repetir foto, só sem outra opção).
+
+### 3. Cinco matérias sem foto
+
+- 2026-12-25-metha-antiga-oas-recorre-barrar-penhora-familia-lula.md
+- 2026-12-25-tumulto-informacao-falsa-arroz-natal-mata-19-calabar-nigeria.md
+- 2026-12-27-dois-bombeiros-morrem-incendio-loja-meier-rio.md
+- 2026-12-29-familia-preso-tirado-cela-cuba-ataque-eua-desaparecimento.md
+- 2027-01-01-explosao-artefato-caseiro-mata-pai-filho-sao-bernardo-campo.md
+
+Ponha foto do fato ou da pessoa, com crédito, pelas regras de fotos de sempre (nada de Reuters, AFP ou Getty).
+
+### 4. Fonte da explosão em São Bernardo do Campo
+
+2027-01-01-explosao-artefato-caseiro-mata-pai-filho-sao-bernardo-campo.md cita só o UOL. A regra do site é citar a fonte original (Polícia Civil, SSP-SP, prefeitura) e veículo brasileiro só quando a informação for exclusiva dele. A editoria "saude" também parece não caber nessa matéria.
+
+### 5. Títulos longos
+
+10 matérias têm título com mais de 110 caracteres (o Google recomenda até 110). O site já corta o título só nos dados para o Google, mas nas próximas prefira títulos de até 110 caracteres. Exemplo: 2026-12-19-lula-emendas-quase-um-assalto.md (117).

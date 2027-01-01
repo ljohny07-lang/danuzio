@@ -33,7 +33,8 @@ async function ptax() {
   return { data: u.dataHoraCotacao.slice(0, 16).replace(' ', 'T') + ':00-03:00', valor: { compra: num(u.cotacaoCompra), venda, variacao: p ? (venda / num(p.cotacaoVenda) - 1) * 100 : null } };
 }
 async function focus() {
-  const ano = Number(atras(0).slice(0, 4)) + 1;
+  // jan a out: o ano corrente; nov e dez: o ano que vem (revisão 01/01; antes mostrava 2028 em 1º de janeiro)
+  const hoje = atras(0), ano = Number(hoje.slice(0, 4)) + (Number(hoje.slice(5, 7)) >= 11 ? 1 : 0);
   const filtro = `DataReferencia eq '${ano}' and baseCalculo eq 0 and Data ge '${atras(45)}' and (${FOCUS.map((i) => `Indicador eq '${i}'`).join(' or ')})`;
   const { value } = await json(`${OLINDA}Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$format=json&$select=Indicador,IndicadorDetalhe,Data,Mediana&$filter=${encodeURIComponent(filtro)}`);
   const medianas = {}, datas = [];

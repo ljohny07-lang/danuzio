@@ -1,6 +1,8 @@
 ---
 import { assuntosDe, nomeAssunto } from '../../lib/assuntos';
 import { render } from 'astro:content';
+import { existsSync } from 'node:fs';
+import sharp from 'sharp';
 import Base from '../../layouts/Base.astro';
 import Selo from '../../components/Selo.astro';
 import Card from '../../components/Card.astro';
@@ -19,6 +21,15 @@ const { Content } = await render(n);
 const url = new URL(link(n.id), Astro.site).href;
 const relacionadas = lista.filter((x: any) => x.id !== n.id && edsDe(x.data).some((e) => edsDe(d).includes(e))).sort((a: any, b: any) => edsDe(b.data).filter((e) => edsDe(d).includes(e)).length - edsDe(a.data).filter((e) => edsDe(d).includes(e)).length).slice(0, 3);
 const atu = atualizadoEm(n);
+// foto da matéria: tamanho real (evita a página pular) e versão de 640 px no celular (revisão 01/01)
+let fotoTam: { width?: number; height?: number } | undefined, fotoSet: string | undefined;
+if (d.imagem && d.imagem.startsWith('/imagens/') && existsSync(`public${d.imagem}`)) {
+  try { const m = await sharp(`public${d.imagem}`).metadata(); fotoTam = { width: m.width, height: m.height }; } catch {}
+  const mini = d.imagem.replace(/\.(webp|jpe?g|png|avif)$/i, '-mini.webp');
+  if (mini !== d.imagem && existsSync(`public${mini}`) && fotoTam?.width && fotoTam.width > 700) fotoSet = `${mini} 640w, ${d.imagem} ${fotoTam.width}w`;
+}
+// Google recomenda título de até 110 caracteres nos dados da matéria; o título da página continua inteiro
+const titulo110 = d.titulo.length <= 110 ? d.titulo : d.titulo.slice(0, 108).replace(/\s+\S*$/, '') + '…';
 const modif = (atu || d.data).toISOString();
 // lugar da matéria no Mapa: só quando a matéria tem "local" (sem ele o mapa usaria a capital do país, que não é o lugar do fato)
 const noMapa = d.local ? `/mapa/?noticia=${encodeURIComponent(n.id)}&lat=${d.local.lat.toFixed(4)}&lon=${d.local.lon.toFixed(4)}&z=12` : '';
@@ -28,7 +39,7 @@ const autor = assinatura(d);
 const iaImg = /gerad[ao] por (IA|intelig)/i.test(d.imagemCredito || '');
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'NewsArticle',
-  headline: d.titulo, description: d.linhaFina || d.titulo, inLanguage: 'pt-BR',
+  headline: titulo110, description: d.linhaFina || d.titulo, inLanguage: 'pt-BR',
   datePublished: d.data.toISOString(), dateModified: modif,
   mainEntityOfPage: { '@type': 'WebPage', '@id': url }, url,
   image: [iaImg ? { '@type': 'ImageObject', url: abs(d.imagem), digitalSourceType: 'https://schema.org/TrainedAlgorithmicMediaDigitalSource' } : (abs(d.imagem) || abs('/og-danuzio.jpg'))],
@@ -59,7 +70,7 @@ const txt = encodeURIComponent(`${d.titulo} ${url}`);
     {atu && <p class="atualizada num"><time datetime={atu.toISOString()}>Atualizado em {dataHora(atu)}</time></p>}
     <p class="meta num">Por <a href="/metodologia/#editores-ia" class="assina">{autor}</a> · {atu ? 'Publicado em ' : ''}<time datetime={d.data.toISOString()}>{dataHora(d.data)}</time> (Brasília)</p>
     {noMapa && <p class="no-mapa" data-pagefind-ignore><a href={noMapa}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg>{d.local!.nome}<span>Ver no mapa ›</span></a></p>}
-    {d.imagem && <figure><img src={d.imagem} alt={d.titulo} /><figcaption>{d.imagemCredito}</figcaption></figure>}
+    {d.imagem && <figure><img src={d.imagem} srcset={fotoSet} sizes={fotoSet ? '(max-width: 760px) 100vw, 760px' : undefined} width={fotoTam?.width} height={fotoTam?.height} alt={d.titulo} fetchpriority="high" /><figcaption>{d.imagemCredito}</figcaption></figure>}
     {d.video && <figure><video src={d.video} controls preload="metadata" style="width:100%;border-radius:12px"></video><figcaption>{d.imagemCredito}</figcaption></figure>}
     <div class="corpo"><Content /></div>
     {/* auditoria 27/12: o crédito "Imagem: ..." já está embaixo da foto; a repetição no fim do texto sai */}
