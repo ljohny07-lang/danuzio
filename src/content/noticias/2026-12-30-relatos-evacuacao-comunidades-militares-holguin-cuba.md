@@ -11,8 +11,8 @@ bandeira: "🇨🇺"
 local: { nome: "Holguín (Cuba)", lat: 20.8872, lon: -76.2630 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/2026-12-30-cuba-holguin-tropas.webp"
-imagemCredito: "Imagem: Reprodução/Yaimí Ravelo/Granma (arquivo, 2017)"
+imagem: "/imagens/2026-12-30-holguin-valdes-mesa-defesa.webp"
+imagemCredito: "Imagem: Reprodução/Germán Veloz/Periódico Ahora"
 fato: "cuba-holguin-evacuacao-30-12"
 fontes:
   - nome: "Cuéntalo: jornalista Jorge Castro relata ordens de evacuação de comunidades militares perto do Estado-Maior do Exército Oriental, em Holguín"

@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Praia da Azedinha, Armação dos Búzios (RJ)", lat: -22.7439, lon: -41.8739 }
 status: desenvolvimento
 breaking: true
-imagem: "/imagens/2026-12-30-praia-joao-fernandes-buzios.webp"
-imagemCredito: "Imagem: Reprodução/Halley Pacheco de Oliveira/Wikimedia Commons (arquivo, CC BY-SA 3.0)"
+imagem: "/imagens/2026-12-30-buzios-buscas-bombeiros.webp"
+imagemCredito: "Imagem: Reprodução/Prefeitura de Búzios"
 fato: "acidente-lanchas-buzios-29-12"
 alertaRef: "RJ-1229-01"
 fontes:

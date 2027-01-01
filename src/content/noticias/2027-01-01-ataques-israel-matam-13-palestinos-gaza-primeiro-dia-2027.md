@@ -15,8 +15,8 @@ atualizacoes:
   - hora: 2027-01-01T08:54:00-03:00
     texto: "Balanço sobe para 14 mortos, com um palestino morto a tiros em Jabalia; ministro da Defesa de Israel diz que o país terá mãos livres após 15 de abril se o Hamas não for desarmado"
 breaking: false
-imagem: "/imagens/2027-01-01-gaza-ataques-ano-novo.webp"
-imagemCredito: "Imagem: Reprodução/WAFA/APAimages (arquivo, 2023; CC BY-SA 3.0)"
+imagem: "/imagens/2027-01-01-gaza-tuffah-enterro.webp"
+imagemCredito: "Imagem: Reprodução/Ali Jadallah/Anadolu"
 fontes:
   - nome: "Defesa Civil de Gaza e Hospital Al-Shifa: mortos em Al-Tuffah e Deir al-Balah"
     url: "https://www.aa.com.tr/en/middle-east/death-toll-from-israeli-attacks-in-gaza-rises-to-10-including-2-children-on-new-year-s-day/4177687"

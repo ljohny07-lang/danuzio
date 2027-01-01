@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 status: confirmado
 breaking: false
-imagem: "/imagens/2026-12-31-rio-sem-luz-virada.webp"
-imagemCredito: "Imagem: Reprodução/Ricardo Haleck/Wikimedia Commons (CC BY-SA 3.0, arquivo, 2013)"
+imagem: "/imagens/2026-12-29-rio-loja-sem-luz-leme.webp"
+imagemCredito: "Imagem: Tânia Rêgo/Agência Brasil (29/12)"
 fato: "apagao-rio-light-31-12"
 alertaRef: "RJ-1226-01"
 fontes:

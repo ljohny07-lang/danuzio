@@ -11,8 +11,8 @@ bandeira: "🇨🇺"
 local: { nome: "Aeroporto Internacional José Martí, Havana (Cuba)", lat: 22.9892, lon: -82.4091 }
 status: confirmado
 breaking: false
-imagem: "/imagens/2026-12-31-grupos-resgate-cuba.webp"
-imagemCredito: "Imagem: Reprodução/Tacorontey/Wikimedia Commons (CC BY-SA 4.0, arquivo)"
+imagem: "/imagens/2026-12-31-grey-bull-rescue-operador.webp"
+imagemCredito: "Imagem: Reprodução/Grey Bull Rescue"
 telegram: "https://t.me/profdanuzioneto/46444"
 fato: "eua-ataque-cuba-28-12"
 fontes:

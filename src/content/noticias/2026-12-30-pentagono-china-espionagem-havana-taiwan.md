@@ -11,8 +11,8 @@ bandeira: "🇨🇺"
 local: { nome: "Havana (Cuba)", lat: 23.1367, lon: -82.3589 }
 status: confirmado
 breaking: false
-imagem: "/imagens/2026-12-30-havana-espionagem-china.webp"
-imagemCredito: "Imagem: Reprodução/Michael Kuhn/Wikimedia Commons (CC BY 2.0, arquivo, 2018)"
+imagem: "/imagens/2026-12-30-bejucal-satelite-csis.webp"
+imagemCredito: "Imagem: Reprodução/CSIS/Vantor (base de Bejucal, maio de 2026)"
 fato: "relatorio-pentagono-china-2026"
 alertaRef: "CN-1229-04"
 fontes:

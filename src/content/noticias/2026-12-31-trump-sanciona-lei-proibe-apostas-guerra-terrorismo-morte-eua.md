@@ -11,8 +11,8 @@ bandeira: "🇺🇸"
 local: { nome: "Casa Branca, Washington (Estados Unidos)", lat: 38.8977, lon: -77.0365 }
 status: confirmado
 breaking: false
-imagem: "/imagens/2026-12-31-trump-death-bets.webp"
-imagemCredito: "Imagem: Reprodução/Daniel Torok/Casa Branca (arquivo, 2025)"
+imagem: "/imagens/2026-12-29-trump-mar-a-lago-escudo-americas.webp"
+imagemCredito: "Imagem: Reprodução/The White House"
 fato: "death-bets-act-30-12"
 fontes:
   - nome: "Casa Branca: presidente sanciona 65 projetos, entre eles o S. 4035, a DEATH BETS Act"

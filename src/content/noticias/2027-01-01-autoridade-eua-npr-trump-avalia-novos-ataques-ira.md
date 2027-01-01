@@ -11,8 +11,8 @@ bandeira: "🇺🇸"
 local: { nome: "Mar-a-Lago, Palm Beach (Estados Unidos)", lat: 26.6770, lon: -80.0360 }
 status: desenvolvimento
 breaking: false
-imagem: "/imagens/2027-01-01-trump-novos-ataques-ira.webp"
-imagemCredito: "Imagem: Reprodução/Daniel Torok/Casa Branca (domínio público, arquivo de 12 de dezembro de 2026)"
+imagem: "/imagens/2026-12-31-trump-reveillon-mar-a-lago.webp"
+imagemCredito: "Imagem: Reprodução/The White House"
 alertaRef: "IR-0101-01"
 fontes:
   - nome: "NPR: autoridade dos EUA diz que Trump avalia novos ataques ao Irã"

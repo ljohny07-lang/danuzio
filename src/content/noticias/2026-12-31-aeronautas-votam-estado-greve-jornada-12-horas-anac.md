@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 status: confirmado
 breaking: false
-imagem: "/imagens/2026-12-31-aeronautas-estado-greve.webp"
-imagemCredito: "Imagem: Reprodução/Divulgação/Anac"
+imagem: "/imagens/2026-12-30-anac-diretoria-rbac117.webp"
+imagemCredito: "Imagem: Reprodução/Anac"
 fato: "aeronautas-estado-greve-31-12"
 fontes:
   - nome: "Sindicato Nacional dos Aeronautas (SNA): edital de assembleia sobre estado de greve, com votação de 1º a 2 de janeiro de 2027"
