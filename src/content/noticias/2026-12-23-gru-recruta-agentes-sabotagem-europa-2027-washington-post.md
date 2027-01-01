@@ -1,5 +1,5 @@
 ---
-titulo: "Rússia manda GRU recrutar agentes para sabotagens mais complexas na Europa em 2027, diz Washington Post"
+titulo: "Rússia manda GRU recrutar agentes para sabotagens mais complexas na Europa em 2027, segundo reportagem"
 chamada: "Inteligências europeias esperam mais guerra híbrida russa em 2027, mirando a defesa"
 chapeu: "MOSCOU (RÚSSIA):"
 linhaFina: "Levantamento do CSIS liga a inteligência russa a cerca de 120 ataques e planos de sabotagem na Europa desde fevereiro de 2022."

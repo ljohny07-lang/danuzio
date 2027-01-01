@@ -1,5 +1,5 @@
 ---
-titulo: "Reuniões secretas em Mar-a-Lago discutem derrubar regime de Cuba em fevereiro de 2027 ou depois, diz Intercept"
+titulo: "Reuniões secretas em Mar-a-Lago discutem derrubar regime de Cuba em fevereiro de 2027 ou depois, diz reportagem"
 chamada: "Intercept: cúpula em Mar-a-Lago discutiu mudar regime de Cuba a partir de fevereiro de 2027"
 chapeu: "PALM BEACH (EUA):"
 linhaFina: "Três autoridades dos EUA falaram sob anonimato; duas ressaltam que nenhuma decisão foi tomada e que não há ataque iminente."
