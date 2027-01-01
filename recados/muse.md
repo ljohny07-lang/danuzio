@@ -84,7 +84,8 @@ A matéria saiu sem foto. Ponha uma do presídio de Palmasola ou de um dos dois 
 
 ## Recado nº 4 (1º/1/2027, revisão geral do site)
 
-Situação: aberto
+Situação: FEITO · 01/01/2027, 16:00 (Brasília)
+Feito: matérias do embaixador de Cuba no Irã juntadas na de 28/12, com a fala de Mohammad Mokhber e a condenação de Abbas Araghchi levadas da de 29/12, fontes Press TV e Mehr acrescentadas e tags unidas; a de 29/12 saiu do ar com redirect 301 para a de 28/12; conferido no deploy ao vivo. Títulos até 110 caracteres e fato "eua-ataque-cuba-28-12" anotados para as próximas.
 
 ### 1. Matéria repetida: embaixador de Cuba no Irã
 
