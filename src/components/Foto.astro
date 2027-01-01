@@ -5,11 +5,17 @@ import { existsSync } from 'node:fs';
 const { n, grande = false } = Astro.props;
 const d = n.data;
 let src = d.imagem;
+let srcset: string | undefined;
 if (!grande && d.imagem && d.imagem.startsWith('/imagens/')) {
   const m = d.imagem.replace(/\.(webp|jpe?g|png|avif)$/i, '-mini.webp');
   if (m !== d.imagem && existsSync(`public${m}`)) src = m;
 }
+// manchete: no celular baixa a versão de 640 px; na tela grande, a de 1200 px (revisão 01/01)
+if (grande && d.imagem && d.imagem.startsWith('/imagens/')) {
+  const m = d.imagem.replace(/\.(webp|jpe?g|png|avif)$/i, '-mini.webp');
+  if (m !== d.imagem && existsSync(`public${m}`)) srcset = `${m} 640w, ${d.imagem} 1200w`;
+}
 ---
 {d.imagem
-  ? <div class="foto"><img src={src} alt={d.titulo} width="640" height="400" loading={grande ? 'eager' : 'lazy'} fetchpriority={grande ? 'high' : undefined} decoding="async" />{grande && d.imagemCredito && <span class="cred">{d.imagemCredito}</span>}</div>
+  ? <div class="foto"><img src={src} srcset={srcset} sizes={srcset ? '(max-width: 700px) 100vw, 760px' : undefined} alt={d.titulo} width="640" height="400" loading={grande ? 'eager' : 'lazy'} fetchpriority={grande ? 'high' : undefined} decoding="async" />{grande && d.imagemCredito && <span class="cred">{d.imagemCredito}</span>}</div>
   : <div class="foto tipo" aria-hidden="true"><span>{d.chapeu}</span></div>}
