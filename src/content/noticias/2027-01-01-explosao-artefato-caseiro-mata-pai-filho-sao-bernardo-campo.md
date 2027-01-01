@@ -34,4 +34,4 @@ O genro de Luís, **Rogério de Almeida Emídio, de 32 anos**, foi socorrido em 
 
 Um pedestre que passava pela rua no momento da explosão, Roberto Cesar Slonzon Dias, de 43 anos, teve ferimentos leves e recebeu atendimento médico. Equipes da Polícia Militar, do Corpo de Bombeiros e do Serviço de Atendimento Móvel de Urgência (Samu) atenderam a ocorrência.
 
-Segundo as informações iniciais, pai, filho e genro improvisaram um artefato explosivo para celebrar a chegada de 2027. O caso foi registrado como explosão, morte acidental e lesão corporal no 3º Distrito Policial de São Bernardo do Campo, e a Polícia Civil investiga a origem e a composição do artefato.
+As primeiras informações divulgadas indicavam um artefato improvisado pela família. Em nota, a Polícia Civil diz que as vítimas soltavam fogos de artifício na rua quando um deles acendeu um artefato de grande porte. O caso foi registrado como explosão, morte acidental e lesão corporal no 3º Distrito Policial de São Bernardo do Campo, e a Polícia Civil investiga a origem e a composição do artefato.
