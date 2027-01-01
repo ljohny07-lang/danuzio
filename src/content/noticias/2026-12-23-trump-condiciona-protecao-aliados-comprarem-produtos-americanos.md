@@ -1,5 +1,5 @@
 ---
-titulo: "Trump condiciona proteção militar a aliados comprarem produtos americanos e diz que EUA não serão mais \"tolos\""
+titulo: "Trump condiciona proteção militar à compra de produtos americanos e diz que EUA não serão mais \"tolos\""
 chamada: "Trump diz que aliados que comprarem de concorrentes terão de se defender sozinhos"
 chapeu: "ESTADOS UNIDOS:"
 linhaFina: "Declaração foi feita no dia em que Trump sancionou a nova lei agrícola americana, a primeira abrangente de cinco anos desde 2018."

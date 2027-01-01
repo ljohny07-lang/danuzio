@@ -1,5 +1,5 @@
 ---
-titulo: "Portugal ativa gabinete de crise após onda de ciberataques, e ministro diz que vulnerabilidades subiram quase 1.000%"
+titulo: "Portugal ativa gabinete de crise após ciberataques; vulnerabilidades sobem quase 1.000%, diz ministro"
 chamada: "Portugal ativa gabinete de crise em modo de alerta após ciberataque ao maior banco do país"
 chapeu: "LISBOA (PORTUGAL):"
 linhaFina: "Decisão foi tomada nesta terça-feira (22), dois dias depois do ataque à Caixa Geral de Depósitos, cujo aplicativo ainda não voltou; governo português não atribuiu a autoria dos ataques a nenhum país."
