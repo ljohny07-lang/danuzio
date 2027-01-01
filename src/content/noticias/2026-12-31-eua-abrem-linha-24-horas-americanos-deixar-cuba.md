@@ -15,7 +15,7 @@ imagem: "/imagens/2026-12-31-eua-linha-24h-americanos-cuba.webp"
 imagemCredito: "Imagem: Reprodução/Tacorontey/Wikimedia Commons (CC BY-SA 4.0, arquivo, 2019)"
 fato: "eua-ataque-cuba-28-12"
 fontes:
-  - nome: "Departamento de Estado dos EUA: comunicado sobre linha de emergência para americanos em Cuba"
+  - nome: "USA Today: nota do Departamento de Estado dos EUA sobre linha de emergência para americanos em Cuba"
     url: "https://www.usatoday.com/story/news/world/2026/12/31/iran-cuba-us-war-updates--live/93429892007/"
 tags: ["Cuba", "Estados Unidos", "Departamento de Estado", "evacuação", "Havana", "voos"]
 ---

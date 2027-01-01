@@ -14,7 +14,7 @@ breaking: false
 imagem: "/imagens/2026-12-29-diaz-canel-zona-defesa-cuba.webp"
 imagemCredito: "Imagem: Reprodução/Estudios Revolución/Presidência de Cuba (24/12/2026)"
 telegram: "https://t.me/profdanuzioneto/46402"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 fontes:
   - nome: "Xinhua: mensagem do Ministério das Forças Armadas Revolucionárias de Cuba sobre a Guerra de Todo o Povo"
     url: "http://spanish.peopledaily.com.cn/n3/2026/1228/c31617-20533473.html"

@@ -14,7 +14,7 @@ breaking: true
 imagem: "/imagens/2026-12-29-soberon-cuba-onu.webp"
 imagemCredito: "Imagem: Reprodução/Cubaminrex (arquivo, 18/12/2026)"
 telegram: "https://t.me/profdanuzioneto/46404"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 alertaRef: "CU-1229-10"
 fontes:
   - nome: "ONU: cobertura da reunião de emergência do Conselho de Segurança sobre Cuba"

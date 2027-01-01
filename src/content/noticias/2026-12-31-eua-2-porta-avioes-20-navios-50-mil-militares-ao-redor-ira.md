@@ -2,7 +2,7 @@
 titulo: "EUA mantêm 2 porta-aviões, 20 navios de guerra e 50 mil militares ao redor do Irã"
 chamada: "Relatório aponta 2 porta-aviões dos EUA e 50 mil militares ao redor do Irã"
 chapeu: "MAR DA ARÁBIA:"
-linhaFina: "Levantamento do Middle East Forum conta ainda cerca de 250 caças em terra e 195 aviões-tanque na região, sem bombardeiros estratégicos deslocados."
+linhaFina: "Levantamento do Middle East Forum conta ainda cerca de 250 caças em terra e 109 aviões-tanque no Oriente Médio e em Diego Garcia, sem bombardeiros estratégicos deslocados."
 data: 2026-12-31T14:53:00-03:00
 editoria: defesa
 editorias: ["geopolitica", "mundo", "osint"]
@@ -25,7 +25,7 @@ Os Estados Unidos mantêm **20 navios de guerra e cerca de 50 mil militares ao r
 
 A força naval é liderada por **2 porta-aviões**: o USS George H.W. Bush e o USS Theodore Roosevelt, os dois operando no Mar da Arábia, de onde sustentam o bloqueio aos portos e às cidades costeiras do Irã e a proteção à navegação no Estreito de Ormuz.
 
-O levantamento conta ainda **cerca de 250 caças em bases em terra e 195 aviões-tanque** na região. Não houve deslocamento de bombardeiros estratégicos, segundo o relatório.
+O levantamento conta ainda **cerca de 250 caças em bases em terra e 109 aviões-tanque** no Oriente Médio e em Diego Garcia (195 contando também a Europa). Não houve deslocamento de bombardeiros estratégicos, segundo o relatório.
 
 ## Missão prorrogada pela terceira vez
 
@@ -33,6 +33,6 @@ O George H.W. Bush está no Oriente Médio desde 31 de março e teve a missão *
 
 O Theodore Roosevelt chegou à região em meados de novembro e leva um esquadrão de caças furtivos F-35C, além dos F/A-18 Super Hornet. Se o Bush não voltar até 20 de fevereiro, a missão passa do recorde de 326 dias de um porta-aviões americano desde a Guerra do Vietnã.
 
-Segundo balanço do CENTCOM divulgado em 20 de dezembro, as forças americanas já **desviaram 174 navios comerciais ligados ao Irã e inutilizaram 7** desde a retomada do bloqueio, em julho, enquanto 122 navios receberam autorização para passar por motivos humanitários. No mesmo período, ao menos 12 navios foram atingidos pela Guarda Revolucionária do Irã desde o começo de dezembro.
+Segundo o levantamento, com dados até 30 de dezembro, as forças americanas já **desviaram 175 navios comerciais ligados ao Irã e inutilizaram 8** desde a retomada do bloqueio, em julho, enquanto 122 navios receberam autorização para passar por motivos humanitários.
 
 Imagem: Reprodução/Marinha dos Estados Unidos

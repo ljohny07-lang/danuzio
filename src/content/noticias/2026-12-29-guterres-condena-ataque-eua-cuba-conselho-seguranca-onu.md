@@ -13,7 +13,7 @@ status: desenvolvimento
 breaking: true
 imagem: "/imagens/2026-12-29-guterres-onu-cuba.webp"
 imagemCredito: "Imagem: Reprodução/ONU (retrato oficial, arquivo)"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 alertaRef: "UN-1229-01"
 fontes:
   - nome: "Reuters: falas de Guterres, Waltz, China e Rússia na reunião"

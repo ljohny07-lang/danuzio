@@ -1,6 +1,6 @@
 ---
-titulo: "Rio chega à virada do ano com 16.068 imóveis sem luz, segundo dados da Light"
-chamada: "Rio tem 16.068 imóveis sem energia a horas da virada do ano, com Centro e Itanhangá no topo"
+titulo: "Rio tinha 16.068 imóveis sem luz na tarde de 31/12, segundo dados da Light"
+chamada: "Rio tinha 16.068 imóveis sem energia às 13h13 de 31/12, com Centro e Itanhangá no topo"
 chapeu: "RIO DE JANEIRO (RJ):"
 linhaFina: "Levantamento com registros da Light às 13h13 mostra queda frente aos 19.376 clientes sem energia pela manhã."
 data: 2026-12-31T17:56:00-03:00
@@ -19,6 +19,8 @@ fontes:
   - nome: "Light: registros de ocorrências atualizados às 13h13 desta quinta-feira (31)"
   - nome: "UOL: apagão no Rio na véspera do Ano-Novo"
     url: "https://noticias.uol.com.br/cotidiano/ultimas-noticias/2026/12/31/apagao-no-rio.ghtm"
+  - nome: "iG: números da Light ao longo de 31/12"
+    url: "https://ultimosegundo.ig.com.br/2026-12-31/rio-tem-mais-de-17-mil-clientes-sem-luz-a-horas-da-virada.html"
 tags: ["Rio de Janeiro", "Light", "apagão", "Réveillon", "onda de calor"]
 ---
 O Rio de Janeiro chegou à tarde desta quinta-feira (31), a horas da virada do ano, com **16.068 imóveis sem energia elétrica**, segundo levantamento feito a partir dos registros da Light e atualizado às **13h13**. Pela manhã, eram **19.376 clientes** sem luz na capital.

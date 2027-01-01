@@ -13,7 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/2027-01-01-kim-jong-un-carta-cuba.webp"
 imagemCredito: "Imagem: Reprodução/Presidência da Rússia/Kremlin (CC BY 4.0, arquivo, 2019)"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 fontes:
   - nome: "Yonhap: carta de Kim Jong Un a Miguel Díaz-Canel, segundo a emissora estatal norte-coreana"
     url: "https://korean-vibe.com/article/179533964174627"

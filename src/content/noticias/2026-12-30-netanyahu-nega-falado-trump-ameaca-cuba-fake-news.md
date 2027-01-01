@@ -6,9 +6,9 @@ linhaFina: "Gabinete do ex-premiê de Israel diz que ele nunca tratou do tema co
 data: 2026-12-30T15:55:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "politica", "defesa"]
-pais: "Estados Unidos"
-bandeira: "🇺🇸"
-local: { nome: "Casa Branca, Washington (Estados Unidos)", lat: 38.8978, lon: -77.0364 }
+pais: "Israel"
+bandeira: "🇮🇱"
+local: { nome: "Jerusalém (Israel)", lat: 31.7683, lon: 35.2137 }
 status: confirmado
 breaking: false
 imagem: "/imagens/2026-12-30-netanyahu-trump-cuba.webp"

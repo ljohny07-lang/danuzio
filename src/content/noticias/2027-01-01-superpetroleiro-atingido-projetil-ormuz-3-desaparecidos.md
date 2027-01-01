@@ -8,7 +8,7 @@ editoria: geopolitica
 editorias: ["mundo", "defesa", "seguranca"]
 pais: "Emirados Árabes Unidos"
 bandeira: "🇦🇪"
-local: { nome: "Fujairah (Emirados Árabes Unidos)", lat: 25.1288, lon: 56.3265 }
+local: { nome: "Estreito de Ormuz", lat: 26.5667, lon: 56.2500 }
 status: desenvolvimento
 breaking: false
 imagem: "/imagens/2027-01-01-superpetroleiro-ormuz.webp"

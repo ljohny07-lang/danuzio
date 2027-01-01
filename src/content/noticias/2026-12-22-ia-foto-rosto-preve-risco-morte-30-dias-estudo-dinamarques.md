@@ -1,5 +1,5 @@
 ---
-titulo: "IA lê foto do rosto e prevê risco de morte em até 30 dias melhor que a triagem do hospital, diz estudo dinamarquês"
+titulo: "IA prevê risco de morte em 30 dias pela foto do rosto melhor que triagem de hospital, diz estudo"
 chamada: "IA prevê risco de morte em 30 dias por foto do rosto, diz estudo dinamarquês"
 chapeu: "HERLEV (DINAMARCA):"
 linhaFina: "Modelo da Universidade de Copenhague foi treinado com 27.660 fotos de pacientes de emergência e foi 34% melhor que o escore padrão dos hospitais para prever morte precoce; os autores dizem que a tecnologia ainda não está pronta para uso clínico."

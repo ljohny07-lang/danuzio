@@ -1,5 +1,5 @@
 ---
-titulo: "Equipe da OpenAI recorreu a astróloga e profissionais de empresas de IA buscam bruxas e videntes, diz reportagem"
+titulo: "Equipe da OpenAI recorreu a astróloga; profissionais de IA buscam bruxas e videntes, diz reportagem"
 chamada: "Praticantes dizem atender funcionários da OpenAI, da Meta e da Salesforce"
 chapeu: "ESTADOS UNIDOS:"
 linhaFina: "Nenhuma empresa confirmou a contratação, e Sam Altman, da OpenAI, perguntou se a história era notícia falsa."

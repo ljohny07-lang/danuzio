@@ -33,7 +33,7 @@ Na terça-feira (29), em Mar-a-Lago, Trump afirmou que Rubio foi encarregado de 
 > "Se eles não apresentarem as respostas certas, não terminamos."
 > Donald Trump, presidente dos Estados Unidos, na segunda-feira (28)
 
-Rubio não quis dizer publicamente, na terça-feira, com quem está negociando. Ele afirmou apenas que o povo cubano deve poder escolher os próprios líderes.
+Rubio não quis dizer publicamente, na segunda-feira (28), com quem está negociando. Ele afirmou apenas que o povo cubano deve poder escolher os próprios líderes.
 
 ## Acordo econômico em discussão
 

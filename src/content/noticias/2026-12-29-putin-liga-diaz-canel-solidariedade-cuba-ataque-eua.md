@@ -13,7 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/2026-12-29-putin-diaz-canel-cuba.webp"
 imagemCredito: "Imagem: Reprodução/Presidential Press and Information Office/Kremlin (arquivo)"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 alertaRef: "RU-1229-02"
 fontes:
   - nome: "Kremlin: comunicado oficial da ligação entre Putin e Díaz-Canel"

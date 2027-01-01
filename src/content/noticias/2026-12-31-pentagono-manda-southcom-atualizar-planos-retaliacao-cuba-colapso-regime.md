@@ -13,14 +13,14 @@ status: desenvolvimento
 breaking: true
 imagem: "/imagens/2026-12-31-guantanamo-portao-nordeste.webp"
 imagemCredito: "Imagem: Reprodução/Bill Mesta/Marinha dos EUA (domínio público, arquivo, 2010)"
-fato: "eua-cuba-ataque-28-12"
+fato: "eua-ataque-cuba-28-12"
 fontes:
   - nome: "NBC News: ordem do Pentágono ao SOUTHCOM, segundo funcionário dos EUA"
   - nome: "ANI: relato da reportagem da NBC News"
     url: "https://www.newkerala.com/news/a/pentagon-directs-us-southern-command-refine-contingency-plans-881.htm"
 tags: ["Cuba", "Estados Unidos", "Pentágono", "SOUTHCOM", "Guantánamo"]
 ---
-O Pentágono determinou que o Comando Sul dos Estados Unidos (SOUTHCOM, na sigla em inglês) atualize os planos de contingência para uma eventual retaliação de Cuba contra a Base Naval de Guantánamo ou outros ativos americanos na região. A informação foi divulgada nesta quinta-feira (31) pela NBC News, com base em um funcionário dos Estados Unidos.
+O Pentágono determinou que o Comando Sul dos Estados Unidos (SOUTHCOM, na sigla em inglês) atualize os planos de contingência para uma eventual retaliação de Cuba contra a Base Naval de Guantánamo ou outros ativos americanos na região. A informação foi divulgada na noite de quarta-feira (30) pela NBC News, com base em um funcionário dos Estados Unidos.
 
 Segundo a reportagem, a ordem também inclui o planejamento de longo prazo para um possível **colapso do regime cubano**. O Pentágono não confirmou publicamente os detalhes dos planos, que são sigilosos.
 

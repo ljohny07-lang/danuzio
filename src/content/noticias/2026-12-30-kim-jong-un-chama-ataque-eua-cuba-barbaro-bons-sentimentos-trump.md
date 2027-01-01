@@ -13,7 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/2026-12-30-kim-jong-un-cuba.webp"
 imagemCredito: "Imagem: Reprodução/Presidência da Rússia/Kremlin (CC BY 4.0, arquivo de abril de 2019)"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 alertaRef: "KP-1229-01"
 fontes:
   - nome: "Reuters: Kim diz ter bons sentimentos por Trump e critica bombardeio em Cuba, segundo a KCNA"
@@ -35,7 +35,7 @@ Apesar da condenação, Kim sinalizou abertura para uma relação melhor com Was
 
 Kim também lembrou que Trump mencionou várias vezes a posse de armas nucleares pela Coreia do Norte e defendeu boas relações com um país de capacidade nuclear considerável. Segundo o líder norte-coreano, não é ruim que dois países com capacidades perigosas e tremendas se esforcem para evitar confronto e que seus líderes mantenham boas relações.
 
-No mesmo discurso, Kim afirmou que a Coreia do Norte implantou neste ano sistemas de mísseis balísticos intercontinentais móveis e subterrâneos em três áreas, como forma de enfrentar novas ameaças. Analistas ouvidos pela Reuters avaliaram que o anúncio indica que Kim se sentiu ameaçado pelo ataque a Cuba.
+No mesmo discurso, Kim afirmou que a Coreia do Norte implantou neste ano sistemas de mísseis balísticos intercontinentais móveis e subterrâneos em três áreas, como forma de enfrentar novas ameaças. Para o analista Lim Eul-chul, da Universidade Kyungnam, ouvido pela Reuters, o anúncio indica que Kim se sentiu ameaçado pelo ataque a Cuba.
 
 O governo dos Estados Unidos justificou o ataque de segunda-feira (28) como uma ação para destruir drones e mísseis que, segundo Trump, Cuba armazenava e que representavam uma ameaça ao país. O regime cubano nega as acusações, rompeu as relações diplomáticas com Washington e prometeu defender a soberania diante de novas agressões.
 

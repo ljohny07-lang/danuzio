@@ -30,7 +30,7 @@ Pelo texto aprovado pelos parlamentares, se o piso da meta já tivesse sido alca
 
 Para 2027, o centro da meta fiscal é um **superávit primário de R$ 73,2 bilhões**, com piso de R$ 36,6 bilhões e teto de R$ 109,8 bilhões. Superávit primário é o resultado das contas públicas sem contar os juros da dívida.
 
-Lula também vetou o dispositivo que permitia a municípios de até 65 mil habitantes continuar recebendo emendas parlamentares mesmo sem prestar contas de recursos anteriores. Outro veto barra a indicação de emendas por deputados e senadores que não foram reeleitos, depois do fim dos mandatos.
+Lula também vetou o dispositivo que permitia a municípios de até 65 mil habitantes continuar recebendo emendas parlamentares mesmo sem estar em dia (adimplentes) com a União. Outro veto barra a indicação de emendas por deputados e senadores que não foram reeleitos, depois do fim dos mandatos.
 
 Também foram vetadas proteções contra contingenciamento para universidades e institutos federais, para a Empresa Brasileira de Pesquisa Agropecuária (Embrapa) e para despesas de regulação e fiscalização das agências reguladoras.
 

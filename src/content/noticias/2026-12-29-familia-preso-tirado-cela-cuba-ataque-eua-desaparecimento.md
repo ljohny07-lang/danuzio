@@ -11,6 +11,8 @@ bandeira: "🇨🇺"
 local: { nome: "Prisão Combinado del Este, Guanabacoa, Havana (Cuba)", lat: 23.1075, lon: -82.2414 }
 status: desenvolvimento
 breaking: false
+imagem: "/imagens/2026-12-29-amijail-sanchez-gonzalez.webp"
+imagemCredito: "Imagem: Reprodução/Maritza Lugo Fernández"
 fato: "eua-ataque-cuba-28-12"
 fontes:
   - nome: "CBS News: familiares de Amijail Sánchez González em Cuba e na Flórida relatam a retirada dele da cela na segunda-feira (28)"

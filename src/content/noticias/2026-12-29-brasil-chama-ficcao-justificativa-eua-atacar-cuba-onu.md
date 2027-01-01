@@ -13,7 +13,7 @@ status: confirmado
 breaking: false
 imagem: "/imagens/2026-12-29-danese-onu-cuba.webp"
 imagemCredito: "Imagem: Reprodução/ONU (arquivo, 2023)"
-fato: "ataque-eua-cuba-28-12"
+fato: "eua-ataque-cuba-28-12"
 alertaRef: "UN-1229-01"
 fontes:
   - nome: "UOL: discurso de Sérgio Danese na reunião de emergência do Conselho de Segurança"

@@ -23,7 +23,7 @@ tags: ["Cuba", "Manuel Cuesta Morúa", "opositor", "Havana", "prisão domiciliar
 ---
 O regime cubano soltou o líder opositor Manuel Cuesta Morúa depois de **57 horas detido**, mas o mantém em **prisão domiciliar**, sem poder sair de casa nem receber visitas. A libertação ocorreu na tarde de quarta-feira (30) e foi confirmada nesta quinta-feira (31) pelo Conselho para a Transição Democrática em Cuba (CTDC), organização presidida por ele.
 
-Cuesta Morúa, de 63 anos, foi preso em casa, em Alamar, no leste de Havana, por volta das 5h da manhã de segunda-feira (28), horas depois do ataque dos Estados Unidos a instalações militares na capital cubana. Ele passou os dois dias seguintes em uma cela da delegacia de Alamar.
+Cuesta Morúa, que completou 64 anos nesta quinta-feira (31), foi preso em casa, em Alamar, no leste de Havana, por volta das 5h da manhã de segunda-feira (28), horas depois do ataque dos Estados Unidos a instalações militares na capital cubana. Ele passou os dois dias seguintes em uma cela da delegacia de Alamar.
 
 ## Multa e acusação
 
@@ -34,6 +34,6 @@ Segundo o CTDC, as autoridades acusam o opositor de um suposto delito de **"inst
 
 A organização afirma que Cuesta Morúa está esgotado depois das horas de detenção e isolamento. Ele foi o **segundo libertado entre os 7 ativistas e líderes religiosos detidos** após o ataque americano, segundo as organizações Cubalex e Justicia 11J.
 
-Na madrugada desta quinta-feira (31), o Comitê contra Desaparecimentos Forçados da Organização das Nações Unidas (ONU) havia aprovado uma ação urgente cobrando que Cuba localizasse o opositor e respondesse até 13 de janeiro. As autoridades cubanas não comentaram publicamente a detenção nem a libertação.
+Na quarta-feira (30), o Comitê contra Desaparecimentos Forçados da Organização das Nações Unidas (ONU) havia aprovado uma ação urgente cobrando que Cuba localizasse o opositor e respondesse até 13 de janeiro. As autoridades cubanas não comentaram publicamente a detenção nem a libertação.
 
 Imagem: Reprodução/Rádio Martí/Wikimedia Commons (domínio público nos Estados Unidos, arquivo)

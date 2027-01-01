@@ -19,7 +19,7 @@ fontes:
     url: "https://noticias.uol.com.br/cotidiano/ultimas-noticias/2026/12/31/mega-da-virada-site-e-app-da-caixa-tem-fila-virtual-nesta-quinta-31.ghtm"
 tags: ["Mega da Virada", "Caixa", "loterias", "apostas"]
 ---
-Quem tenta apostar na Mega da Virada 2026 pelos canais digitais da Caixa nesta quinta-feira (31) encontra **fila virtual no site e no aplicativo Loterias Caixa**. Na manhã do último dia de apostas, a espera para registrar o jogo variava de **4 a 5 minutos**, conforme o volume de acessos simultâneos.
+Quem tenta apostar na Mega da Virada 2026 pelos canais digitais da Caixa nesta quinta-feira (31) encontra **fila virtual no site e no aplicativo Loterias Caixa**. Na manhã do último dia de apostas, a espera para registrar o jogo variava de **4 a 10 minutos**, conforme o volume de acessos simultâneos.
 
 O concurso especial de número **3.100** tem prêmio estimado em **R$ 1 bilhão**. As apostas individuais podem ser feitas até as **22h desta quinta-feira**, no horário de Brasília, nas lotéricas, no portal e no aplicativo das Loterias Caixa e pelo internet banking, para correntistas do banco.
 

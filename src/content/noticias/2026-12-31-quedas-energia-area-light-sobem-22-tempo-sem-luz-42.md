@@ -11,8 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "Rio de Janeiro (RJ)", lat: -22.9068, lon: -43.1729 }
 status: confirmado
 breaking: false
-imagem: "/imagens/gerador-light-rio-arquivo-2512.webp"
-imagemCredito: "Imagem: Reprodução/Divulgação/Light (arquivo, 2024)"
+imagem: "/imagens/2026-12-29-light-equipe-princesa-isabel.webp"
+imagemCredito: "Imagem: Tânia Rêgo/Agência Brasil"
 fontes:
   - nome: "Levantamento do gabinete do vereador Pedro Duarte, presidente da Comissão de Assuntos Urbanos da Câmara do Rio, com dados da Aneel e da Light"
   - nome: "Notícia RJ: quedas de energia sobem 22% na área da Light"

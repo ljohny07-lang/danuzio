@@ -16,7 +16,7 @@ imagemCredito: "Imagem: Reprodução/Embaixada dos Estados Unidos em Jerusalém/
 fontes:
   - nome: "Channel 12, programa Uvda: entrevista de David Barnea, segunda parte exibida na quinta-feira"
   - nome: "Jerusalem Post: Barnea defende plano contra o regime do Irã e fala do urânio enriquecido"
-    url: "https://jbiznews.com/barnea-more-hostages-could-have-returned-alive-netanyahu-ordered-qatar-funds-to-continue/"
+    url: "https://www.jpost.com/israel-news/article-920025"
 tags: ["Mossad", "David Barnea", "Irã", "Donald Trump", "urânio enriquecido"]
 ---
 O ex-diretor do Mossad David Barnea afirmou que o plano israelense para derrubar o regime do Irã, de codinome "Puss in Boots", **teria funcionado se tivesse sido executado**. Segundo ele, a decisão do presidente dos Estados Unidos, Donald Trump, de não aprovar a operação surpreendeu as autoridades israelenses.

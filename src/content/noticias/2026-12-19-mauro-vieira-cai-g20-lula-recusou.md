@@ -1,5 +1,5 @@
 ---
-titulo: "Chanceler Mauro Vieira cai após defender que Lula assinasse declaração do G20, dizem fontes; presidente recusou"
+titulo: "Mauro Vieira cai após defender que Lula assinasse declaração do G20, dizem fontes"
 chamada: "Mauro Vieira cai após defender que Lula assinasse declaração do G20; presidente recusou"
 chapeu: "BRASÍLIA:"
 linhaFina: "Lula escolheu Audo Faleiro, número dois de Celso Amorim, para comandar o Itamaraty no quarto mandato; Planalto ainda não anunciou oficialmente."

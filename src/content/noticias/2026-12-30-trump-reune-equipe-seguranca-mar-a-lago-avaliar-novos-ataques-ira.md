@@ -17,6 +17,8 @@ fato: "eua-ira-retomada-combates-30-12"
 fontes:
   - nome: "Axios, citado por The Wire: reunião prevista em Mar-a-Lago com a equipe de segurança nacional sobre o Irã"
     url: "https://thewire246.com/stories/trump-expected-to-meet-security-team-on-iran-at-mar-a-lago/"
+  - nome: "Axios: reunião de Trump com a equipe de segurança nacional sobre o Irã"
+    url: "https://www.axios.com/2026/12/30/trump-iran-meeting-national-security-team"
   - nome: "The Hindu BusinessLine: Trump avalia retomar grandes operações militares contra o Irã, segundo a Axios"
     url: "https://www.thehindubusinessline.com/news/world/trump-weighs-resuming-major-military-operations-against-iran-in-coming-weeks/article71870428.ece"
 tags: ["Estados Unidos", "Irã", "Donald Trump", "Marco Rubio", "Pete Hegseth", "Mar-a-Lago", "Israel"]
@@ -30,7 +32,7 @@ Segundo os relatos, Trump avalia se retoma grandes operações de combate contra
 
 ## Quem deve participar
 
-Entre os nomes esperados na reunião estão o vice-presidente JD Vance, o secretário de Estado Marco Rubio, o secretário de Defesa Pete Hegseth, o chefe do Estado-Maior Conjunto, general Dan Caine, e o diretor da Agência Central de Inteligência (CIA), John Ratcliffe. A lista foi divulgada antes do encontro e não é uma relação de presenças confirmadas.
+Entre os nomes esperados na reunião estão o vice-presidente JD Vance, o secretário de Estado Marco Rubio, o secretário de Defesa Pete Hegseth, o chefe do Estado-Maior Conjunto, general Dan Caine, e o diretor da Agência Central de Inteligência (CIA), John Ratcliffe. Segundo a Axios, todos eles participaram do encontro na noite de quarta-feira.
 
 O mesmo oficial ouvido pela Axios disse que Trump já havia se reunido com a equipe de segurança nacional sobre o Irã na segunda-feira (28). Não houve anúncio oficial da Casa Branca sobre o resultado das conversas até a publicação desta matéria.
 

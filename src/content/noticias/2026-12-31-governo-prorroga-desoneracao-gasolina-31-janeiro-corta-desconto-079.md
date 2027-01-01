@@ -15,6 +15,9 @@ imagem: "/imagens/2026-12-31-gasolina-posto.webp"
 imagemCredito: "Imagem: Reprodução/Marcelo Camargo/Agência Brasil (arquivo)"
 fontes:
   - nome: "Ministério da Fazenda: impacto fiscal estimado de R$ 1,78 bilhão com a prorrogação da desoneração"
+  - nome: "Agência Brasil: Decreto nº 13.226, publicado no Diário Oficial em 31/12"
+    url: "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/desoneracao-da-gasolina-e-prorrogada-ate-31-de-janeiro-com-novo-valor"
+  - nome: "UOL: governo prorroga desoneração da gasolina e reduz desconto"
     url: "https://economia.uol.com.br/noticias/redacao/2026/12/31/governo-prorroga-desoneracao-da-gasolina-ate-31-de-janeiro-e-reduz-desconto.ghtm"
 tags: ["gasolina", "combustíveis", "desoneração", "PIS", "Cofins", "diesel", "etanol"]
 ---

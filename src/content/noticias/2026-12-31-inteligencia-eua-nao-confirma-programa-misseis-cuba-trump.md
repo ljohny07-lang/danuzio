@@ -1,7 +1,7 @@
 ---
 titulo: "Inteligência dos EUA não confirma programa de mísseis de Cuba citado por Trump, diz Reuters"
 chamada: "Inteligência dos EUA não confirma programa de mísseis de Cuba citado por Trump"
-chapeu: "HAVANA (CUBA):"
+chapeu: "WASHINGTON (EUA):"
 linhaFina: "Três pessoas familiarizadas com as avaliações disseram à Reuters que as agências não concluíram que Havana desenvolve mísseis capazes de atingir os Estados Unidos."
 data: 2026-12-31T09:54:00-03:00
 editoria: geopolitica

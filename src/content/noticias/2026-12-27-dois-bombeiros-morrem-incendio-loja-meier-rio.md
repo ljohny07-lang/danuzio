@@ -19,6 +19,8 @@ bandeira: "🇧🇷"
 local: { nome: "Méier, Rio de Janeiro (RJ)", lat: -22.9019, lon: -43.2829 }
 status: desenvolvimento
 breaking: true
+imagem: "/imagens/2026-12-27-incendio-meier-bombeiros.webp"
+imagemCredito: "Imagem: Soldado André Matheus/CBMERJ"
 alertaRef: "RJ-1227-01"
 fato: "incendio-loja-meier-27-12"
 fontes:

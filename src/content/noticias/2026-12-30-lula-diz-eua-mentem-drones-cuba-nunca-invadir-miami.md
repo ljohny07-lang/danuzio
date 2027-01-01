@@ -21,7 +21,7 @@ tags: ["Lula", "Cuba", "Estados Unidos", "Donald Trump", "drones", "Miami", "Dí
 ---
 O presidente Luiz Inácio Lula da Silva afirmou nesta quarta-feira (30), em live do Exército do Lula, que os Estados Unidos **mentem** ao dizer que Cuba tem um drone para invadir o país governado por Donald Trump. Segundo Lula, a ilha nunca pensou em invadir Miami porque conhece o próprio tamanho e o próprio poder bélico.
 
-> "É mentira. Cuba nunca pensou em invadir Miami, porque Cuba conhece o seu tamanho. Cuba conhece o seu poder bélico. Cuba sabe que não pode fazer uma briga com os Estados Unidos."
+> "É mentira. Cuba nunca pensou em invadir Miami, porque Cuba conhece o seu tamanho e o seu poder bélico. Cuba sabe que não pode fazer uma briga com os Estados Unidos."
 > Presidente Lula, em live
 
 Lula afirmou ainda que o drone que os americanos foram ver seria um modelo comprado por **R$ 2 mil** em qualquer lugar. Ele disse que o fotógrafo Ricardo Stuckert tem um drone do mesmo tamanho e questionou a justificativa do ataque realizado na segunda-feira (28), a poucos dias de o Partido Democrata assumir a maioria na Câmara e no Senado dos Estados Unidos.

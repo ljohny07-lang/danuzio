@@ -11,6 +11,8 @@ bandeira: "🇧🇷"
 local: { nome: "São Paulo (SP)", lat: -23.5505, lon: -46.6333 }
 status: desenvolvimento
 breaking: false
+imagem: "/imagens/2026-12-25-lula-marisa-alvorada.webp"
+imagemCredito: "Imagem: Ricardo Stuckert/PR/Agência Brasil (arquivo, 2006)"
 fato: "penhora-metha-espolio-marisa-leticia"
 fontes:
   - nome: "Tribunal de Justiça de São Paulo: processo nº 1098950-86.2021.8.26.0100, cumprimento de sentença do espólio de Marisa Letícia"

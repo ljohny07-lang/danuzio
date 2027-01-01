@@ -17,6 +17,7 @@ fato: "brb-pix-30-12"
 alertaRef: "DF-1231-01"
 fontes:
   - nome: "BRB: comunicado ao mercado sobre a ocorrência de segurança relacionada ao Pix"
+    url: "https://ri.brb.com.br/upload/files/4230_Comunicado-ao-Mercado-2026-12-30-3-.pdf"
   - nome: "Federação Brasileira de Bancos (Febraban): calendário de fim de ano, sem expediente nas agências em 31 de dezembro e 1º de janeiro"
 tags: ["BRB", "Banco de Brasília", "Pix", "bancos", "Distrito Federal"]
 ---

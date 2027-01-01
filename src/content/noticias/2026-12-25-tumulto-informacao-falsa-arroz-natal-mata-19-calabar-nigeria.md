@@ -11,6 +11,8 @@ bandeira: "🇳🇬"
 local: { nome: "Calabar (Nigéria)", lat: 4.9757, lon: 8.3417 }
 status: normal
 breaking: false
+imagem: "/imagens/2026-12-25-calabar-tumulto-arroz.webp"
+imagemCredito: "Imagem: Reprodução/Calabargist"
 fato: "tumulto-arroz-calabar-25-12"
 fontes:
   - nome: "Polícia do estado de Cross River, porta-voz Sunday Akata: 19 mortos e 12 feridos em Calabar"

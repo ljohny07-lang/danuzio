@@ -16,7 +16,7 @@ imagemCredito: "Imagem: Reprodução/Cubadebate (arquivo, 2024)"
 fato: "eua-cuba-ataque-havana-28-12"
 fontes:
   - nome: "Ministério das Forças Armadas de Cuba: divulgação da mensagem de Raúl Castro"
-  - nome: "EFE: primeira manifestação de Raúl Castro após o ataque dos Estados Unidos"
+  - nome: "Caracol Radio: primeira manifestação de Raúl Castro após o ataque dos Estados Unidos"
     url: "https://caracol.com.co/2027/01/01/raul-castro-se-pronuncia-por-primera-vez-tras-el-ataque-de-eeuu-saldremos-adelante-y-venceremos/"
   - nome: "Anadolu: mensagem de Ano-Novo de Raúl Castro"
     url: "https://www.aa.com.tr/en/americas/former-cuban-leader-castro-vows-to-overcome-challenges-following-us-attack/4177664"

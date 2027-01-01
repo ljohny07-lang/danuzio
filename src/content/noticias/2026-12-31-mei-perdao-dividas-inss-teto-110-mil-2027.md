@@ -21,7 +21,7 @@ tags: ["MEI", "INSS", "Receita Federal", "microempreendedor", "DAS"]
 ---
 As dívidas previdenciárias dos microempreendedores individuais (MEI) com o Instituto Nacional do Seguro Social (INSS) serão **perdoadas de forma automática e gratuita a partir desta sexta-feira (1º)**, sem pedido do contribuinte. O cancelamento vale para os débitos vencidos até **13 de outubro de 2026**.
 
-A medida faz parte das novas regras do MEI que entram em vigor na virada do ano. Segundo a Agência Brasil, o perdão pode alcançar **cerca de 4 milhões de contribuintes**, com estoque de dívidas estimado em **R$ 12,57 bilhões**.
+A medida faz parte das novas regras do MEI que entram em vigor na virada do ano. Segundo estimativa da Procuradoria-Geral da Fazenda Nacional (PGFN), o perdão pode alcançar **cerca de 4 milhões de contribuintes**, com estoque de dívidas de MEIs na PGFN estimado em **R$ 12,57 bilhões**.
 
 ## Consulta a partir de 10 de janeiro
 

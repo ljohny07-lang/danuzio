@@ -15,6 +15,8 @@ imagem: "/imagens/2026-12-31-centrao-orcamento.webp"
 imagemCredito: "Imagem: Reprodução/Saulo Cruz/Agência Senado (arquivo, 2026)"
 fato: "orcamento-2027-centrao-31-12"
 fontes:
+  - nome: "Folha de S.Paulo: levantamento próprio sobre a divisão dos investimentos por partido e por deputado"
+    url: "https://www1.folha.uol.com.br/poder/2026/12/lula-4-distribui-centrao-de-forma-desigual-no-orcamento-e-siglas-falam-em-rebeliao-no-congresso.shtml"
   - nome: "Consultoria de Orçamento e Fiscalização Financeira (Conof) da Câmara dos Deputados: dados da Lei Orçamentária Anual de 2027 aprovada pelo Legislativo, compilados e cruzados em levantamento divulgado nesta quinta-feira (31)"
 tags: ["Orçamento 2027", "centrão", "Congresso", "PT", "Lula", "ministérios"]
 ---
@@ -30,7 +32,7 @@ Na outra ponta, o PP terá apenas **R$ 753 milhões para investimentos**, ou **R
 
 ## Orçamento ainda depende de sanção
 
-Os números saem da versão da Lei Orçamentária Anual (LOA) de 2027 aprovada pelo Legislativo, com dados compilados pela Consultoria de Orçamento e Fiscalização Financeira (Conof) da Câmara dos Deputados. A conta inclui as emendas parlamentares destinadas a cada ministério.
+Os números saem da versão da Lei Orçamentária Anual (LOA) de 2027 aprovada pelo Legislativo, com dados da Consultoria de Orçamento e Fiscalização Financeira (Conof) da Câmara dos Deputados cruzados em levantamento da Folha de S.Paulo. A conta inclui as emendas parlamentares destinadas a cada ministério.
 
 O texto ainda passará pela sanção do presidente Lula, que pode vetar trechos. No total das despesas, o PT terá de longe o maior orçamento entre os partidos, com **R$ 2,2 trilhões em despesas primárias**, que incluem salários, pensões e benefícios sociais como o Bolsa Família. A bancada petista terá 75 deputados e dez senadores, o que torna as alianças necessárias para governar.
 

@@ -1,5 +1,5 @@
 ---
-titulo: "Altman diz que a IA já é mais inteligente que as pessoas em pontos importantes e pede agência federal nos Estados Unidos"
+titulo: "Altman diz que IA já supera as pessoas em pontos importantes e pede agência federal nos EUA"
 chamada: "Chefe da OpenAI propõe agência federal para limitar o avanço da IA sobre humanos"
 chapeu: "INTELIGÊNCIA ARTIFICIAL:"
 linhaFina: "Sam Altman afirmou que a OpenAI reduziu substancialmente o ritmo de avanço dos modelos para priorizar segurança e cobrou direção clara do governo federal."

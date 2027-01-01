@@ -1,14 +1,14 @@
 ---
 titulo: "Araghchi diz que Irã está \"mais pronto para a guerra do que nunca\" após ameaças de Trump"
 chamada: "Chanceler do Irã diz que país está mais pronto para a guerra do que nunca"
-chapeu: "TEERÃ (IRÃ):"
+chapeu: "MINAB (IRÃ):"
 linhaFina: "Abbas Araghchi pediu que os Estados Unidos não ameacem o Irã e afirmou que Washington não conseguiu provocar uma mudança de regime no país."
 data: 2026-12-31T09:55:00-03:00
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Irã"
 bandeira: "🇮🇷"
-local: { nome: "Teerã (Irã)", lat: 35.6892, lon: 51.3890 }
+local: { nome: "Minab (Irã)", lat: 27.1467, lon: 57.0801 }
 status: confirmado
 breaking: false
 imagem: "/imagens/2026-12-31-araghchi-ira-guerra.webp"
@@ -27,6 +27,6 @@ Araghchi também afirmou que os Estados Unidos não conseguiram provocar uma mud
 
 ## Funeral de engenheiro em Teerã
 
-A fala ocorreu no mesmo dia em que a mídia estatal iraniana divulgou o funeral do engenheiro químico Reza Shahrabi Farahani, de 27 anos, morto no domingo (28) em Safadasht, a cerca de 40 quilômetros de Teerã, em ataque que o regime atribui a Israel e aos Estados Unidos. O gabinete do primeiro-ministro israelense não comentou imediatamente a acusação, segundo a AP.
+A fala ocorreu no mesmo dia em que a mídia estatal iraniana divulgou o funeral do engenheiro químico Reza Shahrabi Farahani, de 27 anos, morto em 20 de dezembro em Safadasht, a cerca de 40 quilômetros de Teerã, em ataque que o regime atribui a Israel e aos Estados Unidos. O gabinete do primeiro-ministro israelense não comentou imediatamente a acusação, segundo a AP.
 
 Imagem: Reprodução/KHAMENEI.ir/Wikimedia Commons (CC BY 4.0, arquivo, 2024)

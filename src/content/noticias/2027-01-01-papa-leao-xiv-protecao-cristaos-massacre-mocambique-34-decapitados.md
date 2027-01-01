@@ -36,6 +36,6 @@ Dias depois, **34 dos sequestrados foram encontrados decapitados** e **16 seguem
 
 Na missa de Ano-Novo na Basílica de São Pedro, Leão XIV também criticou a **"adoração do poder"** e afirmou que nem ela nem a aceleração do progresso tecnológico podem garantir a salvação. Na mensagem escrita para o Dia Mundial da Paz, o pontífice voltou a pedir o banimento de armas autônomas letais.
 
-A insurgência ligada ao Estado Islâmico no norte de Moçambique começou em 2017, na província de Cabo Delgado, e já se espalhou para Nampula e Niassa. Segundo a Ajuda à Igreja que Sofre, o conflito já deixou mais de **6,6 mil mortos** e mais de **1,2 milhão de deslocados**.
+A insurgência ligada ao Estado Islâmico no norte de Moçambique começou em 2017, na província de Cabo Delgado, e já se espalhou para Nampula e Niassa. Segundo a Ajuda à Igreja que Sofre, o conflito já deixou cerca de **6,6 mil mortos** e mais de **1 milhão de deslocados**.
 
 Imagem: Reprodução/Edgar Beltrán, The Pillar (CC BY-SA 4.0, arquivo)

@@ -5,7 +5,7 @@ chapeu: "ESTADOS UNIDOS E CUBA:"
 linhaFina: "Segundo três fontes ouvidas pela CNN, Havana ainda não tinha capacidade de longo alcance; Casa Branca mantém que o programa era uma ameaça iminente."
 data: 2026-12-30T21:52:00-03:00
 editoria: geopolitica
-editorias: ["mundo", "defesa", "osint"]
+editorias: ["mundo", "defesa"]
 pais: "Cuba"
 bandeira: "🇨🇺"
 local: { nome: "Havana (Cuba)", lat: 23.1367, lon: -82.3589 }

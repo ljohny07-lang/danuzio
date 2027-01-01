@@ -15,7 +15,7 @@ atualizacoes:
   - hora: 2026-12-31T12:55:00-03:00
     texto: "Novo balanço da Defesa Civil aponta 2 mortos, 16 feridos, 195.695 afetados em 165 municípios e cerca de 500 mil estabelecimentos sem energia"
   - hora: 2026-12-31T13:52:00-03:00
-    texto: "Defesa Civil emite alerta de risco muito alto de inundação para o Rio Ibicuí em Manoel Viana e para o Rio Jacuí em Cachoeira do Sul; Inmet prevê de 100 a 250 mm de chuva no RS até 4 de janeiro"
+    texto: "Defesa Civil emite alerta de risco muito alto de inundação para o Rio Ibicuí em Manoel Viana e para o Rio Jacuí em Cachoeira do Sul; Inmet prevê de 100 a 200 mm de chuva no RS até 4 de janeiro, com até 250 mm em pontos do noroeste"
   - hora: 2026-12-31T14:53:00-03:00
     texto: "Em Santa Maria, cheia do Rio Vacacaí no Passo do Verde e vendaval deixam 326 pessoas e 285 imóveis afetados; cerca de 20 famílias estão isoladas, com acesso só de barco"
 editoria: desastres
@@ -46,7 +46,7 @@ tags: ["Rio Grande do Sul", "vendaval", "temporal", "Gaurama", "Cachoeira do Sul
 ---
 As chuvas e os vendavais que atingem o Rio Grande do Sul desde segunda-feira (28) deixaram **2 mortos, 16 feridos e 195.695 pessoas afetadas em 165 municípios**, segundo novo balanço da Defesa Civil estadual divulgado nesta quinta-feira (31). São **199 pessoas desalojadas e 9 desabrigadas**, além de **mais de 2,9 mil casas destruídas, danificadas, destelhadas ou alagadas**.
 
-A Defesa Civil do Rio Grande do Sul emitiu alerta de **risco muito alto de inundação para o Rio Ibicuí, em Manoel Viana, e para o Rio Jacuí, em Cachoeira do Sul**. O Instituto Nacional de Meteorologia (Inmet) prevê acumulados de **100 a 250 milímetros de chuva no estado até 4 de janeiro**, os maiores volumes do país no período.
+A Defesa Civil do Rio Grande do Sul emitiu alerta de **risco muito alto de inundação para o Rio Ibicuí, em Manoel Viana, e para o Rio Jacuí, em Cachoeira do Sul**. O Instituto Nacional de Meteorologia (Inmet) prevê acumulados de **100 a 200 milímetros de chuva no estado até 4 de janeiro**, com até 250 mm em pontos isolados do noroeste gaúcho, os maiores volumes do país no período.
 
 Em Santa Maria, na região central, a cheia do Rio Vacacaí no Balneário Passo do Verde e o vendaval, com rajadas de até 80 km/h, deixaram **326 pessoas e 285 imóveis afetados**, segundo a prefeitura. O rio chegou a **41 metros, acima da cota de alerta de 39 metros**, e cerca de 20 famílias ficaram isoladas, com acesso apenas de barco.
 

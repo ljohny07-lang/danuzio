@@ -1,5 +1,5 @@
 ---
-titulo: "Lula chama R$ 68,7 bilhões em emendas de \"quase um assalto\" e diz que o Judiciário \"precisa dar um jeito na vida\""
+titulo: "Lula chama R$ 68,7 bilhões em emendas de \"quase um assalto\" e diz que Judiciário \"precisa dar um jeito\""
 chamada: "Lula diz que R$ 68 bilhões em emendas são \"quase um assalto\" e promete briga com o Congresso"
 chapeu: "LULA:"
 linhaFina: "Em ato do PT em São Bernardo do Campo, o presidente disse que essa pode ser a primeira briga do novo mandato."

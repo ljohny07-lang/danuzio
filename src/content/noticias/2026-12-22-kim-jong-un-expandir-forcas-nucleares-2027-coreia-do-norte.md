@@ -1,5 +1,5 @@
 ---
-titulo: "Kim Jong-un manda expandir as forças nucleares da Coreia do Norte em 2027 e diz que não tolerará pressão externa"
+titulo: "Kim Jong-un manda expandir forças nucleares da Coreia do Norte em 2027 e rejeita pressão externa"
 chamada: "Kim Jong-un ordena expandir forças nucleares da Coreia do Norte em 2027"
 chapeu: "PYONGYANG:"
 linhaFina: "Em reunião do Partido dos Trabalhadores, o líder norte-coreano afirmou que a capacidade militar do país quase atingiu o objetivo final, mas cobrou reforço ainda maior do arsenal."
