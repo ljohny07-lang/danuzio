@@ -7,5 +7,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'always' },
   prefetch: { prefetchAll: true, defaultStrategy: 'tap' },
+  // MapLibre em arquivo separado: não muda a cada publicação, então o navegador reaproveita da visita anterior
+  vite: { build: { rollupOptions: { output: { manualChunks(id) { if (id.includes('node_modules/maplibre-gl')) return 'maplibre'; } } } } },
   integrations: [sitemap({ filter: (p) => !/\/(fotos-equipe|teste-fotos|entrar|conta)\//.test(p) })],
 });
