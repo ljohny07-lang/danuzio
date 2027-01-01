@@ -1,6 +1,6 @@
 ---
-titulo: "Ataques de Israel matam pelo menos 18 palestinos em Gaza no primeiro dia de 2027"
-chamada: "Ataques de Israel matam pelo menos 18 palestinos em Gaza no primeiro dia de 2027"
+titulo: "Ataques de Israel matam pelo menos 20 palestinos em Gaza no primeiro dia de 2027"
+chamada: "Ataques de Israel matam pelo menos 20 palestinos em Gaza no primeiro dia de 2027"
 chapeu: "FAIXA DE GAZA:"
 linhaFina: "Sete pessoas da mesma família morreram em Al-Tuffah, na Cidade de Gaza; balanço é o maior em um dia desde a posse de Gadi Eisenkot, em 10 de dezembro."
 data: 2027-01-01T05:56:00-03:00
@@ -10,8 +10,10 @@ pais: "Faixa de Gaza"
 bandeira: "🇵🇸"
 local: { nome: "Al-Tuffah, Cidade de Gaza (Faixa de Gaza)", lat: 31.5167, lon: 34.4833 }
 status: desenvolvimento
-atualizado: 2027-01-01T14:53:00-03:00
+atualizado: 2027-01-01T17:18:00-03:00
 atualizacoes:
+  - hora: 2027-01-01T17:18:00-03:00
+    texto: "Balanço sobe para pelo menos 20 mortos nesta sexta-feira, maior número em um dia desde a posse de Gadi Eisenkot, em 10 de dezembro"
   - hora: 2027-01-01T08:54:00-03:00
     texto: "Balanço sobe para 14 mortos, com um palestino morto a tiros em Jabalia; ministro da Defesa de Israel diz que o país terá mãos livres após 15 de abril se o Hamas não for desarmado"
 breaking: false
@@ -23,16 +25,18 @@ fontes:
   - nome: "Correspondente da Al Jazeera em Gaza: 3 mortos em carro atingido em Nuseirat"
     url: "https://eaworldview.com/2027/01/us-war-on-iran-israel-gaza-10-killed/"
   - nome: "Ministério da Saúde de Gaza: balanço de mortos desde o cessar-fogo"
-  - nome: "Autoridades de saúde palestinas e hospitais de Gaza: balanço de 18 mortos nesta sexta-feira"
+  - nome: "Asharq Al-Awsat: ataques israelenses em Gaza matam 20 no maior balanço diário sob Eisenkot"
+    url: "https://english.aawsat.com/arab-world/5359120-israeli-strikes-gaza-kill-20-highest-daily-toll-under-eisenkot"
+  - nome: "Autoridades de saúde palestinas e hospitais de Gaza: balanço de mortos nesta sexta-feira"
 tags: ["Gaza", "Israel", "palestinos", "cessar-fogo", "Al-Tuffah"]
 ---
-Ataques de Israel mataram **pelo menos 18 palestinos** na Faixa de Gaza nesta sexta-feira (1º), primeiro dia de 2027, segundo autoridades de saúde palestinas. Entre os mortos há **2 crianças**, de 4 e 15 anos, e o balanço é o maior em um único dia desde que o primeiro-ministro Gadi Eisenkot tomou posse, em 10 de dezembro.
+Ataques de Israel mataram **pelo menos 20 palestinos** na Faixa de Gaza nesta sexta-feira (1º), primeiro dia de 2027, segundo autoridades de saúde palestinas. Entre os mortos há **2 crianças**, de 4 e 15 anos, e o balanço é o maior em um único dia desde que o primeiro-ministro Gadi Eisenkot tomou posse, em 10 de dezembro.
 
 O ataque mais letal atingiu uma casa da família al-Khalili no bairro de Al-Tuffah, no leste da Cidade de Gaza. **7 pessoas da mesma família morreram**, com idades entre 4 e 65 anos, e os corpos foram levados ao Hospital Al-Shifa.
 
 ## Mortos também em Nuseirat, Deir al-Balah e Jabalia
 
-Outros 3 palestinos morreram em um ataque a um carro no campo de Nuseirat, no centro da Faixa de Gaza, segundo o correspondente da Al Jazeera no território. Em Deir al-Balah, um ataque de drone matou 2 pessoas e feriu 4, informou a Defesa Civil de Gaza. Outra pessoa morreu em Deir al-Balah de ferimentos sofridos dias antes, segundo a agência Anadolu. Fontes médicas relataram ainda um palestino morto a tiros por soldados israelenses no campo de refugiados de Jabalia, no norte da Faixa de Gaza, o que elevou o balanço parcial para 14 mortos. Com os novos registros em Deir al-Balah, incluindo **Ahmad Khalil Abu Samra, filho do prefeito da cidade**, morto enquanto dirigia, o total chegou a **pelo menos 18 mortos**, segundo equipes dos hospitais.
+Outros 3 palestinos morreram em um ataque a um carro no campo de Nuseirat, no centro da Faixa de Gaza, segundo o correspondente da Al Jazeera no território. Em Deir al-Balah, um ataque de drone matou 2 pessoas e feriu 4, informou a Defesa Civil de Gaza. Outra pessoa morreu em Deir al-Balah de ferimentos sofridos dias antes, segundo a agência Anadolu. Fontes médicas relataram ainda um palestino morto a tiros por soldados israelenses no campo de refugiados de Jabalia, no norte da Faixa de Gaza, o que elevou o balanço parcial para 14 mortos. Com os novos registros em Deir al-Balah, incluindo **Ahmad Khalil Abu Samra, filho do prefeito da cidade**, morto enquanto dirigia, o total chegou a **pelo menos 20 mortos**, segundo equipes dos hospitais.
 
 O Exército de Israel afirmou que mirou militantes do Hamas e que apura relatos de civis atingidos. Procurado pela agência AFP, o Exército confirmou 2 ataques contra o que chamou de "terroristas", um na Cidade de Gaza e outro em Deir al-Balah, sem dar detalhes. O Hamas condenou os bombardeios e os classificou como uma escalada perigosa e uma violação do cessar-fogo.
 
