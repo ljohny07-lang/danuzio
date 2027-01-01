@@ -15,8 +15,8 @@ atualizacoes:
   - hora: 2027-01-01T08:54:00-03:00
     texto: "Balanço sobe para 14 mortos, com um palestino morto a tiros em Jabalia; ministro da Defesa de Israel diz que o país terá mãos livres após 15 de abril se o Hamas não for desarmado"
 breaking: false
-imagem: "/imagens/2027-01-01-gaza-tuffah-enterro.webp"
-imagemCredito: "Imagem: Reprodução/Ali Jadallah/Anadolu"
+imagem: "/imagens/2027-01-01-gaza-enterro-memo.webp"
+imagemCredito: "Imagem: Reprodução/Mohammed Asad/Middle East Monitor"
 fontes:
   - nome: "Defesa Civil de Gaza e Hospital Al-Shifa: mortos em Al-Tuffah e Deir al-Balah"
     url: "https://www.aa.com.tr/en/middle-east/death-toll-from-israeli-attacks-in-gaza-rises-to-10-including-2-children-on-new-year-s-day/4177687"
@@ -40,4 +40,4 @@ O cessar-fogo entre Israel e o Hamas está em vigor desde outubro de 2025. Segun
 
 O ministro da Defesa de Israel, Avigdor Liberman, afirmou na quinta-feira (31) que o país terá **"mãos livres"** após 15 de abril caso o Hamas não seja desarmado pelo Conselho de Paz e pela força internacional de estabilização. Segundo ele, isso não significa uma invasão em 16 de abril, mas o direito de agir pelos meios que Israel julgar necessários.
 
-Imagem: Reprodução/Ali Jadallah/Anadolu
+Imagem: Reprodução/Mohammed Asad/Middle East Monitor
