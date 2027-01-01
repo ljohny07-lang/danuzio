@@ -113,7 +113,7 @@ import Base from '../layouts/Base.astro';
       <span id="legenda-sirenes" hidden><i class="r" style="background:#E31B23"></i>Sirene tocando em qualquer país (vermelho pulsando: alerta real; amarelo: ameaça prévia; roxo, parado: simulado ou exercício) · Ucrânia: <a href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua</a>; outros países: registro da equipe, com selo e fonte. Não é canal de emergência: siga os avisos oficiais do lugar <b id="sirenes-conta"></b></span>
       <span><i class="r" style="background:#7a4dd8"></i>Terremoto 6+ no período</span>
     </div>
-    <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span></div>
+    <div class="mapa-legenda radar" id="legenda-radar" hidden><span>Chuva: fraca</span><i class="escala-chuva"></i><span>forte</span><span id="radar-hora"></span><a id="radar-rv" href="https://www.rainviewer.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline" hidden>Radar: RainViewer</a></div>
     <div class="mapa-legenda tipos" aria-label="Tipos de alerta" id="legenda-tipos"></div>
     <p class="mapa-nota" id="mapa-nota">Toque num ponto para ver a notícia ou o alerta. Avisos de tempo: áreas onde o INMET avisa chuva forte, tempestade, vendaval, baixa umidade, calor ou frio, em amarelo, laranja ou vermelho conforme o grau. Cada área aparece no horário de início que o INMET marcou e sai no horário de fim. Toque na área para ver o tipo, o grau, os estados e o horário. Enchentes e ciclones da ONU (GDACS) ficam enquanto a ONU mantiver o alerta. Terremotos ficam 24 horas. Alertas da equipe ficam de 6 a 72 horas, conforme o caso, ou até a fonte encerrar. Nível dos rios: estações da ANA (Agência Nacional de Águas) no Sul, em MS e no Pantanal, atualizadas a cada 15 minutos; laranja sobe, azul-claro desce; a camada aparece quando o serviço da ANA está no ar. Estradas: trecho em vermelho cheio está fechado; tracejado laranja tem restrição, amarelo pede atenção e verde foi liberado, conforme os boletins oficiais. Água perto das estradas (MS): trechos onde imagens de satélite mostram água encostando ou ao lado da estrada, da planilha que o Cheias MS (cheias.com.br) oferece à imprensa; é indício visto por satélite, com a data da imagem no cartão, e não interdição; quando há alerta oficial perto, vale o órgão oficial. Água da cheia nos rios (MS): água fora do leito normal ao longo dos rios principais, vista pelo radar dos satélites Sentinel-1, que enxerga através das nuvens, no serviço de monitoramento de cheias do Copernicus (GFM, União Europeia); vale a imagem mais recente de cada lugar nos últimos 12 dias, com cerca de 20 m por ponto de perto (resolução do radar) e 76 m de longe, refeito a cada 6 horas; manchas pequenas ou longe dos rios (traçado dos rios do OpenStreetMap) ficam de fora; o radar não mede água dentro de áreas construídas, em mata fechada nem em sombra de relevo, e o desenho, com cerca de 20 m por ponto, não confirma se uma ponte, uma estrada ou uma casa está coberta; contém informação modificada do Copernicus Emergency Management Service e não é alerta de cheia. Chuva prevista: previsão do INMET de hoje e amanhã para as cidades de MS, lida a cada publicação do site. Ciclones: NOAA (Centro Nacional de Furacões dos EUA) e GDACS. Aviões que transmitem código de emergência (7500, 7600 ou 7700): adsb.lol, dados abertos (ODbL). Militar (ligada ao abrir): aviões de registro militar que estão no ar com o transponder ligado, de vários países, pelo adsb.lol, lidos a cada 3 a 5 minutos; entre as leituras, cada avião anda no mapa pela velocidade e pelo rumo, por até 5 minutos depois da última posição; em missão, muitos desligam o sinal e não aparecem. Navios: navios militares dos EUA (porta-aviões, anfíbios, destróieres, cruzadores, submarinos, apoio, hospital e Guarda Costeira) na posição aproximada da semana, pelo resumo semanal do USNI News; não é posição ao vivo. Escoltas ficam no mesmo ponto do navio principal e aparecem em volta dele ao aproximar. Submarino só aparece quando o resumo dá o nome e o lugar; tropas não aparecem. O período vale para notícias, terremotos e conflitos. Satélite nítido (abre por padrão): foto da Esri, mostra ruas e prédios, mas pode ter meses ou anos. Nos dois tipos de mapa, as divisas e siglas dos estados (e as divisas de estados e províncias de outros países, da Natural Earth) e, ao aproximar, dos municípios vêm da malha oficial do IBGE.</p>
   </div>
@@ -377,6 +377,11 @@ import Base from '../layouts/Base.astro';
   creditoAvioes.className = 'maplibregl-ctrl credito-avioes';
   creditoAvioes.innerHTML = 'Dados de aviões: <a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a>, licença <a href="https://opendatacommons.org/licenses/odbl/1.0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="/metodologia/#dados-abertos">dados abertos</a>';
   map.addControl({ onAdd: () => creditoAvioes, onRemove: () => creditoAvioes.remove() } as any, 'bottom-right');
+  // crédito do radar dentro do mapa, visível enquanto a camada estiver ligada (condição da RainViewer, e-mail de 31/12)
+  const creditoRadar = document.createElement('div');
+  creditoRadar.className = 'maplibregl-ctrl credito-avioes'; creditoRadar.hidden = true;
+  creditoRadar.innerHTML = 'Radar de chuva: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>';
+  map.addControl({ onAdd: () => creditoRadar, onRemove: () => creditoRadar.remove() } as any, 'bottom-right');
   // 26/12: "Todos os aviões" pela FlyItalyADSB enquanto não há chave do adsb.lol (por enquanto só na prévia)
   const CIVIS = false; // 29/12: camada "Todos os aviões" desligada pela equipe
   const AREA2 = true; // no ar com o ok da equipe (26/12, "Publica os dois")
@@ -499,7 +504,7 @@ import Base from '../layouts/Base.astro';
   let zonasGeo: any = { type: 'FeatureCollection', features: [] };
   // radar de chuva: duas opções, as duas desligadas no início (pedido da equipe, 22/12)
   // FAB (REDEMET): só aparece quando a chave da API estiver no Cloudflare. RainViewer: só liga com a autorização deles para uso no site.
-  const RAINVIEWER_LIBERADO = false;
+  const RAINVIEWER_LIBERADO = true; // autorizado pela RainViewer em 31/12; Gerson mandou publicar em 01/01
   let radarFab: any[] = [], radarFabHora = '', radarFabEm = 0, radarRv = '', radarRvHora = 0;
   const horaBR = (ms: number) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
   const legendaRadar = () => {
@@ -507,6 +512,7 @@ import Base from '../layouts/Base.astro';
     leg.hidden = !(ligado.radarfab || ligado.radarrv);
     const h = [ligado.radarfab && radarFabHora ? `FAB ${radarFabHora}` : '', ligado.radarrv && radarRvHora ? `RainViewer ${horaBR(radarRvHora)}` : ''].filter(Boolean).join(' · ');
     document.getElementById('radar-hora')!.textContent = h ? `Radar das ${h} (Brasília)` : '';
+    const rv = document.getElementById('radar-rv'); if (rv) rv.hidden = !ligado.radarrv; creditoRadar.hidden = !ligado.radarrv; // crédito visível exigido pela RainViewer (e-mail de 31/12)
   };
   const poeRadarFab = () => {
     map.getStyle()?.layers?.filter((l: any) => l.id.startsWith('radarfab-')).forEach((l: any) => map.removeLayer(l.id));
