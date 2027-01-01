@@ -36,11 +36,9 @@ fontes:
   - nome: "Administração Nacional de Navegação e Portos (ANNP) via ABC Color: rio Paraguai chega a 9,14 metros em Assunção"
     url: "https://www.abc.com.py/nacionales/2026/12/27/el-rio-paraguay-no-da-tregua-y-vuelve-a-romper-su-record/"
   - nome: "Administração Nacional de Navegação e Portos (ANNP) e Ministério do Interior do Paraguai via EFE: rio Paraguai chega a 9,23 metros em Assunção e mortes sobem para 30"
+    url: "https://revistaplus.com.py/2026/12/28/suben-a-30-los-fallecidos-por-los-estragos-del-fenomeno-el-nino/"
   - nome: "Administração Nacional de Navegação e Portos (ANNP) e Cecam via La Nación: rio Paraguai chega a 9,41 metros em Assunção e cheia afeta 51.248 famílias"
     url: "https://www.lanacion.com.py/pais/2027/01/01/el-rio-paraguay-marca-otro-record-historico-en-asuncion-al-llegar-a-los-941-metros/"
-
-    url: "https://revistaplus.com.py/2026/12/28/suben-a-30-los-fallecidos-por-los-estragos-del-fenomeno-el-nino/"
-
 tags: ["Paraguai", "enchentes", "bombeiros", "Foz do Iguaçu", "ajuda humanitária"]
 ---
 Uma missão brasileira com **38 bombeiros militares** parte neste sábado (26) para ajudar nas buscas e nos salvamentos nas áreas inundadas do Paraguai. A equipe reúne 20 militares do Rio Grande do Sul, 17 do Paraná e uma oficial da Paraíba, com ponto de encontro em Foz do Iguaçu (PR) e atuação prevista até 7 de janeiro.
