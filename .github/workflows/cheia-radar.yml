@@ -1,12 +1,11 @@
 # Desenho dos rios e da água a mais em MS por radar (GFM do Copernicus, Sentinel-1), refeito a cada 6 horas.
 # Os quadradinhos ficam no ramo "dados-radar" (um único commit, trocado a cada vez, para o repositório não crescer)
 # e entram no site a cada publicação (passo do deploy.yml).
-# PAUSADO em 2026-12-26 para economizar minutos do GitHub Actions até o reset de 2027-01-01.
-# Para religar: restaurar o bloco schedule abaixo (cron '23 1,7,13,19 * * *').
+# RELIGADO em 2027-01-01, após o reset dos minutos do GitHub Actions (pausado em 2026-12-26).
 name: Radar das cheias (MS)
 on:
-  # schedule:
-  #   - cron: '23 1,7,13,19 * * *'
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
   workflow_dispatch:
   push:
     branches: [previa]
