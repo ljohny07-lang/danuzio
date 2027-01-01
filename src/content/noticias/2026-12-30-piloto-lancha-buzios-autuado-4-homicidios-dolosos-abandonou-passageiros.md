@@ -41,4 +41,4 @@ Morreram no acidente o goleiro Diógenes Vinicius da Silva, de 25 anos, do Santo
 
 A Polícia Civil informou que cerca de 25 testemunhas foram identificadas e que os depoimentos ainda estavam sendo colhidos. A investigação segue na 127ª DP, e a Marinha deve apurar as causas e eventuais responsabilidades em inquérito administrativo.
 
-Imagem: Reprodução/Halley Pacheco de Oliveira/Wikimedia Commons (arquivo, CC BY-SA 3.0)
+Imagem: Reprodução/Prefeitura de Búzios

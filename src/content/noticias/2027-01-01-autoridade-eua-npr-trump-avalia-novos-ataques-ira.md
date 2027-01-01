@@ -36,4 +36,4 @@ Segundo a CNN, Trump se reuniu na quarta-feira (30) com integrantes do gabinete 
 
 A matéria será atualizada se houver confirmação oficial de Washington ou reação de Teerã.
 
-Imagem: Reprodução/Daniel Torok/Casa Branca (domínio público, arquivo de 12 de dezembro de 2026)
+Imagem: Reprodução/The White House

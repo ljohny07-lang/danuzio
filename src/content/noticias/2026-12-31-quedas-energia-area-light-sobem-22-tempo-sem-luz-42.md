@@ -33,4 +33,4 @@ Entre os bairros com maior tempo médio sem luz estão São Conrado, com 40,1 ho
 
 A Light atribuiu os apagões recentes à sobrecarga do sistema durante a onda de calor, e o diretor de Operações da companhia, Rodrigo Brandão, reconheceu em reunião com o prefeito Eduardo Cavaliere que a empresa não preparou a rede de forma adequada para o calor extremo. A Aneel cobrou explicações urgentes da concessionária sobre interrupções que passaram de 24 horas na capital.
 
-Imagem: Reprodução/Divulgação/Light (arquivo, 2024)
+Imagem: Tânia Rêgo/Agência Brasil

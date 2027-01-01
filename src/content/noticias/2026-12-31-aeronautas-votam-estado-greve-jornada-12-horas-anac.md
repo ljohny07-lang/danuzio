@@ -37,4 +37,4 @@ O SNA é contra a ampliação das jornadas em parte dos horários e afirma que a
 
 A Convenção Coletiva de Trabalho da aviação regular foi prorrogada por 60 dias em mediação no Tribunal Superior do Trabalho (TST), com nova audiência em 2 de fevereiro de 2027. Segundo o sindicato, nenhuma ampliação de jornada decorrente da revisão do RBAC nº 117 será aplicada nesse período, e as escalas de janeiro e fevereiro mantêm as jornadas atuais.
 
-Imagem: Reprodução/Divulgação/Anac
+Imagem: Reprodução/Anac

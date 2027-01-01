@@ -37,4 +37,4 @@ As duas organizações são financiadas por doações e atuam em zonas de confli
 
 O governo dos Estados Unidos não anunciou voos de evacuação. A Embaixada americana em Havana orienta os cidadãos a permanecerem em segurança, limitarem a presença em locais públicos e considerarem deixar a ilha em voos comerciais, inclusive com conexão em um terceiro país seguro. O Aeroporto Internacional José Martí, em Havana, segue operando, mas companhias americanas pausaram os voos para Cuba e a Administração Federal de Aviação (FAA) mantém restrições sobre o leste da ilha.
 
-Imagem: Reprodução/Tacorontey/Wikimedia Commons (CC BY-SA 4.0, arquivo)
+Imagem: Reprodução/Grey Bull Rescue

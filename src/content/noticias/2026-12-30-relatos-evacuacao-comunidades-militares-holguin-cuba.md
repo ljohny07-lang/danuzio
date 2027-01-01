@@ -37,4 +37,4 @@ A movimentação relatada ocorre dois dias depois do ataque dos Estados Unidos a
 
 Falta a confirmação do governo de Cuba ou das FAR sobre as ordens de evacuação, os locais atingidos e o destino dos moradores. Também não está confirmado se os comboios relatados nas redes têm relação com a medida.
 
-Imagem: Reprodução/Yaimí Ravelo/Granma (arquivo, 2017)
+Imagem: Reprodução/Germán Veloz/Periódico Ahora

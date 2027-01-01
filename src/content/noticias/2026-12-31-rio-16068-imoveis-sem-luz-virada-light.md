@@ -33,4 +33,4 @@ A Light atribui os apagões à **sobrecarga do sistema pelo consumo elevado dura
 
 A Agência Nacional de Energia Elétrica (Aneel) informou que apura as responsabilidades pelos apagões e cobrou explicações urgentes da Light sobre interrupções prolongadas na capital. A Prefeitura do Rio também pressiona a concessionária por medidas emergenciais para normalizar o fornecimento.
 
-Imagem: Reprodução/Ricardo Haleck/Wikimedia Commons (CC BY-SA 3.0, arquivo, 2013)
+Imagem: Tânia Rêgo/Agência Brasil (29/12)

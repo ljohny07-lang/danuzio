@@ -43,4 +43,4 @@ Para 2027, ano do centenário do Exército Popular de Libertação, a China busc
 
 O estoque chinês de ogivas nucleares continuou entre 600 e 700 em 2025, segundo o relatório. O Pentágono também aponta que a campanha anticorrupção do Partido Comunista Chinês afastou dirigentes militares de alto escalão e atingiu quase 1 milhão de autoridades em 2025, o que pode ter criado dificuldades de curto prazo para o comando e a modernização das forças.
 
-Imagem: Reprodução/Michael Kuhn/Wikimedia Commons (CC BY 2.0, arquivo, 2018)
+Imagem: Reprodução/CSIS/Vantor (base de Bejucal, maio de 2026)

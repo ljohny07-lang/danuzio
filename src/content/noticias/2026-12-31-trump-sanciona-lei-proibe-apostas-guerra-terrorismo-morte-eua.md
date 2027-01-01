@@ -40,4 +40,4 @@ Em outro caso, um militar americano que participou da operação que capturou o 
 
 O alcance da lei tem um limite importante: ela vale para plataformas registradas na CFTC, nos Estados Unidos. As apostas sobre Cuba apontadas pela BETINT foram feitas na plataforma internacional da Polymarket, fora desse perímetro regulatório americano, de modo que a nova lei, sozinha, não alcança esse tipo de operação no exterior.
 
-Imagem: Reprodução/Daniel Torok/Casa Branca (arquivo, 2025)
+Imagem: Reprodução/The White House

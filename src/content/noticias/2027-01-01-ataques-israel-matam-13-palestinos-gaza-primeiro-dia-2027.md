@@ -40,4 +40,4 @@ O cessar-fogo entre Israel e o Hamas está em vigor desde outubro de 2025. Segun
 
 O ministro da Defesa de Israel, Avigdor Liberman, afirmou na quinta-feira (31) que o país terá **"mãos livres"** após 15 de abril caso o Hamas não seja desarmado pelo Conselho de Paz e pela força internacional de estabilização. Segundo ele, isso não significa uma invasão em 16 de abril, mas o direito de agir pelos meios que Israel julgar necessários.
 
-Imagem: Reprodução/WAFA/APAimages (arquivo, 2023; CC BY-SA 3.0)
+Imagem: Reprodução/Ali Jadallah/Anadolu
