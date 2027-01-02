@@ -15,6 +15,9 @@ const TIPOS = [
 const FIM = /האירוע הסתיים|הוסר החשש|יכולים לצאת|סיום אירוע/;
 const ent = (s) => s.replace(/&quot;/g, '"').replace(/&#39;|&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 
+// linha de região: "אזור " + nome de região conhecido (a cidade Azor, "אזור", e "אזור תעשייה ..." não contam)
+const eZona = (l) => l.startsWith('אזור ') && !!TAB.z[l.slice(5).trim()];
+
 export function lerCanal(html) {
   const msgs = [];
   for (const bloco of String(html).split('data-post="PikudHaOref_all/').slice(1)) {
@@ -27,10 +30,11 @@ export function lerCanal(html) {
     const titulo = linhas.find(Boolean) || '';
     const lugares = [];
     for (let i = 0; i < linhas.length; i++) {
-      if (!linhas[i].startsWith('אזור ')) continue;
+      if (!eZona(linhas[i])) continue;
       const zona = linhas[i].slice(5).trim();
-      for (let k = i + 1; k < linhas.length && linhas[k]; k++) {
-        for (const p of linhas[k].split(',')) { const n = p.replace(/\(\s*\d+\s*שניות\s*\)|\(\s*מיידי\s*\)/g, '').trim(); if (n) lugares.push([n, zona]); }
+      for (let k = i + 1; k < linhas.length && linhas[k] && !eZona(linhas[k]) && !linhas[k].startsWith('היכנסו'); k++) {
+        // nomes separados por vírgula e espaço ("אשדוד - א,ב,ד,ה" é um nome só); tira o tempo para abrigo, como "(דקה וחצי)"
+        for (const p of linhas[k].replace(/\(\s*[^()]*(?:שניות|דקה|דקות|מיידי)[^()]*\)/g, '').split(/,\s+/)) { const n = p.trim(); if (n) lugares.push([n, zona]); }
       }
     }
     msgs.push({ id, quando: Date.parse(t[1]), titulo, texto, lugares });
@@ -48,13 +52,20 @@ export function ativos(msgs, agora = Date.now()) {
     if (!tipo || !m.lugares.length) continue;
     const previo = tipo[1].startsWith('Aviso prévio'), dura = previo ? 20 : /Foguetes|Terremoto/.test(tipo[1]) ? 30 : 60;
     if (agora - m.quando > dura * 6e4) continue;
-    for (const [n, zona] of m.lugares) {
-      const c = TAB.c[n], z = TAB.z[zona], p = c || z; if (!p) continue;
-      por.set(n, { nome: c ? c[0] : `${z[0]} (região)`, regiao: z ? z[0] : '', lat: p[1], lon: p[2], nivel: previo ? 'amarelo' : 'vermelho', tipo: tipo[1],
-        desde: new Date(m.quando).toISOString(), link: `https://t.me/PikudHaOref_all/${m.id}` });
-    }
+    for (const [n, zona] of m.lugares) por.set(n, { zona, nivel: previo ? 'amarelo' : 'vermelho', tipo: tipo[1], quando: m.quando, id: m.id });
   }
-  return [...por.values()];
+  // um ponto por região do Comando (menos texto no mapa): centro das cidades com alerta, nível mais alto, hora do primeiro toque
+  const reg = new Map();
+  for (const [n, a] of por) {
+    const c = TAB.c[n], z = TAB.z[a.zona], p = c || z; if (!p) continue;
+    const g = reg.get(a.zona) || { nome: z ? z[0] : a.zona, lat: 0, lon: 0, k: 0, nivel: 'amarelo', tipos: new Set(), desde: a.quando, id: a.id, cidades: [] };
+    g.lat += p[1]; g.lon += p[2]; g.k++; g.tipos.add(a.tipo); g.cidades.push(c ? c[0] : n);
+    if (a.nivel === 'vermelho') g.nivel = 'vermelho';
+    g.desde = Math.min(g.desde, a.quando); if (a.id > g.id) g.id = a.id;
+    reg.set(a.zona, g);
+  }
+  return [...reg.values()].map((g) => ({ nome: g.nome, lat: +(g.lat / g.k).toFixed(4), lon: +(g.lon / g.k).toFixed(4), nivel: g.nivel, tipo: [...g.tipos].join(' · '),
+    locais: g.k, cidades: g.cidades.slice(0, 8), desde: new Date(g.desde).toISOString(), link: `https://t.me/PikudHaOref_all/${g.id}` }));
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {
