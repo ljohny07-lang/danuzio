@@ -2524,13 +2524,13 @@ import Base from '../layouts/Base.astro';
     sirenes = { type: 'FeatureCollection', features: [...(vivo ? sirInfo.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
       properties: { i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : []),
       ...(ilVivo ? sirIL.regioes.map((r: any, i: number) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] },
-        properties: { il: i, nivel: r.nivel, rotulo: `${r.nome} · ${tocaHa(minDesde(r.desde))}` } })) : []),
+        properties: { il: i, nivel: r.nivel, rotulo: `${r.nome} · ${r.locais} ${r.locais === 1 ? 'local' : 'locais'}` } })) : []),
       ...outras.map((a: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
         properties: { av: avistLista.indexOf(a), nivel: a.simulado ? 'simulado' : 'vermelho', rotulo: `${a.simulado ? 'SIMULADO · ' : ''}${a.local || a.nome} · tocou às ${new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}` } }))] };
     (map.getSource('sirenes') as any)?.setData(sirenes);
     const leg = document.getElementById('sirenes-conta');
     if (leg) leg.textContent = !ligado.sirenes ? '' : (sirInfo?.semChave ? '· Ucrânia: aguardando a chave grátis do alerts.in.ua' : !vivo ? '· Ucrânia: sem sinal agora' : sirInfo.regioes.length ? `· Ucrânia: ${sirInfo.regioes.length} ${sirInfo.regioes.length === 1 ? 'região' : 'regiões'} com sirene${sirInfo.exemplo ? ' (EXEMPLO)' : ''}` : '· Ucrânia: nenhuma sirene agora')
-      + (!ilVivo ? ' · Israel: sem sinal agora' : sirIL.regioes.length ? ` · Israel: ${sirIL.regioes.length} ${sirIL.regioes.length === 1 ? 'local' : 'locais'} com alerta` : ' · Israel: nenhum alerta agora')
+      + (!ilVivo ? ' · Israel: sem sinal agora' : sirIL.regioes.length ? ` · Israel: ${sirIL.regioes.length} ${sirIL.regioes.length === 1 ? 'região' : 'regiões'} com alerta` : ' · Israel: nenhum alerta agora')
       + (outras.length ? ` · outros países: ${outras.length} ${outras.length === 1 ? 'registro' : 'registros'}` : ' · outros países: nenhum registro agora');
     if (leg && ligado.sirenes && vivo) { const m = Math.floor((Date.now() - Date.parse(sirInfo.lido)) / 6e4); leg.textContent += m < 1 ? ' · atualizado há menos de 1 min' : ` · atualizado há ${m} min`; }
   };
@@ -2574,9 +2574,9 @@ import Base from '../layouts/Base.astro';
     if (pr.il !== undefined && pr.il !== null) {
       const r = sirIL?.regioes?.[pr.il]; if (!r) return;
       new maplibregl.Popup({ maxWidth: '300px', className: 'pop' }).setLngLat([r.lon, r.lat]).setHTML(
-        `<div class="pop-a"><small class="tag ${r.nivel === 'amarelo' ? 'alerta' : 'extremo'}">SIRENE · ISRAEL</small><b>🚨 ${esc(r.nome)}</b>
+        `<div class="pop-a"><small class="tag ${r.nivel === 'amarelo' ? 'alerta' : 'extremo'}">SIRENE · ISRAEL</small><b>🚨 ${esc(r.nome)} (${r.locais} ${r.locais === 1 ? 'local' : 'locais'})</b>
          <span>${esc(r.tipo)} · ${new Date(r.desde).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Brasília), há ${tocaHa(minDesde(r.desde))}</span>
-         <p>Fonte: <a href="${esc(r.link)}" target="_blank" rel="noopener">Comando da Frente Interna de Israel</a> (canal oficial). Some quando a fonte encerra o alerta.</p><p><b>Não é canal de emergência.</b> Quem está em Israel deve seguir o aplicativo oficial.</p></div>`).addTo(map);
+         <p>${esc((r.cidades || []).join(', '))}${r.locais > (r.cidades || []).length ? ' e outros' : ''}</p><p>Fonte: <a href="${esc(r.link)}" target="_blank" rel="noopener">Comando da Frente Interna de Israel</a> (canal oficial). Some quando a fonte encerra o alerta.</p><p><b>Não é canal de emergência.</b> Quem está em Israel deve seguir o aplicativo oficial.</p></div>`).addTo(map);
       return;
     }
     const r = sirInfo?.regioes?.[pr.i]; if (!r) return;
