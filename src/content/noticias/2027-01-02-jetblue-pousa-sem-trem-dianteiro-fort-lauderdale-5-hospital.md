@@ -11,6 +11,8 @@ bandeira: "🇺🇸"
 local: { nome: "Aeroporto de Fort Lauderdale-Hollywood, Fort Lauderdale (EUA)", lat: 26.0742, lon: -80.1506 }
 status: confirmado
 breaking: false
+imagem: "/imagens/2027-01-02-jetblue-a320-wikimedia-arquivo.webp"
+imagemCredito: "Imagem: Reprodução/Wikimedia Commons (arquivo)"
 fato: "jetblue-fort-lauderdale-01-01"
 alertaRef: "US-0201-01"
 fontes:
@@ -29,3 +31,5 @@ O voo 1784 vinha de Cartagena, na Colômbia, com 135 passageiros e 6 tripulantes
 O aeroporto foi fechado após o acidente e reabriu uma pista cerca de 2 horas depois, orientando os passageiros a conferir atrasos e cancelamentos com as companhias. Mais de 200 voos foram atrasados na sexta-feira, segundo dados do FlightAware citados pela imprensa americana.
 
 A FAA informou que investigará o caso. Falta confirmar a causa da falha no trem de pouso e a previsão de reabertura total da pista onde o avião parou.
+
+Imagem: Reprodução/Wikimedia Commons (arquivo)

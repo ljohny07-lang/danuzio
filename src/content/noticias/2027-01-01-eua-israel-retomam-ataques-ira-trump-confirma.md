@@ -2,12 +2,14 @@
 titulo: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chamada: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chapeu: "TEERÃ (IRÃ):"
-linhaFina: "Jordânia diz ter abatido 7 mísseis e Arábia Saudita, 5 rumo a Al-Kharj; Irã pede reunião de emergência da ONU."
+linhaFina: "Destroços de interceptação matam 1 pessoa em Dubai; Fars relata 13 mortos e internet do Irã cai a 8%."
 data: 2027-01-01T23:11:00-03:00
-atualizado: 2027-01-02T02:15:00-03:00
+atualizado: 2027-01-02T05:25:00-03:00
 atualizacoes:
   - hora: 2027-01-02T02:15:00-03:00
     texto: "Irã lança mísseis contra Israel e países do Golfo; Fordo é atingida de novo e Teerã pede reunião de emergência da ONU"
+  - hora: 2027-01-02T05:25:00-03:00
+    texto: "Destroços matam 1 em Dubai, Fars relata 13 mortos, internet do Irã cai a 8% e Casa Branca pede que Teerã não intensifique a guerra"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Irã"
@@ -28,6 +30,10 @@ fontes:
     url: "https://www.timesofisrael.com/liveblog_entry/senior-iranian-official-ali-bagheri-kani-reportedly-killed-in-us-israeli-strikes-on-iran/"
   - nome: "Agência estatal do Bahrein (BNA): defesa aérea intercepta ataques iranianos"
     url: "https://www.bna.bh/en/BDFGeneralCommandAirdefencesystemsinterceptanddestroyIranianaerialattacks.aspx?cms=q8FmFJgiscL2fwIzON1%2BDu%2F1Fn6y8WdMCbDv%2FYDBVJU%3D"
+  - nome: "The Hindu BusinessLine: indiano morre por destroços de interceptação em Dubai"
+    url: "https://www.thehindubusinessline.com/news/world/indian-national-killed-by-interception-debris-in-dubai-as-us-israel-strikes-and-iranian-retaliation-spread-across-gulf/article71882715.ece"
+  - nome: "Iran International: acordo secreto de Trump e Eisenkot e mensagens da Casa Branca ao Irã, segundo a Axios"
+    url: "https://www.iranintl.news/en/202701027759"
 tags: ["Irã", "Estados Unidos", "Israel", "Donald Trump", "guerra"]
 ---
 Estados Unidos e Israel retomaram nesta sexta-feira (1º) os ataques contra o Irã, após meses de pausa nos combates. O presidente Donald Trump confirmou a participação americana e disse que a ofensiva foi feita com **mísseis, aeronaves e drones**.
@@ -73,5 +79,21 @@ Trump disse haver de 50% a 70% de chance de o líder supremo Mojtaba Khamenei e 
 Autoridades provinciais iranianas confirmaram mortes de civis em áreas residenciais: 4 em Bandar Abbas e 3 no bairro de Marzdaran, em Tabriz. Em Mashhad, a agência Fars relatou ao menos 2 mortos e 20 feridos. O Crescente Vermelho do Irã afirmou que os ataques atingiram ao menos 27 das 31 províncias do país.
 
 A missão do Irã na ONU solicitou uma reunião de emergência do Conselho de Segurança, cobrando medidas imediatas e a responsabilização dos envolvidos. Falta confirmar o balanço nacional de mortos e feridos e o destino de Mojtaba Khamenei e Ahmad Vahidi.
+
+## Morte em Dubai e balanço no Irã
+
+Em Dubai, destroços de uma interceptação antiaérea caíram sobre um prédio na área residencial de Nad Al Sheba e mataram **1 cidadão indiano**, segundo o Escritório de Mídia de Dubai. Outras 2 pessoas ficaram feridas e receberam atendimento médico. Em Abu Dhabi, destroços que caíram sobre um prédio administrativo na área de Sweihan feriram outra pessoa.
+
+No Irã, autoridades da província de Fars relataram **13 mortos e mais de 20 feridos**. Segundo o vice-governador Seyed Ahmad Ahmadizadeh, 11 pessoas morreram onde caminhões estavam reunidos em Firuzabad e 2 em áreas residenciais de Shiraz e arredores. Um centro de pesquisa da Universidade de Shiraz também foi atingido, sem ferir estudantes, afirmou o vice-governador à agência estatal IRNA.
+
+Em Jajarm, na província de Khorasan do Norte, um ataque a uma empresa industrial deixou ao menos **25 feridos**, segundo autoridades locais citadas pela IRNA. O monitoramento da NetBlocks apontou queda da conectividade de internet no Irã para cerca de **8% do nível normal** durante os bombardeios.
+
+O Exército do Irã afirmou ter feito um ataque em larga escala com drones contra radares e instalações militares na Base Aérea de Al Minhad, nos Emirados Árabes Unidos. Relatos de um arranha-céu atingido em Manama, no Bahrein, e de incêndio no norte do Kuwait circularam nas redes, mas ainda sem confirmação oficial de danos ou vítimas.
+
+## Casa Branca pede que Irã não intensifique
+
+Pouco depois do início da operação, a Casa Branca enviou mensagens privadas ao Irã, diretamente e por intermediários, dizendo que os combates poderiam terminar rapidamente, mas que uma retaliação prolongaria a campanha militar americana, segundo a Axios. Funcionários do governo israelense afirmaram à Axios acreditar que Trump busca uma maneira rápida de encerrar o conflito.
+
+A Guarda Revolucionária advertiu que, se os ataques a infraestrutura civil e as tentativas de assassinato continuarem, o próximo alvo será a infraestrutura em toda a região. Falta confirmar o balanço nacional de mortos e feridos no Irã e nos países do Golfo.
 
 Imagem: Reprodução/Força Aérea dos EUA (arquivo, 2026)

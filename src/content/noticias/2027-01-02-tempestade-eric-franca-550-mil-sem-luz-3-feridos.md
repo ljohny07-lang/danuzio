@@ -11,6 +11,8 @@ bandeira: "🇫🇷"
 local: { nome: "Bordeaux (França)", lat: 44.8378, lon: -0.5792 }
 status: desenvolvimento
 breaking: false
+imagem: "/imagens/2027-01-02-bordeaux-enchente-wikimedia-arquivo-2014.webp"
+imagemCredito: "Imagem: Reprodução/Wikimedia Commons (arquivo, 2014)"
 fato: "tempestade-eric-franca-01-01"
 alertaRef: "FR-0201-01"
 fontes:
@@ -27,3 +29,5 @@ Os imóveis mais atingidos ficavam no leste, no norte e no noroeste do país, se
 Os departamentos de Landes e Gironde, no sudoeste, foram colocados em **alerta vermelho**, o nível mais alto, para chuva e enchente até a manhã deste sábado (2). Autoridades da Gironde classificaram o volume de chuva, o vento e a inundação costeira como sem precedentes.
 
 Cerca de 40 estradas na Gironde estavam alagadas, fechadas ou com restrição de tráfego, após rios transbordarem e árvores, postes e cabos caírem. Em Bordeaux, as autoridades abriram um centro de emergência para abrigar moradores e pessoas vulneráveis. Falta confirmar o balanço mais recente do restabelecimento da energia e o estado dos feridos.
+
+Imagem: Reprodução/Wikimedia Commons (arquivo, 2014)

@@ -1,9 +1,13 @@
 ---
-titulo: "Bombardeio militar mata cerca de 29 integrantes de grupo armado na Colômbia"
-chamada: "Ataque em La Guajira deixou cerca de 29 baixas, segundo balanço preliminar de Espriella"
+titulo: "Bombardeio militar mata ao menos 31 integrantes de grupo armado na Colômbia"
+chamada: "Balanço do bombardeio em La Guajira sobe para 31 mortos e 2 capturados"
 chapeu: "LA GUAJIRA (COLÔMBIA):"
 linhaFina: "Operação contra os Conquistadores de la Sierra Nevada ocorreu na madrugada desta sexta-feira (1º), mesmo dia de atentado atribuído ao ELN em Pamplona."
 data: 2027-01-01T20:23:00-03:00
+atualizado: 2027-01-02T05:26:00-03:00
+atualizacoes:
+  - hora: 2027-01-02T05:26:00-03:00
+    texto: "Balanço sobe para ao menos 31 mortos e 2 capturados, segundo Espriella"
 editoria: mundo
 editorias: ["geopolitica", "defesa", "seguranca"]
 pais: "Colômbia"
@@ -24,7 +28,7 @@ fontes:
     url: "https://acentocolombia.com/actualidad/seguridad/bombardeo-la-guajira-29-bajas-conquistadores-sierra-nevada-pachenca"
 tags: ["Colômbia", "Abelardo de la Espriella", "La Guajira", "Conquistadores de la Sierra Nevada", "ELN", "Pamplona"]
 ---
-Um bombardeio das Forças Militares da Colômbia deixou **cerca de 29 baixas** entre integrantes das Autodefensas Conquistadoras de la Sierra Nevada (ACSN), grupo armado também chamado de Conquistadores de la Sierra Nevada. O balanço preliminar foi divulgado nesta sexta-feira (1º) pelo presidente Abelardo de la Espriella.
+Um bombardeio das Forças Militares da Colômbia deixou **ao menos 31 mortos** entre integrantes das Autodefensas Conquistadoras de la Sierra Nevada (ACSN), grupo armado também chamado de Conquistadores de la Sierra Nevada. O balanço preliminar foi divulgado nesta sexta-feira (1º) pelo presidente Abelardo de la Espriella.
 
 A operação foi executada por volta da 1h30, no horário local, em zona rural de Dibulla, no departamento de La Guajira, no extremo norte do país. Segundo o presidente, o alvo era a estrutura que ele classificou como narcoterrorista.
 
@@ -33,7 +37,7 @@ A operação foi executada por volta da 1h30, no horário local, em zona rural d
 
 Espriella afirmou que a determinação de enfrentar o narcoterrorismo é demonstrada com fatos. Ele também ordenou reforçar e blindar a segurança nos departamentos de Magdalena e La Guajira, com atenção especial aos corredores turísticos e às principais vias da região.
 
-O número de mortos ainda é preliminar. As autoridades colombianas não divulgaram, até a publicação desta matéria, a identidade das vítimas nem o balanço final da operação.
+O balanço foi atualizado pelo presidente: além dos 31 mortos, **2 pessoas foram capturadas** e armas foram apreendidas na operação. As autoridades colombianas ainda não divulgaram a identidade das vítimas, e o número segue preliminar, sem verificação independente.
 
 ## Atentado em Pamplona no mesmo dia
 
