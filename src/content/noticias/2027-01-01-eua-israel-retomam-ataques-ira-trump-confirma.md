@@ -2,9 +2,9 @@
 titulo: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chamada: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chapeu: "TEERÃ (IRÃ):"
-linhaFina: "Embaixadas dos EUA em Riad e Bagdá são atacadas com drones; mídia estatal relata ao menos 37 mortos no Irã."
+linhaFina: "Ministério da Saúde do Irã conta 97 mortos e 389 feridos; embaixadas dos EUA são atacadas na região."
 data: 2027-01-01T23:11:00-03:00
-atualizado: 2027-01-02T08:25:00-03:00
+atualizado: 2027-01-02T11:22:00-03:00
 atualizacoes:
   - hora: 2027-01-02T02:15:00-03:00
     texto: "Irã lança mísseis contra Israel e países do Golfo; Fordo é atingida de novo e Teerã pede reunião de emergência da ONU"
@@ -12,6 +12,8 @@ atualizacoes:
     texto: "Destroços matam 1 em Dubai, Fars relata 13 mortos, internet do Irã cai a 8% e Casa Branca pede que Teerã não intensifique a guerra"
   - hora: 2027-01-02T08:25:00-03:00
     texto: "Drones atingem embaixadas dos EUA em Riad e Bagdá, balanço no Irã sobe e voos são suspensos na região"
+  - hora: 2027-01-02T11:22:00-03:00
+    texto: "Irã conta 97 mortos, Natanz e Isfahan são atingidos, destroços matam 12 em Riade e Iraque registra 42 mortos"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Irã"
@@ -40,6 +42,10 @@ fontes:
     url: "https://www.rcsgs.org/publications/blog/iran-strikes-live-2-january-2027"
   - nome: "LK Post: mídia estatal relata mortos em Fars e Mashhad e drones atingem embaixadas dos EUA em Riad e Bagdá"
     url: "https://www.lkpost.lk/world-news/2027/01/02/iran-war-13-killed-in-fars-and-8-in-mashhad-state-media-say-drones-hit-us-embassies-in-riyadh-and-baghdad-as-israel-confirms-it-targeted-supreme-leader/"
+  - nome: "TBS News: balanço de 97 mortos no Irã e ataques a Natanz e Isfahan"
+    url: "https://www.tbsnews.net/worldbiz/middle-east/least-60-killed-us-israeli-strikes-across-iran-officials-say-1649591"
+  - nome: "AP: destroços de mísseis iranianos matam 12 em Riade"
+    url: "https://www.reflector.com/news/national/us-and-israel-target-iran-s-leaders-as-iranian-drone-debris-kills-12-in-saudi/article_31ec4143-cb1c-5cad-8d39-b6b498cacce7.html"
 tags: ["Irã", "Estados Unidos", "Israel", "Donald Trump", "guerra"]
 ---
 Estados Unidos e Israel retomaram nesta sexta-feira (1º) os ataques contra o Irã, após meses de pausa nos combates. O presidente Donald Trump confirmou a participação americana e disse que a ofensiva foi feita com **mísseis, aeronaves e drones**.
@@ -123,5 +129,21 @@ A Organização de Defesa Passiva do Irã orientou moradores de Teerã e de outr
 Companhias aéreas suspenderam voos na região: a Air France parou rotas para Dubai, Tel Aviv e Beirute até 4 de janeiro e para Riad até 28 de fevereiro; EgyptAir, Qatar Airways e Lufthansa também cancelaram voos para destinos do Oriente Médio. A Emirates ampliou para 44 as rotas canceladas em Dubai neste sábado, e Iraque e Síria fecharam espaços aéreos.
 
 Os Emirados Árabes Unidos condenaram a agressão iraniana contra seu território e afirmaram reservar o direito de responder. A Arábia Saudita condenou ataques iranianos contra Emirados, Bahrein, Catar, Kuwait e Jordânia, enquanto União Europeia e Alemanha pediram máxima contenção e retorno às negociações.
+
+## Balanço sobe para 97 mortos no Irã
+
+O Ministério da Saúde do Irã elevou para **97 mortos e 389 feridos** o balanço dos ataques de Estados Unidos e Israel até as 12h45 locais de sábado (2), com 215 hospitalizados. O porta-voz Hossein Kermanpour disse que entre os feridos estão 91 mulheres e 25 menores de 18 anos, e que a vítima mais jovem tinha 18 meses e era da província de Hormozgan. O balanço não foi verificado de forma independente.
+
+Israel confirmou um amplo ataque à usina de enriquecimento de urânio de Natanz, e a Agência Internacional de Energia Atômica informou que o Irã relatou impacto também no complexo nuclear de Isfahan, sem aumento de radiação fora das instalações. Plantas petroquímicas de Abadan, Karun, Bandar Imam e Razi também foram atingidas, e em Abadan o balanço preliminar foi de 4 mortos e 20 feridos.
+
+O comandante da Guarda Revolucionária, Ahmad Vahidi, apareceu ao vivo na TV estatal e ameaçou atingir navios perto de terminais de petróleo. Fontes militares israelenses citadas pelo canal 12 afirmaram ter certeza de que o líder supremo Mojtaba Khamenei foi morto no ataque a Mashhad, enquanto o chanceler Abbas Araghchi afirmou a líderes regionais que Khamenei continua vivo, sem apresentar prova de vida.
+
+## Mortos no Golfo e no Iraque
+
+Destroços de 2 mísseis balísticos iranianos interceptados mataram 12 pessoas e feriram 13 no sul de Riade, segundo a Defesa Civil saudita. No Kuwait, destroços de interceptações mataram 3 cidadãos egípcios e feriram outras 3 pessoas, informou o Ministério da Defesa kuwaitiano.
+
+No Iraque, o Centro de Mídia de Segurança elevou para 42 mortos e 165 feridos o balanço dos ataques de sábado em 10 províncias. A Embaixada dos EUA em Bagdá foi alvo de mais drones, a de Doha foi atingida sem feridos e testemunhas relataram à AFP ataque à embaixada americana no Bahrein, ainda sem confirmação oficial de danos.
+
+A Rússia condenou os ataques como agressão não provocada, o presidente da França, Emmanuel Macron, pediu o fim imediato das operações, e a Liga Árabe condenou os ataques iranianos contra 8 países árabes. Falta confirmar o destino de Khamenei e o balanço final de vítimas na região.
 
 Imagem: Reprodução/Força Aérea dos EUA (arquivo, 2026)
