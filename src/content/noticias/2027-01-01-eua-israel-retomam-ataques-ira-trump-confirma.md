@@ -2,14 +2,16 @@
 titulo: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chamada: "Irã lança mísseis contra Israel e países do Golfo após ataques de EUA e Israel"
 chapeu: "TEERÃ (IRÃ):"
-linhaFina: "Destroços de interceptação matam 1 pessoa em Dubai; Fars relata 13 mortos e internet do Irã cai a 8%."
+linhaFina: "Embaixadas dos EUA em Riad e Bagdá são atacadas com drones; mídia estatal relata ao menos 37 mortos no Irã."
 data: 2027-01-01T23:11:00-03:00
-atualizado: 2027-01-02T05:25:00-03:00
+atualizado: 2027-01-02T08:25:00-03:00
 atualizacoes:
   - hora: 2027-01-02T02:15:00-03:00
     texto: "Irã lança mísseis contra Israel e países do Golfo; Fordo é atingida de novo e Teerã pede reunião de emergência da ONU"
   - hora: 2027-01-02T05:25:00-03:00
     texto: "Destroços matam 1 em Dubai, Fars relata 13 mortos, internet do Irã cai a 8% e Casa Branca pede que Teerã não intensifique a guerra"
+  - hora: 2027-01-02T08:25:00-03:00
+    texto: "Drones atingem embaixadas dos EUA em Riad e Bagdá, balanço no Irã sobe e voos são suspensos na região"
 editoria: geopolitica
 editorias: ["mundo", "defesa"]
 pais: "Irã"
@@ -34,6 +36,10 @@ fontes:
     url: "https://www.thehindubusinessline.com/news/world/indian-national-killed-by-interception-debris-in-dubai-as-us-israel-strikes-and-iranian-retaliation-spread-across-gulf/article71882715.ece"
   - nome: "Iran International: acordo secreto de Trump e Eisenkot e mensagens da Casa Branca ao Irã, segundo a Axios"
     url: "https://www.iranintl.news/en/202701027759"
+  - nome: "RCSGS: cobertura ao vivo dos ataques de EUA e Israel ao Irã e da retaliação regional"
+    url: "https://www.rcsgs.org/publications/blog/iran-strikes-live-2-january-2027"
+  - nome: "LK Post: mídia estatal relata mortos em Fars e Mashhad e drones atingem embaixadas dos EUA em Riad e Bagdá"
+    url: "https://www.lkpost.lk/world-news/2027/01/02/iran-war-13-killed-in-fars-and-8-in-mashhad-state-media-say-drones-hit-us-embassies-in-riyadh-and-baghdad-as-israel-confirms-it-targeted-supreme-leader/"
 tags: ["Irã", "Estados Unidos", "Israel", "Donald Trump", "guerra"]
 ---
 Estados Unidos e Israel retomaram nesta sexta-feira (1º) os ataques contra o Irã, após meses de pausa nos combates. O presidente Donald Trump confirmou a participação americana e disse que a ofensiva foi feita com **mísseis, aeronaves e drones**.
@@ -82,7 +88,7 @@ A missão do Irã na ONU solicitou uma reunião de emergência do Conselho de Se
 
 ## Morte em Dubai e balanço no Irã
 
-Em Dubai, destroços de uma interceptação antiaérea caíram sobre um prédio na área residencial de Nad Al Sheba e mataram **1 cidadão indiano**, segundo o Escritório de Mídia de Dubai. Outras 2 pessoas ficaram feridas e receberam atendimento médico. Em Abu Dhabi, destroços que caíram sobre um prédio administrativo na área de Sweihan feriram outra pessoa.
+Em Dubai, destroços de uma interceptação antiaérea caíram sobre um prédio na área residencial de Nad Al Sheba e mataram **1 cidadão indiano**, segundo o Escritório de Mídia de Dubai. O Escritório de Mídia de Dubai elevou depois para 12 o número de feridos no prédio, entre indianos, nepaleses e paquistaneses. Em Abu Dhabi, destroços que caíram sobre um prédio administrativo na área de Sweihan feriram outra pessoa.
 
 No Irã, autoridades da província de Fars relataram **13 mortos e mais de 20 feridos**. Segundo o vice-governador Seyed Ahmad Ahmadizadeh, 11 pessoas morreram onde caminhões estavam reunidos em Firuzabad e 2 em áreas residenciais de Shiraz e arredores. Um centro de pesquisa da Universidade de Shiraz também foi atingido, sem ferir estudantes, afirmou o vice-governador à agência estatal IRNA.
 
@@ -95,5 +101,27 @@ O Exército do Irã afirmou ter feito um ataque em larga escala com drones contr
 Pouco depois do início da operação, a Casa Branca enviou mensagens privadas ao Irã, diretamente e por intermediários, dizendo que os combates poderiam terminar rapidamente, mas que uma retaliação prolongaria a campanha militar americana, segundo a Axios. Funcionários do governo israelense afirmaram à Axios acreditar que Trump busca uma maneira rápida de encerrar o conflito.
 
 A Guarda Revolucionária advertiu que, se os ataques a infraestrutura civil e as tentativas de assassinato continuarem, o próximo alvo será a infraestrutura em toda a região. Falta confirmar o balanço nacional de mortos e feridos no Irã e nos países do Golfo.
+
+## Embaixadas dos EUA são atacadas
+
+Na manhã de sábado (2), drones atingiram três vezes a Embaixada dos Estados Unidos em Riad, na Arábia Saudita, provocando incêndio no prédio, segundo diplomatas ocidentais ouvidos pela AFP e autoridades citadas pela AP. Em Bagdá, o gabinete do comandante-em-chefe das Forças Armadas do Iraque confirmou cinco ataques com drones contra a embaixada americana.
+
+No Catar, o Ministério do Interior confirmou um ataque com drone contra uma instalação na área logística de Wadi Aba Saleel, em Doha, com danos materiais e sem vítimas, e outro drone teve como alvo um prédio na Education City, também sem feridos. A agência estatal de Omã confirmou queda de estilhaços e projéteis em vários locais do país.
+
+Em Jerusalém Oriental, estilhaços de uma interceptação em Silwan deixaram um homem de 64 anos em estado grave e outro, de cerca de 30 anos, levemente ferido, segundo o Magen David Adom. Sirenes voltaram a soar no Kuwait, no Bahrein, no Catar, na Arábia Saudita e em Chipre, com alertas para a base britânica de Akrotiri, segundo relatos reunidos na cobertura ao vivo.
+
+## Balanço de mortos sobe no Irã
+
+A mídia estatal iraniana relatou ao menos **37 mortos** no Irã, segundo a CNN citada na cobertura ao vivo, incluindo 13 na província de Fars, 8 em Mashhad, 4 em Bandar Abbas e 3 em Tabriz. Em Mashhad, a TV estatal informou 8 mortos e 68 feridos, enquanto a agência ISNA citou 9 mortos. Na província de Isfahan, o vice-governador de segurança confirmou 10 mortos, e a Universidade de Tecnologia de Isfahan também foi atingida.
+
+O complexo petroquímico de Shazand, na província de Markazi, foi atingido por caças, e o vice-governador informou oito pessoas mortas ou feridas, sem separar os dois grupos. O ministro da Ciência do Irã confirmou a morte do ex-ministro Kamran Daneshjoo e de sua família, e o serviço de emergência de Teerã relatou 6 crianças mortas na província. Israel afirmou ter usado mais de 200 aeronaves contra alvos no país.
+
+A Organização de Defesa Passiva do Irã orientou moradores de Teerã e de outras grandes cidades a evitar deslocamentos desnecessários e se mudar temporariamente para áreas menos povoadas, segundo a agência IRNA. Falta confirmar o balanço nacional completo de mortos e feridos.
+
+## Voos suspensos e condenações
+
+Companhias aéreas suspenderam voos na região: a Air France parou rotas para Dubai, Tel Aviv e Beirute até 4 de janeiro e para Riad até 28 de fevereiro; EgyptAir, Qatar Airways e Lufthansa também cancelaram voos para destinos do Oriente Médio. A Emirates ampliou para 44 as rotas canceladas em Dubai neste sábado, e Iraque e Síria fecharam espaços aéreos.
+
+Os Emirados Árabes Unidos condenaram a agressão iraniana contra seu território e afirmaram reservar o direito de responder. A Arábia Saudita condenou ataques iranianos contra Emirados, Bahrein, Catar, Kuwait e Jordânia, enquanto União Europeia e Alemanha pediram máxima contenção e retorno às negociações.
 
 Imagem: Reprodução/Força Aérea dos EUA (arquivo, 2026)
